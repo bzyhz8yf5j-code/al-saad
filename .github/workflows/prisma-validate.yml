@@ -32,10 +32,13 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Install Prisma dependencies
+        run: npm install --no-save prisma@7.9.0 dotenv
+
       - name: Validate Prisma schema
-        run: npx --yes prisma@7.9.0 validate
+        run: npx prisma validate --config ./prisma.config.ts
 
       - name: Check Prisma formatting
         run: |
-          npx --yes prisma@7.9.0 format
+          npx prisma format --config ./prisma.config.ts
           git diff --exit-code -- database/prisma
