@@ -1,0 +1,111 @@
+// ============================================================
+// Al-Saad Platform
+// Quran Khatmah & Daily Wird Models
+// Version: DB-2.0
+// ============================================================
+
+enum QuranKhatmahStatus {
+  ACTIVE
+  COMPLETED
+  PAUSED
+  CANCELLED
+}
+
+enum QuranWirdUnit {
+  AYAH
+  PAGE
+  HIZB
+  JUZ
+}
+
+// الختمات
+model QuranKhatmah {
+  id            String              @id @default(uuid()) @db.Uuid
+  publicId      String              @unique @map("public_id") @db.VarChar(20)
+
+  userId        String              @map("user_id") @db.Uuid
+
+  title         String?             @db.VarChar(150)
+
+  status        QuranKhatmahStatus  @default(ACTIVE)
+
+  startDate     DateTime            @default(now()) @map("start_date") @db.Timestamptz(6)
+  targetEndDate DateTime?           @map("target_end_date") @db.Timestamptz(6)
+  completedAt   DateTime?           @map("completed_at") @db.Timestamptz(6)
+
+  currentSurah  Int                 @default(1) @map("current_surah") @db.SmallInt
+  currentAyah   Int                 @default(1) @map("current_ayah") @db.SmallInt
+  currentPage   Int                 @default(1) @map("current_page") @db.SmallInt
+
+  progressRate  Decimal             @default(0) @map("progress_rate") @db.Decimal(5, 2)
+
+  createdAt     DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  entries       QuranKhatmahProgress[]
+  wirdPlans     QuranDailyWird[]
+
+  @@index([userId, status], map: "idx_quran_khatmah_user_status")
+  @@index([targetEndDate], map: "idx_quran_khatmah_target_end")
+  @@map("quran_khatmah")
+}
+
+// تقدم الختمة
+model QuranKhatmahProgress {
+  id            String         @id @default(uuid()) @db.Uuid
+
+  khatmahId     String         @map("khatmah_id") @db.Uuid
+
+  surahNumber   Int            @map("surah_number") @db.SmallInt
+  fromAyah      Int            @map("from_ayah") @db.SmallInt
+  toAyah        Int            @map("to_ayah") @db.SmallInt
+
+  fromPage      Int?           @map("from_page") @db.SmallInt
+  toPage        Int?           @map("to_page") @db.SmallInt
+
+  readAt        DateTime       @default(now()) @map("read_at") @db.Timestamptz(6)
+
+  notes         String?        @db.Text
+
+  khatmah       QuranKhatmah   @relation(
+    fields: [khatmahId],
+    references: [id],
+    onDelete: Cascade
+  )
+
+  @@index([khatmahId, readAt], map: "idx_quran_khatmah_progress")
+  @@index([surahNumber], map: "idx_quran_khatmah_progress_surah")
+  @@map("quran_khatmah_progress")
+}
+
+// الورد اليومي
+model QuranDailyWird {
+  id            String         @id @default(uuid()) @db.Uuid
+  publicId      String         @unique @map("public_id") @db.VarChar(20)
+
+  userId        String         @map("user_id") @db.Uuid
+  khatmahId     String?        @map("khatmah_id") @db.Uuid
+
+  unit          QuranWirdUnit
+
+  targetAmount  Int            @map("target_amount")
+  completedAmount Int          @default(0) @map("completed_amount")
+
+  targetDate    DateTime       @map("target_date") @db.Date
+  completedAt   DateTime?      @map("completed_at") @db.Timestamptz(6)
+
+  isCompleted   Boolean        @default(false) @map("is_completed")
+
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  khatmah       QuranKhatmah?  @relation(
+    fields: [khatmahId],
+    references: [id],
+    onDelete: SetNull
+  )
+
+  @@unique([userId, targetDate], map: "uq_quran_daily_wird_user_date")
+  @@index([isCompleted, targetDate], map: "idx_quran_daily_wird_status")
+  @@map("quran_daily_wird")
+}
