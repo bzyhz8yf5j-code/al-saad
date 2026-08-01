@@ -1,0 +1,75 @@
+// ============================================================
+// Al-Saad Platform
+// Quran Translation Models
+// Version: DB-1.0
+// ============================================================
+
+model QuranTranslation {
+  id            String   @id @default(uuid()) @db.Uuid
+  publicId      String   @unique @map("public_id") @db.VarChar(20)
+
+  code          String   @unique @db.VarChar(50)
+
+  languageCode  String   @map("language_code") @db.VarChar(20)
+
+  languageName  String   @map("language_name") @db.VarChar(100)
+
+  translator    String   @db.VarChar(150)
+
+  version       String?  @db.VarChar(50)
+
+  license       String?  @db.VarChar(100)
+
+  website       String?  @db.Text
+
+  isActive      Boolean  @default(true) @map("is_active")
+
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  entries QuranTranslationEntry[]
+
+  @@index([languageCode], map: "idx_quran_translations_language")
+  @@index([isActive], map: "idx_quran_translations_active")
+  @@map("quran_translations")
+}
+
+model QuranTranslationEntry {
+  id             String   @id @default(uuid()) @db.Uuid
+
+  translationId  String   @map("translation_id") @db.Uuid
+
+  surahNumber    Int      @map("surah_number") @db.SmallInt
+
+  ayahNumber     Int      @map("ayah_number") @db.SmallInt
+
+  translatedText String   @map("translated_text") @db.Text
+
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  translation QuranTranslation @relation(
+    fields: [translationId],
+    references: [id],
+    onDelete: Restrict
+  )
+
+  ayah QuranAyah @relation(
+    fields: [surahNumber, ayahNumber],
+    references: [surahNumber, ayahNumber],
+    onDelete: Restrict
+  )
+
+  @@unique(
+    [translationId, surahNumber, ayahNumber],
+    map: "uq_quran_translation_entry"
+  )
+
+  @@index([surahNumber], map: "idx_quran_translation_entries_surah")
+
+  @@index([ayahNumber], map: "idx_quran_translation_entries_ayah")
+
+  @@map("quran_translation_entries")
+}
