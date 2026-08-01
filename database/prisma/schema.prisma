@@ -1,0 +1,98 @@
+// ============================================================
+// Al-Saad Platform
+// Database: PostgreSQL
+// ORM: Prisma
+// Version: DB-1.0
+// Module: Quran Reference Core
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// سور القرآن الكريم — بيانات مرجعية ثابتة
+model QuranSurah {
+  surahNumber      Int          @id @map("surah_number") @db.SmallInt
+  nameAr           String       @map("name_ar") @db.VarChar(100)
+  nameEn           String?      @map("name_en") @db.VarChar(100)
+  revelationPlace  String       @map("revelation_place") @db.VarChar(10)
+  versesCount      Int          @map("verses_count") @db.SmallInt
+  revelationOrder  Int?         @map("revelation_order") @db.SmallInt
+  hasBismillah     Boolean      @default(true) @map("has_bismillah")
+  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  ayahs             QuranAyah[]
+
+  @@index([nameAr], map: "idx_quran_surahs_name_ar")
+  @@map("quran_surahs")
+}
+
+// آيات القرآن — النص لا يُعدّل من مركز إدارة السعد
+model QuranAyah {
+  surahNumber       Int          @map("surah_number") @db.SmallInt
+  ayahNumber        Int          @map("ayah_number") @db.SmallInt
+  globalNumber      Int          @unique @map("global_number")
+  uthmaniText       String       @map("uthmani_text") @db.Text
+  simpleText        String?      @map("simple_text") @db.Text
+  textHash          String       @map("text_hash") @db.Char(64)
+  juzNumber         Int          @map("juz_number") @db.SmallInt
+  hizbNumber        Int          @map("hizb_number") @db.SmallInt
+  pageNumber        Int          @map("page_number") @db.SmallInt
+  sajdahType        String?      @map("sajdah_type") @db.VarChar(20)
+  createdAt         DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  surah             QuranSurah   @relation(fields: [surahNumber], references: [surahNumber], onDelete: Restrict)
+  juz               QuranJuz     @relation(fields: [juzNumber], references: [juzNumber], onDelete: Restrict)
+  hizb              QuranHizb    @relation(fields: [hizbNumber], references: [hizbNumber], onDelete: Restrict)
+  page              QuranPage    @relation(fields: [pageNumber], references: [pageNumber], onDelete: Restrict)
+
+  @@id([surahNumber, ayahNumber])
+  @@index([globalNumber], map: "idx_quran_ayahs_global_number")
+  @@index([juzNumber], map: "idx_quran_ayahs_juz")
+  @@index([pageNumber], map: "idx_quran_ayahs_page")
+  @@map("quran_ayahs")
+}
+
+// أجزاء القرآن
+model QuranJuz {
+  juzNumber         Int          @id @map("juz_number") @db.SmallInt
+  startSurahNumber  Int          @map("start_surah_number") @db.SmallInt
+  startAyahNumber   Int          @map("start_ayah_number") @db.SmallInt
+  createdAt         DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  ayahs             QuranAyah[]
+
+  @@map("quran_juz")
+}
+
+// أحزاب القرآن
+model QuranHizb {
+  hizbNumber        Int          @id @map("hizb_number") @db.SmallInt
+  juzNumber         Int          @map("juz_number") @db.SmallInt
+  createdAt         DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  ayahs             QuranAyah[]
+
+  @@index([juzNumber], map: "idx_quran_hizb_juz")
+  @@map("quran_hizb")
+}
+
+// صفحات المصحف
+model QuranPage {
+  pageNumber        Int          @id @map("page_number") @db.SmallInt
+  startSurahNumber  Int          @map("start_surah_number") @db.SmallInt
+  startAyahNumber   Int          @map("start_ayah_number") @db.SmallInt
+  endSurahNumber    Int          @map("end_surah_number") @db.SmallInt
+  endAyahNumber     Int          @map("end_ayah_number") @db.SmallInt
+  createdAt         DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  ayahs             QuranAyah[]
+
+  @@map("quran_pages")
+}
