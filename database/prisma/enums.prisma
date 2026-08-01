@@ -1,0 +1,36 @@
+// ============================================================
+// Al-Saad Platform
+// Shared Enums
+// Version: DB-1.0
+// ============================================================
+
+enum LanguageCode {
+  ar
+  en
+  tr
+  fr
+  ur
+  id
+  fa
+  es
+  de
+}
+
+enum RevelationPlace {
+  MAKKAH
+  MADINAH
+}
+
+enum RiwayahCode {
+  hafs_an_asim
+  warsh_an_nafi
+  qalun_an_nafi
+  al_duri
+  shu_bah
+}
+
+enum RecordStatus {
+  ACTIVE
+  DISABLED
+  ARCHIVED
+}
