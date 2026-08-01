@@ -1,0 +1,64 @@
+// ============================================================
+// Al-Saad Platform
+// Quran Audio Models
+// Version: DB-1.0
+// ============================================================
+
+// القرّاء
+model QuranReciter {
+  id          String   @id @default(uuid()) @db.Uuid
+  publicId    String   @unique @map("public_id") @db.VarChar(20)
+  nameAr      String   @map("name_ar") @db.VarChar(150)
+  nameEn      String?  @map("name_en") @db.VarChar(150)
+  countryCode String?  @map("country_code") @db.Char(2)
+  biography   String?  @db.Text
+  imageUrl    String?  @map("image_url") @db.Text
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  recitations QuranRecitation[]
+
+  @@index([nameAr], map: "idx_quran_reciters_name_ar")
+  @@index([isActive], map: "idx_quran_reciters_active")
+  @@map("quran_reciters")
+}
+
+// التلاوات الصوتية
+model QuranRecitation {
+  id          String   @id @default(uuid()) @db.Uuid
+  publicId    String   @unique @map("public_id") @db.VarChar(20)
+  reciterId   String   @map("reciter_id") @db.Uuid
+  surahNumber Int      @map("surah_number") @db.SmallInt
+  riwayahCode String   @default("hafs_an_asim") @map("riwayah_code") @db.VarChar(50)
+  audioUrl    String   @map("audio_url") @db.Text
+  durationSec Int?     @map("duration_sec")
+  audioHash   String?  @map("audio_hash") @db.Char(64)
+  bitrateKbps Int?     @map("bitrate_kbps") @db.SmallInt
+  fileSize    BigInt?  @map("file_size")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  reciter QuranReciter @relation(
+    fields: [reciterId],
+    references: [id],
+    onDelete: Restrict
+  )
+
+  surah QuranSurah @relation(
+    fields: [surahNumber],
+    references: [surahNumber],
+    onDelete: Restrict
+  )
+
+  @@unique(
+    [reciterId, surahNumber, riwayahCode],
+    map: "uq_quran_recitation"
+  )
+
+  @@index([surahNumber], map: "idx_quran_recitations_surah")
+  @@index([riwayahCode], map: "idx_quran_recitations_riwayah")
+  @@index([isActive], map: "idx_quran_recitations_active")
+  @@map("quran_recitations")
+}
