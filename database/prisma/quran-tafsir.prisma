@@ -5,26 +5,26 @@
 // ============================================================
 
 model TafsirSource {
-  id          String   @id @default(uuid()) @db.Uuid
-  publicId    String   @unique @map("public_id") @db.VarChar(20)
+  id        String  @id @default(uuid()) @db.Uuid
+  publicId  String  @unique @map("public_id") @db.VarChar(20)
 
-  code        String   @unique @db.VarChar(50)
+  code      String  @unique @db.VarChar(50)
 
-  nameAr      String   @map("name_ar") @db.VarChar(150)
-  nameEn      String?  @map("name_en") @db.VarChar(150)
+  nameAr    String  @map("name_ar") @db.VarChar(150)
+  nameEn    String? @map("name_en") @db.VarChar(150)
 
-  author      String?  @db.VarChar(150)
+  author    String? @db.VarChar(150)
 
-  language    String   @db.VarChar(20)
+  language  String  @db.VarChar(20)
 
-  license     String?  @db.VarChar(100)
+  license   String? @db.VarChar(100)
 
-  website     String?  @db.Text
+  website   String? @db.Text
 
-  isActive    Boolean  @default(true) @map("is_active")
+  isActive  Boolean @default(true) @map("is_active")
 
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   entries TafsirEntry[]
 
@@ -34,25 +34,29 @@ model TafsirSource {
 }
 
 model TafsirEntry {
-  id           String   @id @default(uuid()) @db.Uuid
+  id          String @id @default(uuid()) @db.Uuid
 
-  sourceId     String   @map("source_id") @db.Uuid
+  sourceId    String @map("source_id") @db.Uuid
 
-  surahNumber  Int      @map("surah_number") @db.SmallInt
+  surahNumber Int    @map("surah_number") @db.SmallInt
+  ayahNumber  Int    @map("ayah_number") @db.SmallInt
 
-  ayahNumber   Int      @map("ayah_number") @db.SmallInt
+  language    String @db.VarChar(20)
 
-  language     String   @db.VarChar(20)
+  content     String @db.Text
 
-  content      String   @db.Text
-
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-
-  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   source TafsirSource @relation(
     fields: [sourceId],
     references: [id],
+    onDelete: Restrict
+  )
+
+  ayah QuranAyah @relation(
+    fields: [surahNumber, ayahNumber],
+    references: [surahNumber, ayahNumber],
     onDelete: Restrict
   )
 
@@ -61,9 +65,15 @@ model TafsirEntry {
     map: "uq_tafsir_entry"
   )
 
-  @@index([surahNumber], map: "idx_tafsir_surah")
+  @@index(
+    [surahNumber, ayahNumber],
+    map: "idx_tafsir_entry_ayah"
+  )
 
-  @@index([ayahNumber], map: "idx_tafsir_ayah")
+  @@index(
+    [language],
+    map: "idx_tafsir_entry_language"
+  )
 
   @@map("tafsir_entries")
 }
