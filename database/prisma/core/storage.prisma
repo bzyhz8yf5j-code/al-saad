@@ -1,0 +1,89 @@
+// ============================================================
+// Al-Saad Platform
+// Foundation — File Storage
+// Version: DB-1.0
+// ============================================================
+
+enum FileStorageProvider {
+  LOCAL
+  S3
+  CLOUDFLARE_R2
+  AZURE
+}
+
+enum FileVisibility {
+  PRIVATE
+  PROTECTED
+  PUBLIC
+}
+
+enum FileStatus {
+  UPLOADING
+  READY
+  FAILED
+  DELETED
+}
+
+// ============================================================
+// الملفات
+// ============================================================
+
+model StoredFile {
+  id            String              @id @default(uuid()) @db.Uuid
+  publicId      String              @unique @map("public_id") @db.VarChar(20)
+
+  ownerId       String?             @map("owner_id") @db.Uuid
+
+  provider      FileStorageProvider
+
+  visibility    FileVisibility      @default(PRIVATE)
+
+  status        FileStatus          @default(UPLOADING)
+
+  bucket        String              @db.VarChar(100)
+
+  objectKey     String              @unique @map("object_key") @db.VarChar(500)
+
+  originalName  String              @map("original_name") @db.VarChar(255)
+
+  mimeType      String              @map("mime_type") @db.VarChar(150)
+
+  extension     String?             @db.VarChar(20)
+
+  sizeBytes     BigInt              @map("size_bytes")
+
+  sha256        String              @db.Char(64)
+
+  width         Int?
+  height        Int?
+
+  durationSec   Int?                @map("duration_sec")
+
+  metadata      Json?               @db.JsonB
+
+  uploadedAt    DateTime            @default(now()) @map("uploaded_at") @db.Timestamptz(6)
+
+  deletedAt     DateTime?           @map("deleted_at") @db.Timestamptz(6)
+
+  createdAt     DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  updatedAt     DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner User? @relation(
+    fields: [ownerId],
+    references: [id],
+    onDelete: SetNull
+  )
+
+  @@index([ownerId], map: "idx_stored_files_owner")
+
+  @@index([visibility], map: "idx_stored_files_visibility")
+
+  @@index([status], map: "idx_stored_files_status")
+
+  @@index([uploadedAt], map: "idx_stored_files_uploaded")
+
+  @@index([deletedAt], map: "idx_stored_files_deleted")
+
+  @@map("stored_files")
+}
