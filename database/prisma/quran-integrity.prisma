@@ -1,0 +1,81 @@
+// ============================================================
+// Al-Saad Platform
+// Quran Data Integrity Models
+// Version: DB-2.0
+// ============================================================
+
+// سجل فحص سلامة البيانات القرآنية
+model QuranIntegrityCheck {
+  id            String   @id @default(uuid()) @db.Uuid
+
+  scope         String   @db.VarChar(30)
+
+  referenceKey  String   @map("reference_key") @db.VarChar(100)
+
+  expectedHash  String   @map("expected_hash") @db.Char(64)
+
+  actualHash    String   @map("actual_hash") @db.Char(64)
+
+  isValid       Boolean  @map("is_valid")
+
+  sourceVersion String?  @map("source_version") @db.VarChar(50)
+
+  checkedAt     DateTime @default(now()) @map("checked_at") @db.Timestamptz(6)
+
+  incidentRef   String?  @map("incident_ref") @db.VarChar(50)
+
+  notes         String?  @db.Text
+
+  @@index(
+    [isValid, checkedAt],
+    map: "idx_quran_integrity_status"
+  )
+
+  @@index(
+    [scope, referenceKey],
+    map: "idx_quran_integrity_reference"
+  )
+
+  @@map("quran_integrity_checks")
+}
+
+// المصادر المعتمدة لبيانات القرآن
+model QuranDataSource {
+  id           String   @id @default(uuid()) @db.Uuid
+
+  publicId     String   @unique @map("public_id") @db.VarChar(20)
+
+  name         String   @db.VarChar(150)
+
+  sourceType   String   @map("source_type") @db.VarChar(30)
+
+  version      String   @db.VarChar(50)
+
+  sourceUrl    String?  @map("source_url") @db.Text
+
+  fileHash     String   @map("file_hash") @db.Char(64)
+
+  isApproved   Boolean  @default(false) @map("is_approved")
+
+  approvedBy   String?  @map("approved_by") @db.Uuid
+
+  approvedAt   DateTime? @map("approved_at") @db.Timestamptz(6)
+
+  importedAt   DateTime? @map("imported_at") @db.Timestamptz(6)
+
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index(
+    [isApproved],
+    map: "idx_quran_data_sources_approved"
+  )
+
+  @@index(
+    [sourceType, version],
+    map: "idx_quran_data_sources_version"
+  )
+
+  @@map("quran_data_sources")
+}
