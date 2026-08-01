@@ -1,0 +1,60 @@
+// ============================================================
+// Al-Saad Platform
+// Quran Engagement Models
+// Version: DB-1.0
+// ============================================================
+
+// العلامات المرجعية
+model QuranBookmark {
+  id           String    @id @default(uuid()) @db.Uuid
+  publicId     String    @unique @map("public_id") @db.VarChar(20)
+
+  userId       String    @map("user_id") @db.Uuid
+
+  surahNumber  Int       @map("surah_number") @db.SmallInt
+  ayahNumber   Int       @map("ayah_number") @db.SmallInt
+
+  note         String?   @db.Text
+
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  ayah QuranAyah
+    @relation(
+      fields: [surahNumber, ayahNumber],
+      references: [surahNumber, ayahNumber],
+      onDelete: Restrict
+    )
+
+  @@index([userId, createdAt], map: "idx_quran_bookmarks_user")
+  @@map("quran_bookmarks")
+}
+
+// آخر موضع قراءة للمستخدم
+model QuranReadingProgress {
+  id           String   @id @default(uuid()) @db.Uuid
+
+  userId       String   @map("user_id") @db.Uuid
+
+  surahNumber  Int      @map("surah_number") @db.SmallInt
+  ayahNumber   Int      @map("ayah_number") @db.SmallInt
+
+  pageNumber   Int      @map("page_number") @db.SmallInt
+
+  lastReadAt   DateTime @default(now()) @map("last_read_at") @db.Timestamptz(6)
+
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  ayah QuranAyah
+    @relation(
+      fields: [surahNumber, ayahNumber],
+      references: [surahNumber, ayahNumber],
+      onDelete: Restrict
+    )
+
+  @@unique([userId], map: "uq_quran_reading_progress_user")
+
+  @@index([pageNumber], map: "idx_quran_reading_progress_page")
+
+  @@map("quran_reading_progress")
+}
