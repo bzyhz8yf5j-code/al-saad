@@ -1,0 +1,210 @@
+// ============================================================
+// Al-Saad Platform
+// Quran Memorization Models
+// Version: DB-1.0
+// ============================================================
+
+enum MemorizationPlanStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+  CANCELLED
+}
+
+enum MemorizationSessionType {
+  NEW_MEMORIZATION
+  REVISION
+  RECITATION
+  EXAM
+}
+
+enum MemorizationSessionStatus {
+  SCHEDULED
+  COMPLETED
+  MISSED
+  CANCELLED
+}
+
+enum ReviewPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+// ============================================================
+// خطة حفظ القرآن
+// ============================================================
+
+model QuranMemorizationPlan {
+  id               String                  @id @default(uuid()) @db.Uuid
+  publicId         String                  @unique @map("public_id") @db.VarChar(20)
+
+  userId           String                  @map("user_id") @db.Uuid
+
+  title            String                  @db.VarChar(150)
+
+  startSurah       Int                     @map("start_surah") @db.SmallInt
+  startAyah        Int                     @default(1) @map("start_ayah") @db.SmallInt
+
+  endSurah         Int                     @map("end_surah") @db.SmallInt
+  endAyah          Int?                    @map("end_ayah") @db.SmallInt
+
+  targetMonths     Int                     @map("target_months") @db.SmallInt
+
+  completedPercent Decimal                 @default(0) @map("completed_percent") @db.Decimal(5, 2)
+
+  status           MemorizationPlanStatus  @default(ACTIVE)
+
+  startedAt        DateTime                @default(now()) @map("started_at") @db.Timestamptz(6)
+  targetEndDate    DateTime?               @map("target_end_date") @db.Date
+  completedAt      DateTime?               @map("completed_at") @db.Timestamptz(6)
+
+  createdAt        DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime                @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  sessions         QuranMemorizationSession[]
+  reviewItems      QuranReviewSchedule[]
+
+  @@index(
+    [userId, status],
+    map: "idx_quran_memorization_plans_user_status"
+  )
+
+  @@index(
+    [targetEndDate],
+    map: "idx_quran_memorization_plans_target_end"
+  )
+
+  @@map("quran_memorization_plans")
+}
+
+// ============================================================
+// جلسات الحفظ والتسميع والمراجعة
+// ============================================================
+
+model QuranMemorizationSession {
+  id              String                      @id @default(uuid()) @db.Uuid
+  publicId        String                      @unique @map("public_id") @db.VarChar(20)
+
+  userId          String                      @map("user_id") @db.Uuid
+  planId          String?                     @map("plan_id") @db.Uuid
+  teacherId       String?                     @map("teacher_id") @db.Uuid
+
+  sessionType     MemorizationSessionType     @map("session_type")
+  status          MemorizationSessionStatus   @default(SCHEDULED)
+
+  surahNumber     Int                         @map("surah_number") @db.SmallInt
+  fromAyah        Int                         @map("from_ayah") @db.SmallInt
+  toAyah          Int                         @map("to_ayah") @db.SmallInt
+
+  scheduledAt     DateTime?                   @map("scheduled_at") @db.Timestamptz(6)
+  startedAt       DateTime?                   @map("started_at") @db.Timestamptz(6)
+  completedAt     DateTime?                   @map("completed_at") @db.Timestamptz(6)
+
+  durationMinutes Int?                        @map("duration_minutes")
+
+  accuracyScore   Decimal?                    @map("accuracy_score") @db.Decimal(5, 2)
+  fluencyScore    Decimal?                    @map("fluency_score") @db.Decimal(5, 2)
+  tajweedScore    Decimal?                    @map("tajweed_score") @db.Decimal(5, 2)
+  finalGrade      Decimal?                    @map("final_grade") @db.Decimal(5, 2)
+
+  mistakesCount   Int                         @default(0) @map("mistakes_count")
+  promptsCount    Int                         @default(0) @map("prompts_count")
+
+  teacherNotes    String?                     @map("teacher_notes") @db.Text
+  studentNotes    String?                     @map("student_notes") @db.Text
+
+  createdAt       DateTime                    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime                    @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  plan QuranMemorizationPlan? @relation(
+    fields: [planId],
+    references: [id],
+    onDelete: SetNull
+  )
+
+  @@index(
+    [userId, completedAt],
+    map: "idx_quran_memorization_sessions_user"
+  )
+
+  @@index(
+    [teacherId, scheduledAt],
+    map: "idx_quran_memorization_sessions_teacher"
+  )
+
+  @@index(
+    [planId],
+    map: "idx_quran_memorization_sessions_plan"
+  )
+
+  @@index(
+    [surahNumber],
+    map: "idx_quran_memorization_sessions_surah"
+  )
+
+  @@index(
+    [status, scheduledAt],
+    map: "idx_quran_memorization_sessions_schedule"
+  )
+
+  @@map("quran_memorization_sessions")
+}
+
+// ============================================================
+// جدول مراجعة المحفوظ
+// ============================================================
+
+model QuranReviewSchedule {
+  id            String                  @id @default(uuid()) @db.Uuid
+  publicId      String                  @unique @map("public_id") @db.VarChar(20)
+
+  userId        String                  @map("user_id") @db.Uuid
+  planId        String?                 @map("plan_id") @db.Uuid
+
+  surahNumber   Int                     @map("surah_number") @db.SmallInt
+  fromAyah      Int                     @map("from_ayah") @db.SmallInt
+  toAyah        Int                     @map("to_ayah") @db.SmallInt
+
+  scheduledDate DateTime                @map("scheduled_date") @db.Date
+
+  priority      ReviewPriority          @default(NORMAL)
+
+  isCompleted   Boolean                 @default(false) @map("is_completed")
+  completedAt   DateTime?               @map("completed_at") @db.Timestamptz(6)
+
+  repetition    Int                     @default(1)
+  notes         String?                 @db.Text
+
+  createdAt     DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime                @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  plan QuranMemorizationPlan? @relation(
+    fields: [planId],
+    references: [id],
+    onDelete: SetNull
+  )
+
+  @@index(
+    [userId, scheduledDate],
+    map: "idx_quran_review_schedule_user_date"
+  )
+
+  @@index(
+    [isCompleted, scheduledDate],
+    map: "idx_quran_review_schedule_status"
+  )
+
+  @@index(
+    [priority, scheduledDate],
+    map: "idx_quran_review_schedule_priority"
+  )
+
+  @@index(
+    [planId],
+    map: "idx_quran_review_schedule_plan"
+  )
+
+  @@map("quran_review_schedule")
+}
