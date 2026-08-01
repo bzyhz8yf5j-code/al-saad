@@ -7,13 +7,14 @@
 // ============================================================
 
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../../backend/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
+
 
 // سور القرآن الكريم — بيانات مرجعية ثابتة
 model QuranSurah {
