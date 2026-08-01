@@ -9,47 +9,49 @@
 // ============================================================
 
 model User {
-  id                 String       @id @default(uuid()) @db.Uuid
-  publicId           String       @unique @map("public_id") @db.VarChar(20)
+  id                  String       @id @default(uuid()) @db.Uuid
+  publicId            String       @unique @map("public_id") @db.VarChar(20)
 
-  email              String?      @unique @db.VarChar(255)
-  normalizedEmail    String?      @unique @map("normalized_email") @db.VarChar(255)
+  email               String?      @unique @db.VarChar(255)
+  normalizedEmail     String?      @unique @map("normalized_email") @db.VarChar(255)
 
-  phone              String?      @unique @db.VarChar(30)
-  normalizedPhone    String?      @unique @map("normalized_phone") @db.VarChar(30)
+  phone               String?      @unique @db.VarChar(30)
+  normalizedPhone     String?      @unique @map("normalized_phone") @db.VarChar(30)
 
-  passwordHash       String?      @map("password_hash") @db.Text
+  passwordHash        String?      @map("password_hash") @db.Text
 
-  status             UserStatus   @default(PENDING)
+  status              UserStatus   @default(PENDING)
 
-  emailVerifiedAt    DateTime?    @map("email_verified_at") @db.Timestamptz(6)
-  phoneVerifiedAt    DateTime?    @map("phone_verified_at") @db.Timestamptz(6)
+  emailVerifiedAt     DateTime?    @map("email_verified_at") @db.Timestamptz(6)
+  phoneVerifiedAt     DateTime?    @map("phone_verified_at") @db.Timestamptz(6)
 
-  lastLoginAt        DateTime?    @map("last_login_at") @db.Timestamptz(6)
-  passwordChangedAt  DateTime?    @map("password_changed_at") @db.Timestamptz(6)
+  lastLoginAt         DateTime?    @map("last_login_at") @db.Timestamptz(6)
+  passwordChangedAt   DateTime?    @map("password_changed_at") @db.Timestamptz(6)
 
-  failedLoginCount   Int          @default(0) @map("failed_login_count")
-  lockedUntil        DateTime?    @map("locked_until") @db.Timestamptz(6)
+  failedLoginCount    Int          @default(0) @map("failed_login_count")
+  lockedUntil         DateTime?    @map("locked_until") @db.Timestamptz(6)
 
-  preferredLanguage LanguageCode @default(ar) @map("preferred_language")
+  preferredLanguage  LanguageCode @default(ar) @map("preferred_language")
+  timezone            String       @default("Asia/Baghdad") @db.VarChar(100)
 
-  timezone           String       @default("Asia/Baghdad") @db.VarChar(100)
+  createdAt           DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt           DateTime?    @map("deleted_at") @db.Timestamptz(6)
 
-  createdAt          DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt          DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
-  deletedAt          DateTime?    @map("deleted_at") @db.Timestamptz(6)
+  profile               UserProfile?
+  devices               UserDevice[]
+  sessions              UserSession[]
+  roles                 UserRole[]
 
-  profile            UserProfile?
-  devices            UserDevice[]
-  sessions           UserSession[]
+  auditLogs              AuditLog[]                 @relation("AuditActor")
 
-  roles              UserRole[]
-
-  auditLogs          AuditLog[]   @relation("AuditActor")
+  notifications          Notification[]
+  notificationPreference NotificationPreference?
 
   @@index([status], map: "idx_users_status")
   @@index([createdAt], map: "idx_users_created_at")
   @@index([deletedAt], map: "idx_users_deleted_at")
+
   @@map("users")
 }
 
@@ -87,6 +89,7 @@ model UserProfile {
 
   @@index([fullName], map: "idx_user_profiles_full_name")
   @@index([countryCode, city], map: "idx_user_profiles_location")
+
   @@map("user_profiles")
 }
 
@@ -101,6 +104,7 @@ model UserDevice {
   userId            String         @map("user_id") @db.Uuid
 
   platform          DevicePlatform
+
   deviceName        String?        @map("device_name") @db.VarChar(150)
   deviceModel       String?        @map("device_model") @db.VarChar(100)
 
@@ -128,7 +132,8 @@ model UserDevice {
     onDelete: Cascade
   )
 
-  sessions UserSession[]
+  sessions              UserSession[]
+  notificationDeliveries NotificationDelivery[]
 
   @@unique(
     [userId, deviceFingerprint],
@@ -138,6 +143,7 @@ model UserDevice {
   @@index([userId, isActive], map: "idx_user_devices_user_active")
   @@index([platform], map: "idx_user_devices_platform")
   @@index([lastSeenAt], map: "idx_user_devices_last_seen")
+
   @@map("user_devices")
 }
 
@@ -189,5 +195,6 @@ model UserSession {
   @@index([expiresAt], map: "idx_user_sessions_expires_at")
   @@index([refreshExpiresAt], map: "idx_user_sessions_refresh_expires")
   @@index([lastActivityAt], map: "idx_user_sessions_last_activity")
+
   @@map("user_sessions")
 }
