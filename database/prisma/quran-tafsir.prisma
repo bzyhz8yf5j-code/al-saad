@@ -1,0 +1,69 @@
+// ============================================================
+// Al-Saad Platform
+// Quran Tafsir Models
+// Version: DB-1.0
+// ============================================================
+
+model TafsirSource {
+  id          String   @id @default(uuid()) @db.Uuid
+  publicId    String   @unique @map("public_id") @db.VarChar(20)
+
+  code        String   @unique @db.VarChar(50)
+
+  nameAr      String   @map("name_ar") @db.VarChar(150)
+  nameEn      String?  @map("name_en") @db.VarChar(150)
+
+  author      String?  @db.VarChar(150)
+
+  language    String   @db.VarChar(20)
+
+  license     String?  @db.VarChar(100)
+
+  website     String?  @db.Text
+
+  isActive    Boolean  @default(true) @map("is_active")
+
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  entries TafsirEntry[]
+
+  @@index([language], map: "idx_tafsir_sources_language")
+  @@index([isActive], map: "idx_tafsir_sources_active")
+  @@map("tafsir_sources")
+}
+
+model TafsirEntry {
+  id           String   @id @default(uuid()) @db.Uuid
+
+  sourceId     String   @map("source_id") @db.Uuid
+
+  surahNumber  Int      @map("surah_number") @db.SmallInt
+
+  ayahNumber   Int      @map("ayah_number") @db.SmallInt
+
+  language     String   @db.VarChar(20)
+
+  content      String   @db.Text
+
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  source TafsirSource @relation(
+    fields: [sourceId],
+    references: [id],
+    onDelete: Restrict
+  )
+
+  @@unique(
+    [sourceId, surahNumber, ayahNumber, language],
+    map: "uq_tafsir_entry"
+  )
+
+  @@index([surahNumber], map: "idx_tafsir_surah")
+
+  @@index([ayahNumber], map: "idx_tafsir_ayah")
+
+  @@map("tafsir_entries")
+}
