@@ -44,4 +44,4 @@ model QuranReadingProgress {
   @@index([pageNumber], map: "idx_quran_reading_progress_page")
   @@index([surahNumber, ayahNumber], map: "idx_quran_reading_progress_ayah")
   @@map("quran_reading_progress")
-}
+}بيا
