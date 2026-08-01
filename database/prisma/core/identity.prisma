@@ -9,41 +9,43 @@
 // ============================================================
 
 model User {
-  id               String      @id @default(uuid()) @db.Uuid
-  publicId         String      @unique @map("public_id") @db.VarChar(20)
+  id                 String       @id @default(uuid()) @db.Uuid
+  publicId           String       @unique @map("public_id") @db.VarChar(20)
 
-  email            String?     @unique @db.VarChar(255)
-  normalizedEmail  String?     @unique @map("normalized_email") @db.VarChar(255)
+  email              String?      @unique @db.VarChar(255)
+  normalizedEmail    String?      @unique @map("normalized_email") @db.VarChar(255)
 
-  phone            String?     @unique @db.VarChar(30)
-  normalizedPhone  String?     @unique @map("normalized_phone") @db.VarChar(30)
+  phone              String?      @unique @db.VarChar(30)
+  normalizedPhone    String?      @unique @map("normalized_phone") @db.VarChar(30)
 
-  passwordHash     String?     @map("password_hash") @db.Text
+  passwordHash       String?      @map("password_hash") @db.Text
 
-  status           UserStatus  @default(PENDING)
+  status             UserStatus   @default(PENDING)
 
-  emailVerifiedAt  DateTime?   @map("email_verified_at") @db.Timestamptz(6)
-  phoneVerifiedAt  DateTime?   @map("phone_verified_at") @db.Timestamptz(6)
+  emailVerifiedAt    DateTime?    @map("email_verified_at") @db.Timestamptz(6)
+  phoneVerifiedAt    DateTime?    @map("phone_verified_at") @db.Timestamptz(6)
 
-  lastLoginAt      DateTime?   @map("last_login_at") @db.Timestamptz(6)
-  passwordChangedAt DateTime?  @map("password_changed_at") @db.Timestamptz(6)
+  lastLoginAt        DateTime?    @map("last_login_at") @db.Timestamptz(6)
+  passwordChangedAt  DateTime?    @map("password_changed_at") @db.Timestamptz(6)
 
-  failedLoginCount Int         @default(0) @map("failed_login_count")
-  lockedUntil      DateTime?   @map("locked_until") @db.Timestamptz(6)
+  failedLoginCount   Int          @default(0) @map("failed_login_count")
+  lockedUntil        DateTime?    @map("locked_until") @db.Timestamptz(6)
 
-  preferredLanguage LanguageCode
-    @default(ar)
-    @map("preferred_language")
+  preferredLanguage LanguageCode @default(ar) @map("preferred_language")
 
-  timezone         String      @default("Asia/Baghdad") @db.VarChar(100)
+  timezone           String       @default("Asia/Baghdad") @db.VarChar(100)
 
-  createdAt        DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt        DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
-  deletedAt        DateTime?   @map("deleted_at") @db.Timestamptz(6)
+  createdAt          DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt          DateTime?    @map("deleted_at") @db.Timestamptz(6)
 
-  profile          UserProfile?
-  devices          UserDevice[]
-  sessions         UserSession[]
+  profile            UserProfile?
+  devices            UserDevice[]
+  sessions           UserSession[]
+
+  roles              UserRole[]
+
+  auditLogs          AuditLog[]   @relation("AuditActor")
 
   @@index([status], map: "idx_users_status")
   @@index([createdAt], map: "idx_users_created_at")
@@ -93,32 +95,32 @@ model UserProfile {
 // ============================================================
 
 model UserDevice {
-  id             String         @id @default(uuid()) @db.Uuid
-  publicId       String         @unique @map("public_id") @db.VarChar(20)
+  id                String         @id @default(uuid()) @db.Uuid
+  publicId          String         @unique @map("public_id") @db.VarChar(20)
 
-  userId         String         @map("user_id") @db.Uuid
+  userId            String         @map("user_id") @db.Uuid
 
-  platform       DevicePlatform
-  deviceName     String?        @map("device_name") @db.VarChar(150)
-  deviceModel    String?        @map("device_model") @db.VarChar(100)
+  platform          DevicePlatform
+  deviceName        String?        @map("device_name") @db.VarChar(150)
+  deviceModel       String?        @map("device_model") @db.VarChar(100)
 
-  operatingSystem String?       @map("operating_system") @db.VarChar(100)
-  osVersion      String?        @map("os_version") @db.VarChar(50)
-  appVersion     String?        @map("app_version") @db.VarChar(50)
+  operatingSystem   String?        @map("operating_system") @db.VarChar(100)
+  osVersion         String?        @map("os_version") @db.VarChar(50)
+  appVersion        String?        @map("app_version") @db.VarChar(50)
 
-  deviceFingerprint String?     @map("device_fingerprint") @db.VarChar(255)
+  deviceFingerprint String?        @map("device_fingerprint") @db.VarChar(255)
 
-  pushToken      String?        @map("push_token") @db.Text
+  pushToken         String?        @map("push_token") @db.Text
 
-  isTrusted      Boolean        @default(false) @map("is_trusted")
-  isActive       Boolean        @default(true) @map("is_active")
+  isTrusted         Boolean        @default(false) @map("is_trusted")
+  isActive          Boolean        @default(true) @map("is_active")
 
-  lastIpAddress  String?        @map("last_ip_address") @db.VarChar(45)
-  lastSeenAt     DateTime?      @map("last_seen_at") @db.Timestamptz(6)
+  lastIpAddress     String?        @map("last_ip_address") @db.VarChar(45)
+  lastSeenAt        DateTime?      @map("last_seen_at") @db.Timestamptz(6)
 
-  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
-  revokedAt      DateTime?      @map("revoked_at") @db.Timestamptz(6)
+  createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+  revokedAt         DateTime?      @map("revoked_at") @db.Timestamptz(6)
 
   user User @relation(
     fields: [userId],
