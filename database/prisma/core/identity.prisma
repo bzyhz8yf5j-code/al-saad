@@ -43,10 +43,12 @@ model User {
   sessions              UserSession[]
   roles                 UserRole[]
 
-  auditLogs              AuditLog[]                 @relation("AuditActor")
+  auditLogs              AuditLog[] @relation("AuditActor")
 
   notifications          Notification[]
   notificationPreference NotificationPreference?
+
+  storedFiles            StoredFile[]
 
   @@index([status], map: "idx_users_status")
   @@index([createdAt], map: "idx_users_created_at")
@@ -113,7 +115,6 @@ model UserDevice {
   appVersion        String?        @map("app_version") @db.VarChar(50)
 
   deviceFingerprint String?        @map("device_fingerprint") @db.VarChar(255)
-
   pushToken         String?        @map("push_token") @db.Text
 
   isTrusted         Boolean        @default(false) @map("is_trusted")
@@ -132,7 +133,7 @@ model UserDevice {
     onDelete: Cascade
   )
 
-  sessions              UserSession[]
+  sessions               UserSession[]
   notificationDeliveries NotificationDelivery[]
 
   @@unique(
