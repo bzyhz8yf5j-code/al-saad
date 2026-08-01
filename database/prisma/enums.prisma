@@ -4,6 +4,16 @@
 // Version: DB-1.0
 // ============================================================
 
+// ------------------------------------------------------------
+// General
+// ------------------------------------------------------------
+
+enum RecordStatus {
+  ACTIVE
+  DISABLED
+  ARCHIVED
+}
+
 enum LanguageCode {
   ar
   en
@@ -15,6 +25,44 @@ enum LanguageCode {
   es
   de
 }
+
+// ------------------------------------------------------------
+// Identity
+// ------------------------------------------------------------
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  BLOCKED
+  DEACTIVATED
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  UNSPECIFIED
+}
+
+enum DevicePlatform {
+  IOS
+  ANDROID
+  WEB
+  MACOS
+  WINDOWS
+  LINUX
+  UNKNOWN
+}
+
+enum SessionStatus {
+  ACTIVE
+  REVOKED
+  EXPIRED
+}
+
+// ------------------------------------------------------------
+// Quran
+// ------------------------------------------------------------
 
 enum RevelationPlace {
   MAKKAH
@@ -29,8 +77,66 @@ enum RiwayahCode {
   shu_bah
 }
 
-enum RecordStatus {
+enum QuranKhatmahStatus {
   ACTIVE
-  DISABLED
-  ARCHIVED
+  PAUSED
+  COMPLETED
+  CANCELLED
+}
+
+enum QuranWirdUnit {
+  AYAH
+  PAGE
+  HIZB
+  JUZ
+}
+
+enum MemorizationPlanStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+  CANCELLED
+}
+
+enum MemorizationSessionType {
+  NEW_MEMORIZATION
+  REVISION
+  RECITATION
+  EXAM
+}
+
+enum MemorizationSessionStatus {
+  SCHEDULED
+  COMPLETED
+  MISSED
+  CANCELLED
+}
+
+enum ReviewPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+// ------------------------------------------------------------
+// Notifications
+// ------------------------------------------------------------
+
+enum NotificationType {
+  SYSTEM
+  SECURITY
+  QURAN
+  MEMORIZATION
+  KHATMAH
+  MESSAGE
+  ANNOUNCEMENT
+  REMINDER
+}
+
+enum NotificationPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
 }
