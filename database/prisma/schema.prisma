@@ -21,18 +21,18 @@ datasource db {
 // ============================================================
 
 model QuranSurah {
-  surahNumber      Int      @id @map("surah_number") @db.SmallInt
-  nameAr           String   @map("name_ar") @db.VarChar(100)
-  nameEn           String?  @map("name_en") @db.VarChar(100)
-  revelationPlace  String   @map("revelation_place") @db.VarChar(10)
-  versesCount      Int      @map("verses_count") @db.SmallInt
-  revelationOrder  Int?     @map("revelation_order") @db.SmallInt
-  hasBismillah     Boolean  @default(true) @map("has_bismillah")
-  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  surahNumber     Int      @id @map("surah_number") @db.SmallInt
+  nameAr          String   @map("name_ar") @db.VarChar(100)
+  nameEn          String?  @map("name_en") @db.VarChar(100)
+  revelationPlace String   @map("revelation_place") @db.VarChar(10)
+  versesCount     Int      @map("verses_count") @db.SmallInt
+  revelationOrder Int?     @map("revelation_order") @db.SmallInt
+  hasBismillah    Boolean  @default(true) @map("has_bismillah")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  ayahs         QuranAyah[]
-  recitations   QuranRecitation[]
+  ayahs       QuranAyah[]
+  recitations QuranRecitation[]
 
   @@index([nameAr], map: "idx_quran_surahs_name_ar")
   @@map("quran_surahs")
@@ -80,13 +80,17 @@ model QuranAyah {
     onDelete: Restrict
   )
 
-  bookmarks       QuranBookmark[]
-  readingProgress QuranReadingProgress[]
+  bookmarks         QuranBookmark[]
+  readingProgress   QuranReadingProgress[]
+  tafsirEntries     TafsirEntry[]
+  translationEntries QuranTranslationEntry[]
 
   @@id([surahNumber, ayahNumber])
+
   @@index([juzNumber], map: "idx_quran_ayahs_juz")
   @@index([hizbNumber], map: "idx_quran_ayahs_hizb")
   @@index([pageNumber], map: "idx_quran_ayahs_page")
+
   @@map("quran_ayahs")
 }
 
