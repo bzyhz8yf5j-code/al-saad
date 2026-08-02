@@ -38,7 +38,5 @@ jobs:
       - name: Validate Prisma schema
         run: npx prisma validate --config ./prisma.config.ts
 
-      - name: Check Prisma formatting
-        run: |
-          npx prisma format --config ./prisma.config.ts
-          git diff --exit-code -- database/prisma
+- name: Check Prisma formatting
+  run: npx prisma format --check --config ./prisma.config.ts
