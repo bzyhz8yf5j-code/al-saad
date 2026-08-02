@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>السعد</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+      background:
+        radial-gradient(circle at top, #174c3b 0%, #09271f 48%, #04130f 100%);
+      color: #ffffff;
+      min-height: 100vh;
+    }
+
+    .page {
+      width: min(100%, 480px);
+      margin: auto;
+      padding: 28px 20px 50px;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 38px;
+    }
+
+    .small-title {
+      font-size: 15px;
+      color: #d8c28e;
+    }
+
+    .menu {
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.07);
+      color: white;
+      border-radius: 14px;
+      padding: 10px 13px;
+      font-size: 18px;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 22px 8px 34px;
+    }
+
+    .logo {
+      width: 104px;
+      height: 104px;
+      margin: auto;
+      border: 2px solid #d6b968;
+      border-radius: 32px;
+      display: grid;
+      place-items: center;
+      font-size: 58px;
+      font-weight: bold;
+      color: #e6cc80;
+      background: rgba(255,255,255,.05);
+      box-shadow: 0 18px 55px rgba(0,0,0,.28);
+    }
+
+    h1 {
+      font-size: 42px;
+      margin: 20px 0 7px;
+      color: #f0d98f;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: #d7e2dd;
+      line-height: 1.8;
+      font-size: 16px;
+    }
+
+    .verse {
+      margin-top: 24px;
+      padding: 17px;
+      border: 1px solid rgba(225,199,121,.22);
+      background: rgba(255,255,255,.055);
+      border-radius: 20px;
+      color: #f6e7bd;
+      line-height: 1.9;
+    }
+
+    .primary-button {
+      display: block;
+      width: 100%;
+      margin-top: 25px;
+      border: 0;
+      border-radius: 18px;
+      padding: 16px;
+      background: #d5b767;
+      color: #09271f;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .section-title {
+      margin: 34px 3px 16px;
+      font-size: 19px;
+      color: #f2dfaa;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 13px;
+    }
+
+    .card {
+      min-height: 132px;
+      border-radius: 21px;
+      padding: 18px 15px;
+      border: 1px solid rgba(255,255,255,.1);
+      background: rgba(255,255,255,.065);
+      backdrop-filter: blur(8px);
+    }
+
+    .icon {
+      font-size: 27px;
+      margin-bottom: 14px;
+    }
+
+    .card h2 {
+      font-size: 17px;
+      margin: 0 0 7px;
+      color: white;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #bdcec7;
+    }
+
+    .waqf {
+      margin-top: 30px;
+      text-align: center;
+      font-size: 13px;
+      color: #b8c8c2;
+      line-height: 1.8;
+    }
+
+    .notice {
+      display: none;
+      margin-top: 15px;
+      padding: 14px;
+      border-radius: 14px;
+      text-align: center;
+      background: rgba(213,183,103,.13);
+      color: #f3dfa6;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="page">
+
+    <header class="top">
+      <div class="small-title">منصة السعد الإسلامية</div>
+      <button class="menu" aria-label="القائمة">☰</button>
+    </header>
+
+    <section class="hero">
+      <div class="logo">س</div>
+
+      <h1>السعد</h1>
+
+      <p class="subtitle">
+        رفيقك إلى القرآن والذكر والعمل الصالح
+      </p>
+
+      <div class="verse">
+        ﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾
+      </div>
+
+      <button class="primary-button" id="startButton">
+        ابدأ رحلتك مع السعد
+      </button>
+
+      <div class="notice" id="notice">
+        أهلاً بك في قاعة النور — هذه نسخة تجريبية أولى
+      </div>
+    </section>
+
+    <h2 class="section-title">بوابتك اليوم</h2>
+
+    <section class="cards">
+
+      <article class="card">
+        <div class="icon">📖</div>
+        <h2>القرآن الكريم</h2>
+        <p>قراءة المصحف ومتابعة وردك اليومي.</p>
+      </article>
+
+      <article class="card">
+        <div class="icon">✨</div>
+        <h2>نور اليوم</h2>
+        <p>آية وذكر وأثر طيب يبدأ به يومك.</p>
+      </article>
+
+      <article class="card">
+        <div class="icon">🤲</div>
+        <h2>صندوق الدعاء</h2>
+        <p>اكتب دعاءك وشارك الآخرين بالدعاء.</p>
+      </article>
+
+      <article class="card">
+        <div class="icon">🕌</div>
+        <h2>قريب منك</h2>
+        <p>اكتشف المساجد والخدمات القريبة منك.</p>
+      </article>
+
+    </section>
+
+    <footer class="waqf">
+      وقف رقمي مستمر على روح<br>
+      الدكتور سعدي أحمد زيدان الفهداوي رحمه الله
+    </footer>
+
+  </main>
+
+  <script>
+    const startButton = document.getElementById("startButton");
+    const notice = document.getElementById("notice");
+
+    startButton.addEventListener("click", function () {
+      notice.style.display = "block";
+      startButton.textContent = "تم الدخول إلى قاعة النور";
+    });
+  </script>
+</body>
+</html>
