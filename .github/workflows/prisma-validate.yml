@@ -42,20 +42,17 @@ jobs:
           npm install --no-save --no-package-lock prisma@7.9.0 @prisma/client@7.9.0 dotenv
 
       - name: Validate Prisma schema
-        run: |
-          npx prisma validate --config ./prisma.config.ts
+        run: npx prisma validate --config ./prisma.config.ts
 
       - name: Format Prisma schema
-        run: |
-          npx prisma format --config ./prisma.config.ts
+        run: npx prisma format --config ./prisma.config.ts
 
   backend:
     name: Build Backend
     runs-on: ubuntu-latest
 
-    defaults:
-      run:
-        working-directory: backend
+    env:
+      DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/al_saad"
 
     steps:
       - name: Checkout repository
@@ -66,8 +63,17 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Install Prisma dependencies
+        run: |
+          npm install --no-save --no-package-lock prisma@7.9.0 @prisma/client@7.9.0 dotenv
+
+      - name: Generate Prisma client
+        run: npx prisma generate --config ./prisma.config.ts
+
       - name: Install backend dependencies
+        working-directory: backend
         run: npm install --no-package-lock
 
       - name: Build backend
+        working-directory: backend
         run: npm run build
