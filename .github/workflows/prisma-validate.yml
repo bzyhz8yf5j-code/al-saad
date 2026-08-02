@@ -2,26 +2,15 @@ name: Prisma Validate
 
 on:
   push:
-    paths:
-      - "database/prisma/**"
-      - "prisma.config.ts"
-      - ".github/workflows/prisma-validate.yml"
-
+    branches:
+      - main
+      - master
   pull_request:
-    paths:
-      - "database/prisma/**"
-      - "prisma.config.ts"
-      - ".github/workflows/prisma-validate.yml"
-
   workflow_dispatch:
 
 jobs:
   validate:
-    name: Validate Prisma Schema
     runs-on: ubuntu-latest
-
-    env:
-      DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/al_saad"
 
     steps:
       - name: Checkout repository
@@ -30,13 +19,16 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: 22
+          cache: npm
 
-      - name: Install Prisma dependencies
-        run: npm install --no-save prisma@7.9.0 dotenv
+      - name: Install dependencies
+        run: npm install
 
       - name: Validate Prisma schema
-        run: npx prisma validate --config ./prisma.config.ts
+        run: |
+          npx prisma validate --config ./prisma.config.ts
 
-- name: Check Prisma formatting
-  run: npx prisma format --check --config ./prisma.config.ts
+      - name: Check Prisma formatting
+        run: |
+          npx prisma format --check --config ./prisma.config.ts
