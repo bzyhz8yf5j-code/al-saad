@@ -4,33 +4,9 @@
 // Version: DB-1.0
 // ============================================================
 
-enum MemorizationPlanStatus {
-  ACTIVE
-  PAUSED
-  COMPLETED
-  CANCELLED
-}
 
-enum MemorizationSessionType {
-  NEW_MEMORIZATION
-  REVISION
-  RECITATION
-  EXAM
-}
 
-enum MemorizationSessionStatus {
-  SCHEDULED
-  COMPLETED
-  MISSED
-  CANCELLED
-}
 
-enum ReviewPriority {
-  LOW
-  NORMAL
-  HIGH
-  URGENT
-}
 
 // ============================================================
 // خطة حفظ القرآن
@@ -66,15 +42,9 @@ model QuranMemorizationPlan {
   sessions         QuranMemorizationSession[]
   reviewItems      QuranReviewSchedule[]
 
-  @@index(
-    [userId, status],
-    map: "idx_quran_memorization_plans_user_status"
-  )
+  @@index([userId, status], map: "idx_quran_memorization_plans_user_status")
 
-  @@index(
-    [targetEndDate],
-    map: "idx_quran_memorization_plans_target_end"
-  )
+  @@index([targetEndDate], map: "idx_quran_memorization_plans_target_end")
 
   @@map("quran_memorization_plans")
 }
@@ -118,36 +88,17 @@ model QuranMemorizationSession {
   createdAt       DateTime                    @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt       DateTime                    @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  plan QuranMemorizationPlan? @relation(
-    fields: [planId],
-    references: [id],
-    onDelete: SetNull
-  )
+  plan QuranMemorizationPlan? @relation(fields: [planId], references: [id], onDelete: SetNull)
 
-  @@index(
-    [userId, completedAt],
-    map: "idx_quran_memorization_sessions_user"
-  )
+  @@index([userId, completedAt], map: "idx_quran_memorization_sessions_user")
 
-  @@index(
-    [teacherId, scheduledAt],
-    map: "idx_quran_memorization_sessions_teacher"
-  )
+  @@index([teacherId, scheduledAt], map: "idx_quran_memorization_sessions_teacher")
 
-  @@index(
-    [planId],
-    map: "idx_quran_memorization_sessions_plan"
-  )
+  @@index([planId], map: "idx_quran_memorization_sessions_plan")
 
-  @@index(
-    [surahNumber],
-    map: "idx_quran_memorization_sessions_surah"
-  )
+  @@index([surahNumber], map: "idx_quran_memorization_sessions_surah")
 
-  @@index(
-    [status, scheduledAt],
-    map: "idx_quran_memorization_sessions_schedule"
-  )
+  @@index([status, scheduledAt], map: "idx_quran_memorization_sessions_schedule")
 
   @@map("quran_memorization_sessions")
 }
@@ -180,31 +131,15 @@ model QuranReviewSchedule {
   createdAt     DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt     DateTime                @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  plan QuranMemorizationPlan? @relation(
-    fields: [planId],
-    references: [id],
-    onDelete: SetNull
-  )
+  plan QuranMemorizationPlan? @relation(fields: [planId], references: [id], onDelete: SetNull)
 
-  @@index(
-    [userId, scheduledDate],
-    map: "idx_quran_review_schedule_user_date"
-  )
+  @@index([userId, scheduledDate], map: "idx_quran_review_schedule_user_date")
 
-  @@index(
-    [isCompleted, scheduledDate],
-    map: "idx_quran_review_schedule_status"
-  )
+  @@index([isCompleted, scheduledDate], map: "idx_quran_review_schedule_status")
 
-  @@index(
-    [priority, scheduledDate],
-    map: "idx_quran_review_schedule_priority"
-  )
+  @@index([priority, scheduledDate], map: "idx_quran_review_schedule_priority")
 
-  @@index(
-    [planId],
-    map: "idx_quran_review_schedule_plan"
-  )
+  @@index([planId], map: "idx_quran_review_schedule_plan")
 
   @@map("quran_review_schedule")
 }

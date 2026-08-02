@@ -56,29 +56,13 @@ model QuranAyah {
   sajdahType   String?  @map("sajdah_type") @db.VarChar(20)
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  surah QuranSurah @relation(
-    fields: [surahNumber],
-    references: [surahNumber],
-    onDelete: Restrict
-  )
+  surah QuranSurah @relation(fields: [surahNumber], references: [surahNumber], onDelete: Restrict)
 
-  juz QuranJuz @relation(
-    fields: [juzNumber],
-    references: [juzNumber],
-    onDelete: Restrict
-  )
+  juz QuranJuz @relation(fields: [juzNumber], references: [juzNumber], onDelete: Restrict)
 
-  hizb QuranHizb @relation(
-    fields: [hizbNumber],
-    references: [hizbNumber],
-    onDelete: Restrict
-  )
+  hizb QuranHizb @relation(fields: [hizbNumber], references: [hizbNumber], onDelete: Restrict)
 
-  page QuranPage @relation(
-    fields: [pageNumber],
-    references: [pageNumber],
-    onDelete: Restrict
-  )
+  page QuranPage @relation(fields: [pageNumber], references: [pageNumber], onDelete: Restrict)
 
   bookmarks         QuranBookmark[]
   readingProgress   QuranReadingProgress[]

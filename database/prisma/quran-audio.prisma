@@ -40,22 +40,11 @@ model QuranRecitation {
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  reciter QuranReciter @relation(
-    fields: [reciterId],
-    references: [id],
-    onDelete: Restrict
-  )
+  reciter QuranReciter @relation(fields: [reciterId], references: [id], onDelete: Restrict)
 
-  surah QuranSurah @relation(
-    fields: [surahNumber],
-    references: [surahNumber],
-    onDelete: Restrict
-  )
+  surah QuranSurah @relation(fields: [surahNumber], references: [surahNumber], onDelete: Restrict)
 
-  @@unique(
-    [reciterId, surahNumber, riwayahCode],
-    map: "uq_quran_recitation"
-  )
+  @@unique([reciterId, surahNumber, riwayahCode], map: "uq_quran_recitation")
 
   @@index([surahNumber], map: "idx_quran_recitations_surah")
   @@index([riwayahCode], map: "idx_quran_recitations_riwayah")

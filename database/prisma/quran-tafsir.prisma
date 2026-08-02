@@ -48,32 +48,15 @@ model TafsirEntry {
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  source TafsirSource @relation(
-    fields: [sourceId],
-    references: [id],
-    onDelete: Restrict
-  )
+  source TafsirSource @relation(fields: [sourceId], references: [id], onDelete: Restrict)
 
-  ayah QuranAyah @relation(
-    fields: [surahNumber, ayahNumber],
-    references: [surahNumber, ayahNumber],
-    onDelete: Restrict
-  )
+  ayah QuranAyah @relation(fields: [surahNumber, ayahNumber], references: [surahNumber, ayahNumber], onDelete: Restrict)
 
-  @@unique(
-    [sourceId, surahNumber, ayahNumber, language],
-    map: "uq_tafsir_entry"
-  )
+  @@unique([sourceId, surahNumber, ayahNumber, language], map: "uq_tafsir_entry")
 
-  @@index(
-    [surahNumber, ayahNumber],
-    map: "idx_tafsir_entry_ayah"
-  )
+  @@index([surahNumber, ayahNumber], map: "idx_tafsir_entry_ayah")
 
-  @@index(
-    [language],
-    map: "idx_tafsir_entry_language"
-  )
+  @@index([language], map: "idx_tafsir_entry_language")
 
   @@map("tafsir_entries")
 }

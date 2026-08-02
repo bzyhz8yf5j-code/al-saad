@@ -50,22 +50,11 @@ model QuranTranslationEntry {
 
   updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  translation QuranTranslation @relation(
-    fields: [translationId],
-    references: [id],
-    onDelete: Restrict
-  )
+  translation QuranTranslation @relation(fields: [translationId], references: [id], onDelete: Restrict)
 
-  ayah QuranAyah @relation(
-    fields: [surahNumber, ayahNumber],
-    references: [surahNumber, ayahNumber],
-    onDelete: Restrict
-  )
+  ayah QuranAyah @relation(fields: [surahNumber, ayahNumber], references: [surahNumber, ayahNumber], onDelete: Restrict)
 
-  @@unique(
-    [translationId, surahNumber, ayahNumber],
-    map: "uq_quran_translation_entry"
-  )
+  @@unique([translationId, surahNumber, ayahNumber], map: "uq_quran_translation_entry")
 
   @@index([surahNumber], map: "idx_quran_translation_entries_surah")
 

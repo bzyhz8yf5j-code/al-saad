@@ -4,19 +4,7 @@
 // Version: DB-2.0
 // ============================================================
 
-enum QuranKhatmahStatus {
-  ACTIVE
-  COMPLETED
-  PAUSED
-  CANCELLED
-}
 
-enum QuranWirdUnit {
-  AYAH
-  PAGE
-  HIZB
-  JUZ
-}
 
 // الختمات
 model QuranKhatmah {
@@ -67,11 +55,7 @@ model QuranKhatmahProgress {
 
   notes         String?        @db.Text
 
-  khatmah       QuranKhatmah   @relation(
-    fields: [khatmahId],
-    references: [id],
-    onDelete: Cascade
-  )
+  khatmah QuranKhatmah @relation(fields: [khatmahId], references: [id], onDelete: Cascade)
 
   @@index([khatmahId, readAt], map: "idx_quran_khatmah_progress")
   @@index([surahNumber], map: "idx_quran_khatmah_progress_surah")
@@ -99,11 +83,7 @@ model QuranDailyWird {
   createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  khatmah       QuranKhatmah?  @relation(
-    fields: [khatmahId],
-    references: [id],
-    onDelete: SetNull
-  )
+  khatmah QuranKhatmah? @relation(fields: [khatmahId], references: [id], onDelete: SetNull)
 
   @@unique([userId, targetDate], map: "uq_quran_daily_wird_user_date")
   @@index([isCompleted, targetDate], map: "idx_quran_daily_wird_status")
