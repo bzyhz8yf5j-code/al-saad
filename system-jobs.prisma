@@ -1,0 +1,61 @@
+// ============================================================
+// Al-Saad Platform
+// Foundation — Background Jobs
+// Version: DB-1.0
+// ============================================================
+
+enum SystemJobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum SystemJobPriority {
+  LOW
+  NORMAL
+  HIGH
+  CRITICAL
+}
+
+// المهام الخلفية مثل الإشعارات والاستيراد والفحص
+model SystemJob {
+  id             String            @id @default(uuid()) @db.Uuid
+  publicId       String            @unique @map("public_id") @db.VarChar(20)
+
+  type           String            @db.VarChar(100)
+  queue          String            @default("default") @db.VarChar(100)
+
+  status         SystemJobStatus   @default(PENDING)
+  priority       SystemJobPriority @default(NORMAL)
+
+  payload        Json?             @db.JsonB
+  result         Json?             @db.JsonB
+
+  attemptCount   Int               @default(0) @map("attempt_count")
+  maxAttempts    Int               @default(3) @map("max_attempts")
+
+  availableAt    DateTime          @default(now()) @map("available_at") @db.Timestamptz(6)
+  startedAt      DateTime?         @map("started_at") @db.Timestamptz(6)
+  completedAt    DateTime?         @map("completed_at") @db.Timestamptz(6)
+  failedAt       DateTime?         @map("failed_at") @db.Timestamptz(6)
+
+  failureReason  String?           @map("failure_reason") @db.Text
+
+  lockedBy       String?           @map("locked_by") @db.VarChar(150)
+  lockedAt       DateTime?         @map("locked_at") @db.Timestamptz(6)
+
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([queue, status, priority, availableAt], map: "idx_system_jobs_queue_execution")
+
+  @@index([type, status], map: "idx_system_jobs_type_status")
+
+  @@index([lockedAt], map: "idx_system_jobs_locked_at")
+
+  @@index([createdAt], map: "idx_system_jobs_created_at")
+
+  @@map("system_jobs")
+}

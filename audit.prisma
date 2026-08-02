@@ -1,0 +1,41 @@
+// ============================================================
+// Al-Saad Platform
+// Foundation — Audit Logging
+// Version: DB-1.0
+// ============================================================
+
+model AuditLog {
+  id         String  @id @default(uuid()) @db.Uuid
+  publicId   String  @unique @map("public_id") @db.VarChar(20)
+
+  actorId    String? @map("actor_id") @db.Uuid
+
+  module     String  @db.VarChar(100)
+  action     String  @db.VarChar(100)
+
+  entityType String  @map("entity_type") @db.VarChar(100)
+  entityId   String? @map("entity_id") @db.VarChar(100)
+
+  requestId  String? @map("request_id") @db.VarChar(100)
+
+  oldValues  Json?   @map("old_values") @db.JsonB
+  newValues  Json?   @map("new_values") @db.JsonB
+  metadata   Json?   @db.JsonB
+
+  ipAddress  String? @map("ip_address") @db.VarChar(45)
+  userAgent  String? @map("user_agent") @db.Text
+  source     String? @db.VarChar(50)
+
+  occurredAt DateTime @default(now()) @map("occurred_at") @db.Timestamptz(6)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  actor User? @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, occurredAt], map: "idx_audit_logs_actor_time")
+  @@index([module, action, occurredAt], map: "idx_audit_logs_module_action")
+  @@index([entityType, entityId], map: "idx_audit_logs_entity")
+  @@index([requestId], map: "idx_audit_logs_request")
+  @@index([occurredAt], map: "idx_audit_logs_occurred_at")
+
+  @@map("audit_logs")
+}
