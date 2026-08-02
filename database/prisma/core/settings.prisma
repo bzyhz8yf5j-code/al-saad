@@ -60,20 +60,11 @@ model PlatformSetting {
   createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  @@index(
-    [scope, module],
-    map: "idx_platform_settings_scope_module"
-  )
+  @@index([scope, module], map: "idx_platform_settings_scope_module")
 
-  @@index(
-    [isPublic],
-    map: "idx_platform_settings_public"
-  )
+  @@index([isPublic], map: "idx_platform_settings_public")
 
-  @@index(
-    [updatedById],
-    map: "idx_platform_settings_updated_by"
-  )
+  @@index([updatedById], map: "idx_platform_settings_updated_by")
 
   @@map("platform_settings")
 }
@@ -98,15 +89,9 @@ model PlatformSettingHistory {
 
   changedAt   DateTime @default(now()) @map("changed_at") @db.Timestamptz(6)
 
-  @@index(
-    [settingKey, changedAt],
-    map: "idx_platform_setting_history_key"
-  )
+  @@index([settingKey, changedAt], map: "idx_platform_setting_history_key")
 
-  @@index(
-    [changedById, changedAt],
-    map: "idx_platform_setting_history_actor"
-  )
+  @@index([changedById, changedAt], map: "idx_platform_setting_history_actor")
 
   @@map("platform_setting_history")
 }

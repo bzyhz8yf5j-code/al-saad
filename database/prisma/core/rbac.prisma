@@ -70,17 +70,9 @@ model RolePermission {
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  role Role @relation(
-    fields: [roleId],
-    references: [id],
-    onDelete: Cascade
-  )
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
 
-  permission Permission @relation(
-    fields: [permissionId],
-    references: [id],
-    onDelete: Cascade
-  )
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
 
   @@id([roleId, permissionId])
 
@@ -103,17 +95,9 @@ model UserRole {
 
   expiresAt DateTime? @map("expires_at") @db.Timestamptz(6)
 
-  user User @relation(
-    fields: [userId],
-    references: [id],
-    onDelete: Cascade
-  )
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  role Role @relation(
-    fields: [roleId],
-    references: [id],
-    onDelete: Cascade
-  )
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
 
   @@id([userId, roleId])
 

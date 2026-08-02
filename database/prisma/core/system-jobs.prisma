@@ -49,25 +49,13 @@ model SystemJob {
   createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  @@index(
-    [queue, status, priority, availableAt],
-    map: "idx_system_jobs_queue_execution"
-  )
+  @@index([queue, status, priority, availableAt], map: "idx_system_jobs_queue_execution")
 
-  @@index(
-    [type, status],
-    map: "idx_system_jobs_type_status"
-  )
+  @@index([type, status], map: "idx_system_jobs_type_status")
 
-  @@index(
-    [lockedAt],
-    map: "idx_system_jobs_locked_at"
-  )
+  @@index([lockedAt], map: "idx_system_jobs_locked_at")
 
-  @@index(
-    [createdAt],
-    map: "idx_system_jobs_created_at"
-  )
+  @@index([createdAt], map: "idx_system_jobs_created_at")
 
   @@map("system_jobs")
 }

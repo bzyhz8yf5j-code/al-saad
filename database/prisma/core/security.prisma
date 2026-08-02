@@ -50,25 +50,13 @@ model SecurityToken {
   createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  @@index(
-    [userId, type, status],
-    map: "idx_security_tokens_user_type_status"
-  )
+  @@index([userId, type, status], map: "idx_security_tokens_user_type_status")
 
-  @@index(
-    [target, type],
-    map: "idx_security_tokens_target_type"
-  )
+  @@index([target, type], map: "idx_security_tokens_target_type")
 
-  @@index(
-    [expiresAt],
-    map: "idx_security_tokens_expires_at"
-  )
+  @@index([expiresAt], map: "idx_security_tokens_expires_at")
 
-  @@index(
-    [status, createdAt],
-    map: "idx_security_tokens_status_created"
-  )
+  @@index([status, createdAt], map: "idx_security_tokens_status_created")
 
   @@map("security_tokens")
 }
@@ -97,10 +85,7 @@ model TwoFactorAuthentication {
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  @@index(
-    [isEnabled],
-    map: "idx_two_factor_authentication_enabled"
-  )
+  @@index([isEnabled], map: "idx_two_factor_authentication_enabled")
 
   @@map("two_factor_authentication")
 }
@@ -125,25 +110,13 @@ model LoginAttempt {
 
   attemptedAt    DateTime @default(now()) @map("attempted_at") @db.Timestamptz(6)
 
-  @@index(
-    [identifierHash, attemptedAt],
-    map: "idx_login_attempts_identifier_time"
-  )
+  @@index([identifierHash, attemptedAt], map: "idx_login_attempts_identifier_time")
 
-  @@index(
-    [userId, attemptedAt],
-    map: "idx_login_attempts_user_time"
-  )
+  @@index([userId, attemptedAt], map: "idx_login_attempts_user_time")
 
-  @@index(
-    [ipAddress, attemptedAt],
-    map: "idx_login_attempts_ip_time"
-  )
+  @@index([ipAddress, attemptedAt], map: "idx_login_attempts_ip_time")
 
-  @@index(
-    [wasSuccessful, attemptedAt],
-    map: "idx_login_attempts_result_time"
-  )
+  @@index([wasSuccessful, attemptedAt], map: "idx_login_attempts_result_time")
 
   @@map("login_attempts")
 }
