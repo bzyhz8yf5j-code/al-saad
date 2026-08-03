@@ -1,6 +1,6 @@
 {
   "name": "@al-saad/backend",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Al-Saad platform backend API",
   "license": "UNLICENSED",
@@ -11,7 +11,8 @@
     "lint": "eslint \"src/**/*.ts\"",
     "test": "jest --runInBand",
     "prisma:generate": "prisma generate --config ../prisma.config.ts",
-    "prisma:validate": "prisma validate --config ../prisma.config.ts"
+    "prisma:validate": "prisma validate --config ../prisma.config.ts",
+    "prisma:seed": "ts-node prisma/seed.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.6",
