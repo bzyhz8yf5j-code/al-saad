@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import type { Prisma } from '../../generated/prisma/client';
 import { AuditService } from '../audit/audit.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { ListUsersQueryDto } from './dto/list-users-query.dto';
@@ -15,7 +16,9 @@ export class AdminService {
     const [users, activeUsers, suspendedUsers, sessions, auditLogs] =
       await this.prisma.$transaction([
         this.prisma.user.count({ where: { deletedAt: null } }),
-        this.prisma.user.count({ where: { status: 'ACTIVE', deletedAt: null } }),
+        this.prisma.user.count({
+          where: { status: 'ACTIVE', deletedAt: null },
+        }),
         this.prisma.user.count({
           where: { status: 'SUSPENDED', deletedAt: null },
         }),
@@ -23,23 +26,44 @@ export class AdminService {
         this.prisma.auditLog.count(),
       ]);
 
-    return { users, activeUsers, suspendedUsers, activeSessions: sessions, auditLogs };
+    return {
+      users,
+      activeUsers,
+      suspendedUsers,
+      activeSessions: sessions,
+      auditLogs,
+    };
   }
 
   async listUsers(query: ListUsersQueryDto) {
     const skip = (query.page - 1) * query.limit;
     const search = query.search?.trim();
-    const where = {
+
+    const where: Prisma.UserWhereInput = {
       deletedAt: null,
       ...(query.status ? { status: query.status } : {}),
       ...(search
         ? {
             OR: [
-              { email: { contains: search, mode: 'insensitive' as const } },
-              { phone: { contains: search } },
+              {
+                email: {
+                  contains: search,
+                  mode: 'insensitive',
+                },
+              },
+              {
+                phone: {
+                  contains: search,
+                },
+              },
               {
                 profile: {
-                  is: { fullName: { contains: search, mode: 'insensitive' as const } },
+                  is: {
+                    fullName: {
+                      contains: search,
+                      mode: 'insensitive',
+                    },
+                  },
                 },
               },
             ],
@@ -71,7 +95,14 @@ export class AdminService {
             },
           },
           roles: {
-            select: { role: { select: { code: true, nameAr: true } } },
+            select: {
+              role: {
+                select: {
+                  code: true,
+                  nameAr: true,
+                },
+              },
+            },
           },
         },
       }),
@@ -99,18 +130,33 @@ export class AdminService {
   ) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, status: true, publicId: true },
+      select: {
+        id: true,
+        status: true,
+        publicId: true,
+      },
     });
-    if (!user) throw new NotFoundException('User not found');
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
 
     const updated = await this.prisma.user.update({
       where: { id: userId },
       data: {
         status: dto.status,
-        deletedAt: dto.status === 'DELETED' ? new Date() : null,
-        lockedUntil: dto.status === 'SUSPENDED' ? new Date('9999-12-31') : null,
+        deletedAt: null,
+        lockedUntil:
+          dto.status === 'SUSPENDED'
+            ? new Date('9999-12-31T23:59:59.999Z')
+            : null,
       },
-      select: { id: true, publicId: true, status: true, updatedAt: true },
+      select: {
+        id: true,
+        publicId: true,
+        status: true,
+        updatedAt: true,
+      },
     });
 
     await this.audit.write({
