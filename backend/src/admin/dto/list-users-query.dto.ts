@@ -20,6 +20,6 @@ export class ListUsersQueryDto {
   search?: string;
 
   @IsOptional()
-  @IsIn(['PENDING', 'ACTIVE', 'SUSPENDED', 'DELETED'])
-  status?: 'PENDING' | 'ACTIVE' | 'SUSPENDED' | 'DELETED';
+  @IsIn(['PENDING', 'ACTIVE', 'SUSPENDED'])
+  status?: 'PENDING' | 'ACTIVE' | 'SUSPENDED';
 }

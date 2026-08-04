@@ -1,8 +1,8 @@
 import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class UpdateUserStatusDto {
-  @IsIn(['PENDING', 'ACTIVE', 'SUSPENDED', 'DELETED'])
-  status!: 'PENDING' | 'ACTIVE' | 'SUSPENDED' | 'DELETED';
+  @IsIn(['PENDING', 'ACTIVE', 'SUSPENDED'])
+  status!: 'PENDING' | 'ACTIVE' | 'SUSPENDED';
 
   @IsOptional()
   @IsString()
