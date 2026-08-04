@@ -1,4 +1,4 @@
-import { PrismaClient } from '../../generated/prisma/client';
+import { PrismaClient } from '../generated/prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Pool } from 'pg';
 import { randomBytes } from 'node:crypto';
@@ -38,9 +38,7 @@ async function main(): Promise<void> {
   }
 
   const admin = await prisma.role.upsert({
-    where: {
-      code: 'PLATFORM_ADMIN',
-    },
+    where: { code: 'PLATFORM_ADMIN' },
     create: {
       publicId: `rol_${randomBytes(8).toString('hex')}`.slice(0, 20),
       code: 'PLATFORM_ADMIN',
@@ -56,9 +54,7 @@ async function main(): Promise<void> {
 
   const allPermissions: Array<{ id: string }> =
     await prisma.permission.findMany({
-      select: {
-        id: true,
-      },
+      select: { id: true },
     });
 
   await prisma.rolePermission.createMany({
