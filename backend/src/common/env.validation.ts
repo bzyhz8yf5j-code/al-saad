@@ -32,6 +32,10 @@ class EnvironmentVariables {
   @IsOptional()
   @IsString()
   CORS_ORIGINS = '';
+
+  @IsOptional()
+  @IsString()
+  LOCAL_STORAGE_PATH = 'storage';
 }
 
 export function validateEnvironment(config: Record<string, unknown>): EnvironmentVariables {
