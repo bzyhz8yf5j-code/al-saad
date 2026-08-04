@@ -1,10 +1,15 @@
-import { PrismaClient } from '../../generated/prisma';
+import { PrismaClient } from '../../generated/prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Pool } from 'pg';
 import { randomBytes } from 'node:crypto';
 
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+});
+
+const prisma = new PrismaClient({
+  adapter: new PrismaPg(pool),
+});
 
 const permissions = [
   ['rbac.read', 'rbac', 'عرض الأدوار والصلاحيات'],
@@ -15,7 +20,7 @@ const permissions = [
   ['audit.read', 'audit', 'عرض سجل العمليات'],
 ] as const;
 
-async function main() {
+async function main(): Promise<void> {
   for (const [code, module, nameAr] of permissions) {
     await prisma.permission.upsert({
       where: { code },
@@ -25,12 +30,17 @@ async function main() {
         module,
         nameAr,
       },
-      update: { module, nameAr },
+      update: {
+        module,
+        nameAr,
+      },
     });
   }
 
   const admin = await prisma.role.upsert({
-    where: { code: 'PLATFORM_ADMIN' },
+    where: {
+      code: 'PLATFORM_ADMIN',
+    },
     create: {
       publicId: `rol_${randomBytes(8).toString('hex')}`.slice(0, 20),
       code: 'PLATFORM_ADMIN',
@@ -39,12 +49,20 @@ async function main() {
       isSystem: true,
       isActive: true,
     },
-    update: { isActive: true },
+    update: {
+      isActive: true,
+    },
   });
 
-  const allPermissions = await prisma.permission.findMany({ select: { id: true } });
+  const allPermissions: Array<{ id: string }> =
+    await prisma.permission.findMany({
+      select: {
+        id: true,
+      },
+    });
+
   await prisma.rolePermission.createMany({
-    data: allPermissions.map((permission) => ({
+    data: allPermissions.map((permission: { id: string }) => ({
       roleId: admin.id,
       permissionId: permission.id,
     })),
@@ -53,6 +71,10 @@ async function main() {
 }
 
 main()
+  .catch((error: unknown) => {
+    console.error('Seed failed:', error);
+    process.exitCode = 1;
+  })
   .finally(async () => {
     await prisma.$disconnect();
     await pool.end();
