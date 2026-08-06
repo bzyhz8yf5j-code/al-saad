@@ -19,7 +19,7 @@ export class UpdateProfileDto {
   @IsOptional()
   @IsString()
   @MaxLength(150)
-  displayName?: string;
+  displayName?: string | null;
 
   @IsOptional()
   @IsEnum(Gender)
@@ -28,19 +28,24 @@ export class UpdateProfileDto {
   @IsOptional()
   @Type(() => Date)
   @IsDate()
-  birthDate?: Date;
+  birthDate?: Date | null;
 
   @IsOptional()
   @IsISO31661Alpha2()
-  countryCode?: string;
+  countryCode?: string | null;
 
   @IsOptional()
   @IsString()
   @MaxLength(100)
-  city?: string;
+  city?: string | null;
 
   @IsOptional()
   @IsString()
   @MaxLength(2000)
-  biography?: string;
+  avatarUrl?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  biography?: string | null;
 }
