@@ -103,48 +103,51 @@ jobs:
         run: npm run prisma:generate
 
       - name: Type-check application
-        id: typecheck
         working-directory: backend
         shell: bash
         run: |
-          set +e
-          npm run typecheck 2>&1 | tee CI_TYPECHECK_FAILURE.log
-          status=${PIPESTATUS[0]}
-          if [ "$status" -eq 0 ]; then
-            rm -f CI_TYPECHECK_FAILURE.log
-          fi
-          exit "$status"
-
-      - name: Commit TypeScript diagnostic
-        if: failure() && steps.typecheck.outcome == 'failure' && github.event_name == 'push'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add backend/CI_TYPECHECK_FAILURE.log
-          git commit -m "Record Backend TypeScript failure [skip ci]" || exit 0
-          git push
+          echo "typecheck" > /tmp/al-saad-ci-stage
+          npm run typecheck 2>&1 | tee /tmp/al-saad-typecheck.log
+          exit ${PIPESTATUS[0]}
 
       - name: Type-check Prisma seed
         working-directory: backend
-        run: npm run typecheck:seed
+        shell: bash
+        run: |
+          echo "seed-typecheck" > /tmp/al-saad-ci-stage
+          npm run typecheck:seed 2>&1 | tee /tmp/al-saad-seed-typecheck.log
+          exit ${PIPESTATUS[0]}
 
       - name: Build backend
         working-directory: backend
+        shell: bash
         run: |
-          npm run build
-          echo "Compiled entry candidates:"
-          find dist -maxdepth 3 -type f -name 'main.js' -print
+          echo "build" > /tmp/al-saad-ci-stage
+          npm run build 2>&1 | tee /tmp/al-saad-build.log
+          status=${PIPESTATUS[0]}
+          echo "Compiled entry candidates:" | tee -a /tmp/al-saad-build.log
+          find dist -maxdepth 3 -type f -name 'main.js' -print | tee -a /tmp/al-saad-build.log
+          exit "$status"
 
       - name: Apply committed DB-1.0 migration
-        run: npx prisma migrate deploy --config ./prisma.config.ts
+        shell: bash
+        run: |
+          echo "migration" > /tmp/al-saad-ci-stage
+          npx prisma migrate deploy --config ./prisma.config.ts 2>&1 | tee /tmp/al-saad-migration.log
+          exit ${PIPESTATUS[0]}
 
       - name: Seed RBAC foundation
         working-directory: backend
-        run: npm run prisma:seed
+        shell: bash
+        run: |
+          echo "seed" > /tmp/al-saad-ci-stage
+          npm run prisma:seed 2>&1 | tee /tmp/al-saad-seed.log
+          exit ${PIPESTATUS[0]}
 
       - name: Start backend and wait for readiness
         working-directory: backend
         run: |
+          echo "startup" > /tmp/al-saad-ci-stage
           npm run start > /tmp/al-saad-backend.log 2>&1 &
           echo $! > /tmp/al-saad-backend.pid
 
@@ -168,11 +171,44 @@ jobs:
 
       - name: Run API-1.0 authentication smoke test
         working-directory: backend
-        run: npm run test:api:smoke
+        shell: bash
+        run: |
+          echo "smoke-test" > /tmp/al-saad-ci-stage
+          npm run test:api:smoke 2>&1 | tee /tmp/al-saad-smoke.log
+          exit ${PIPESTATUS[0]}
 
-      - name: Show backend log on failure
-        if: failure()
-        run: cat /tmp/al-saad-backend.log || true
+      - name: Commit Backend diagnostic
+        if: failure() && github.event_name == 'push'
+        shell: bash
+        run: |
+          {
+            echo "# Al-Saad Backend CI Failure"
+            echo
+            echo "Commit: $GITHUB_SHA"
+            echo "Stage: $(cat /tmp/al-saad-ci-stage 2>/dev/null || echo unknown)"
+            echo "Generated: $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+            for file in \
+              /tmp/al-saad-typecheck.log \
+              /tmp/al-saad-seed-typecheck.log \
+              /tmp/al-saad-build.log \
+              /tmp/al-saad-migration.log \
+              /tmp/al-saad-seed.log \
+              /tmp/al-saad-backend.log \
+              /tmp/al-saad-smoke.log; do
+              if [ -f "$file" ]; then
+                echo
+                echo "## $(basename "$file")"
+                echo '```text'
+                tail -n 120 "$file"
+                echo '```'
+              fi
+            done
+          } > backend/CI_BACKEND_FAILURE.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backend/CI_BACKEND_FAILURE.md
+          git commit -m "Record Backend CI failure [skip ci]" || exit 0
+          git push
 
       - name: Stop backend
         if: always()
