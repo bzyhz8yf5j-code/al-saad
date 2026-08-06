@@ -149,6 +149,10 @@ jobs:
         working-directory: backend
         run: npm run test:api:smoke
 
+      - name: Run trusted devices and session management smoke test
+        working-directory: backend
+        run: npm run test:security-management
+
       - name: Show backend log on failure
         if: failure()
         run: cat /tmp/al-saad-backend.log || true
