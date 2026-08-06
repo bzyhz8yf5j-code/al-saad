@@ -67,7 +67,7 @@ write_table_counts() {
   rm -f "$tables_file"
 }
 
-printf 'Applying committed DB-1.0 migrations...\n'
+printf 'Applying committed database migrations...\n'
 npx prisma migrate deploy --config ./prisma.config.ts
 
 printf 'Running first seed...\n'
@@ -87,9 +87,10 @@ if [[ "$first_seed_snapshot" != "$second_seed_snapshot" ]]; then
 fi
 
 psql_file "$DATABASE_URL" database/sql/seed_idempotency_checks.sql
+psql_file "$DATABASE_URL" database/sql/db11_profile_privacy_checks.sql
 write_table_counts "$DATABASE_URL" "$REPORT_DIR/source-counts.txt"
 
-printf 'Creating DB-1.0 backup...\n'
+printf 'Creating database backup...\n'
 pg_dump \
   --format=custom \
   --compress=6 \
@@ -116,7 +117,7 @@ createdb \
   --username="$PGUSER" \
   "$RESTORE_DB_NAME"
 
-printf 'Restoring DB-1.0 backup...\n'
+printf 'Restoring database backup...\n'
 pg_restore \
   --exit-on-error \
   --single-transaction \
@@ -126,6 +127,7 @@ pg_restore \
   "$BACKUP_FILE"
 
 psql_file "$RESTORE_DATABASE_URL" database/sql/db1_restore_integrity_checks.sql
+psql_file "$RESTORE_DATABASE_URL" database/sql/db11_profile_privacy_checks.sql
 psql_file "$RESTORE_DATABASE_URL" database/sql/seed_idempotency_checks.sql
 write_table_counts "$RESTORE_DATABASE_URL" "$REPORT_DIR/restore-counts.txt"
 
@@ -134,4 +136,4 @@ if ! diff -u "$REPORT_DIR/source-counts.txt" "$REPORT_DIR/restore-counts.txt"; t
   exit 1
 fi
 
-printf 'DB-1.0 seed idempotency and backup/restore verification passed.\n'
+printf 'Database seed idempotency and backup/restore verification passed.\n'
