@@ -9,3 +9,11 @@ export interface AuthTokens {
   refreshToken: string;
   expiresIn: number;
 }
+
+export interface TwoFactorChallenge {
+  requiresTwoFactor: true;
+  challengeToken: string;
+  expiresIn: number;
+}
+
+export type LoginResult = AuthTokens | TwoFactorChallenge;
