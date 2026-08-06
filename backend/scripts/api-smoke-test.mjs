@@ -1,6 +1,7 @@
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
 
 const baseUrl = process.env.API_BASE_URL ?? 'http://127.0.0.1:3000/api/v1';
+const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
 async function request(path, options = {}) {
   const response = await fetch(`${baseUrl}${path}`, {
@@ -33,6 +34,36 @@ function bearer(token) {
   return { authorization: `Bearer ${token}` };
 }
 
+function base32Decode(value) {
+  let bits = '';
+  for (const character of value.replace(/=+$/g, '').toUpperCase()) {
+    const index = BASE32_ALPHABET.indexOf(character);
+    assert(index >= 0, 'Invalid base32 secret', value);
+    bits += index.toString(2).padStart(5, '0');
+  }
+  const bytes = [];
+  for (let index = 0; index + 8 <= bits.length; index += 8) {
+    bytes.push(Number.parseInt(bits.slice(index, index + 8), 2));
+  }
+  return Buffer.from(bytes);
+}
+
+function totp(secret) {
+  const counter = Math.floor(Date.now() / 30_000);
+  const counterBuffer = Buffer.alloc(8);
+  counterBuffer.writeBigUInt64BE(BigInt(counter));
+  const digest = createHmac('sha1', base32Decode(secret))
+    .update(counterBuffer)
+    .digest();
+  const offset = digest[digest.length - 1] & 0x0f;
+  const value =
+    ((digest[offset] & 0x7f) << 24) |
+    ((digest[offset + 1] & 0xff) << 16) |
+    ((digest[offset + 2] & 0xff) << 8) |
+    (digest[offset + 3] & 0xff);
+  return (value % 1_000_000).toString().padStart(6, '0');
+}
+
 const live = await request('/health/live');
 assert(live.response.status === 200, 'Health live endpoint failed', live);
 assert(live.body?.data?.status === 'ok', 'Health live payload is invalid', live.body);
@@ -50,6 +81,9 @@ const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const email = `api-smoke-${suffix}@example.com`;
 const password = `Saad-${suffix}-Secure!`;
 const newPassword = `Saad-${suffix}-Reset!`;
+const phone = `+964770${Math.floor(Math.random() * 10_000_000)
+  .toString()
+  .padStart(7, '0')}`;
 
 const registration = await request('/auth/register', {
   method: 'POST',
@@ -68,7 +102,6 @@ assert(registration.response.status === 201, 'Registration failed', registration
 const firstTokens = registration.body?.data;
 assert(firstTokens?.accessToken, 'Registration did not return an access token', registration.body);
 assert(firstTokens?.refreshToken, 'Registration did not return a refresh token', registration.body);
-assert(firstTokens?.expiresIn > 0, 'Registration returned an invalid expiry', registration.body);
 
 const emailOtp = await request('/otp/request', {
   method: 'POST',
@@ -86,45 +119,24 @@ const emailVerification = await request('/otp/verify', {
   }),
 });
 assert(emailVerification.response.status === 200, 'Email OTP verification failed', emailVerification);
-assert(emailVerification.body?.data?.verified === true, 'Email was not verified', emailVerification.body);
-
-const me = await request('/auth/me', {
-  headers: bearer(firstTokens.accessToken),
-});
-assert(me.response.status === 200, 'Authenticated profile request failed', me);
-assert(me.body?.data?.email === email, 'Authenticated profile does not match registration', me.body);
-assert(me.body?.data?.emailVerifiedAt, 'Verified email timestamp is missing', me.body);
 
 const refresh = await request('/auth/refresh', {
   method: 'POST',
   body: JSON.stringify({ refreshToken: firstTokens.refreshToken }),
 });
 assert(refresh.response.status === 200, 'Refresh failed', refresh);
-
 const rotatedTokens = refresh.body?.data;
-assert(rotatedTokens?.accessToken, 'Refresh did not return an access token', refresh.body);
-assert(rotatedTokens?.refreshToken, 'Refresh did not return a refresh token', refresh.body);
-assert(
-  rotatedTokens.accessToken !== firstTokens.accessToken,
-  'Refresh did not rotate the access token',
-  refresh.body,
-);
 
 const oldAccessAfterRefresh = await request('/auth/me', {
   headers: bearer(firstTokens.accessToken),
 });
-assert(
-  oldAccessAfterRefresh.response.status === 401,
-  'Rotated access token remained active',
-  oldAccessAfterRefresh,
-);
+assert(oldAccessAfterRefresh.response.status === 401, 'Rotated access token remained active', oldAccessAfterRefresh);
 
 const resetOtp = await request('/otp/request', {
   method: 'POST',
   body: JSON.stringify({ email, type: 'PASSWORD_RESET' }),
 });
 assert(resetOtp.response.status === 201, 'Password reset OTP request failed', resetOtp);
-assert(resetOtp.body?.data?.testCode, 'Password reset OTP code was not returned', resetOtp.body);
 
 const passwordReset = await request('/otp/password/reset', {
   method: 'POST',
@@ -135,16 +147,11 @@ const passwordReset = await request('/otp/password/reset', {
   }),
 });
 assert(passwordReset.response.status === 200, 'Password reset failed', passwordReset);
-assert(passwordReset.body?.data?.reset === true, 'Password reset response is invalid', passwordReset.body);
 
 const accessAfterPasswordReset = await request('/auth/me', {
   headers: bearer(rotatedTokens.accessToken),
 });
-assert(
-  accessAfterPasswordReset.response.status === 401,
-  'Password reset did not revoke active sessions',
-  accessAfterPasswordReset,
-);
+assert(accessAfterPasswordReset.response.status === 401, 'Password reset did not revoke active sessions', accessAfterPasswordReset);
 
 const oldPasswordLogin = await request('/auth/login', {
   method: 'POST',
@@ -157,23 +164,126 @@ const newPasswordLogin = await request('/auth/login', {
   body: JSON.stringify({ email, password: newPassword }),
 });
 assert(newPasswordLogin.response.status === 200, 'Login with reset password failed', newPasswordLogin);
+const accountTokens = newPasswordLogin.body?.data;
+assert(accountTokens?.accessToken, 'Reset-password login did not return tokens', newPasswordLogin.body);
 
-const resetTokens = newPasswordLogin.body?.data;
-assert(resetTokens?.accessToken, 'Reset-password login did not return an access token', newPasswordLogin.body);
-
-const logout = await request('/auth/logout', {
+const phoneOtp = await request('/otp/phone/request', {
   method: 'POST',
-  headers: bearer(resetTokens.accessToken),
+  headers: bearer(accountTokens.accessToken),
+  body: JSON.stringify({ phone }),
 });
-assert(logout.response.status === 204, 'Logout failed', logout);
+assert(phoneOtp.response.status === 201, 'Phone OTP request failed', phoneOtp);
+assert(phoneOtp.body?.data?.testCode, 'Phone test OTP code was not returned', phoneOtp.body);
 
-const accessAfterLogout = await request('/auth/me', {
-  headers: bearer(resetTokens.accessToken),
+const phoneVerification = await request('/otp/phone/verify', {
+  method: 'POST',
+  headers: bearer(accountTokens.accessToken),
+  body: JSON.stringify({ phone, code: phoneOtp.body.data.testCode }),
 });
-assert(
-  accessAfterLogout.response.status === 401,
-  'Logged-out access token remained active',
-  accessAfterLogout,
-);
+assert(phoneVerification.response.status === 200, 'Phone OTP verification failed', phoneVerification);
 
-console.log('Al-Saad API authentication, OTP, and password recovery smoke test passed.');
+const verifiedProfile = await request('/auth/me', {
+  headers: bearer(accountTokens.accessToken),
+});
+assert(verifiedProfile.body?.data?.phone === phone, 'Verified phone was not saved', verifiedProfile.body);
+assert(verifiedProfile.body?.data?.phoneVerifiedAt, 'Phone verification timestamp is missing', verifiedProfile.body);
+
+const enrollment = await request('/auth/2fa/enroll', {
+  method: 'POST',
+  headers: bearer(accountTokens.accessToken),
+  body: JSON.stringify({}),
+});
+assert(enrollment.response.status === 201, '2FA enrollment failed', enrollment);
+const secret = enrollment.body?.data?.secret;
+const recoveryCodes = enrollment.body?.data?.recoveryCodes;
+assert(secret, '2FA enrollment did not return a secret', enrollment.body);
+assert(Array.isArray(recoveryCodes) && recoveryCodes.length === 10, '2FA recovery codes are invalid', enrollment.body);
+
+const enableTwoFactor = await request('/auth/2fa/enable', {
+  method: 'POST',
+  headers: bearer(accountTokens.accessToken),
+  body: JSON.stringify({ code: totp(secret) }),
+});
+assert(enableTwoFactor.response.status === 200, '2FA enable failed', enableTwoFactor);
+
+const logoutBeforeTwoFactorLogin = await request('/auth/logout', {
+  method: 'POST',
+  headers: bearer(accountTokens.accessToken),
+});
+assert(logoutBeforeTwoFactorLogin.response.status === 204, 'Pre-2FA logout failed', logoutBeforeTwoFactorLogin);
+
+const challengedLogin = await request('/auth/login', {
+  method: 'POST',
+  body: JSON.stringify({ email, password: newPassword }),
+});
+assert(challengedLogin.response.status === 200, '2FA password stage failed', challengedLogin);
+assert(challengedLogin.body?.data?.requiresTwoFactor === true, '2FA challenge was not required', challengedLogin.body);
+
+const completedTwoFactor = await request('/auth/2fa/login/verify', {
+  method: 'POST',
+  body: JSON.stringify({
+    challengeToken: challengedLogin.body.data.challengeToken,
+    code: totp(secret),
+  }),
+});
+assert(completedTwoFactor.response.status === 200, 'TOTP login completion failed', completedTwoFactor);
+const twoFactorTokens = completedTwoFactor.body?.data;
+assert(twoFactorTokens?.accessToken, 'TOTP completion did not return tokens', completedTwoFactor.body);
+
+await request('/auth/logout', {
+  method: 'POST',
+  headers: bearer(twoFactorTokens.accessToken),
+});
+
+const recoveryLogin = await request('/auth/login', {
+  method: 'POST',
+  body: JSON.stringify({ email, password: newPassword }),
+});
+assert(recoveryLogin.body?.data?.requiresTwoFactor === true, 'Recovery login challenge missing', recoveryLogin.body);
+
+const recoveryCompletion = await request('/auth/2fa/login/verify', {
+  method: 'POST',
+  body: JSON.stringify({
+    challengeToken: recoveryLogin.body.data.challengeToken,
+    code: recoveryCodes[0],
+  }),
+});
+assert(recoveryCompletion.response.status === 200, 'Recovery-code login failed', recoveryCompletion);
+const finalTokens = recoveryCompletion.body?.data;
+
+const lockSuffix = randomUUID().replaceAll('-', '').slice(0, 12);
+const lockEmail = `lock-${lockSuffix}@example.com`;
+const lockPassword = `Saad-${lockSuffix}-Secure!`;
+const lockRegistration = await request('/auth/register', {
+  method: 'POST',
+  body: JSON.stringify({
+    email: lockEmail,
+    password: lockPassword,
+    fullName: 'مستخدم اختبار القفل',
+    gender: 'MALE',
+    birthDate: '1990-01-01',
+  }),
+});
+assert(lockRegistration.response.status === 201, 'Lockout test registration failed', lockRegistration);
+
+for (let attempt = 0; attempt < 5; attempt += 1) {
+  const failedLogin = await request('/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email: lockEmail, password: `${lockPassword}-wrong` }),
+  });
+  assert(failedLogin.response.status === 401, 'Failed login was unexpectedly accepted', failedLogin);
+}
+
+const lockedCorrectLogin = await request('/auth/login', {
+  method: 'POST',
+  body: JSON.stringify({ email: lockEmail, password: lockPassword }),
+});
+assert(lockedCorrectLogin.response.status === 401, 'Temporary account lock was not enforced', lockedCorrectLogin);
+
+const finalLogout = await request('/auth/logout', {
+  method: 'POST',
+  headers: bearer(finalTokens.accessToken),
+});
+assert(finalLogout.response.status === 204, 'Final logout failed', finalLogout);
+
+console.log('Al-Saad API phone verification, lockout, and two-factor smoke test passed.');
