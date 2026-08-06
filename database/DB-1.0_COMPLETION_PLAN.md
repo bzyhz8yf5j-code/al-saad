@@ -25,6 +25,7 @@ Move the Al-Saad database milestone from **In Progress** to an implementation-re
 3. **Baseline migration**
    - Generate the DB-1.0 baseline migration from the validated multi-file Prisma schema.
    - Review generated SQL before applying it to any persistent database.
+   - Include the reviewed Quran reference immutability trigger after table creation.
 
 4. **Seed data**
    - Roles and permissions.
@@ -38,10 +39,11 @@ Move the Al-Saad database milestone from **In Progress** to an implementation-re
 
 ## Acceptance Criteria
 
-- [ ] All mapped tables have canonical dictionary files.
+- [ ] All mapped DB-1.0 tables have canonical dictionary files.
 - [ ] Prisma validation and backend build remain green.
 - [ ] Baseline migration SQL is reviewed and committed.
 - [ ] Seed process is repeatable and idempotent.
+- [ ] Quran row counts and text hashes are verified.
 - [ ] Constraints and indexes have an explicit review record.
 - [ ] Backup and restore procedure is tested.
 - [ ] `PROJECT_STATUS.md` is advanced to Backend API implementation.
@@ -52,7 +54,12 @@ Move the Al-Saad database milestone from **In Progress** to an implementation-re
 - [x] Canonical security dictionaries for `security_tokens`, `two_factor_authentication`, and `login_attempts`.
 - [x] Prisma user relationships aligned with security models.
 - [x] Security delete behavior and index review documented.
+- [x] Quran reference dictionaries aligned for `quran_surahs`, `quran_ayahs`, `quran_juz`, `quran_hizb`, and `quran_pages`.
+- [x] Quran engagement dictionaries aligned for `quran_bookmarks` and `quran_reading_progress`.
+- [x] Explicit user relations added to Quran engagement models.
+- [x] Quran reference immutability SQL prepared and reviewed.
+- [x] Advanced khatmah and daily-wird tables kept outside this DB-1.0 delivery because they are marked DB-2.0.
 
 ## Next Delivery
 
-Align Quran reference and engagement dictionaries, verify immutable Quran-text protections, then prepare the DB-1.0 baseline migration review.
+Generate and review the DB-1.0 baseline migration, add repeatable integrity checks for the Quran seed, and document backup and restore verification.
