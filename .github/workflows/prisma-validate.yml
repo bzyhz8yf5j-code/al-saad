@@ -20,6 +20,10 @@ on:
 
   workflow_dispatch:
 
+concurrency:
+  group: prisma-backend-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   prisma:
     name: Validate Prisma Schema
