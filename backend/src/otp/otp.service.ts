@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   HttpException,
   HttpStatus,
   Injectable,
@@ -12,12 +13,16 @@ import {
   randomInt,
   timingSafeEqual,
 } from 'node:crypto';
+import { SecurityTokenType } from '../../generated/prisma/enums';
 import { AuditService } from '../audit/audit.service';
 import { EmailService } from '../messaging/email.service';
+import { SmsService } from '../messaging/sms.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { RequestOtpDto } from './dto/request-otp.dto';
+import { RequestPhoneOtpDto } from './dto/request-phone-otp.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { VerifyOtpDto } from './dto/verify-otp.dto';
+import { VerifyPhoneOtpDto } from './dto/verify-phone-otp.dto';
 
 const OTP_TTL_SECONDS = 600;
 const OTP_REQUEST_WINDOW_MS = 10 * 60_000;
@@ -28,6 +33,7 @@ export class OtpService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly email: EmailService,
+    private readonly sms: SmsService,
     private readonly config: ConfigService,
     private readonly audit: AuditService,
   ) {}
@@ -44,63 +50,46 @@ export class OtpService {
       return { sent: true, expiresIn: OTP_TTL_SECONDS };
     }
 
-    const recent = await this.prisma.securityToken.count({
-      where: {
-        target,
-        type: dto.type,
-        createdAt: { gte: new Date(Date.now() - OTP_REQUEST_WINDOW_MS) },
-      },
-    });
-
-    if (recent >= OTP_REQUEST_LIMIT) {
-      throw new HttpException(
-        'Too many OTP requests',
-        HttpStatus.TOO_MANY_REQUESTS,
-      );
-    }
-
-    await this.prisma.securityToken.updateMany({
-      where: { target, type: dto.type, status: 'ACTIVE' },
-      data: { status: 'REVOKED', revokedAt: new Date() },
-    });
-
-    const code = randomInt(100000, 1000000).toString();
-    await this.prisma.securityToken.create({
-      data: {
-        publicId: this.publicId('otp'),
-        userId: user.id,
-        type: dto.type,
-        target,
-        tokenHash: this.codeHash(target, dto.type, code),
-        expiresAt: new Date(Date.now() + OTP_TTL_SECONDS * 1_000),
-      },
-    });
-
-    const isTest = this.config.get<string>('NODE_ENV') === 'test';
-    if (!isTest) {
+    return this.issueCode(user.id, target, dto.type, async (code) => {
       await this.email.send(
         target,
         'رمز التحقق من السعد',
         `رمز التحقق الخاص بك هو: ${code}\nصالح لمدة 10 دقائق.`,
       );
-    }
+    });
+  }
 
-    await this.audit.write({
-      actorId: user.id,
-      module: 'AUTH',
-      action: 'OTP_REQUESTED',
-      entityType: 'SecurityToken',
-      metadata: {
-        type: dto.type,
-        targetHash: this.sha256(target),
+  async requestPhone(userId: string, dto: RequestPhoneOtpDto) {
+    const target = this.normalizePhone(dto.phone);
+    const conflict = await this.prisma.user.findFirst({
+      where: {
+        normalizedPhone: target,
+        NOT: { id: userId },
+      },
+      select: { id: true },
+    });
+    if (conflict) throw new ConflictException('Phone number is already registered');
+
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        phone: target,
+        normalizedPhone: target,
+        phoneVerifiedAt: null,
       },
     });
 
-    return {
-      sent: true,
-      expiresIn: OTP_TTL_SECONDS,
-      ...(isTest ? { testCode: code } : {}),
-    };
+    return this.issueCode(
+      userId,
+      target,
+      SecurityTokenType.PHONE_VERIFICATION,
+      async (code) => {
+        await this.sms.send(
+          target,
+          `رمز تحقق السعد: ${code}. صالح لمدة 10 دقائق.`,
+        );
+      },
+    );
   }
 
   async verify(dto: VerifyOtpDto) {
@@ -113,7 +102,7 @@ export class OtpService {
         data: { status: 'USED', usedAt: new Date() },
       });
 
-      if (dto.type === 'EMAIL_VERIFICATION' && token.userId) {
+      if (dto.type === SecurityTokenType.EMAIL_VERIFICATION && token.userId) {
         await tx.user.update({
           where: { id: token.userId },
           data: { emailVerifiedAt: new Date() },
@@ -133,6 +122,45 @@ export class OtpService {
     return { verified: true };
   }
 
+  async verifyPhone(userId: string, dto: VerifyPhoneOtpDto) {
+    const target = this.normalizePhone(dto.phone);
+    const token = await this.validateCode(
+      target,
+      SecurityTokenType.PHONE_VERIFICATION,
+      dto.code,
+    );
+    if (token.userId !== userId) {
+      throw new BadRequestException('Invalid or expired OTP');
+    }
+
+    const verifiedAt = new Date();
+    await this.prisma.$transaction([
+      this.prisma.securityToken.update({
+        where: { id: token.id },
+        data: { status: 'USED', usedAt: verifiedAt },
+      }),
+      this.prisma.user.update({
+        where: { id: userId },
+        data: {
+          phone: target,
+          normalizedPhone: target,
+          phoneVerifiedAt: verifiedAt,
+        },
+      }),
+    ]);
+
+    await this.audit.write({
+      actorId: userId,
+      module: 'AUTH',
+      action: 'PHONE_VERIFIED',
+      entityType: 'User',
+      entityId: userId,
+      metadata: { phoneHash: this.sha256(target) },
+    });
+
+    return { verified: true };
+  }
+
   async resetPassword(dto: ResetPasswordDto) {
     const target = this.normalizeEmail(dto.email);
     const user = await this.prisma.user.findUnique({
@@ -144,7 +172,7 @@ export class OtpService {
 
     const token = await this.validateCode(
       target,
-      'PASSWORD_RESET',
+      SecurityTokenType.PASSWORD_RESET,
       dto.code,
     );
     if (token.userId !== user.id) {
@@ -190,9 +218,68 @@ export class OtpService {
     return { reset: true };
   }
 
+  private async issueCode(
+    userId: string,
+    target: string,
+    type: SecurityTokenType,
+    deliver: (code: string) => Promise<void>,
+  ) {
+    const recent = await this.prisma.securityToken.count({
+      where: {
+        target,
+        type,
+        createdAt: { gte: new Date(Date.now() - OTP_REQUEST_WINDOW_MS) },
+      },
+    });
+
+    if (recent >= OTP_REQUEST_LIMIT) {
+      throw new HttpException(
+        'Too many OTP requests',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+
+    await this.prisma.securityToken.updateMany({
+      where: { target, type, status: 'ACTIVE' },
+      data: { status: 'REVOKED', revokedAt: new Date() },
+    });
+
+    const code = randomInt(100000, 1000000).toString();
+    await this.prisma.securityToken.create({
+      data: {
+        publicId: this.publicId('otp'),
+        userId,
+        type,
+        target,
+        tokenHash: this.codeHash(target, type, code),
+        expiresAt: new Date(Date.now() + OTP_TTL_SECONDS * 1_000),
+      },
+    });
+
+    const isTest = this.config.get<string>('NODE_ENV') === 'test';
+    if (!isTest) await deliver(code);
+
+    await this.audit.write({
+      actorId: userId,
+      module: 'AUTH',
+      action: 'OTP_REQUESTED',
+      entityType: 'SecurityToken',
+      metadata: {
+        type,
+        targetHash: this.sha256(target),
+      },
+    });
+
+    return {
+      sent: true,
+      expiresIn: OTP_TTL_SECONDS,
+      ...(isTest ? { testCode: code } : {}),
+    };
+  }
+
   private async validateCode(
     target: string,
-    type: RequestOtpDto['type'],
+    type: SecurityTokenType,
     code: string,
   ) {
     const token = await this.prisma.securityToken.findFirst({
@@ -254,7 +341,11 @@ export class OtpService {
     return value.trim().toLowerCase();
   }
 
-  private codeHash(target: string, type: string, code: string): string {
+  private normalizePhone(value: string): string {
+    return value.trim();
+  }
+
+  private codeHash(target: string, type: SecurityTokenType, code: string): string {
     return this.sha256(`${target}:${type}:${code}`);
   }
 
