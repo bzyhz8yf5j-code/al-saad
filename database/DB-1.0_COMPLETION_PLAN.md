@@ -8,9 +8,8 @@ Move the Al-Saad database milestone from **In Progress** to an implementation-re
 
 - Prisma models: **40**
 - Prisma enums: **25**
-- Existing dictionary files: **23**
-- Canonical table dictionaries still requiring alignment: **23**
-- Legacy aliases retained temporarily: `profiles`, `devices`, `sessions`, `translations`, `translation_entries`, `quran_last_reads`
+- Existing dictionary files are being aligned to mapped table names.
+- Legacy aliases retained temporarily: `profiles`, `devices`, `sessions`, `translations`, `translation_entries`, `quran_last_reads`.
 
 ## Workstreams
 
@@ -47,6 +46,13 @@ Move the Al-Saad database milestone from **In Progress** to an implementation-re
 - [ ] Backup and restore procedure is tested.
 - [ ] `PROJECT_STATUS.md` is advanced to Backend API implementation.
 
-## First Delivery
+## Completed Deliveries
 
-Align the identity dictionaries for `user_profiles`, `user_devices`, and `user_sessions`, then continue with security and Quran tables.
+- [x] Canonical identity dictionaries for `user_profiles`, `user_devices`, and `user_sessions`.
+- [x] Canonical security dictionaries for `security_tokens`, `two_factor_authentication`, and `login_attempts`.
+- [x] Prisma user relationships aligned with security models.
+- [x] Security delete behavior and index review documented.
+
+## Next Delivery
+
+Align Quran reference and engagement dictionaries, verify immutable Quran-text protections, then prepare the DB-1.0 baseline migration review.

@@ -15,7 +15,7 @@ Foundation v0.2
 
 | Module | Status |
 |---------|--------|
-| Database (DB-1.0) | 🔄 Completion and baseline migration |
+| Database (DB-1.0) | 🔄 Security complete; Quran alignment active |
 | Backend API | ✅ Foundation build stable (v1.0.1) |
 | Web | ⏳ Pending |
 | iOS | ⏳ Pending |
@@ -41,15 +41,17 @@ DB-1.0 Completion — Dictionary, constraints, indexes, migration, and seed veri
 
 ---
 
-## Last Completed Gate
+## Last Completed Gates
 
-Backend root fixes v1.0.1 passed Prisma validation and backend build checks.
+- Backend root fixes v1.0.1 passed Prisma validation and backend build checks.
+- Identity dictionaries aligned for profiles, devices, and sessions.
+- Security schema relationships and dictionaries aligned for tokens, 2FA, and login attempts.
 
 ---
 
 ## Active Delivery
 
-Identity data dictionary alignment for `user_profiles`, `user_devices`, and `user_sessions`.
+Quran reference and engagement dictionary alignment, immutable-text controls, and baseline migration preparation.
 
 ---
 

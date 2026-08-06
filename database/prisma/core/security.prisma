@@ -25,39 +25,37 @@ enum SecurityTokenStatus {
 // ============================================================
 
 model SecurityToken {
-  id          String              @id @default(uuid()) @db.Uuid
-  publicId    String              @unique @map("public_id") @db.VarChar(20)
+  id           String              @id @default(uuid()) @db.Uuid
+  publicId     String              @unique @map("public_id") @db.VarChar(20)
 
-  userId      String?             @map("user_id") @db.Uuid
+  userId       String?             @map("user_id") @db.Uuid
 
-  type        SecurityTokenType
-  status      SecurityTokenStatus @default(ACTIVE)
+  type         SecurityTokenType
+  status       SecurityTokenStatus @default(ACTIVE)
 
-  tokenHash   String              @unique @map("token_hash") @db.Char(64)
+  tokenHash    String              @unique @map("token_hash") @db.Char(64)
 
-  target      String?             @db.VarChar(255)
+  target       String?             @db.VarChar(255)
 
-  attemptCount Int                @default(0) @map("attempt_count")
-  maxAttempts  Int                @default(5) @map("max_attempts")
+  attemptCount Int                 @default(0) @map("attempt_count")
+  maxAttempts  Int                 @default(5) @map("max_attempts")
 
-  ipAddress   String?             @map("ip_address") @db.VarChar(45)
-  userAgent   String?             @map("user_agent") @db.Text
+  ipAddress    String?             @map("ip_address") @db.VarChar(45)
+  userAgent    String?             @map("user_agent") @db.Text
 
-  expiresAt   DateTime            @map("expires_at") @db.Timestamptz(6)
-  usedAt      DateTime?           @map("used_at") @db.Timestamptz(6)
-  revokedAt   DateTime?           @map("revoked_at") @db.Timestamptz(6)
+  expiresAt    DateTime            @map("expires_at") @db.Timestamptz(6)
+  usedAt       DateTime?           @map("used_at") @db.Timestamptz(6)
+  revokedAt    DateTime?           @map("revoked_at") @db.Timestamptz(6)
 
-  createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+  createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, type, status], map: "idx_security_tokens_user_type_status")
-
   @@index([target, type], map: "idx_security_tokens_target_type")
-
   @@index([expiresAt], map: "idx_security_tokens_expires_at")
-
   @@index([status, createdAt], map: "idx_security_tokens_status_created")
-
   @@map("security_tokens")
 }
 
@@ -66,27 +64,26 @@ model SecurityToken {
 // ============================================================
 
 model TwoFactorAuthentication {
-  id              String   @id @default(uuid()) @db.Uuid
-  publicId        String   @unique @map("public_id") @db.VarChar(20)
+  id              String    @id @default(uuid()) @db.Uuid
+  publicId        String    @unique @map("public_id") @db.VarChar(20)
 
-  userId          String   @unique @map("user_id") @db.Uuid
+  userId          String    @unique @map("user_id") @db.Uuid
 
-  secretEncrypted String   @map("secret_encrypted") @db.Text
+  secretEncrypted String    @map("secret_encrypted") @db.Text
+  recoveryCodes   Json?     @map("recovery_codes") @db.JsonB
 
-  recoveryCodes   Json?    @map("recovery_codes") @db.JsonB
-
-  isEnabled       Boolean  @default(false) @map("is_enabled")
+  isEnabled       Boolean   @default(false) @map("is_enabled")
 
   enabledAt       DateTime? @map("enabled_at") @db.Timestamptz(6)
   disabledAt      DateTime? @map("disabled_at") @db.Timestamptz(6)
-
   lastUsedAt      DateTime? @map("last_used_at") @db.Timestamptz(6)
 
-  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([isEnabled], map: "idx_two_factor_authentication_enabled")
-
   @@map("two_factor_authentication")
 }
 
@@ -100,9 +97,7 @@ model LoginAttempt {
   userId         String?  @map("user_id") @db.Uuid
 
   identifierHash String   @map("identifier_hash") @db.Char(64)
-
   wasSuccessful  Boolean  @map("was_successful")
-
   failureReason  String?  @map("failure_reason") @db.VarChar(100)
 
   ipAddress      String?  @map("ip_address") @db.VarChar(45)
@@ -110,13 +105,11 @@ model LoginAttempt {
 
   attemptedAt    DateTime @default(now()) @map("attempted_at") @db.Timestamptz(6)
 
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
   @@index([identifierHash, attemptedAt], map: "idx_login_attempts_identifier_time")
-
   @@index([userId, attemptedAt], map: "idx_login_attempts_user_time")
-
   @@index([ipAddress, attemptedAt], map: "idx_login_attempts_ip_time")
-
   @@index([wasSuccessful, attemptedAt], map: "idx_login_attempts_result_time")
-
   @@map("login_attempts")
 }

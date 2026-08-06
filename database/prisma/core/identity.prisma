@@ -38,6 +38,10 @@ model User {
   sessions              UserSession[]
   roles                 UserRole[]
 
+  securityTokens        SecurityToken[]
+  twoFactorAuthentication TwoFactorAuthentication?
+  loginAttempts         LoginAttempt[]
+
   auditLogs             AuditLog[] @relation("AuditActor")
 
   notifications         Notification[]
