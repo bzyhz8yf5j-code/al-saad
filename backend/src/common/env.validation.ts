@@ -48,6 +48,10 @@ class EnvironmentVariables {
 
   @IsOptional()
   @IsString()
+  TWO_FACTOR_ENCRYPTION_KEY?: string;
+
+  @IsOptional()
+  @IsString()
   CORS_ORIGINS = '';
 
   @IsOptional()
@@ -78,6 +82,14 @@ class EnvironmentVariables {
   @IsOptional()
   @IsString()
   SMTP_FROM?: string;
+
+  @IsOptional()
+  @IsString()
+  SMS_WEBHOOK_URL?: string;
+
+  @IsOptional()
+  @IsString()
+  SMS_WEBHOOK_TOKEN?: string;
 }
 
 export function validateEnvironment(
