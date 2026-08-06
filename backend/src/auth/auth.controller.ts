@@ -1,6 +1,17 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
+import type { Request } from 'express';
 import { UsersService } from '../users/users.service';
 import { AuthService } from './auth.service';
+import { CompleteTwoFactorLoginDto } from './dto/complete-two-factor-login.dto';
 import type { AuthenticatedRequest } from './jwt-auth.guard';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { LoginDto } from './dto/login.dto';
@@ -21,8 +32,17 @@ export class AuthController {
 
   @HttpCode(HttpStatus.OK)
   @Post('login')
-  login(@Body() dto: LoginDto) {
-    return this.auth.login(dto);
+  login(@Body() dto: LoginDto, @Req() request: Request) {
+    return this.auth.login(dto, this.loginContext(request));
+  }
+
+  @HttpCode(HttpStatus.OK)
+  @Post('2fa/login/verify')
+  completeTwoFactorLogin(
+    @Body() dto: CompleteTwoFactorLoginDto,
+    @Req() request: Request,
+  ) {
+    return this.auth.completeTwoFactorLogin(dto, this.loginContext(request));
   }
 
   @HttpCode(HttpStatus.OK)
@@ -42,5 +62,12 @@ export class AuthController {
   @Get('me')
   me(@Req() request: AuthenticatedRequest) {
     return this.users.findPublicById(request.auth.sub);
+  }
+
+  private loginContext(request: Request) {
+    return {
+      ipAddress: request.ip ?? request.socket.remoteAddress,
+      userAgent: request.headers['user-agent'],
+    };
   }
 }
