@@ -1,5 +1,6 @@
 {
   "version": "DB-1.0",
+  "generationRevision": 1,
   "schemaRoot": "database/prisma",
   "excludedFiles": [
     "quran-khatmah.prisma"
