@@ -7,7 +7,7 @@ Al-Saad Platform
 
 ## Current Version
 
-Foundation v0.2
+Foundation v0.3
 
 ---
 
@@ -15,19 +15,19 @@ Foundation v0.2
 
 | Module | Status |
 |---------|--------|
-| Database (DB-1.0) | 🔄 Quran alignment complete; baseline migration active |
+| Database (DB-1.0) | 🔄 Baseline generation and smoke testing active |
 | Backend API | ✅ Foundation build stable (v1.0.1) |
 | Web | ⏳ Pending |
 | iOS | ⏳ Pending |
 | Admin Panel | ⏳ Pending |
-| Testing | 🟡 CI validation active |
+| Testing | 🟡 Prisma, backend, and baseline CI active |
 | Deployment | ⏳ Pending |
 
 ---
 
 ## Current Milestone
 
-DB-1.0 Completion — Baseline migration, seed verification, and operational readiness
+DB-1.0 Completion — Generated baseline migration, seed verification, and operational readiness
 
 ---
 
@@ -38,23 +38,29 @@ DB-1.0 Completion — Baseline migration, seed verification, and operational rea
 - No table is modified without version update.
 - Documentation is updated before implementation.
 - Main branch must remain green before advancing milestones.
+- DB-2.0 models must not enter the DB-1.0 baseline migration.
 
 ---
 
 ## Last Completed Gates
 
 - Backend root fixes v1.0.1 passed Prisma validation and backend build checks.
-- Identity dictionaries aligned for profiles, devices, and sessions.
-- Security schema relationships and dictionaries aligned for tokens, 2FA, and login attempts.
-- Quran reference dictionaries aligned for surahs, ayahs, juz, hizb, and pages.
-- Quran bookmarks and reading progress aligned with explicit user relations.
-- Quran text immutability controls prepared for the baseline migration.
+- Identity and security schema dictionaries and relationships were aligned.
+- Quran reference and core engagement structures were aligned.
+- Quran text immutability controls were prepared.
+- DB-1.0 schema manifest and baseline generation automation were installed.
 
 ---
 
 ## Active Delivery
 
-Generate and review the DB-1.0 baseline migration, verify seed idempotency and Quran integrity checks, then prepare backup and restore validation.
+Generate the DB-1.0 SQL migration in GitHub Actions, apply it to a clean PostgreSQL 16 database, run smoke tests, and commit the generated migration after all checks pass.
+
+---
+
+## Next Gate
+
+Review the generated migration SQL, verify repeatable seed behavior and Quran integrity checks, then validate backup and restore procedures.
 
 ---
 
