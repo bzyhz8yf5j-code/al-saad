@@ -1,4 +1,9 @@
 import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
+import {
+  API_VERSION,
+  BACKEND_VERSION,
+  SERVICE_NAME,
+} from '../common/api.constants';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Controller('health')
@@ -14,8 +19,9 @@ export class HealthController {
   live() {
     return {
       status: 'ok',
-      service: 'al-saad-backend',
-      version: '1.0.1',
+      service: SERVICE_NAME,
+      version: BACKEND_VERSION,
+      apiVersion: API_VERSION,
       timestamp: new Date().toISOString(),
     };
   }
@@ -30,7 +36,8 @@ export class HealthController {
       return {
         status: 'ok',
         database: 'ok',
-        version: '1.0.1',
+        version: BACKEND_VERSION,
+        apiVersion: API_VERSION,
         responseTimeMs: Date.now() - startedAt,
         timestamp: new Date().toISOString(),
       };
@@ -38,6 +45,8 @@ export class HealthController {
       throw new ServiceUnavailableException({
         status: 'unavailable',
         database: 'error',
+        version: BACKEND_VERSION,
+        apiVersion: API_VERSION,
         timestamp: new Date().toISOString(),
       });
     }
