@@ -1,5 +1,5 @@
 export const API_PREFIX = 'api/v1';
 export const API_VERSION = 'v1';
-export const BACKEND_VERSION = '1.1.0';
+export const BACKEND_VERSION = '1.1.3';
 export const SERVICE_NAME = 'al-saad-backend';
 export const SERVICE_DISPLAY_NAME = 'Al-Saad Backend API';
