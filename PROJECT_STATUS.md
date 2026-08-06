@@ -7,7 +7,7 @@ Al-Saad Platform
 
 ## Current Version
 
-Foundation v0.4
+Foundation v0.5
 
 ---
 
@@ -16,18 +16,18 @@ Foundation v0.4
 | Module | Status |
 |---------|--------|
 | Database (DB-1.0) | ✅ Baseline, seed, backup, and restore gates passed |
-| Backend API | 🔄 Authentication foundation v1.1.0 active |
+| Backend API | 🔄 Account security and recovery v1.2.0 active |
 | Web | ⏳ Pending |
 | iOS | ⏳ Pending |
 | Admin Panel | ⏳ Pending |
-| Testing | 🟡 Runtime API authentication gate active |
+| Testing | 🟡 OTP and password-recovery runtime gate active |
 | Deployment | ⏳ Pending |
 
 ---
 
 ## Current Milestone
 
-Backend API — Authentication and session security foundation
+Backend API — Account verification, OTP controls, password recovery, and security auditing
 
 ---
 
@@ -41,30 +41,30 @@ Backend API — Authentication and session security foundation
 - DB-2.0 models must not enter the DB-1.0 baseline migration.
 - Backup archives and credentials must never be committed to Git.
 - Protected API routes must validate both the JWT and its active persisted session.
+- OTP values must never be stored or logged in plaintext.
 
 ---
 
 ## Last Completed Gates
 
-- Backend root fixes v1.0.1 passed Prisma validation and backend build checks.
 - Identity, security, and Quran DB-1.0 structures were aligned and documented.
-- DB-1.0 baseline migration was generated, tested, and committed.
-- Seed idempotency, backup, restore, and row-count verification passed on PostgreSQL 16.
-- Backend API metadata and `/api/v1` contract were centralized.
-- Access-token TTL and persisted session expiry were aligned.
-- Refresh and logout now revoke access immediately through active-session validation.
+- DB-1.0 baseline migration, seed idempotency, backup, and restore passed.
+- Backend API `/api/v1` runtime gate passed on PostgreSQL 16.
+- Access-token and persisted-session expiration were aligned.
+- Refresh and logout revoke access immediately.
+- Compiled Backend startup and numeric environment validation passed.
 
 ---
 
 ## Active Delivery
 
-Run the Backend API runtime gate against PostgreSQL 16: build the application, apply DB-1.0, seed RBAC, start the compiled server, verify health endpoints, and exercise registration, profile access, refresh rotation, and logout revocation.
+Run the Backend API v1.2.0 runtime gate for email verification, OTP request limits, password recovery, active-session revocation, old-password rejection, new-password login, and security audit writes.
 
 ---
 
 ## Next Gate
 
-After the authentication runtime gate is green, implement account verification, OTP limits, password recovery, and security audit events.
+After v1.2.0 is green, implement phone ownership and SMS verification, login-attempt throttling and temporary lockout, then two-factor authentication enrollment and recovery codes.
 
 ---
 
