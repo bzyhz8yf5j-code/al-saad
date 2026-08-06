@@ -7,7 +7,7 @@ Al-Saad Platform
 
 ## Current Version
 
-Foundation v0.3
+Foundation v0.4
 
 ---
 
@@ -15,19 +15,19 @@ Foundation v0.3
 
 | Module | Status |
 |---------|--------|
-| Database (DB-1.0) | 🔄 Seed and recovery gate active |
-| Backend API | ✅ Foundation build stable (v1.0.1) |
+| Database (DB-1.0) | ✅ Baseline, seed, backup, and restore gates passed |
+| Backend API | 🔄 Authentication foundation v1.1.0 active |
 | Web | ⏳ Pending |
 | iOS | ⏳ Pending |
 | Admin Panel | ⏳ Pending |
-| Testing | 🟡 Prisma, backend, baseline, seed, and recovery CI active |
+| Testing | 🟡 Runtime API authentication gate active |
 | Deployment | ⏳ Pending |
 
 ---
 
 ## Current Milestone
 
-DB-1.0 Completion — Seed idempotency, backup, restore, and operational readiness
+Backend API — Authentication and session security foundation
 
 ---
 
@@ -40,28 +40,31 @@ DB-1.0 Completion — Seed idempotency, backup, restore, and operational readine
 - Main branch must remain green before advancing milestones.
 - DB-2.0 models must not enter the DB-1.0 baseline migration.
 - Backup archives and credentials must never be committed to Git.
+- Protected API routes must validate both the JWT and its active persisted session.
 
 ---
 
 ## Last Completed Gates
 
 - Backend root fixes v1.0.1 passed Prisma validation and backend build checks.
-- Identity and security schema dictionaries and relationships were aligned.
-- Quran reference and core engagement structures were aligned.
-- Quran text immutability controls were prepared and included in the migration.
-- DB-1.0 baseline migration was generated, applied to PostgreSQL 16, smoke-tested, and committed.
+- Identity, security, and Quran DB-1.0 structures were aligned and documented.
+- DB-1.0 baseline migration was generated, tested, and committed.
+- Seed idempotency, backup, restore, and row-count verification passed on PostgreSQL 16.
+- Backend API metadata and `/api/v1` contract were centralized.
+- Access-token TTL and persisted session expiry were aligned.
+- Refresh and logout now revoke access immediately through active-session validation.
 
 ---
 
 ## Active Delivery
 
-Run the seed twice, verify RBAC idempotency, create a PostgreSQL backup, restore it into a separate clean database, compare all public-table row counts, and publish the verification artifact.
+Run the Backend API runtime gate against PostgreSQL 16: build the application, apply DB-1.0, seed RBAC, start the compiled server, verify health endpoints, and exercise registration, profile access, refresh rotation, and logout revocation.
 
 ---
 
 ## Next Gate
 
-After the seed and recovery workflow is green, close DB-1.0 operational readiness and advance active development to Backend API implementation.
+After the authentication runtime gate is green, implement account verification, OTP limits, password recovery, and security audit events.
 
 ---
 
