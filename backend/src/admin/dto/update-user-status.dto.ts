@@ -1,8 +1,9 @@
-import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
+import { UserStatus } from '../../../generated/prisma/enums';
 
 export class UpdateUserStatusDto {
-  @IsIn(['PENDING', 'ACTIVE', 'SUSPENDED'])
-  status!: 'PENDING' | 'ACTIVE' | 'SUSPENDED';
+  @IsEnum(UserStatus)
+  status!: UserStatus;
 
   @IsOptional()
   @IsString()

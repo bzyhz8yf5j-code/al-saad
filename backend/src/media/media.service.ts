@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Injectable,
   NotFoundException,
   UnsupportedMediaTypeException,
@@ -6,7 +7,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { createHash, randomBytes } from 'node:crypto';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { extname, join } from 'node:path';
+import { dirname, extname, join } from 'node:path';
 import { AuditService } from '../audit/audit.service';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -34,6 +35,10 @@ export class MediaService {
     file: Express.Multer.File,
     visibility: 'PRIVATE' | 'PROTECTED' | 'PUBLIC',
   ) {
+    if (!file) {
+      throw new BadRequestException('A file is required');
+    }
+
     if (!ALLOWED_MIME_TYPES.has(file.mimetype)) {
       throw new UnsupportedMediaTypeException('Unsupported file type');
     }
@@ -42,7 +47,7 @@ export class MediaService {
     const objectKey = this.objectKey(extension);
     const root = this.storageRoot();
     const absolutePath = join(root, objectKey);
-    await mkdir(join(absolutePath, '..'), { recursive: true });
+    await mkdir(dirname(absolutePath), { recursive: true });
     await writeFile(absolutePath, file.buffer);
 
     const record = await this.prisma.storedFile.create({

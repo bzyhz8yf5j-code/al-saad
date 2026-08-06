@@ -8,7 +8,7 @@ export class SystemService {
   getInfo() {
     return {
       service: 'Al-Saad Backend API',
-      version: '1.0.0',
+      version: '1.0.1',
       apiVersion: 'v1',
       environment: this.config.get<string>('NODE_ENV') ?? 'development',
       language: 'ar',

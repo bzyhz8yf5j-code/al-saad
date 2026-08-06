@@ -31,11 +31,7 @@ export class SessionsService {
 
   async revokeSession(userId: string, sessionId: string) {
     const result = await this.prisma.userSession.updateMany({
-      where: {
-        id: sessionId,
-        userId,
-        status: 'ACTIVE',
-      },
+      where: { id: sessionId, userId, status: 'ACTIVE' },
       data: {
         status: 'REVOKED',
         revokedAt: new Date(),
@@ -47,16 +43,10 @@ export class SessionsService {
       throw new NotFoundException('Active session not found');
     }
 
-    return {
-      sessionId,
-      revoked: true,
-    };
+    return { sessionId, revoked: true };
   }
 
-  async revokeOtherSessions(
-    userId: string,
-    currentSessionId: string,
-  ) {
+  async revokeOtherSessions(userId: string, currentSessionId: string) {
     const result = await this.prisma.userSession.updateMany({
       where: {
         userId,
@@ -70,9 +60,7 @@ export class SessionsService {
       },
     });
 
-    return {
-      revoked: result.count,
-    };
+    return { revoked: result.count };
   }
 
   devices(userId: string) {
@@ -83,13 +71,30 @@ export class SessionsService {
   }
 
   registerDevice(userId: string, dto: RegisterDeviceDto) {
-    const data: Prisma.UserDeviceUncheckedUpdateInput = {
+    const updateData: Prisma.UserDeviceUncheckedUpdateInput = {
       platform: dto.platform,
       deviceName: dto.deviceName,
       deviceModel: dto.deviceModel,
       operatingSystem: dto.operatingSystem,
       osVersion: dto.osVersion,
       appVersion: dto.appVersion,
+      pushToken: dto.pushToken,
+      isTrusted: dto.isTrusted ?? false,
+      isActive: true,
+      revokedAt: null,
+      lastSeenAt: new Date(),
+    };
+
+    const createData: Prisma.UserDeviceUncheckedCreateInput = {
+      publicId: this.publicId('dev'),
+      userId,
+      platform: dto.platform,
+      deviceName: dto.deviceName,
+      deviceModel: dto.deviceModel,
+      operatingSystem: dto.operatingSystem,
+      osVersion: dto.osVersion,
+      appVersion: dto.appVersion,
+      deviceFingerprint: dto.deviceFingerprint,
       pushToken: dto.pushToken,
       isTrusted: dto.isTrusted ?? false,
       isActive: true,
@@ -104,31 +109,17 @@ export class SessionsService {
             deviceFingerprint: dto.deviceFingerprint,
           },
         },
-        create: {
-          ...data,
-          userId,
-          deviceFingerprint: dto.deviceFingerprint,
-          publicId: this.publicId('dev'),
-        } as Prisma.UserDeviceUncheckedCreateInput,
-        update: data,
+        create: createData,
+        update: updateData,
       });
     }
 
-    return this.prisma.userDevice.create({
-      data: {
-        ...data,
-        userId,
-        publicId: this.publicId('dev'),
-      } as Prisma.UserDeviceUncheckedCreateInput,
-    });
+    return this.prisma.userDevice.create({ data: createData });
   }
 
   async revokeDevice(userId: string, deviceId: string) {
     const device = await this.prisma.userDevice.findFirst({
-      where: {
-        id: deviceId,
-        userId,
-      },
+      where: { id: deviceId, userId },
     });
 
     if (!device) {
@@ -145,11 +136,7 @@ export class SessionsService {
         },
       }),
       this.prisma.userSession.updateMany({
-        where: {
-          userId,
-          deviceId,
-          status: 'ACTIVE',
-        },
+        where: { userId, deviceId, status: 'ACTIVE' },
         data: {
           status: 'REVOKED',
           revokedAt: new Date(),
@@ -158,10 +145,7 @@ export class SessionsService {
       }),
     ]);
 
-    return {
-      deviceId,
-      revoked: true,
-    };
+    return { deviceId, revoked: true };
   }
 
   private publicId(prefix: string): string {

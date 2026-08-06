@@ -8,12 +8,7 @@ import {
   Length,
   MaxLength,
 } from 'class-validator';
-
-enum GenderInput {
-  MALE = 'MALE',
-  FEMALE = 'FEMALE',
-  UNSPECIFIED = 'UNSPECIFIED',
-}
+import { Gender } from '../../../generated/prisma/enums';
 
 export class UpdateProfileDto {
   @IsOptional()
@@ -27,8 +22,8 @@ export class UpdateProfileDto {
   displayName?: string;
 
   @IsOptional()
-  @IsEnum(GenderInput)
-  gender?: GenderInput;
+  @IsEnum(Gender)
+  gender?: Gender;
 
   @IsOptional()
   @Type(() => Date)

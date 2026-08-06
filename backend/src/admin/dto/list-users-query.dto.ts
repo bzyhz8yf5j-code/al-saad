@@ -1,5 +1,6 @@
 import { Transform } from 'class-transformer';
-import { IsIn, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import { IsEnum, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import { UserStatus } from '../../../generated/prisma/enums';
 
 export class ListUsersQueryDto {
   @IsOptional()
@@ -20,6 +21,6 @@ export class ListUsersQueryDto {
   search?: string;
 
   @IsOptional()
-  @IsIn(['PENDING', 'ACTIVE', 'SUSPENDED'])
-  status?: 'PENDING' | 'ACTIVE' | 'SUSPENDED';
+  @IsEnum(UserStatus)
+  status?: UserStatus;
 }

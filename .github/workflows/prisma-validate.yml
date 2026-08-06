@@ -63,16 +63,25 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Install Prisma dependencies
+      - name: Install Prisma tooling at repository root
         run: |
           npm install --no-save --no-package-lock prisma@7.9.0 @prisma/client@7.9.0 dotenv
-
-      - name: Generate Prisma client
-        run: npx prisma generate --config ./prisma.config.ts
 
       - name: Install backend dependencies
         working-directory: backend
         run: npm install --no-package-lock
+
+      - name: Generate Prisma client
+        working-directory: backend
+        run: npm run prisma:generate
+
+      - name: Type-check application
+        working-directory: backend
+        run: npm run typecheck
+
+      - name: Type-check Prisma seed
+        working-directory: backend
+        run: npm run typecheck:seed
 
       - name: Build backend
         working-directory: backend

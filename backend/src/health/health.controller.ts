@@ -15,7 +15,7 @@ export class HealthController {
     return {
       status: 'ok',
       service: 'al-saad-backend',
-      version: '1.0.0',
+      version: '1.0.1',
       timestamp: new Date().toISOString(),
     };
   }
@@ -30,7 +30,7 @@ export class HealthController {
       return {
         status: 'ok',
         database: 'ok',
-        version: '1.0.0',
+        version: '1.0.1',
         responseTimeMs: Date.now() - startedAt,
         timestamp: new Date().toISOString(),
       };

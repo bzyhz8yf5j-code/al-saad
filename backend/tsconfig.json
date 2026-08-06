@@ -18,6 +18,7 @@
     "strictNullChecks": true,
     "strictBindCallApply": true,
     "strictPropertyInitialization": false,
-    "noFallthroughCasesInSwitch": true
+    "noFallthroughCasesInSwitch": true,
+    "esModuleInterop": true
   }
 }

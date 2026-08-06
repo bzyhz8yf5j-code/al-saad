@@ -1,10 +1,22 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { AdminModule } from './admin/admin.module';
+import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { validateEnvironment } from './common/env.validation';
 import { HealthModule } from './health/health.module';
+import { MediaModule } from './media/media.module';
+import { MemorizationModule } from './memorization/memorization.module';
+import { MessagingModule } from './messaging/messaging.module';
+import { NotificationsModule } from './notifications/notifications.module';
+import { OtpModule } from './otp/otp.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { QuranModule } from './quran/quran.module';
 import { RbacModule } from './rbac/rbac.module';
+import { SaadCardModule } from './saad-card/saad-card.module';
+import { SecurityModule } from './security/security.module';
+import { SessionsModule } from './sessions/sessions.module';
+import { SystemModule } from './system/system.module';
 import { UsersModule } from './users/users.module';
 
 @Module({
@@ -15,10 +27,22 @@ import { UsersModule } from './users/users.module';
       validate: validateEnvironment,
     }),
     PrismaModule,
+    SecurityModule,
     HealthModule,
+    SystemModule,
     UsersModule,
     AuthModule,
     RbacModule,
+    AuditModule,
+    AdminModule,
+    MediaModule,
+    MessagingModule,
+    NotificationsModule,
+    OtpModule,
+    SessionsModule,
+    QuranModule,
+    MemorizationModule,
+    SaadCardModule,
   ],
 })
 export class AppModule {}

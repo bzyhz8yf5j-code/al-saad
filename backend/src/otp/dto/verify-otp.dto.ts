@@ -1,8 +1,14 @@
 import { IsEmail, IsIn, IsString, Matches } from 'class-validator';
+import { REQUESTABLE_OTP_TYPES, type RequestableOtpType } from './request-otp.dto';
 
 export class VerifyOtpDto {
-  @IsEmail() email!: string;
-  @IsIn(['EMAIL_VERIFICATION', 'PASSWORD_RESET', 'LOGIN_CHALLENGE'])
-  type!: 'EMAIL_VERIFICATION' | 'PASSWORD_RESET' | 'LOGIN_CHALLENGE';
-  @IsString() @Matches(/^\d{6}$/) code!: string;
+  @IsEmail()
+  email!: string;
+
+  @IsIn(REQUESTABLE_OTP_TYPES)
+  type!: RequestableOtpType;
+
+  @IsString()
+  @Matches(/^\d{6}$/)
+  code!: string;
 }

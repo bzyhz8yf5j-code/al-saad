@@ -1,14 +1,15 @@
 import {
   IsBoolean,
-  IsIn,
+  IsEnum,
   IsOptional,
   IsString,
   MaxLength,
 } from 'class-validator';
+import { DevicePlatform } from '../../../generated/prisma/enums';
 
 export class RegisterDeviceDto {
-  @IsIn(['IOS', 'ANDROID', 'WEB'])
-  platform!: 'IOS' | 'ANDROID' | 'WEB';
+  @IsEnum(DevicePlatform)
+  platform!: DevicePlatform;
 
   @IsOptional()
   @IsString()
