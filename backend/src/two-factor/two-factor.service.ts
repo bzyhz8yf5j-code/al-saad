@@ -20,9 +20,10 @@ const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 const TOTP_PERIOD_SECONDS = 30;
 const TWO_FACTOR_CHALLENGE_SECONDS = 300;
 
-interface RecoveryCodePayload {
+type RecoveryCodePayload = {
   hashes: string[];
-}
+  [key: string]: string[];
+};
 
 @Injectable()
 export class TwoFactorService {
@@ -55,7 +56,9 @@ export class TwoFactorService {
       `${randomBytes(2).toString('hex')}-${randomBytes(2).toString('hex')}`.toUpperCase(),
     );
     const recoveryPayload: RecoveryCodePayload = {
-      hashes: recoveryCodes.map((code) => this.sha256(this.normalizeRecoveryCode(code))),
+      hashes: recoveryCodes.map((code) =>
+        this.sha256(this.normalizeRecoveryCode(code)),
+      ),
     };
 
     await this.prisma.twoFactorAuthentication.upsert({
@@ -98,7 +101,9 @@ export class TwoFactorService {
     const record = await this.prisma.twoFactorAuthentication.findUnique({
       where: { userId },
     });
-    if (!record) throw new BadRequestException('Two-factor enrollment not found');
+    if (!record) {
+      throw new BadRequestException('Two-factor enrollment not found');
+    }
     if (!this.verifyTotp(this.decrypt(record.secretEncrypted), code)) {
       throw new BadRequestException('Invalid two-factor code');
     }
@@ -174,7 +179,9 @@ export class TwoFactorService {
         userId,
         type: 'TWO_FACTOR_CHALLENGE',
         tokenHash: this.sha256(challengeToken),
-        expiresAt: new Date(Date.now() + TWO_FACTOR_CHALLENGE_SECONDS * 1_000),
+        expiresAt: new Date(
+          Date.now() + TWO_FACTOR_CHALLENGE_SECONDS * 1_000,
+        ),
       },
     });
 
@@ -185,7 +192,10 @@ export class TwoFactorService {
     };
   }
 
-  async consumeLoginChallenge(challengeToken: string, code: string): Promise<string> {
+  async consumeLoginChallenge(
+    challengeToken: string,
+    code: string,
+  ): Promise<string> {
     const token = await this.prisma.securityToken.findUnique({
       where: { tokenHash: this.sha256(challengeToken) },
     });
@@ -196,7 +206,9 @@ export class TwoFactorService {
       token.status !== 'ACTIVE' ||
       token.expiresAt <= new Date()
     ) {
-      throw new UnauthorizedException('Invalid or expired two-factor challenge');
+      throw new UnauthorizedException(
+        'Invalid or expired two-factor challenge',
+      );
     }
 
     const valid = await this.verifyUserCode(token.userId, code);
@@ -236,7 +248,10 @@ export class TwoFactorService {
     return token.userId;
   }
 
-  private async verifyUserCode(userId: string, code: string): Promise<boolean> {
+  private async verifyUserCode(
+    userId: string,
+    code: string,
+  ): Promise<boolean> {
     const record = await this.prisma.twoFactorAuthentication.findUnique({
       where: { userId },
     });
@@ -244,7 +259,10 @@ export class TwoFactorService {
 
     const normalized = code.trim().toUpperCase();
     if (/^\d{6}$/.test(normalized)) {
-      const valid = this.verifyTotp(this.decrypt(record.secretEncrypted), normalized);
+      const valid = this.verifyTotp(
+        this.decrypt(record.secretEncrypted),
+        normalized,
+      );
       if (valid) {
         await this.prisma.twoFactorAuthentication.update({
           where: { userId },
@@ -255,8 +273,12 @@ export class TwoFactorService {
     }
 
     const payload = this.recoveryPayload(record.recoveryCodes);
-    const recoveryHash = this.sha256(this.normalizeRecoveryCode(normalized));
-    const index = payload.hashes.findIndex((hash) => this.safeEqual(hash, recoveryHash));
+    const recoveryHash = this.sha256(
+      this.normalizeRecoveryCode(normalized),
+    );
+    const index = payload.hashes.findIndex((itemHash) =>
+      this.safeEqual(itemHash, recoveryHash),
+    );
     if (index < 0) return false;
 
     payload.hashes.splice(index, 1);
@@ -295,10 +317,15 @@ export class TwoFactorService {
 
   private base32Encode(buffer: Buffer): string {
     let bits = '';
-    for (const byte of buffer) bits += byte.toString(2).padStart(8, '0');
+    for (const byte of buffer) {
+      bits += byte.toString(2).padStart(8, '0');
+    }
     let encoded = '';
     for (let index = 0; index < bits.length; index += 5) {
-      encoded += BASE32_ALPHABET[Number.parseInt(bits.slice(index, index + 5).padEnd(5, '0'), 2)];
+      encoded +=
+        BASE32_ALPHABET[
+          Number.parseInt(bits.slice(index, index + 5).padEnd(5, '0'), 2)
+        ];
     }
     return encoded;
   }
@@ -307,7 +334,9 @@ export class TwoFactorService {
     let bits = '';
     for (const character of value.replace(/=+$/g, '').toUpperCase()) {
       const index = BASE32_ALPHABET.indexOf(character);
-      if (index < 0) throw new BadRequestException('Invalid two-factor secret');
+      if (index < 0) {
+        throw new BadRequestException('Invalid two-factor secret');
+      }
       bits += index.toString(2).padStart(5, '0');
     }
     const bytes: number[] = [];
@@ -319,8 +348,15 @@ export class TwoFactorService {
 
   private encrypt(value: string): string {
     const iv = randomBytes(12);
-    const cipher = createCipheriv('aes-256-gcm', this.encryptionKey(), iv);
-    const encrypted = Buffer.concat([cipher.update(value, 'utf8'), cipher.final()]);
+    const cipher = createCipheriv(
+      'aes-256-gcm',
+      this.encryptionKey(),
+      iv,
+    );
+    const encrypted = Buffer.concat([
+      cipher.update(value, 'utf8'),
+      cipher.final(),
+    ]);
     const tag = cipher.getAuthTag();
     return `${iv.toString('base64url')}.${tag.toString('base64url')}.${encrypted.toString('base64url')}`;
   }
@@ -328,7 +364,9 @@ export class TwoFactorService {
   private decrypt(value: string): string {
     const [ivValue, tagValue, encryptedValue] = value.split('.');
     if (!ivValue || !tagValue || !encryptedValue) {
-      throw new BadRequestException('Invalid encrypted two-factor secret');
+      throw new BadRequestException(
+        'Invalid encrypted two-factor secret',
+      );
     }
     const decipher = createDecipheriv(
       'aes-256-gcm',
@@ -352,7 +390,10 @@ export class TwoFactorService {
   private recoveryPayload(value: unknown): RecoveryCodePayload {
     if (value && typeof value === 'object' && 'hashes' in value) {
       const hashes = (value as { hashes?: unknown }).hashes;
-      if (Array.isArray(hashes) && hashes.every((item) => typeof item === 'string')) {
+      if (
+        Array.isArray(hashes) &&
+        hashes.every((item) => typeof item === 'string')
+      ) {
         return { hashes: [...hashes] };
       }
     }
@@ -366,7 +407,10 @@ export class TwoFactorService {
   private safeEqual(left: string, right: string): boolean {
     const leftBuffer = Buffer.from(left);
     const rightBuffer = Buffer.from(right);
-    return leftBuffer.length === rightBuffer.length && timingSafeEqual(leftBuffer, rightBuffer);
+    return (
+      leftBuffer.length === rightBuffer.length &&
+      timingSafeEqual(leftBuffer, rightBuffer)
+    );
   }
 
   private sha256(value: string): string {
