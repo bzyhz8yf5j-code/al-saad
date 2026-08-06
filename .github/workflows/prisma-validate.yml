@@ -20,6 +20,9 @@ on:
 
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   prisma:
     name: Validate Prisma Schema
@@ -100,8 +103,26 @@ jobs:
         run: npm run prisma:generate
 
       - name: Type-check application
+        id: typecheck
         working-directory: backend
-        run: npm run typecheck
+        shell: bash
+        run: |
+          set +e
+          npm run typecheck 2>&1 | tee CI_TYPECHECK_FAILURE.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -eq 0 ]; then
+            rm -f CI_TYPECHECK_FAILURE.log
+          fi
+          exit "$status"
+
+      - name: Commit TypeScript diagnostic
+        if: failure() && steps.typecheck.outcome == 'failure' && github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backend/CI_TYPECHECK_FAILURE.log
+          git commit -m "Record Backend TypeScript failure [skip ci]" || exit 0
+          git push
 
       - name: Type-check Prisma seed
         working-directory: backend
