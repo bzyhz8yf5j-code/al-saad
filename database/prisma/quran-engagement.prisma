@@ -19,10 +19,12 @@ model QuranBookmark {
   createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
 
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   ayah QuranAyah @relation(fields: [surahNumber, ayahNumber], references: [surahNumber, ayahNumber], onDelete: Restrict)
 
   @@index([userId, createdAt], map: "idx_quran_bookmarks_user")
   @@index([surahNumber, ayahNumber], map: "idx_quran_bookmarks_ayah")
+  @@index([userId, surahNumber, ayahNumber, deletedAt], map: "idx_quran_bookmarks_user_ayah_active")
   @@map("quran_bookmarks")
 }
 
@@ -39,6 +41,7 @@ model QuranReadingProgress {
   lastReadAt  DateTime @default(now()) @map("last_read_at") @db.Timestamptz(6)
   updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   ayah QuranAyah @relation(fields: [surahNumber, ayahNumber], references: [surahNumber, ayahNumber], onDelete: Restrict)
 
   @@index([pageNumber], map: "idx_quran_reading_progress_page")
