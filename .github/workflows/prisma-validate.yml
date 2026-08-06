@@ -30,10 +30,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: "22"
 
@@ -48,18 +48,42 @@ jobs:
         run: npx prisma format --config ./prisma.config.ts
 
   backend:
-    name: Build Backend
+    name: Build and smoke-test Backend API
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: al_saad
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d al_saad"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     env:
+      NODE_ENV: test
+      PORT: "3000"
       DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/al_saad"
+      JWT_ACCESS_SECRET: "ci-access-secret-for-al-saad-at-least-32-characters"
+      JWT_REFRESH_SECRET: "ci-refresh-secret-for-al-saad-at-least-32-characters"
+      JWT_ACCESS_TTL: "15m"
+      JWT_REFRESH_TTL_DAYS: "30"
+      CORS_ORIGINS: "http://localhost:3000"
+      LOCAL_STORAGE_PATH: ".tmp/storage"
+      API_BASE_URL: "http://127.0.0.1:3000/api/v1"
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: "22"
 
@@ -86,3 +110,43 @@ jobs:
       - name: Build backend
         working-directory: backend
         run: npm run build
+
+      - name: Apply committed DB-1.0 migration
+        run: npx prisma migrate deploy --config ./prisma.config.ts
+
+      - name: Seed RBAC foundation
+        working-directory: backend
+        run: npm run prisma:seed
+
+      - name: Start backend and wait for readiness
+        working-directory: backend
+        run: |
+          npm run start > /tmp/al-saad-backend.log 2>&1 &
+          echo $! > /tmp/al-saad-backend.pid
+
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:3000/api/v1/health/ready > /dev/null; then
+              echo "Backend API is ready."
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "Backend API did not become ready."
+          cat /tmp/al-saad-backend.log
+          exit 1
+
+      - name: Run API-1.0 authentication smoke test
+        working-directory: backend
+        run: npm run test:api:smoke
+
+      - name: Show backend log on failure
+        if: failure()
+        run: cat /tmp/al-saad-backend.log || true
+
+      - name: Stop backend
+        if: always()
+        run: |
+          if [ -f /tmp/al-saad-backend.pid ]; then
+            kill "$(cat /tmp/al-saad-backend.pid)" || true
+          fi
