@@ -1,16 +1,40 @@
 {
   "version": "DB-1.0",
-  "generationRevision": 1,
+  "generationRevision": 2,
   "schemaRoot": "database/prisma",
   "excludedFiles": [
     "quran-khatmah.prisma"
   ],
   "excludedEnums": [
     "QuranKhatmahStatus",
-    "QuranWirdUnit"
+    "QuranWirdUnit",
+    "ProfileVisibility"
   ],
+  "excludedModelFields": {
+    "User": [
+      "profileVisibility",
+      "showFullName",
+      "showBirthDate",
+      "showGender",
+      "showCountry",
+      "showCity",
+      "showBiography",
+      "allowDirectMessages",
+      "allowGroupInvites",
+      "personalizationEnabled",
+      "nearbyMosqueSuggestions",
+      "lightModeEnabled",
+      "contentSuggestionsEnabled"
+    ]
+  },
+  "excludedModelIndexes": {
+    "User": [
+      "idx_users_profile_visibility"
+    ]
+  },
   "notes": [
-    "DB-1.0 contains the current foundation, security, Quran reference, reading, memorization, RBAC, audit, notification, and storage models.",
+    "DB-1.0 contains the original foundation, security, Quran reference, reading, memorization, RBAC, audit, notification, and storage models.",
+    "Profile privacy and personalization fields are delivered by the DB-1.1 incremental migration and must not rewrite the DB-1.0 baseline.",
     "The khatmah and daily-wird models remain in DB-2.0 and must not be included in the DB-1.0 baseline migration."
   ]
 }
