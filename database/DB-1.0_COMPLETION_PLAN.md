@@ -8,6 +8,7 @@ Move the Al-Saad database milestone from **In Progress** to an implementation-re
 
 - Prisma models: **40**
 - Prisma enums: **25**
+- Baseline migration committed at `database/prisma/migrations/0_db_1_0_baseline/migration.sql`.
 - Existing dictionary files are being aligned to mapped table names.
 - Legacy aliases retained temporarily: `profiles`, `devices`, `sessions`, `translations`, `translation_entries`, `quran_last_reads`.
 
@@ -30,7 +31,7 @@ Move the Al-Saad database milestone from **In Progress** to an implementation-re
 4. **Seed data**
    - Roles and permissions.
    - Core platform settings.
-   - Quran reference data and integrity hashes.
+   - Quran reference data and integrity hashes only after an approved dataset is supplied.
 
 5. **Operations**
    - Backup and restore runbook.
@@ -40,10 +41,10 @@ Move the Al-Saad database milestone from **In Progress** to an implementation-re
 ## Acceptance Criteria
 
 - [ ] All mapped DB-1.0 tables have canonical dictionary files.
-- [ ] Prisma validation and backend build remain green.
-- [ ] Baseline migration SQL is reviewed and committed.
+- [x] Prisma validation and backend build remain green.
+- [x] Baseline migration SQL is generated, smoke-tested, and committed.
 - [ ] Seed process is repeatable and idempotent.
-- [ ] Quran row counts and text hashes are verified.
+- [ ] Quran row counts and text hashes are verified after the approved dataset is loaded.
 - [ ] Constraints and indexes have an explicit review record.
 - [ ] Backup and restore procedure is tested.
 - [ ] `PROJECT_STATUS.md` is advanced to Backend API implementation.
@@ -57,9 +58,16 @@ Move the Al-Saad database milestone from **In Progress** to an implementation-re
 - [x] Quran reference dictionaries aligned for `quran_surahs`, `quran_ayahs`, `quran_juz`, `quran_hizb`, and `quran_pages`.
 - [x] Quran engagement dictionaries aligned for `quran_bookmarks` and `quran_reading_progress`.
 - [x] Explicit user relations added to Quran engagement models.
-- [x] Quran reference immutability SQL prepared and reviewed.
+- [x] Quran reference immutability SQL prepared, tested, and included in the baseline.
 - [x] Advanced khatmah and daily-wird tables kept outside this DB-1.0 delivery because they are marked DB-2.0.
+- [x] DB-1.0 baseline generated and applied successfully to clean PostgreSQL 16.
+- [x] Seed idempotency SQL and backup/restore verification automation prepared.
+- [x] Backup and restore runbook documented.
+
+## Active Delivery
+
+Execute the seed and recovery workflow on `main`: run the seed twice, verify RBAC counts, create and checksum a backup, restore it into a clean database, verify structural integrity, and compare all public-table row counts.
 
 ## Next Delivery
 
-Generate and review the DB-1.0 baseline migration, add repeatable integrity checks for the Quran seed, and document backup and restore verification.
+After the workflow is green, record the operational-readiness result, close the remaining non-Quran DB-1.0 gates, and advance active development to Backend API implementation.
