@@ -109,7 +109,10 @@ jobs:
 
       - name: Build backend
         working-directory: backend
-        run: npm run build
+        run: |
+          npm run build
+          echo "Compiled entry candidates:"
+          find dist -maxdepth 3 -type f -name 'main.js' -print
 
       - name: Apply committed DB-1.0 migration
         run: npx prisma migrate deploy --config ./prisma.config.ts
@@ -125,6 +128,12 @@ jobs:
           echo $! > /tmp/al-saad-backend.pid
 
           for attempt in $(seq 1 30); do
+            if ! kill -0 "$(cat /tmp/al-saad-backend.pid)" 2>/dev/null; then
+              echo "Backend API process stopped before becoming ready."
+              cat /tmp/al-saad-backend.log
+              exit 1
+            fi
+
             if curl --fail --silent http://127.0.0.1:3000/api/v1/health/ready > /dev/null; then
               echo "Backend API is ready."
               exit 0
