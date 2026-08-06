@@ -3,12 +3,23 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { compare, hash } from 'bcryptjs';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { AuditService } from '../audit/audit.service';
 import { durationToSeconds } from '../common/duration';
 import { PrismaService } from '../prisma/prisma.service';
+import { TwoFactorService } from '../two-factor/two-factor.service';
 import { UsersService } from '../users/users.service';
-import type { AuthTokens, JwtPayload } from './auth.types';
+import type { AuthTokens, JwtPayload, LoginResult } from './auth.types';
+import { CompleteTwoFactorLoginDto } from './dto/complete-two-factor-login.dto';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+
+const MAX_FAILED_LOGIN_ATTEMPTS = 5;
+const ACCOUNT_LOCK_MINUTES = 15;
+
+export interface LoginContext {
+  ipAddress?: string;
+  userAgent?: string;
+}
 
 @Injectable()
 export class AuthService {
@@ -17,6 +28,8 @@ export class AuthService {
     private readonly users: UsersService,
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
+    private readonly audit: AuditService,
+    private readonly twoFactor: TwoFactorService,
   ) {}
 
   async register(dto: RegisterDto): Promise<AuthTokens> {
@@ -49,22 +62,107 @@ export class AuthService {
     return this.createSession(user.id);
   }
 
-  async login(dto: LoginDto): Promise<AuthTokens> {
+  async login(dto: LoginDto, context: LoginContext = {}): Promise<LoginResult> {
     const normalizedEmail = dto.email.trim().toLowerCase();
+    const identifierHash = this.sha256(normalizedEmail);
     const user = await this.users.findByEmail(normalizedEmail);
+    const now = new Date();
+
+    if (user?.lockedUntil && user.lockedUntil > now) {
+      await this.recordLoginAttempt(
+        user.id,
+        identifierHash,
+        false,
+        'ACCOUNT_LOCKED',
+        context,
+      );
+      throw new UnauthorizedException('Invalid credentials');
+    }
+
     const valid = user?.passwordHash
       ? await compare(dto.password, user.passwordHash)
       : false;
+
     if (!user || !valid || user.status !== 'ACTIVE') {
+      await this.recordLoginAttempt(
+        user?.id,
+        identifierHash,
+        false,
+        !user ? 'UNKNOWN_ACCOUNT' : 'INVALID_CREDENTIALS',
+        context,
+      );
+
+      if (user) {
+        const previousFailures =
+          user.lockedUntil && user.lockedUntil <= now
+            ? 0
+            : user.failedLoginCount;
+        const failedLoginCount = previousFailures + 1;
+        const shouldLock = failedLoginCount >= MAX_FAILED_LOGIN_ATTEMPTS;
+        const lockedUntil = shouldLock
+          ? new Date(now.getTime() + ACCOUNT_LOCK_MINUTES * 60_000)
+          : null;
+
+        await this.prisma.user.update({
+          where: { id: user.id },
+          data: { failedLoginCount, lockedUntil },
+        });
+
+        if (shouldLock) {
+          await this.audit.write({
+            actorId: user.id,
+            module: 'AUTH',
+            action: 'ACCOUNT_TEMPORARILY_LOCKED',
+            entityType: 'User',
+            entityId: user.id,
+            metadata: {
+              failedLoginCount,
+              lockMinutes: ACCOUNT_LOCK_MINUTES,
+            },
+            ipAddress: context.ipAddress,
+            userAgent: context.userAgent,
+          });
+        }
+      }
+
       throw new UnauthorizedException('Invalid credentials');
     }
 
     await this.prisma.user.update({
       where: { id: user.id },
-      data: { lastLoginAt: new Date(), failedLoginCount: 0 },
+      data: { failedLoginCount: 0, lockedUntil: null },
     });
 
+    if (await this.twoFactor.isEnabled(user.id)) {
+      return this.twoFactor.createLoginChallenge(user.id);
+    }
+
+    await this.completeSuccessfulLogin(user.id, identifierHash, context);
     return this.createSession(user.id);
+  }
+
+  async completeTwoFactorLogin(
+    dto: CompleteTwoFactorLoginDto,
+    context: LoginContext = {},
+  ): Promise<AuthTokens> {
+    const userId = await this.twoFactor.consumeLoginChallenge(
+      dto.challengeToken,
+      dto.code,
+    );
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { normalizedEmail: true, status: true },
+    });
+    if (!user?.normalizedEmail || user.status !== 'ACTIVE') {
+      throw new UnauthorizedException('Account is not available');
+    }
+
+    await this.completeSuccessfulLogin(
+      userId,
+      this.sha256(user.normalizedEmail),
+      context,
+    );
+    return this.createSession(userId);
   }
 
   async refresh(rawRefreshToken: string): Promise<AuthTokens> {
@@ -113,6 +211,51 @@ export class AuthService {
         status: 'REVOKED',
         revokedAt: new Date(),
         revokeReason: 'LOGOUT',
+      },
+    });
+  }
+
+  private async completeSuccessfulLogin(
+    userId: string,
+    identifierHash: string,
+    context: LoginContext,
+  ): Promise<void> {
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: userId },
+        data: {
+          lastLoginAt: new Date(),
+          failedLoginCount: 0,
+          lockedUntil: null,
+        },
+      }),
+      this.prisma.loginAttempt.create({
+        data: {
+          userId,
+          identifierHash,
+          wasSuccessful: true,
+          ipAddress: context.ipAddress,
+          userAgent: context.userAgent,
+        },
+      }),
+    ]);
+  }
+
+  private recordLoginAttempt(
+    userId: string | undefined,
+    identifierHash: string,
+    wasSuccessful: boolean,
+    failureReason: string | undefined,
+    context: LoginContext,
+  ) {
+    return this.prisma.loginAttempt.create({
+      data: {
+        userId,
+        identifierHash,
+        wasSuccessful,
+        failureReason,
+        ipAddress: context.ipAddress,
+        userAgent: context.userAgent,
       },
     });
   }
