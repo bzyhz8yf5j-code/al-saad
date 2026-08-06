@@ -15,7 +15,7 @@ Foundation v0.2
 
 | Module | Status |
 |---------|--------|
-| Database (DB-1.0) | 🔄 Security complete; Quran alignment active |
+| Database (DB-1.0) | 🔄 Quran alignment complete; baseline migration active |
 | Backend API | ✅ Foundation build stable (v1.0.1) |
 | Web | ⏳ Pending |
 | iOS | ⏳ Pending |
@@ -27,7 +27,7 @@ Foundation v0.2
 
 ## Current Milestone
 
-DB-1.0 Completion — Dictionary, constraints, indexes, migration, and seed verification
+DB-1.0 Completion — Baseline migration, seed verification, and operational readiness
 
 ---
 
@@ -46,12 +46,15 @@ DB-1.0 Completion — Dictionary, constraints, indexes, migration, and seed veri
 - Backend root fixes v1.0.1 passed Prisma validation and backend build checks.
 - Identity dictionaries aligned for profiles, devices, and sessions.
 - Security schema relationships and dictionaries aligned for tokens, 2FA, and login attempts.
+- Quran reference dictionaries aligned for surahs, ayahs, juz, hizb, and pages.
+- Quran bookmarks and reading progress aligned with explicit user relations.
+- Quran text immutability controls prepared for the baseline migration.
 
 ---
 
 ## Active Delivery
 
-Quran reference and engagement dictionary alignment, immutable-text controls, and baseline migration preparation.
+Generate and review the DB-1.0 baseline migration, verify seed idempotency and Quran integrity checks, then prepare backup and restore validation.
 
 ---
 
