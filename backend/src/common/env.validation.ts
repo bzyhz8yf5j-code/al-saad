@@ -10,10 +10,17 @@ import {
   validateSync,
 } from 'class-validator';
 
+function toNumber(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  const normalized = value.trim();
+  return normalized === '' ? value : Number(normalized);
+}
+
 class EnvironmentVariables {
   @IsIn(['development', 'test', 'production'])
   NODE_ENV = 'development';
 
+  @Transform(({ value }) => toNumber(value))
   @IsInt()
   @Min(1)
   PORT = 3000;
@@ -34,6 +41,7 @@ class EnvironmentVariables {
   @IsString()
   JWT_ACCESS_TTL = '15m';
 
+  @Transform(({ value }) => toNumber(value))
   @IsInt()
   @Min(1)
   JWT_REFRESH_TTL_DAYS = 30;
@@ -50,6 +58,7 @@ class EnvironmentVariables {
   @IsString()
   SMTP_HOST?: string;
 
+  @Transform(({ value }) => toNumber(value))
   @IsInt()
   @Min(1)
   SMTP_PORT = 587;
