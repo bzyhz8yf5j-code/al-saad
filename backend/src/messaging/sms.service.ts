@@ -6,6 +6,8 @@ export class SmsService {
   constructor(private readonly config: ConfigService) {}
 
   async send(to: string, message: string): Promise<void> {
+    if (this.config.get<boolean>('DELIVERY_TEST_MODE')) return;
+
     const webhookUrl = this.config.get<string>('SMS_WEBHOOK_URL');
     if (!webhookUrl) {
       throw new ServiceUnavailableException('SMS delivery is not configured');
