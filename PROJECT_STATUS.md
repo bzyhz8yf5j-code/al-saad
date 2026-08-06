@@ -15,19 +15,19 @@ Foundation v0.3
 
 | Module | Status |
 |---------|--------|
-| Database (DB-1.0) | 🔄 Baseline generation and smoke testing active |
+| Database (DB-1.0) | 🔄 Seed and recovery gate active |
 | Backend API | ✅ Foundation build stable (v1.0.1) |
 | Web | ⏳ Pending |
 | iOS | ⏳ Pending |
 | Admin Panel | ⏳ Pending |
-| Testing | 🟡 Prisma, backend, and baseline CI active |
+| Testing | 🟡 Prisma, backend, baseline, seed, and recovery CI active |
 | Deployment | ⏳ Pending |
 
 ---
 
 ## Current Milestone
 
-DB-1.0 Completion — Generated baseline migration, seed verification, and operational readiness
+DB-1.0 Completion — Seed idempotency, backup, restore, and operational readiness
 
 ---
 
@@ -39,6 +39,7 @@ DB-1.0 Completion — Generated baseline migration, seed verification, and opera
 - Documentation is updated before implementation.
 - Main branch must remain green before advancing milestones.
 - DB-2.0 models must not enter the DB-1.0 baseline migration.
+- Backup archives and credentials must never be committed to Git.
 
 ---
 
@@ -47,20 +48,26 @@ DB-1.0 Completion — Generated baseline migration, seed verification, and opera
 - Backend root fixes v1.0.1 passed Prisma validation and backend build checks.
 - Identity and security schema dictionaries and relationships were aligned.
 - Quran reference and core engagement structures were aligned.
-- Quran text immutability controls were prepared.
-- DB-1.0 schema manifest and baseline generation automation were installed.
+- Quran text immutability controls were prepared and included in the migration.
+- DB-1.0 baseline migration was generated, applied to PostgreSQL 16, smoke-tested, and committed.
 
 ---
 
 ## Active Delivery
 
-Generate the DB-1.0 SQL migration in GitHub Actions, apply it to a clean PostgreSQL 16 database, run smoke tests, and commit the generated migration after all checks pass.
+Run the seed twice, verify RBAC idempotency, create a PostgreSQL backup, restore it into a separate clean database, compare all public-table row counts, and publish the verification artifact.
 
 ---
 
 ## Next Gate
 
-Review the generated migration SQL, verify repeatable seed behavior and Quran integrity checks, then validate backup and restore procedures.
+After the seed and recovery workflow is green, close DB-1.0 operational readiness and advance active development to Backend API implementation.
+
+---
+
+## Quran Data Boundary
+
+Canonical Quran text is not seeded until an approved versioned dataset and expected integrity hashes are supplied.
 
 ---
 
