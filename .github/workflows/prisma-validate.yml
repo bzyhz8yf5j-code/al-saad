@@ -114,7 +114,7 @@ jobs:
           echo "Compiled entry candidates:"
           find dist -maxdepth 3 -type f -name 'main.js' -print
 
-      - name: Apply committed DB-1.0 migration
+      - name: Apply committed database migrations
         run: npx prisma migrate deploy --config ./prisma.config.ts
 
       - name: Seed RBAC foundation
@@ -145,13 +145,17 @@ jobs:
           cat /tmp/al-saad-backend.log
           exit 1
 
-      - name: Run API-1.0 authentication smoke test
+      - name: Run authentication and account-protection smoke test
         working-directory: backend
         run: npm run test:api:smoke
 
       - name: Run trusted devices and session management smoke test
         working-directory: backend
         run: npm run test:security-management
+
+      - name: Run profile privacy and personalization smoke test
+        working-directory: backend
+        run: npm run test:profile-preferences
 
       - name: Show backend log on failure
         if: failure()
