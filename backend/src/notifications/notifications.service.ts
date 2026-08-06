@@ -142,8 +142,8 @@ export class NotificationsService {
         inAppEnabled: current.inAppEnabled,
         securityAlerts: current.securityAlerts,
         quietHoursEnabled: current.quietHoursEnabled,
-        quietHoursStart: current.quietHoursStart,
-        quietHoursEnd: current.quietHoursEnd,
+        quietHoursStart: current.quietHoursStart?.toISOString() ?? null,
+        quietHoursEnd: current.quietHoursEnd?.toISOString() ?? null,
       },
       newValues: {
         pushEnabled: updated.pushEnabled,
@@ -152,8 +152,8 @@ export class NotificationsService {
         inAppEnabled: updated.inAppEnabled,
         securityAlerts: updated.securityAlerts,
         quietHoursEnabled: updated.quietHoursEnabled,
-        quietHoursStart: updated.quietHoursStart,
-        quietHoursEnd: updated.quietHoursEnd,
+        quietHoursStart: updated.quietHoursStart?.toISOString() ?? null,
+        quietHoursEnd: updated.quietHoursEnd?.toISOString() ?? null,
       },
     });
 
