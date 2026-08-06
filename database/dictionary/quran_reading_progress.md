@@ -1,52 +1,44 @@
-# Quran Reading Progress
+# Data Dictionary — `quran_reading_progress`
 
-## Table
+## Metadata
 
-`quran_reading_progress`
+| Item | Value |
+|---|---|
+| Database version | DB-1.0 |
+| Prisma model | `QuranReadingProgress` |
+| Source | `database/prisma/quran-engagement.prisma` |
+| Status | Reviewed for DB-1.0 |
 
 ## Description
 
-Stores each user's Quran reading progress.
+يحفظ آخر موضع قراءة موحد لكل مستخدم لمزامنة الاستمرار بين الأجهزة.
 
 ## Columns
 
 | Column | Type | Required | Description |
 |---|---|---:|---|
-| id | UUID | Yes | Primary key |
-| user_id | UUID | Yes | References users.id |
-| surah_number | SMALLINT | Yes | Current surah |
-| ayah_number | SMALLINT | Yes | Current ayah |
-| page_number | SMALLINT | Yes | Current page |
-| juz_number | SMALLINT | Yes | Current juz |
-| last_read_at | TIMESTAMPTZ | Yes | Last reading timestamp |
-| created_at | TIMESTAMPTZ | Yes | Creation timestamp |
-| updated_at | TIMESTAMPTZ | Yes | Last update timestamp |
+| `id` | UUID | Yes | Primary key |
+| `user_id` | UUID | Yes | Unique reference to `users.id` |
+| `surah_number` | SMALLINT | Yes | Last-read surah |
+| `ayah_number` | SMALLINT | Yes | Last-read ayah |
+| `page_number` | SMALLINT | Yes | Last-read Mushaf page |
+| `last_read_at` | TIMESTAMPTZ(6) | Yes | Actual reading timestamp |
+| `updated_at` | TIMESTAMPTZ(6) | Yes | Last database update |
 
-## Relationships
+## Relationships and Constraints
 
-- Belongs to one user.
-- References one Quran surah.
-- References one Quran ayah.
-
-## Constraints
-
-- One progress record per user.
+- One user has at most one reading-progress record.
+- The ayah reference uses (`surah_number`, `ayah_number`) and cannot be deleted while referenced.
+- The record is deleted when its user is deleted.
+- `user_id` is unique.
 
 ## Indexes
 
-- user_id (unique)
-- surah_number
-- page_number
-- juz_number
+- `idx_quran_reading_progress_page`
+- `idx_quran_reading_progress_ayah`
 
-## Security Rules
+## Access Rules
 
-- Users can only update their own reading progress.
-- Reading progress is synchronized across devices.
-- Progress updates should be atomic.
-
-## Prisma Model
-
-Defined in:
-
-database/prisma/quran-reading.prisma
+- A user can read and update only their own progress.
+- Updates must verify that the supplied page is consistent with the referenced canonical ayah.
+- The legacy dictionary name `quran_last_reads` is retained temporarily only as an alias and is not the canonical table.
