@@ -6,6 +6,7 @@ export default defineConfig({
 
   migrations: {
     path: "database/prisma/migrations",
+    seed: "npm --prefix backend run prisma:seed",
   },
 
   datasource: {

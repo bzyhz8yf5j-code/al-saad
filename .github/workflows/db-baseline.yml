@@ -1,0 +1,101 @@
+name: DB-1.0 Baseline Migration
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "database/prisma/**/*.prisma"
+      - "database/baseline/**"
+      - "database/scripts/**"
+      - "database/sql/quran_reference_immutability.sql"
+      - "database/sql/db1_baseline_smoke_test.sql"
+      - ".github/workflows/db-baseline.yml"
+
+  pull_request:
+    paths:
+      - "database/prisma/**/*.prisma"
+      - "database/baseline/**"
+      - "database/scripts/**"
+      - "database/sql/quran_reference_immutability.sql"
+      - "database/sql/db1_baseline_smoke_test.sql"
+      - ".github/workflows/db-baseline.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  baseline:
+    name: Generate and smoke-test DB-1.0 baseline
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: al_saad_baseline
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d al_saad_baseline"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/al_saad_baseline
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Prisma tooling
+        run: |
+          npm install --no-save --no-package-lock prisma@7.9.0 @prisma/client@7.9.0 dotenv
+
+      - name: Generate DB-1.0 baseline migration
+        run: bash database/scripts/generate_db1_baseline.sh
+
+      - name: Apply baseline to clean PostgreSQL
+        run: |
+          npx prisma db execute \
+            --file database/prisma/migrations/0_db_1_0_baseline/migration.sql \
+            --config ./prisma.config.ts
+
+      - name: Run baseline smoke test
+        run: |
+          npx prisma db execute \
+            --file database/sql/db1_baseline_smoke_test.sql \
+            --config ./prisma.config.ts
+
+      - name: Upload generated baseline
+        uses: actions/upload-artifact@v4
+        with:
+          name: al-saad-db-1.0-baseline
+          path: |
+            database/prisma/migrations/0_db_1_0_baseline/migration.sql
+            database/prisma/migrations/migration_lock.toml
+
+      - name: Commit generated baseline to main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]'
+        run: |
+          if git diff --quiet -- database/prisma/migrations; then
+            echo "Baseline migration is already current."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add database/prisma/migrations/0_db_1_0_baseline/migration.sql
+          git add database/prisma/migrations/migration_lock.toml
+          git commit -m "Generate DB-1.0 baseline migration [skip ci]"
+          git push

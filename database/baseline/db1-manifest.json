@@ -1,0 +1,15 @@
+{
+  "version": "DB-1.0",
+  "schemaRoot": "database/prisma",
+  "excludedFiles": [
+    "quran-khatmah.prisma"
+  ],
+  "excludedEnums": [
+    "QuranKhatmahStatus",
+    "QuranWirdUnit"
+  ],
+  "notes": [
+    "DB-1.0 contains the current foundation, security, Quran reference, reading, memorization, RBAC, audit, notification, and storage models.",
+    "The khatmah and daily-wird models remain in DB-2.0 and must not be included in the DB-1.0 baseline migration."
+  ]
+}
