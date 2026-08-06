@@ -7,7 +7,7 @@ Al-Saad Platform
 
 ## Current Version
 
-Foundation v0.7
+Foundation v0.8
 
 ---
 
@@ -15,58 +15,57 @@ Foundation v0.7
 
 | Module | Status |
 |---------|--------|
-| Database (DB-1.0) | ✅ Baseline, seed, backup, and restore gates passed |
-| Backend API | 🔄 Trusted devices, sessions, and notification preferences v1.4.0 active |
+| Database | ✅ DB-1.0 baseline passed; DB-1.1 profile privacy migration active |
+| Backend API | 🔄 Profile, privacy, and personalization v1.5.0 active |
 | Web | ⏳ Pending |
 | iOS | ⏳ Pending |
 | Admin Panel | ⏳ Pending |
-| Testing | 🟡 Account security management runtime gate active |
+| Testing | 🟡 Profile and personalization runtime gate active |
 | Deployment | ⏳ Pending |
 
 ---
 
 ## Current Milestone
 
-Backend API — Trusted devices, remote session management, notification preferences, and account security overview
+Backend API — User profile, privacy controls, personalization, language, timezone, and light-data mode
 
 ---
 
 ## Progress Rules
 
 - Every file is version controlled.
-- Every database table has documentation.
-- No table is modified without version update.
-- Documentation is updated before implementation.
+- Every database table and incremental field set has documentation.
+- Historical migrations are immutable; new database changes use incremental migrations.
+- Documentation is updated before implementation is declared complete.
 - Main branch must remain green before advancing milestones.
 - DB-2.0 models must not enter the DB-1.0 baseline migration.
 - Backup archives and credentials must never be committed to Git.
 - Protected API routes must validate both the JWT and its active persisted session.
 - OTP values, TOTP secrets, recovery codes, device fingerprints, and push tokens must never be exposed in API responses.
+- Contact information must never be exposed through public-profile visibility settings.
 
 ---
 
 ## Last Completed Gates
 
-- Identity, security, and Quran DB-1.0 structures were aligned and documented.
 - DB-1.0 baseline migration, seed idempotency, backup, and restore passed.
 - Backend API `/api/v1` runtime gate passed on PostgreSQL 16.
-- Access-token and persisted-session expiration were aligned.
-- Refresh and logout revoke access immediately.
-- Email verification, OTP controls, password recovery, and security auditing passed.
-- Phone ownership, SMS OTP, login lockout, TOTP, and recovery-code authentication passed.
+- Authentication, token rotation, logout revocation, and persisted-session checks passed.
+- Email and phone verification, password recovery, login lockout, TOTP, and recovery codes passed.
+- Trusted devices, remote session management, and notification preferences passed.
 - Compiled Backend startup and numeric environment validation passed.
 
 ---
 
 ## Active Delivery
 
-Run Backend API v1.4.0 against PostgreSQL 16 and verify device-to-session linking, trusted-device controls, safe device responses, current-session detection, remote session and device revocation, notification preferences, quiet-hour validation, and account-security overview counts.
+Run DB-1.1 and Backend API v1.5.0 against PostgreSQL 16 and verify profile updates, profile completion, optional-field clearing, privacy persistence, Arabic and Baghdad defaults, timezone validation, nearby mosque suggestions, content preferences, and وضع السعد الخفيف.
 
 ---
 
 ## Next Gate
 
-After v1.4.0 is green, implement user profile and privacy controls, saved personalization fields, language and timezone preferences, and notification delivery workers.
+After v1.5.0 is green, enforce privacy on member-profile rendering, add profile-avatar media ownership, and implement notification delivery workers with real push-provider adapters.
 
 ---
 
