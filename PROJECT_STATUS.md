@@ -7,7 +7,7 @@ Al-Saad Platform
 
 ## Current Version
 
-Foundation v0.6
+Foundation v0.7
 
 ---
 
@@ -16,18 +16,18 @@ Foundation v0.6
 | Module | Status |
 |---------|--------|
 | Database (DB-1.0) | ✅ Baseline, seed, backup, and restore gates passed |
-| Backend API | 🔄 Phone, lockout, and two-factor security v1.3.0 active |
+| Backend API | 🔄 Trusted devices, sessions, and notification preferences v1.4.0 active |
 | Web | ⏳ Pending |
 | iOS | ⏳ Pending |
 | Admin Panel | ⏳ Pending |
-| Testing | 🟡 Account-protection runtime gate active |
+| Testing | 🟡 Account security management runtime gate active |
 | Deployment | ⏳ Pending |
 
 ---
 
 ## Current Milestone
 
-Backend API — Phone ownership, login throttling, temporary lockout, and two-factor authentication
+Backend API — Trusted devices, remote session management, notification preferences, and account security overview
 
 ---
 
@@ -41,7 +41,7 @@ Backend API — Phone ownership, login throttling, temporary lockout, and two-fa
 - DB-2.0 models must not enter the DB-1.0 baseline migration.
 - Backup archives and credentials must never be committed to Git.
 - Protected API routes must validate both the JWT and its active persisted session.
-- OTP values, TOTP secrets, and recovery codes must never be stored in plaintext.
+- OTP values, TOTP secrets, recovery codes, device fingerprints, and push tokens must never be exposed in API responses.
 
 ---
 
@@ -53,19 +53,20 @@ Backend API — Phone ownership, login throttling, temporary lockout, and two-fa
 - Access-token and persisted-session expiration were aligned.
 - Refresh and logout revoke access immediately.
 - Email verification, OTP controls, password recovery, and security auditing passed.
+- Phone ownership, SMS OTP, login lockout, TOTP, and recovery-code authentication passed.
 - Compiled Backend startup and numeric environment validation passed.
 
 ---
 
 ## Active Delivery
 
-Run Backend API v1.3.0 against PostgreSQL 16 and verify phone OTP, SMS test delivery, phone ownership timestamps, failed-login recording, five-attempt temporary lockout, TOTP enrollment, second-factor login challenges, and single-use recovery codes.
+Run Backend API v1.4.0 against PostgreSQL 16 and verify device-to-session linking, trusted-device controls, safe device responses, current-session detection, remote session and device revocation, notification preferences, quiet-hour validation, and account-security overview counts.
 
 ---
 
 ## Next Gate
 
-After v1.3.0 is green, implement trusted devices, user-visible session management, remote session revocation, notification preferences, and account security dashboard APIs.
+After v1.4.0 is green, implement user profile and privacy controls, saved personalization fields, language and timezone preferences, and notification delivery workers.
 
 ---
 
