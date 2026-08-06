@@ -16,6 +16,10 @@ function toNumber(value: unknown): unknown {
   return normalized === '' ? value : Number(normalized);
 }
 
+function toBoolean(value: unknown): boolean {
+  return value === true || value === 'true';
+}
+
 class EnvironmentVariables {
   @IsIn(['development', 'test', 'production'])
   NODE_ENV = 'development';
@@ -58,6 +62,15 @@ class EnvironmentVariables {
   @IsString()
   LOCAL_STORAGE_PATH = 'storage';
 
+  @Transform(({ value }) => toBoolean(value))
+  @IsBoolean()
+  DELIVERY_TEST_MODE = false;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(32)
+  NOTIFICATION_WORKER_SECRET?: string;
+
   @IsOptional()
   @IsString()
   SMTP_HOST?: string;
@@ -67,7 +80,7 @@ class EnvironmentVariables {
   @Min(1)
   SMTP_PORT = 587;
 
-  @Transform(({ value }) => value === true || value === 'true')
+  @Transform(({ value }) => toBoolean(value))
   @IsBoolean()
   SMTP_SECURE = false;
 
@@ -90,6 +103,14 @@ class EnvironmentVariables {
   @IsOptional()
   @IsString()
   SMS_WEBHOOK_TOKEN?: string;
+
+  @IsOptional()
+  @IsString()
+  PUSH_WEBHOOK_URL?: string;
+
+  @IsOptional()
+  @IsString()
+  PUSH_WEBHOOK_TOKEN?: string;
 }
 
 export function validateEnvironment(
