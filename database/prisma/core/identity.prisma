@@ -1,7 +1,7 @@
 // ============================================================
 // Al-Saad Platform
 // Foundation — Identity Models
-// Version: DB-1.0
+// Version: DB-1.1
 // ============================================================
 
 model User {
@@ -29,6 +29,20 @@ model User {
   preferredLanguage     LanguageCode @default(ar) @map("preferred_language")
   timezone              String       @default("Asia/Baghdad") @db.VarChar(100)
 
+  profileVisibility     ProfileVisibility @default(MEMBERS) @map("profile_visibility")
+  showFullName          Boolean      @default(true) @map("show_full_name")
+  showBirthDate         Boolean      @default(false) @map("show_birth_date")
+  showGender            Boolean      @default(false) @map("show_gender")
+  showCountry           Boolean      @default(true) @map("show_country")
+  showCity              Boolean      @default(true) @map("show_city")
+  showBiography         Boolean      @default(true) @map("show_biography")
+  allowDirectMessages   Boolean      @default(true) @map("allow_direct_messages")
+  allowGroupInvites     Boolean      @default(true) @map("allow_group_invites")
+  personalizationEnabled Boolean     @default(true) @map("personalization_enabled")
+  nearbyMosqueSuggestions Boolean    @default(false) @map("nearby_mosque_suggestions")
+  lightModeEnabled      Boolean      @default(false) @map("light_mode_enabled")
+  contentSuggestionsEnabled Boolean  @default(true) @map("content_suggestions_enabled")
+
   createdAt             DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt             DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
   deletedAt             DateTime?    @map("deleted_at") @db.Timestamptz(6)
@@ -55,6 +69,7 @@ model User {
   @@index([status], map: "idx_users_status")
   @@index([createdAt], map: "idx_users_created_at")
   @@index([deletedAt], map: "idx_users_deleted_at")
+  @@index([profileVisibility], map: "idx_users_profile_visibility")
   @@map("users")
 }
 
