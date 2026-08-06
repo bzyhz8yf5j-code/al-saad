@@ -17,6 +17,7 @@ import { SaadCardModule } from './saad-card/saad-card.module';
 import { SecurityModule } from './security/security.module';
 import { SessionsModule } from './sessions/sessions.module';
 import { SystemModule } from './system/system.module';
+import { TwoFactorModule } from './two-factor/two-factor.module';
 import { UsersModule } from './users/users.module';
 
 @Module({
@@ -43,6 +44,7 @@ import { UsersModule } from './users/users.module';
     QuranModule,
     MemorizationModule,
     SaadCardModule,
+    TwoFactorModule,
   ],
 })
 export class AppModule {}
