@@ -3,11 +3,12 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { compare, hash } from 'bcryptjs';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { durationToSeconds } from '../common/duration';
 import { PrismaService } from '../prisma/prisma.service';
 import { UsersService } from '../users/users.service';
+import type { AuthTokens, JwtPayload } from './auth.types';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
-import type { AuthTokens, JwtPayload } from './auth.types';
 
 @Injectable()
 export class AuthService {
@@ -51,7 +52,9 @@ export class AuthService {
   async login(dto: LoginDto): Promise<AuthTokens> {
     const normalizedEmail = dto.email.trim().toLowerCase();
     const user = await this.users.findByEmail(normalizedEmail);
-    const valid = user?.passwordHash ? await compare(dto.password, user.passwordHash) : false;
+    const valid = user?.passwordHash
+      ? await compare(dto.password, user.passwordHash)
+      : false;
     if (!user || !valid || user.status !== 'ACTIVE') {
       throw new UnauthorizedException('Invalid credentials');
     }
@@ -68,13 +71,19 @@ export class AuthService {
     const refreshSecret = this.config.getOrThrow<string>('JWT_REFRESH_SECRET');
     let payload: JwtPayload;
     try {
-      payload = await this.jwt.verifyAsync<JwtPayload>(rawRefreshToken, { secret: refreshSecret });
+      payload = await this.jwt.verifyAsync<JwtPayload>(rawRefreshToken, {
+        secret: refreshSecret,
+      });
     } catch {
       throw new UnauthorizedException('Invalid or expired refresh token');
     }
-    if (payload.typ !== 'refresh') throw new UnauthorizedException('Invalid token type');
+    if (payload.typ !== 'refresh') {
+      throw new UnauthorizedException('Invalid token type');
+    }
 
-    const session = await this.prisma.userSession.findUnique({ where: { id: payload.sid } });
+    const session = await this.prisma.userSession.findUnique({
+      where: { id: payload.sid },
+    });
     const tokenHash = this.sha256(rawRefreshToken);
     if (
       !session ||
@@ -88,7 +97,11 @@ export class AuthService {
 
     await this.prisma.userSession.update({
       where: { id: session.id },
-      data: { status: 'REVOKED', revokedAt: new Date(), revokeReason: 'ROTATED' },
+      data: {
+        status: 'REVOKED',
+        revokedAt: new Date(),
+        revokeReason: 'ROTATED',
+      },
     });
     return this.createSession(session.userId);
   }
@@ -96,26 +109,45 @@ export class AuthService {
   async logout(userId: string, sessionId: string): Promise<void> {
     await this.prisma.userSession.updateMany({
       where: { id: sessionId, userId, status: 'ACTIVE' },
-      data: { status: 'REVOKED', revokedAt: new Date(), revokeReason: 'LOGOUT' },
+      data: {
+        status: 'REVOKED',
+        revokedAt: new Date(),
+        revokeReason: 'LOGOUT',
+      },
     });
   }
 
   private async createSession(userId: string): Promise<AuthTokens> {
     const sessionId = randomUUID();
     const refreshDays = this.config.get<number>('JWT_REFRESH_TTL_DAYS') ?? 30;
+    const accessTtlSeconds = durationToSeconds(
+      this.config.get<string>('JWT_ACCESS_TTL'),
+      900,
+    );
     const issuedAt = new Date();
-    const refreshExpiresAt = new Date(issuedAt.getTime() + refreshDays * 86_400_000);
+    const expiresAt = new Date(issuedAt.getTime() + accessTtlSeconds * 1_000);
+    const refreshExpiresAt = new Date(
+      issuedAt.getTime() + refreshDays * 86_400_000,
+    );
 
-    const accessPayload: JwtPayload = { sub: userId, sid: sessionId, typ: 'access' };
-    const refreshPayload: JwtPayload = { sub: userId, sid: sessionId, typ: 'refresh' };
+    const accessPayload: JwtPayload = {
+      sub: userId,
+      sid: sessionId,
+      typ: 'access',
+    };
+    const refreshPayload: JwtPayload = {
+      sub: userId,
+      sid: sessionId,
+      typ: 'refresh',
+    };
 
     const accessToken = await this.jwt.signAsync(accessPayload, {
       secret: this.config.getOrThrow<string>('JWT_ACCESS_SECRET'),
-      expiresIn: (this.config.get<string>('JWT_ACCESS_TTL') ?? '15m') as any,
+      expiresIn: accessTtlSeconds,
     });
     const refreshToken = await this.jwt.signAsync(refreshPayload, {
       secret: this.config.getOrThrow<string>('JWT_REFRESH_SECRET'),
-      expiresIn: `${refreshDays}d` as any,
+      expiresIn: refreshDays * 86_400,
     });
 
     await this.prisma.userSession.create({
@@ -126,12 +158,16 @@ export class AuthService {
         accessTokenHash: this.sha256(accessToken),
         refreshTokenHash: this.sha256(refreshToken),
         issuedAt,
-        expiresAt: new Date(issuedAt.getTime() + 15 * 60_000),
+        expiresAt,
         refreshExpiresAt,
       },
     });
 
-    return { accessToken, refreshToken, expiresIn: 900 };
+    return {
+      accessToken,
+      refreshToken,
+      expiresIn: accessTtlSeconds,
+    };
   }
 
   private sha256(value: string): string {
