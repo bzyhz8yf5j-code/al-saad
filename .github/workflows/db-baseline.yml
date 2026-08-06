@@ -1,24 +1,36 @@
-name: DB-1.0 Baseline Migration
+name: DB-1.0 Baseline and Recovery
 
 on:
   push:
     branches:
       - main
     paths:
+      - "backend/prisma/seed.ts"
+      - "backend/package.json"
       - "database/prisma/**/*.prisma"
+      - "database/prisma/migrations/**"
       - "database/baseline/**"
       - "database/scripts/**"
       - "database/sql/quran_reference_immutability.sql"
       - "database/sql/db1_baseline_smoke_test.sql"
+      - "database/sql/seed_idempotency_checks.sql"
+      - "database/sql/db1_restore_integrity_checks.sql"
+      - "database/operations/**"
+      - "database/reviews/**"
       - ".github/workflows/db-baseline.yml"
 
   pull_request:
     paths:
+      - "backend/prisma/seed.ts"
+      - "backend/package.json"
       - "database/prisma/**/*.prisma"
+      - "database/prisma/migrations/**"
       - "database/baseline/**"
       - "database/scripts/**"
       - "database/sql/quran_reference_immutability.sql"
       - "database/sql/db1_baseline_smoke_test.sql"
+      - "database/sql/seed_idempotency_checks.sql"
+      - "database/sql/db1_restore_integrity_checks.sql"
       - ".github/workflows/db-baseline.yml"
 
   workflow_dispatch:
@@ -101,3 +113,73 @@ jobs:
 
           git commit -m "Generate DB-1.0 baseline migration [skip ci]"
           git push
+
+  seed-recovery:
+    name: Verify seed idempotency and backup restore
+    needs: baseline
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: al_saad_seed
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d al_saad_seed"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/al_saad_seed
+      RESTORE_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/al_saad_restore
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      RESTORE_DB_NAME: al_saad_restore
+      BACKUP_FILE: .tmp/al_saad_db1.dump
+      REPORT_DIR: .tmp/db1-seed-recovery
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Install Prisma tooling
+        run: |
+          npm install --no-save --no-package-lock prisma@7.9.0 @prisma/client@7.9.0 dotenv
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm install --no-package-lock
+
+      - name: Generate Prisma client
+        working-directory: backend
+        run: npm run prisma:generate
+
+      - name: Run seed and recovery verification
+        run: bash database/scripts/verify_db1_seed_recovery.sh
+
+      - name: Upload backup and verification reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: al-saad-db-1.0-seed-recovery
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            .tmp/al_saad_db1.dump
+            .tmp/db1-seed-recovery/**
