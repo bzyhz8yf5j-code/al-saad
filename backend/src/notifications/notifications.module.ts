@@ -1,10 +1,11 @@
 import { Module } from '@nestjs/common';
+import { AuditModule } from '../audit/audit.module';
 import { SecurityModule } from '../security/security.module';
 import { NotificationsController } from './notifications.controller';
 import { NotificationsService } from './notifications.service';
 
 @Module({
-  imports: [SecurityModule],
+  imports: [SecurityModule, AuditModule],
   controllers: [NotificationsController],
   providers: [NotificationsService],
   exports: [NotificationsService],
