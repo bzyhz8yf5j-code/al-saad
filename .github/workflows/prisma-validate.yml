@@ -77,6 +77,8 @@ jobs:
       CORS_ORIGINS: "http://localhost:3000"
       LOCAL_STORAGE_PATH: ".tmp/storage"
       API_BASE_URL: "http://127.0.0.1:3000/api/v1"
+      DELIVERY_TEST_MODE: "true"
+      NOTIFICATION_WORKER_SECRET: "ci-notification-worker-secret-at-least-32-characters"
 
     steps:
       - name: Checkout repository
@@ -156,6 +158,10 @@ jobs:
       - name: Run profile privacy and personalization smoke test
         working-directory: backend
         run: npm run test:profile-preferences
+
+      - name: Run multi-channel notification delivery smoke test
+        working-directory: backend
+        run: npm run test:notification-delivery
 
       - name: Show backend log on failure
         if: failure()
