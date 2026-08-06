@@ -35,6 +35,10 @@ on:
 
   workflow_dispatch:
 
+concurrency:
+  group: db-baseline-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
