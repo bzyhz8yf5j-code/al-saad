@@ -7,7 +7,7 @@ Al-Saad Platform
 
 ## Current Version
 
-Foundation v0.8
+Foundation v0.9
 
 ---
 
@@ -15,19 +15,19 @@ Foundation v0.8
 
 | Module | Status |
 |---------|--------|
-| Database | ✅ DB-1.0 baseline passed; DB-1.1 profile privacy migration active |
-| Backend API | 🔄 Profile, privacy, and personalization v1.5.0 active |
+| Database | ✅ DB-1.0 baseline and DB-1.1 profile privacy migration passed |
+| Backend API | 🔄 Multi-channel notification delivery v1.6.0 active |
 | Web | ⏳ Pending |
 | iOS | ⏳ Pending |
 | Admin Panel | ⏳ Pending |
-| Testing | 🟡 Profile and personalization runtime gate active |
+| Testing | 🟡 Notification delivery runtime gate active |
 | Deployment | ⏳ Pending |
 
 ---
 
 ## Current Milestone
 
-Backend API — User profile, privacy controls, personalization, language, timezone, and light-data mode
+Backend API — In-app, email, SMS, and push notification delivery workers
 
 ---
 
@@ -41,7 +41,8 @@ Backend API — User profile, privacy controls, personalization, language, timez
 - DB-2.0 models must not enter the DB-1.0 baseline migration.
 - Backup archives and credentials must never be committed to Git.
 - Protected API routes must validate both the JWT and its active persisted session.
-- OTP values, TOTP secrets, recovery codes, device fingerprints, and push tokens must never be exposed in API responses.
+- Internal worker routes require a separate high-entropy worker secret.
+- OTP values, TOTP secrets, recovery codes, device fingerprints, push tokens, and provider secrets must never be exposed in API responses.
 - Contact information must never be exposed through public-profile visibility settings.
 
 ---
@@ -49,23 +50,23 @@ Backend API — User profile, privacy controls, personalization, language, timez
 ## Last Completed Gates
 
 - DB-1.0 baseline migration, seed idempotency, backup, and restore passed.
+- DB-1.1 profile privacy migration and restore integrity passed.
 - Backend API `/api/v1` runtime gate passed on PostgreSQL 16.
-- Authentication, token rotation, logout revocation, and persisted-session checks passed.
-- Email and phone verification, password recovery, login lockout, TOTP, and recovery codes passed.
-- Trusted devices, remote session management, and notification preferences passed.
+- Authentication, account protection, trusted devices, and remote sessions passed.
+- Profile, privacy, personalization, language, timezone, and light-data mode passed.
 - Compiled Backend startup and numeric environment validation passed.
 
 ---
 
 ## Active Delivery
 
-Run DB-1.1 and Backend API v1.5.0 against PostgreSQL 16 and verify profile updates, profile completion, optional-field clearing, privacy persistence, Arabic and Baghdad defaults, timezone validation, nearby mosque suggestions, content preferences, and وضع السعد الخفيف.
+Run Backend API v1.6.0 against PostgreSQL 16 and verify worker-secret enforcement, notification preference routing, in-app persistence, email and push queues, provider processing, quiet-hour deferral, retry states, and user inbox visibility.
 
 ---
 
 ## Next Gate
 
-After v1.5.0 is green, enforce privacy on member-profile rendering, add profile-avatar media ownership, and implement notification delivery workers with real push-provider adapters.
+After v1.6.0 is green, enforce privacy on public member-profile rendering and add profile-avatar media ownership and replacement lifecycle.
 
 ---
 
@@ -77,4 +78,4 @@ Canonical Quran text is not seeded until an approved versioned dataset and expec
 
 ## Last Updated
 
-2026-08-06
+2026-08-07
