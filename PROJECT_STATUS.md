@@ -7,7 +7,7 @@ Al-Saad Platform
 
 ## Current Version
 
-Foundation v0.5
+Foundation v0.6
 
 ---
 
@@ -16,18 +16,18 @@ Foundation v0.5
 | Module | Status |
 |---------|--------|
 | Database (DB-1.0) | ✅ Baseline, seed, backup, and restore gates passed |
-| Backend API | 🔄 Account security and recovery v1.2.0 active |
+| Backend API | 🔄 Phone, lockout, and two-factor security v1.3.0 active |
 | Web | ⏳ Pending |
 | iOS | ⏳ Pending |
 | Admin Panel | ⏳ Pending |
-| Testing | 🟡 OTP and password-recovery runtime gate active |
+| Testing | 🟡 Account-protection runtime gate active |
 | Deployment | ⏳ Pending |
 
 ---
 
 ## Current Milestone
 
-Backend API — Account verification, OTP controls, password recovery, and security auditing
+Backend API — Phone ownership, login throttling, temporary lockout, and two-factor authentication
 
 ---
 
@@ -41,7 +41,7 @@ Backend API — Account verification, OTP controls, password recovery, and secur
 - DB-2.0 models must not enter the DB-1.0 baseline migration.
 - Backup archives and credentials must never be committed to Git.
 - Protected API routes must validate both the JWT and its active persisted session.
-- OTP values must never be stored or logged in plaintext.
+- OTP values, TOTP secrets, and recovery codes must never be stored in plaintext.
 
 ---
 
@@ -52,19 +52,20 @@ Backend API — Account verification, OTP controls, password recovery, and secur
 - Backend API `/api/v1` runtime gate passed on PostgreSQL 16.
 - Access-token and persisted-session expiration were aligned.
 - Refresh and logout revoke access immediately.
+- Email verification, OTP controls, password recovery, and security auditing passed.
 - Compiled Backend startup and numeric environment validation passed.
 
 ---
 
 ## Active Delivery
 
-Run the Backend API v1.2.0 runtime gate for email verification, OTP request limits, password recovery, active-session revocation, old-password rejection, new-password login, and security audit writes.
+Run Backend API v1.3.0 against PostgreSQL 16 and verify phone OTP, SMS test delivery, phone ownership timestamps, failed-login recording, five-attempt temporary lockout, TOTP enrollment, second-factor login challenges, and single-use recovery codes.
 
 ---
 
 ## Next Gate
 
-After v1.2.0 is green, implement phone ownership and SMS verification, login-attempt throttling and temporary lockout, then two-factor authentication enrollment and recovery codes.
+After v1.3.0 is green, implement trusted devices, user-visible session management, remote session revocation, notification preferences, and account security dashboard APIs.
 
 ---
 
