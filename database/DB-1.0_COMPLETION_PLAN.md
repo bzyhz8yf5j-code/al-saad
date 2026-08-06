@@ -1,0 +1,52 @@
+# DB-1.0 Completion Plan
+
+## Objective
+
+Move the Al-Saad database milestone from **In Progress** to an implementation-ready and auditable DB-1.0 baseline.
+
+## Current Inventory
+
+- Prisma models: **40**
+- Prisma enums: **25**
+- Existing dictionary files: **23**
+- Canonical table dictionaries still requiring alignment: **23**
+- Legacy aliases retained temporarily: `profiles`, `devices`, `sessions`, `translations`, `translation_entries`, `quran_last_reads`
+
+## Workstreams
+
+1. **Dictionary alignment**
+   - One canonical dictionary file per mapped database table.
+   - File names must match the Prisma `@@map` table name exactly.
+   - Legacy aliases are reviewed before archival.
+
+2. **Schema consistency**
+   - Validate relations, delete behavior, enums, defaults, and nullability.
+   - Review indexes against expected API queries.
+
+3. **Baseline migration**
+   - Generate the DB-1.0 baseline migration from the validated multi-file Prisma schema.
+   - Review generated SQL before applying it to any persistent database.
+
+4. **Seed data**
+   - Roles and permissions.
+   - Core platform settings.
+   - Quran reference data and integrity hashes.
+
+5. **Operations**
+   - Backup and restore runbook.
+   - Migration rollback policy.
+   - Database health and integrity checks.
+
+## Acceptance Criteria
+
+- [ ] All mapped tables have canonical dictionary files.
+- [ ] Prisma validation and backend build remain green.
+- [ ] Baseline migration SQL is reviewed and committed.
+- [ ] Seed process is repeatable and idempotent.
+- [ ] Constraints and indexes have an explicit review record.
+- [ ] Backup and restore procedure is tested.
+- [ ] `PROJECT_STATUS.md` is advanced to Backend API implementation.
+
+## First Delivery
+
+Align the identity dictionaries for `user_profiles`, `user_devices`, and `user_sessions`, then continue with security and Quran tables.
