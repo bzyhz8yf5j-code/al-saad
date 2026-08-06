@@ -7,6 +7,8 @@ export class EmailService {
   constructor(private readonly config: ConfigService) {}
 
   async send(to: string, subject: string, text: string): Promise<void> {
+    if (this.config.get<boolean>('DELIVERY_TEST_MODE')) return;
+
     const host = this.config.get<string>('SMTP_HOST');
     if (!host) {
       throw new ServiceUnavailableException('Email delivery is not configured');
