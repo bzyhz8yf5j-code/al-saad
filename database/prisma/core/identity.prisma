@@ -42,6 +42,9 @@ model User {
   twoFactorAuthentication TwoFactorAuthentication?
   loginAttempts         LoginAttempt[]
 
+  quranBookmarks        QuranBookmark[]
+  quranReadingProgress  QuranReadingProgress?
+
   auditLogs             AuditLog[] @relation("AuditActor")
 
   notifications         Notification[]
