@@ -1,6 +1,11 @@
 import { randomUUID } from 'node:crypto';
+import pg from 'pg';
 
+const { Client } = pg;
 const baseUrl = process.env.API_BASE_URL ?? 'http://127.0.0.1:3000/api/v1';
+const databaseUrl =
+  process.env.DATABASE_URL ??
+  'postgresql://postgres:postgres@localhost:5432/al_saad';
 const workerSecret =
   process.env.NOTIFICATION_WORKER_SECRET ??
   'ci-notification-worker-secret-at-least-32-characters';
@@ -56,6 +61,11 @@ const registration = await request('/auth/register', {
 assert(registration.response.status === 201, 'Prayer test registration failed', registration);
 const accessToken = registration.body?.data?.accessToken;
 assert(accessToken, 'Prayer test access token is missing', registration.body);
+
+const member = await request('/auth/me', { headers: bearer(accessToken) });
+assert(member.response.status === 200, 'Prayer test member read failed', member);
+const userId = member.body?.data?.id;
+assert(userId, 'Prayer test internal user id is missing', member.body);
 
 const defaultSettings = await request('/prayer-times/settings', {
   headers: bearer(accessToken),
@@ -140,12 +150,27 @@ assert(
   repeatedSchedule.body,
 );
 
-const yesterday = dateOffset(-1);
-const dueSchedule = await request(
-  `/prayer-times/schedule?startDate=${yesterday}&days=1`,
-  { headers: bearer(accessToken) },
-);
-assert(dueSchedule.response.status === 200, 'Due prayer alert schedule failed', dueSchedule);
+const database = new Client({ connectionString: databaseUrl });
+await database.connect();
+try {
+  const due = await database.query(
+    `UPDATE prayer_alert_deliveries
+       SET scheduled_for = now() - interval '1 minute', updated_at = now()
+     WHERE id = (
+       SELECT id
+       FROM prayer_alert_deliveries
+       WHERE user_id = $1
+         AND status = 'SCHEDULED'
+       ORDER BY scheduled_for ASC
+       LIMIT 1
+     )
+     RETURNING id`,
+    [userId],
+  );
+  assert(due.rowCount === 1, 'No future prayer alert was available for worker test', due.rows);
+} finally {
+  await database.end();
+}
 
 const firstDispatch = await request('/prayer-times/worker/dispatch?limit=20', {
   method: 'POST',
