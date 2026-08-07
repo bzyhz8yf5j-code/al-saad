@@ -1,7 +1,7 @@
 // ============================================================
 // Al-Saad Platform
 // Shared Enums
-// Version: DB-1.6
+// Version: DB-1.7
 // ============================================================
 
 // ------------------------------------------------------------
@@ -145,6 +145,68 @@ enum NotificationPriority {
   NORMAL
   HIGH
   URGENT
+}
+
+// ------------------------------------------------------------
+// Prayer times and alerts
+// ------------------------------------------------------------
+
+enum PrayerLocationMode {
+  CITY
+  DEVICE
+}
+
+enum PrayerCalculationMethod {
+  IRAQ_DEFAULT
+  MUSLIM_WORLD_LEAGUE
+  UMM_AL_QURA
+  EGYPTIAN
+  KARACHI
+  DUBAI
+  QATAR
+  KUWAIT
+  SINGAPORE
+  TURKEY
+  MOONSIGHTING_COMMITTEE
+}
+
+enum PrayerMadhab {
+  STANDARD
+  HANAFI
+}
+
+enum PrayerAlertMode {
+  AT_TIME
+  BEFORE
+  BOTH
+}
+
+enum PrayerSoundMode {
+  GENTLE
+  ADHAN
+}
+
+enum PrayerName {
+  FAJR
+  SUNRISE
+  DHUHR
+  ASR
+  MAGHRIB
+  ISHA
+  NIGHT_PRAYER
+}
+
+enum PrayerAlertKind {
+  BEFORE
+  AT_TIME
+}
+
+enum PrayerAlertStatus {
+  SCHEDULED
+  SENT
+  SKIPPED
+  FAILED
+  CANCELLED
 }
 
 // ------------------------------------------------------------
