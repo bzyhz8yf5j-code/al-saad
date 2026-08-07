@@ -7,7 +7,7 @@ Al-Saad Platform
 
 ## Current Version
 
-Foundation v1.4
+Foundation v1.5
 
 ---
 
@@ -17,17 +17,17 @@ Foundation v1.4
 |---------|--------|
 | Database | 🔄 DB-1.0 baseline through DB-1.6 moderation appeals and risk chain active |
 | Backend API | 🔄 Moderation assignment, appeals, safe reversal, and risk scoring v1.11.0 active |
-| Web | ⏳ Pending |
+| Web | 🔄 Arabic foundation, authentication, and Qaat Al-Noor v0.1.0 active |
 | iOS | ⏳ Pending |
 | Admin Panel | ⏳ Pending |
-| Testing | 🟡 Assignment, appeal, reversal, workload, and risk gate active |
+| Testing | 🟡 Backend moderation fix and independent Web quality gates active |
 | Deployment | ⏳ Pending |
 
 ---
 
 ## Current Milestone
 
-Backend API — Reviewer workload, moderation appeals, reversible decisions, and repeated-offender scoring
+Web Application — Arabic RTL design foundation, registration, login, two-factor challenge, secure server-side session cookies, and Qaat Al-Noor first experience
 
 ---
 
@@ -42,7 +42,8 @@ Backend API — Reviewer workload, moderation appeals, reversible decisions, and
 - Backup archives and credentials must never be committed to Git.
 - Protected API routes must validate both the JWT and its active persisted session.
 - Internal worker routes require a separate high-entropy worker secret.
-- OTP values, TOTP secrets, recovery codes, device fingerprints, push tokens, object keys, and provider secrets must never be exposed in API responses.
+- OTP values, TOTP secrets, recovery codes, device fingerprints, push tokens, object keys, provider secrets, access tokens, and refresh tokens must never be exposed in browser application code.
+- Web authentication tokens must use server-set HttpOnly cookies and must not be stored in localStorage or sessionStorage.
 - Contact information and hidden profile fields must never be exposed through member-profile rendering or search.
 - Profile avatars must be owned by the profile user and served only through privacy-aware routes.
 - Direct-message and group-invitation modules must enforce `MemberInteractionsService`; client-side hiding is not security enforcement.
@@ -86,13 +87,15 @@ Backend API — Reviewer workload, moderation appeals, reversible decisions, and
 
 ## Active Delivery
 
-Run DB-1.6 and Backend API v1.11.0 against PostgreSQL 16 and verify report assignment, reviewer workload, assignment ownership, appeal-window enforcement, appeal review, reversible message restoration, strike creation and removal, reviewer role permissions, and backup/restore integrity.
+- Verify the Backend v1.11.0 TypeScript correction for moderation workload and nullable subject data.
+- Run Web v0.1.0 through ESLint, strict TypeScript, and the production Next.js build.
+- Verify registration, login, two-factor challenge, HttpOnly session cookies, logout, and protected Qaat Al-Noor navigation against the Backend API.
 
 ---
 
 ## Next Gate
 
-When the canonical Quran dataset and expected integrity hashes are approved, begin the first read-only Quran reference-data milestone. If the dataset is still unavailable, begin the shared Web foundation, Arabic design system, authentication screens, API client integration, and plan the first-release prayer-times and prayer-alerts milestone under محراب السعد.
+After the Backend and Web workflows are green, add the authenticated application shell, profile and privacy settings, notification preferences, and the first prayer-setting screens under محراب السعد. The canonical Quran read-only milestone remains blocked until an approved versioned dataset and expected integrity hashes are supplied.
 
 ---
 
