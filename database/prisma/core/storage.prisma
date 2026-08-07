@@ -1,7 +1,7 @@
 // ============================================================
 // Al-Saad Platform
 // Foundation — File Storage
-// Version: DB-1.0
+// Version: DB-1.2
 // ============================================================
 
 enum FileStorageProvider {
@@ -69,7 +69,8 @@ model StoredFile {
 
   updatedAt     DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  owner User? @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  owner         User?        @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  profileAvatar UserProfile? @relation("ProfileAvatar")
 
   @@index([ownerId], map: "idx_stored_files_owner")
 
