@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FormEvent, useState } from 'react';
+import { csrfFetch } from '@/lib/csrf-fetch';
 
 interface ApiResult {
   authenticated?: boolean;
@@ -31,7 +32,7 @@ export function LoginForm() {
     setError(null);
 
     const data = new FormData(event.currentTarget);
-    const response = await fetch('/api/auth/login', {
+    const response = await csrfFetch('/api/auth/login', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
@@ -64,7 +65,7 @@ export function LoginForm() {
     setError(null);
 
     const data = new FormData(event.currentTarget);
-    const response = await fetch('/api/auth/two-factor', {
+    const response = await csrfFetch('/api/auth/two-factor', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
@@ -126,26 +127,11 @@ export function LoginForm() {
       <form className="form-grid" onSubmit={submitCredentials}>
         <div className="field field--full">
           <label htmlFor="email">البريد الإلكتروني</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            placeholder="name@example.com"
-          />
+          <input id="email" name="email" type="email" autoComplete="email" required placeholder="name@example.com" />
         </div>
         <div className="field field--full">
           <label htmlFor="password">كلمة المرور</label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            maxLength={128}
-            placeholder="أدخل كلمة المرور"
-          />
+          <input id="password" name="password" type="password" autoComplete="current-password" required maxLength={128} placeholder="أدخل كلمة المرور" />
         </div>
         {error && <div className="form-message form-message--error" role="alert">{error}</div>}
         <div className="form-actions">
