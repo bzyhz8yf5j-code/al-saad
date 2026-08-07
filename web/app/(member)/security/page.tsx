@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { BrowserDeviceOnboarding } from '@/components/security/browser-device-onboarding';
 import {
   SecurityWorkspace,
   type SecurityDevice,
@@ -36,6 +37,7 @@ export default async function SecurityPage() {
         <h1>الأجهزة والجلسات</h1>
         <p>راجع جلسات دخولك، ألغِ الأجهزة القديمة، وحدد الأجهزة التي تثق بها.</p>
       </section>
+      <BrowserDeviceOnboarding />
       <SecurityWorkspace
         overview={overview ?? emptyOverview}
         initialSessions={sessions ?? []}
