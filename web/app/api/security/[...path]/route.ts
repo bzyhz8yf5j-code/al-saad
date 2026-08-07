@@ -13,7 +13,8 @@ function joined(path: string[]): string {
 function allowed(method: string, value: string): boolean {
   if (method === 'GET') return ['overview', 'sessions', 'devices'].includes(value);
   if (method === 'POST') {
-    return value === 'sessions/revoke-others' ||
+    return value === 'devices' ||
+      value === 'sessions/revoke-others' ||
       new RegExp(`^sessions/${UUID}/revoke$`).test(value) ||
       new RegExp(`^devices/${UUID}/revoke$`).test(value);
   }
@@ -40,9 +41,17 @@ export async function POST(request: Request, context: Context): Promise<Response
   const rejected = await requireCsrf(request);
   if (rejected) return rejected;
   const path = await target(context, 'POST');
-  return path
-    ? authenticatedRequest(path, { method: 'POST' })
-    : Response.json({ message: 'المسار غير متاح' }, { status: 404 });
+  if (!path) return Response.json({ message: 'المسار غير متاح' }, { status: 404 });
+
+  const contentType = request.headers.get('content-type') ?? '';
+  const body = contentType.includes('application/json')
+    ? JSON.stringify((await request.json()) as unknown)
+    : undefined;
+
+  return authenticatedRequest(path, {
+    method: 'POST',
+    ...(body ? { body } : {}),
+  });
 }
 
 export async function PATCH(request: Request, context: Context): Promise<Response> {
