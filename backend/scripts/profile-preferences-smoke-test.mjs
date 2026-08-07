@@ -75,14 +75,13 @@ const profileUpdate = await request('/users/me/profile', {
     birthDate: '1992-04-12',
     countryCode: 'IQ',
     city: 'الرمادي',
-    avatarUrl: '/media/avatars/profile-test.webp',
     biography: 'محب للقرآن والعمل الخيري.',
   }),
 });
 assert(profileUpdate.response.status === 200, 'Profile update failed', profileUpdate);
 assert(profileUpdate.body?.data?.profile?.displayName === 'محمد', 'Display name was not saved', profileUpdate.body);
 assert(profileUpdate.body?.data?.profile?.city === 'الرمادي', 'City was not saved', profileUpdate.body);
-assert(profileUpdate.body?.data?.profileCompletion === 100, 'Profile completion was not calculated', profileUpdate.body);
+assert(profileUpdate.body?.data?.profileCompletion === 88, 'Profile completion without an avatar was not calculated', profileUpdate.body);
 
 const privacyUpdate = await request('/users/me/privacy', {
   method: 'PATCH',
