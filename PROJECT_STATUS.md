@@ -7,7 +7,7 @@ Al-Saad Platform
 
 ## Current Version
 
-Foundation v2.0
+Foundation v2.1
 
 ---
 
@@ -18,7 +18,7 @@ Foundation v2.0
 | Database | 🔄 DB-1.0 baseline through DB-1.7 prayer settings, schedule cache, and alert idempotency active |
 | Backend API | ✅ Prayer calculation, persisted settings, schedule cache, and alert worker v1.12.0 green |
 | Web | ✅ Live prayer countdown, reconnect refresh, browser-device registration, and notification onboarding v0.5.0 green |
-| iOS | 🔄 Native authentication, Keychain session rotation, Mihrab sync, offline cache, and local prayer notifications v0.1.0 active |
+| iOS | 🔄 Connected prayer settings, explicit location, foreground rescheduling, Saad Shield, and avatar lifecycle v0.2.0 active |
 | Admin Panel | ⏳ Pending |
 | Testing | 🟡 Independent Backend, Database, Web, and native iOS gates active |
 | Deployment | ⏳ Pending |
@@ -27,7 +27,7 @@ Foundation v2.0
 
 ## Current Milestone
 
-Native iPhone Foundation — SwiftUI Arabic shell, secure Keychain authentication, two-factor login, automatic refresh-token rotation, random device registration, Mihrab synchronization, protected offline schedule cache, and native local prayer-notification scheduling
+Connected Native Account and Mihrab — edit prayer settings from iPhone, request device location only by explicit member action, refresh and reschedule prayer alerts on foreground, manage sessions/devices through `درع السعد`, and manage the owned profile avatar through PhotosPicker.
 
 ---
 
@@ -75,7 +75,13 @@ Native iPhone Foundation — SwiftUI Arabic shell, secure Keychain authenticatio
 - iOS access and refresh tokens must live only in Keychain and must never be written to UserDefaults or plain files.
 - iOS device registration must use a random app-generated identifier stored in Keychain; IDFA and `identifierForVendor` are not account-device identifiers.
 - iOS prayer schedule cache may contain calculated prayer times only and must not contain authentication secrets or exact location coordinates.
+- iOS location permission must never be requested at launch; it is requested only after explicit member action from prayer settings.
+- Manual city mode must remain usable without Core Location permission.
 - Native prayer notifications must use stable identifiers and retain at most the earliest 60 prayer requests so the operating-system pending-notification limit is not exhausted.
+- Returning the iOS app to the foreground must refresh prayer data and reschedule local alerts when a signed-in session is active.
+- Native profile-image selection must use PhotosPicker rather than broad photo-library enumeration.
+- Native avatar bytes must be loaded through the authenticated privacy-aware avatar route and uploads must remain within the Backend 5 MiB boundary.
+- Revoke-other-sessions must preserve the current iPhone session, and the first native device screen must not offer accidental one-tap revocation of the current device.
 - Bundled adhan audio must not be enabled until an approved recording and usage rights are supplied and reviewed.
 - TestFlight and production iOS builds must use the production HTTPS API origin and reviewed Apple signing settings.
 
@@ -94,25 +100,26 @@ Native iPhone Foundation — SwiftUI Arabic shell, secure Keychain authenticatio
 - DB-1.1 through DB-1.6 incremental integrity and recovery gates passed.
 - Backend API v1.12.0 build, prayer calculation, schedule cache, alert dispatch, and duplicate prevention passed.
 - Web v0.5.0 session security, live prayer countdown, reconnect refresh, browser-device registration, and permission onboarding passed.
+- iOS v0.1.0 native authentication, Keychain rotation, Mihrab schedule sync, offline cache, prayer countdown, and local-notification foundation passed.
 - Multi-channel in-app, email, SMS, and push delivery foundation passed.
 
 ---
 
 ## Active Delivery
 
-- Generate the native Xcode project from `ios/project.yml` using XcodeGen.
-- Build the SwiftUI application on a GitHub-hosted macOS runner.
-- Run XCTest against the real prayer-schedule response contract.
-- Verify login, two-factor challenge handling, Keychain token storage, refresh rotation, and current-device registration compile under Swift 6.
-- Verify the seven-day schedule cache is protected on device and remains readable without network access.
-- Verify local prayer notification identifiers, ordering, and the 60-request scheduling ceiling.
+- Run iOS v0.2.0 through the security/account gate, XcodeGen generation, iPhone Simulator build, and XCTest.
+- Verify prayer-setting edits persist through the existing `PATCH /prayer-times/settings` contract and immediately refresh the seven-day schedule.
+- Verify location permission is requested only after the member selects device mode and taps the location action.
+- Verify app foreground transitions refresh prayer data and reschedule authorized local notifications.
+- Verify native session/device lists decode the Backend contract and destructive actions protect the current session/device.
+- Verify PhotosPicker avatar selection, JPEG conversion, 5 MiB rejection, authenticated upload, rendering, and removal.
 - Complete or confirm the latest DB-1.7 recovery workflow independently if it is still pending.
 
 ---
 
 ## Next Gate
 
-After `iOS Application Check` is green, add native connected prayer-setting editing and explicit location permission, reschedule local reminders on foreground/settings changes, then add native session/device management and profile/avatar editing. TestFlight preparation remains blocked until the production HTTPS API origin and Apple Developer signing details are available. Installable PWA and real Web Push remain a separate reviewed gate. The canonical Quran read-only milestone remains blocked until an approved versioned dataset and expected integrity hashes are supplied.
+After `iOS Application Check` for v0.2.0 is green, add native profile/privacy/experience/notification-preference editing, then member search, public member profiles, blocking, and direct-message entry points. APNs remote Push and TestFlight preparation remain blocked until production HTTPS API, Apple Developer signing, and push credentials are available. Installable PWA and real Web Push remain a separate reviewed gate. The canonical Quran read-only milestone remains blocked until an approved versioned dataset and expected integrity hashes are supplied.
 
 ---
 
