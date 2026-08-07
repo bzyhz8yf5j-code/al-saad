@@ -29,6 +29,7 @@ export default async function SecurityPage() {
     authenticatedJson<SecuritySession[]>('/security/sessions'),
     authenticatedJson<SecurityDevice[]>('/security/devices'),
   ]);
+  const deviceList = devices ?? [];
 
   return (
     <>
@@ -37,11 +38,13 @@ export default async function SecurityPage() {
         <h1>الأجهزة والجلسات</h1>
         <p>راجع جلسات دخولك، ألغِ الأجهزة القديمة، وحدد الأجهزة التي تثق بها.</p>
       </section>
-      <BrowserDeviceOnboarding />
+      <BrowserDeviceOnboarding
+        initialRegistered={deviceList.some((device) => device.isCurrent && device.isActive)}
+      />
       <SecurityWorkspace
         overview={overview ?? emptyOverview}
         initialSessions={sessions ?? []}
-        initialDevices={devices ?? []}
+        initialDevices={deviceList}
       />
     </>
   );
