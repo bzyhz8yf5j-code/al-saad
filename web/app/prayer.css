@@ -3,6 +3,107 @@
   gap: 28px;
 }
 
+.prayer-live-card {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  padding: 24px;
+  border: 1px solid var(--saad-line);
+  border-radius: var(--radius-md);
+  color: white;
+  background:
+    radial-gradient(circle at 15% 10%, rgba(184, 138, 66, 0.3), transparent 32%),
+    linear-gradient(150deg, var(--saad-green), var(--saad-deep));
+  box-shadow: 0 18px 44px rgba(7, 28, 24, 0.13);
+}
+
+.prayer-live-card h2 {
+  margin: 0.35rem 0 0;
+  color: white;
+}
+
+.prayer-live-card .eyebrow,
+.prayer-live-card small {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.prayer-live-card__heading,
+.prayer-live-card__content,
+.prayer-live-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.prayer-live-card__content {
+  padding: 1rem 0;
+  border-block: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.prayer-live-card__content > div:first-child {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.prayer-live-card__content strong {
+  color: #f4dcae;
+  font-size: clamp(1.5rem, 4vw, 2.2rem);
+}
+
+.prayer-live-card__content span {
+  font-size: 1.15rem;
+}
+
+.prayer-countdown {
+  display: grid;
+  gap: 0.35rem;
+  text-align: left;
+}
+
+.prayer-countdown b {
+  font-size: clamp(2rem, 7vw, 3.6rem);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+}
+
+.connection-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+}
+
+.connection-badge::before {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  content: '';
+}
+
+.connection-badge.is-online {
+  background: rgba(128, 220, 167, 0.12);
+}
+
+.connection-badge.is-online::before {
+  background: #80dca7;
+}
+
+.connection-badge.is-offline {
+  background: rgba(244, 220, 174, 0.12);
+}
+
+.connection-badge.is-offline::before {
+  background: #f4dcae;
+}
+
+.prayer-live-card .button--ghost {
+  border-color: rgba(255, 255, 255, 0.22);
+  color: white;
+}
+
 .prayer-results {
   display: grid;
   grid-template-columns: minmax(240px, 0.7fr) minmax(0, 1.3fr);
@@ -104,6 +205,21 @@
 }
 
 @media (max-width: 760px) {
+  .prayer-live-card__heading,
+  .prayer-live-card__content,
+  .prayer-live-card__footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .prayer-countdown {
+    text-align: right;
+  }
+
+  .prayer-live-card__footer .button {
+    width: 100%;
+  }
+
   .prayer-results {
     grid-template-columns: 1fr;
   }
