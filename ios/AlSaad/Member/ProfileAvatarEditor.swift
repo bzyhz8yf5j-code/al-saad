@@ -58,8 +58,8 @@ struct ProfileAvatarEditor: View {
         }
         .frame(maxWidth: .infinity)
         .task { await loadCurrentAvatar() }
-        .onChange(of: selection) { _, item in
-            guard let item else { return }
+        .onChange(of: selection?.itemIdentifier) { _, _ in
+            guard let item = selection else { return }
             Task { await importSelection(item) }
         }
     }
