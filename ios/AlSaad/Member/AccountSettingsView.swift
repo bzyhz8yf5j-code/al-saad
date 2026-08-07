@@ -35,6 +35,7 @@ struct AccountSettingsView: View {
             Picker("الجنس", selection: $store.gender) {
                 Text("ذكر").tag("MALE")
                 Text("أنثى").tag("FEMALE")
+                Text("غير محدد").tag("UNSPECIFIED")
             }
 
             Toggle("حفظ تاريخ الميلاد", isOn: $store.hasBirthDate)
