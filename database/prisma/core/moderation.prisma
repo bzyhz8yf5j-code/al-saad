@@ -1,0 +1,40 @@
+// ============================================================
+// Al-Saad Platform
+// Moderation and Abuse Reports
+// Version: DB-1.5
+// ============================================================
+
+model AbuseReport {
+  id               String                     @id @default(uuid()) @db.Uuid
+  publicId         String                     @unique @map("public_id") @db.VarChar(20)
+  reporterId       String                     @map("reporter_id") @db.Uuid
+  targetType       AbuseReportTargetType      @map("target_type")
+  reason           AbuseReportReason
+  details          String?                    @db.VarChar(2000)
+  status           AbuseReportStatus          @default(OPEN)
+  priority         ReviewPriority             @default(NORMAL)
+  reportedUserId   String?                    @map("reported_user_id") @db.Uuid
+  directMessageId  String?                    @map("direct_message_id") @db.Uuid
+  memberGroupId    String?                    @map("member_group_id") @db.Uuid
+  evidence         Json?                      @db.JsonB
+  reviewerId       String?                    @map("reviewer_id") @db.Uuid
+  moderatorNote    String?                    @map("moderator_note") @db.Text
+  resolutionAction ModerationResolutionAction? @map("resolution_action")
+  resolvedAt       DateTime?                  @map("resolved_at") @db.Timestamptz(6)
+  createdAt        DateTime                   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  reporter      User           @relation("AbuseReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  reportedUser  User?          @relation("AbuseReportTargetUser", fields: [reportedUserId], references: [id], onDelete: Cascade)
+  directMessage DirectMessage? @relation(fields: [directMessageId], references: [id], onDelete: Cascade)
+  memberGroup   MemberGroup?   @relation(fields: [memberGroupId], references: [id], onDelete: Cascade)
+  reviewer      User?          @relation("AbuseReportReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+
+  @@index([status, priority, createdAt], map: "idx_abuse_reports_queue")
+  @@index([reporterId, createdAt], map: "idx_abuse_reports_reporter_created")
+  @@index([reportedUserId, status], map: "idx_abuse_reports_target_user")
+  @@index([directMessageId, status], map: "idx_abuse_reports_target_message")
+  @@index([memberGroupId, status], map: "idx_abuse_reports_target_group")
+  @@index([reviewerId, status], map: "idx_abuse_reports_reviewer_status")
+  @@map("abuse_reports")
+}
