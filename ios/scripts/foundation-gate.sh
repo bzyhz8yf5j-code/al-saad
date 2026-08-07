@@ -17,6 +17,15 @@ grep -q 'kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly' ios/AlSaad/Infrastruc
 grep -q 'maximumPrayerNotifications = 60' ios/AlSaad/Prayer/LocalPrayerNotificationScheduler.swift
 grep -q 'saad.prayer.' ios/AlSaad/Prayer/LocalPrayerNotificationScheduler.swift
 grep -q 'PrayerCache' ios/AlSaad/Prayer/PrayerStore.swift
+grep -q 'updatePrayerSettings' ios/AlSaad/Networking/APIClient.swift
+grep -q 'PrayerSettingsEditorView' ios/AlSaad/Prayer/MihrabView.swift
+grep -q 'requestWhenInUseAuthorization' ios/AlSaad/Prayer/LocationPermissionStore.swift
+grep -q 'NSLocationWhenInUseUsageDescription' ios/project.yml
+grep -q 'security/sessions' ios/AlSaad/Networking/APIClient.swift
+grep -q 'SecurityCenterView' ios/AlSaad/Member/AccountView.swift
+grep -q 'PhotosPicker' ios/AlSaad/Member/ProfileAvatarEditor.swift
+grep -q 'members/.*avatar' ios/AlSaad/Networking/APIClient.swift
+grep -q 'scenePhase' ios/AlSaad/App/AlSaadApp.swift
 grep -q 'ALSaadAPIBaseURL' ios/project.yml
 
-echo "Al-Saad iOS foundation security and local-notification gate passed."
+echo "Al-Saad iOS v0.2 security, prayer settings, account, and local-notification gate passed."
