@@ -1,0 +1,118 @@
+.prayer-workspace {
+  display: grid;
+  gap: 28px;
+}
+
+.prayer-results {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.7fr) minmax(0, 1.3fr);
+  gap: 16px;
+}
+
+.prayer-next-card,
+.prayer-day-card {
+  border: 1px solid var(--saad-line);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 14px 38px rgba(7, 28, 24, 0.05);
+}
+
+.prayer-next-card {
+  display: flex;
+  min-height: 210px;
+  flex-direction: column;
+  justify-content: center;
+  padding: 24px;
+  color: white;
+  background:
+    radial-gradient(circle at 15% 10%, rgba(184, 138, 66, 0.35), transparent 30%),
+    linear-gradient(150deg, var(--saad-green), var(--saad-deep));
+}
+
+.prayer-next-card span,
+.prayer-next-card small {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.prayer-next-card strong {
+  margin-top: 12px;
+  color: #f4dcae;
+  font-size: 24px;
+}
+
+.prayer-next-card b {
+  margin: 8px 0 18px;
+  font-size: clamp(34px, 7vw, 52px);
+}
+
+.prayer-next-card small {
+  line-height: 1.7;
+}
+
+.prayer-day-card {
+  padding: 22px;
+}
+
+.prayer-day-card__heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.prayer-day-card__heading h3 {
+  margin: 0;
+}
+
+.prayer-day-card__heading span {
+  color: var(--saad-muted);
+  font-size: 11px;
+  direction: ltr;
+}
+
+.prayer-times-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.prayer-times-grid > div {
+  display: grid;
+  gap: 7px;
+  padding: 15px 10px;
+  border: 1px solid var(--saad-line);
+  border-radius: 14px;
+  background: rgba(220, 235, 229, 0.34);
+  text-align: center;
+}
+
+.prayer-times-grid span {
+  color: var(--saad-muted);
+  font-size: 12px;
+}
+
+.prayer-times-grid strong {
+  color: var(--saad-green);
+  font-size: 16px;
+}
+
+.member-card__heading p {
+  margin: 8px 0 22px;
+  color: var(--saad-muted);
+  line-height: 1.8;
+}
+
+@media (max-width: 760px) {
+  .prayer-results {
+    grid-template-columns: 1fr;
+  }
+
+  .prayer-times-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .prayer-day-card__heading {
+    display: grid;
+  }
+}
