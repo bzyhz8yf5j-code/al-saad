@@ -47,17 +47,24 @@ final class PrayerModelsTests: XCTestCase {
             locationMode: "CITY",
             city: "بغداد",
             countryCode: "IQ",
+            latitude: 33.31524,
+            longitude: 44.36607,
             timezone: "Asia/Baghdad",
+            locationConsent: false,
+            calculationMethod: "IRAQ_DEFAULT",
+            madhab: "STANDARD",
             alertMode: "BOTH",
             minutesBefore: 10,
             soundMode: "GENTLE",
+            respectQuietHours: false,
             fajrEnabled: true,
             dhuhrEnabled: true,
             asrEnabled: false,
             maghribEnabled: true,
             ishaEnabled: true,
             sunriseEnabled: false,
-            nightPrayerEnabled: false
+            nightPrayerEnabled: false,
+            calculationVersion: "adhan-js@4.4.4/iraq-egyptian-v1"
         )
 
         XCTAssertTrue(settings.alertsEnabled(for: .fajr))
