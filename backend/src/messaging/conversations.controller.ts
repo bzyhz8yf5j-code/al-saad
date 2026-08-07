@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import type { AuthenticatedRequest } from '../auth/jwt-auth.guard';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { InteractionRateLimitService } from '../moderation/interaction-rate-limit.service';
 import { ConversationsService } from './conversations.service';
 import { MessagingPageQueryDto } from './dto/messaging-page-query.dto';
 import { SendDirectMessageDto } from './dto/send-direct-message.dto';
@@ -19,7 +20,10 @@ import { SendDirectMessageDto } from './dto/send-direct-message.dto';
 @UseGuards(JwtAuthGuard)
 @Controller('conversations')
 export class ConversationsController {
-  constructor(private readonly conversations: ConversationsService) {}
+  constructor(
+    private readonly conversations: ConversationsService,
+    private readonly rateLimits: InteractionRateLimitService,
+  ) {}
 
   @Post('direct/:publicId')
   openDirect(
@@ -51,11 +55,12 @@ export class ConversationsController {
   }
 
   @Post(':conversationPublicId/messages')
-  send(
+  async send(
     @Req() request: AuthenticatedRequest,
     @Param('conversationPublicId') conversationPublicId: string,
     @Body() dto: SendDirectMessageDto,
   ) {
+    await this.rateLimits.assertDirectMessageAllowed(request.auth.sub);
     return this.conversations.sendMessage(
       request.auth.sub,
       conversationPublicId,
