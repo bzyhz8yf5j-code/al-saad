@@ -11,6 +11,7 @@ import { MessagingModule } from './messaging/messaging.module';
 import { ModerationModule } from './moderation/moderation.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { OtpModule } from './otp/otp.module';
+import { PrayerTimesModule } from './prayer-times/prayer-times.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { QuranModule } from './quran/quran.module';
 import { RbacModule } from './rbac/rbac.module';
@@ -41,6 +42,7 @@ import { UsersModule } from './users/users.module';
     ModerationModule,
     MessagingModule,
     NotificationsModule,
+    PrayerTimesModule,
     OtpModule,
     SessionsModule,
     QuranModule,
