@@ -1,0 +1,98 @@
+import Foundation
+import UIKit
+
+@MainActor
+final class SessionStore: ObservableObject {
+    enum State: Equatable {
+        case loading
+        case signedOut
+        case twoFactor(challengeToken: String)
+        case signedIn
+    }
+
+    @Published private(set) var state: State = .loading
+    @Published private(set) var member: PublicMember?
+    @Published var message = ""
+    @Published var busy = false
+
+    private let api: APIClient
+
+    init(api: APIClient = .shared) {
+        self.api = api
+    }
+
+    func restore() async {
+        guard state == .loading else { return }
+        do {
+            member = try await api.restoreSession()
+            state = .signedIn
+            await registerDeviceSilently()
+        } catch {
+            state = .signedOut
+            member = nil
+        }
+    }
+
+    func login(email: String, password: String) async {
+        guard !busy else { return }
+        busy = true
+        message = ""
+        defer { busy = false }
+        do {
+            let outcome = try await api.login(email: email.trimmingCharacters(in: .whitespacesAndNewlines), password: password)
+            try await accept(outcome)
+        } catch {
+            message = error.localizedDescription
+        }
+    }
+
+    func verifyTwoFactor(code: String) async {
+        guard case .twoFactor(let challengeToken) = state, !busy else { return }
+        busy = true
+        message = ""
+        defer { busy = false }
+        do {
+            let outcome = try await api.completeTwoFactor(
+                challengeToken: challengeToken,
+                code: code.trimmingCharacters(in: .whitespacesAndNewlines)
+            )
+            try await accept(outcome)
+        } catch {
+            message = error.localizedDescription
+        }
+    }
+
+    func cancelTwoFactor() {
+        state = .signedOut
+        message = ""
+    }
+
+    func logout() async {
+        busy = true
+        await api.logout()
+        member = nil
+        state = .signedOut
+        busy = false
+    }
+
+    private func accept(_ outcome: AuthenticationOutcome) async throws {
+        switch outcome {
+        case .twoFactor(let challengeToken):
+            state = .twoFactor(challengeToken: challengeToken)
+        case .authenticated:
+            member = try await api.currentMember()
+            state = .signedIn
+            await registerDeviceSilently()
+        }
+    }
+
+    private func registerDeviceSilently() async {
+        let device = UIDevice.current
+        try? await api.registerCurrentDevice(
+            name: "تطبيق السعد على iPhone",
+            model: device.model,
+            operatingSystem: device.systemName,
+            osVersion: device.systemVersion
+        )
+    }
+}
