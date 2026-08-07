@@ -2,7 +2,7 @@
 
 Arabic-first, right-to-left web application for the Al-Saad platform.
 
-## Delivered in v0.4.0
+## Delivered in v0.5.0
 
 - Responsive Arabic landing page and protected member shell.
 - Registration and login with TOTP or recovery-code challenge support.
@@ -13,8 +13,13 @@ Arabic-first, right-to-left web application for the Al-Saad platform.
 - Connected profile, privacy, experience, and notification settings.
 - Profile avatar upload, replacement, private rendering, and removal.
 - Connected session and device screen with revoke-other-sessions, device trust, and device revocation actions.
-- Persisted `محراب السعد` settings, next-prayer display, and seven-day schedule cache.
-- Independent GitHub Actions quality gate for the security boundary, ESLint, TypeScript, and production build.
+- Persisted `محراب السعد` settings and seven-day prayer schedule cache.
+- Live next-prayer countdown updated every second.
+- Automatic prayer-schedule refresh when connectivity returns, when the page becomes visible, and periodically while open.
+- Offline fallback to the last non-secret cached schedule for `وضع السعد الخفيف`.
+- Explicit browser-device registration using a random local identifier rather than hidden fingerprinting.
+- Browser notification-permission onboarding without creating a placeholder Push token.
+- Independent GitHub Actions gates for security, the live prayer experience, ESLint, TypeScript, and production build.
 
 ## Local development
 
@@ -40,13 +45,14 @@ Set `AL_SAAD_CSRF_SECRET` to a random value containing at least 32 characters be
 - State-changing routes validate the request origin; current clients also use a signed double-submit CSRF token.
 - Refresh rotation occurs only on the server, and an invalid refresh token clears both authentication cookies.
 - Avatar bytes are served through a privacy-aware authenticated proxy rather than exposing storage object keys.
-- Local storage holds only the non-secret calculated prayer schedule used for light-data preparation.
+- Local storage holds only the non-secret calculated prayer schedule and a random browser-device identifier.
 - Exact device coordinates are sent only after permission and are not copied into browser schedule caches or audit values.
+- Notification permission is requested only after an explicit member action.
+- Remote browser Push delivery is not marked complete until a Service Worker, Web Push provider, and production keys are configured.
 
-## Next web gate
+## Next web and application gate
 
-- Confirm Web v0.4.0 is green in GitHub Actions.
-- Add live prayer countdown and refresh after connectivity returns.
-- Add explicit browser-device registration and push-permission onboarding.
-- Add installable PWA/service-worker support after cache invalidation rules are reviewed.
-- Begin the native iOS foundation and local prayer-notification scheduling.
+- Confirm Web v0.5.0 is green in GitHub Actions.
+- Add installable PWA and Service Worker support with reviewed cache invalidation.
+- Add real Web Push subscription storage only after VAPID/provider configuration.
+- Begin the native iOS application foundation with local prayer-notification scheduling.
