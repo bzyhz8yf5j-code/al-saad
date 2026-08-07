@@ -11,10 +11,7 @@ on:
       - "database/prisma/migrations/**"
       - "database/baseline/**"
       - "database/scripts/**"
-      - "database/sql/quran_reference_immutability.sql"
-      - "database/sql/db1_baseline_smoke_test.sql"
-      - "database/sql/seed_idempotency_checks.sql"
-      - "database/sql/db1_restore_integrity_checks.sql"
+      - "database/sql/**"
       - "database/operations/**"
       - "database/reviews/**"
       - ".github/workflows/db-baseline.yml"
@@ -27,24 +24,20 @@ on:
       - "database/prisma/migrations/**"
       - "database/baseline/**"
       - "database/scripts/**"
-      - "database/sql/quran_reference_immutability.sql"
-      - "database/sql/db1_baseline_smoke_test.sql"
-      - "database/sql/seed_idempotency_checks.sql"
-      - "database/sql/db1_restore_integrity_checks.sql"
+      - "database/sql/**"
+      - "database/operations/**"
+      - "database/reviews/**"
       - ".github/workflows/db-baseline.yml"
 
   workflow_dispatch:
 
 concurrency:
-  group: db-baseline-${{ github.ref }}
+  group: database-baseline-${{ github.ref }}
   cancel-in-progress: true
-
-permissions:
-  contents: write
 
 jobs:
   baseline:
-    name: Generate and smoke-test DB-1.0 baseline
+    name: Apply and smoke-test committed database migrations
     runs-on: ubuntu-latest
 
     services:
@@ -78,45 +71,36 @@ jobs:
         run: |
           npm install --no-save --no-package-lock prisma@7.9.0 @prisma/client@7.9.0 dotenv
 
-      - name: Generate DB-1.0 baseline migration
-        run: bash database/scripts/generate_db1_baseline.sh
+      - name: Validate Prisma schema
+        run: npx prisma validate --config ./prisma.config.ts
 
-      - name: Apply baseline to clean PostgreSQL
-        run: |
-          npx prisma db execute \
-            --file database/prisma/migrations/0_db_1_0_baseline/migration.sql \
-            --config ./prisma.config.ts
+      - name: Apply committed migrations in order
+        run: npx prisma migrate deploy --config ./prisma.config.ts
 
-      - name: Run baseline smoke test
+      - name: Run DB-1.0 baseline smoke test
         run: |
           npx prisma db execute \
             --file database/sql/db1_baseline_smoke_test.sql \
             --config ./prisma.config.ts
 
-      - name: Upload generated baseline
+      - name: Run DB-1.1 profile privacy checks
+        run: |
+          npx prisma db execute \
+            --file database/sql/db1_1_profile_privacy_integrity_checks.sql \
+            --config ./prisma.config.ts
+
+      - name: Run DB-1.2 avatar ownership checks
+        run: |
+          npx prisma db execute \
+            --file database/sql/db1_2_profile_avatar_integrity_checks.sql \
+            --config ./prisma.config.ts
+
+      - name: Upload committed migration chain
         uses: actions/upload-artifact@v4
         with:
-          name: al-saad-db-1.0-baseline
+          name: al-saad-database-migrations
           path: |
-            database/prisma/migrations/0_db_1_0_baseline/migration.sql
-            database/prisma/migrations/migration_lock.toml
-
-      - name: Commit generated baseline to main
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          git add database/prisma/migrations/0_db_1_0_baseline/migration.sql
-          git add database/prisma/migrations/migration_lock.toml
-
-          if git diff --cached --quiet; then
-            echo "Baseline migration is already current."
-            exit 0
-          fi
-
-          git commit -m "Generate DB-1.0 baseline migration [skip ci]"
-          git push
+            database/prisma/migrations/**
 
   seed-recovery:
     name: Verify seed idempotency and backup restore
@@ -181,7 +165,7 @@ jobs:
       - name: Upload backup and verification reports
         uses: actions/upload-artifact@v4
         with:
-          name: al-saad-db-1.0-seed-recovery
+          name: al-saad-db-seed-recovery
           if-no-files-found: error
           retention-days: 14
           path: |
