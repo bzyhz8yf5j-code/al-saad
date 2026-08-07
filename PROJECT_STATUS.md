@@ -7,7 +7,7 @@ Al-Saad Platform
 
 ## Current Version
 
-Foundation v1.1
+Foundation v1.2
 
 ---
 
@@ -15,19 +15,19 @@ Foundation v1.1
 
 | Module | Status |
 |---------|--------|
-| Database | 🔄 DB-1.0 baseline through DB-1.3 member blocking chain active |
-| Backend API | 🔄 Privacy-safe member discovery and blocking v1.8.0 active |
+| Database | 🔄 DB-1.0 baseline through DB-1.4 messaging and groups chain active |
+| Backend API | 🔄 Persisted direct messaging and group invitation lifecycle v1.9.0 active |
 | Web | ⏳ Pending |
 | iOS | ⏳ Pending |
 | Admin Panel | ⏳ Pending |
-| Testing | 🟡 Member discovery, blocking, and interaction-policy gate active |
+| Testing | 🟡 Messaging, read receipts, deletion, groups, and invitations gate active |
 | Deployment | ⏳ Pending |
 
 ---
 
 ## Current Milestone
 
-Backend API — Privacy-safe member discovery, user blocking, and central interaction restrictions
+Backend API — Persisted direct conversations, messages, member groups, and invitation lifecycle
 
 ---
 
@@ -46,7 +46,10 @@ Backend API — Privacy-safe member discovery, user blocking, and central intera
 - Contact information and hidden profile fields must never be exposed through member-profile rendering or search.
 - Profile avatars must be owned by the profile user and served only through privacy-aware routes.
 - Direct-message and group-invitation modules must enforce `MemberInteractionsService`; client-side hiding is not security enforcement.
-- A block in either direction must disable discovery, profile access, avatars, direct messages, and group invitations.
+- A block in either direction must disable discovery, profile access, avatars, new direct messages, and group invitations.
+- Existing direct-message history may remain readable after a block, but no new message may be persisted.
+- Message body content must never be copied into security audit logs.
+- Group invitations may only be created or cancelled by an owner or moderator.
 
 ---
 
@@ -55,6 +58,7 @@ Backend API — Privacy-safe member discovery, user blocking, and central intera
 - DB-1.0 baseline migration, seed idempotency, backup, and restore passed.
 - DB-1.1 profile privacy migration and restore integrity passed.
 - DB-1.2 profile-avatar ownership and lifecycle passed.
+- DB-1.3 privacy-safe member discovery and bidirectional blocking passed.
 - Backend API `/api/v1` runtime gate passed on PostgreSQL 16.
 - Authentication, account protection, trusted devices, and remote sessions passed.
 - Profile, privacy, personalization, language, timezone, and light-data mode passed.
@@ -66,13 +70,13 @@ Backend API — Privacy-safe member discovery, user blocking, and central intera
 
 ## Active Delivery
 
-Run DB-1.3 and Backend API v1.8.0 against PostgreSQL 16 and verify authenticated member search, private-profile exclusion, hidden-field redaction, contact-information non-disclosure, bidirectional blocked-pair exclusion, block management, profile and avatar denial, direct-message and group-invite authorization, self-block rejection, and backup/restore integrity.
+Run DB-1.4 and Backend API v1.9.0 against PostgreSQL 16 and verify canonical direct conversations, persisted message history, unread counts, read receipts, sender-only deletion, block-aware sending, invite-only groups, owner memberships, invitation refresh, acceptance, decline, cancellation, permission enforcement, and backup/restore integrity.
 
 ---
 
 ## Next Gate
 
-After v1.8.0 is green, begin the first Quran reference-data and read-only reading API milestone. Canonical Quran text remains blocked until an approved, versioned dataset and expected integrity hashes are supplied. If the dataset is not ready, implement persisted direct conversations and group-invitation lifecycle using the central interaction policy.
+After v1.9.0 is green, implement abuse reports and moderation queues for members, messages, and groups, plus messaging and invitation rate limits. The first Quran read-only milestone remains blocked until an approved versioned dataset and expected integrity hashes are supplied.
 
 ---
 
