@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { AuditService } from '../audit/audit.service';
+import { MediaService } from '../media/media.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdateAccountPreferencesDto } from './dto/update-account-preferences.dto';
 import { UpdatePrivacyDto } from './dto/update-privacy.dto';
@@ -10,6 +11,7 @@ export class UsersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly media: MediaService,
   ) {}
 
   findByEmail(normalizedEmail: string) {
@@ -57,6 +59,7 @@ export class UsersService {
             countryCode: true,
             city: true,
             avatarUrl: true,
+            avatarFileId: true,
             biography: true,
           },
         },
@@ -75,11 +78,57 @@ export class UsersService {
 
     if (!user) throw new NotFoundException('User not found');
 
+    const profile = user.profile
+      ? {
+          ...user.profile,
+          avatarUrl: user.profile.avatarFileId
+            ? this.memberAvatarUrl(user.publicId)
+            : user.profile.avatarUrl,
+          avatarFileId: undefined,
+        }
+      : null;
+
     return {
       ...user,
+      profile,
       profileCompletion: this.profileCompletion(user.profile),
       roles: user.roles.map((entry) => entry.role),
     };
+  }
+
+  async publicMemberProfile(publicId: string, requesterId?: string) {
+    const user = await this.visibleMember(publicId, requesterId);
+    const profile = user.profile;
+
+    return {
+      publicId: user.publicId,
+      profilePublicId: profile?.publicId ?? null,
+      displayName: profile?.displayName ?? 'عضو السعد',
+      fullName: user.showFullName ? profile?.fullName ?? null : null,
+      birthDate:
+        user.showBirthDate && profile?.birthDate
+          ? profile.birthDate.toISOString().slice(0, 10)
+          : null,
+      gender: user.showGender ? profile?.gender ?? null : null,
+      countryCode: user.showCountry ? profile?.countryCode ?? null : null,
+      city: user.showCity ? profile?.city ?? null : null,
+      biography: user.showBiography ? profile?.biography ?? null : null,
+      avatarUrl: profile?.avatarFileId
+        ? this.memberAvatarUrl(user.publicId)
+        : null,
+      joinedAt: user.createdAt,
+      canDirectMessage:
+        Boolean(requesterId) && requesterId !== user.id && user.allowDirectMessages,
+      canInviteToGroup:
+        Boolean(requesterId) && requesterId !== user.id && user.allowGroupInvites,
+    };
+  }
+
+  async memberAvatar(publicId: string, requesterId?: string) {
+    const user = await this.visibleMember(publicId, requesterId);
+    const avatarFileId = user.profile?.avatarFileId;
+    if (!avatarFileId) throw new NotFoundException('Avatar not found');
+    return this.media.readProfileAvatar(avatarFileId, user.id);
   }
 
   async privacy(userId: string) {
@@ -139,7 +188,6 @@ export class UsersService {
         birthDate: dto.birthDate,
         countryCode: this.nullableUpper(dto.countryCode),
         city: this.nullableTrim(dto.city),
-        avatarUrl: this.nullableTrim(dto.avatarUrl),
         biography: this.nullableTrim(dto.biography),
       },
       update: {
@@ -149,7 +197,6 @@ export class UsersService {
         birthDate: dto.birthDate,
         countryCode: this.nullableUpper(dto.countryCode),
         city: this.nullableTrim(dto.city),
-        avatarUrl: this.nullableTrim(dto.avatarUrl),
         biography: this.nullableTrim(dto.biography),
       },
     });
@@ -165,6 +212,112 @@ export class UsersService {
     });
 
     return this.findPublicById(userId);
+  }
+
+  async replaceAvatar(userId: string, file: Express.Multer.File) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        profile: {
+          select: {
+            id: true,
+            avatarFileId: true,
+            avatarFile: { select: { objectKey: true, publicId: true } },
+          },
+        },
+      },
+    });
+    if (!user) throw new NotFoundException('User not found');
+
+    const uploaded = await this.media.uploadProfileAvatar(userId, file);
+    const previous = user.profile?.avatarFile;
+
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        await tx.userProfile.upsert({
+          where: { userId },
+          create: {
+            userId,
+            publicId: this.profilePublicId(userId),
+            fullName: 'مستخدم السعد',
+            avatarFileId: uploaded.id,
+            avatarUrl: null,
+          },
+          update: {
+            avatarFileId: uploaded.id,
+            avatarUrl: null,
+          },
+        });
+
+        if (user.profile?.avatarFileId) {
+          await tx.storedFile.updateMany({
+            where: {
+              id: user.profile.avatarFileId,
+              ownerId: userId,
+              deletedAt: null,
+            },
+            data: { status: 'DELETED', deletedAt: new Date() },
+          });
+        }
+      });
+    } catch (error) {
+      await this.media.rollbackUpload(uploaded.id, uploaded.objectKey);
+      throw error;
+    }
+
+    await this.media.deletePhysicalObject(previous?.objectKey);
+    await this.audit.write({
+      actorId: userId,
+      module: 'PROFILE',
+      action: previous ? 'AVATAR_REPLACED' : 'AVATAR_ADDED',
+      entityType: 'UserProfile',
+      entityId: user.profile?.id ?? userId,
+      metadata: {
+        previousFilePublicId: previous?.publicId ?? null,
+        currentFilePublicId: uploaded.publicId,
+      },
+    });
+
+    return this.findPublicById(userId);
+  }
+
+  async removeAvatar(userId: string) {
+    const profile = await this.prisma.userProfile.findUnique({
+      where: { userId },
+      select: {
+        id: true,
+        avatarFileId: true,
+        avatarFile: { select: { objectKey: true, publicId: true } },
+      },
+    });
+
+    if (!profile?.avatarFileId || !profile.avatarFile) {
+      return { deleted: false };
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.userProfile.update({
+        where: { userId },
+        data: { avatarFileId: null, avatarUrl: null },
+      });
+      await tx.storedFile.updateMany({
+        where: { id: profile.avatarFileId!, ownerId: userId, deletedAt: null },
+        data: { status: 'DELETED', deletedAt: new Date() },
+      });
+    });
+
+    await this.media.deletePhysicalObject(profile.avatarFile.objectKey);
+    await this.audit.write({
+      actorId: userId,
+      module: 'PROFILE',
+      action: 'AVATAR_REMOVED',
+      entityType: 'UserProfile',
+      entityId: profile.id,
+      metadata: { filePublicId: profile.avatarFile.publicId },
+    });
+
+    return { deleted: true };
   }
 
   async updatePrivacy(userId: string, dto: UpdatePrivacyDto) {
@@ -238,13 +391,72 @@ export class UsersService {
     return updated;
   }
 
-  private nullableTrim(value: string | null | undefined): string | null | undefined {
+  private async visibleMember(publicId: string, requesterId?: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { publicId },
+      select: {
+        id: true,
+        publicId: true,
+        status: true,
+        deletedAt: true,
+        createdAt: true,
+        profileVisibility: true,
+        showFullName: true,
+        showBirthDate: true,
+        showGender: true,
+        showCountry: true,
+        showCity: true,
+        showBiography: true,
+        allowDirectMessages: true,
+        allowGroupInvites: true,
+        profile: {
+          select: {
+            publicId: true,
+            fullName: true,
+            displayName: true,
+            gender: true,
+            birthDate: true,
+            countryCode: true,
+            city: true,
+            biography: true,
+            avatarFileId: true,
+          },
+        },
+      },
+    });
+
+    if (!user || user.status !== 'ACTIVE' || user.deletedAt) {
+      throw new NotFoundException('Member profile not found');
+    }
+
+    const isOwner = requesterId === user.id;
+    if (!isOwner) {
+      if (user.profileVisibility === 'PRIVATE') {
+        throw new NotFoundException('Member profile not found');
+      }
+      if (user.profileVisibility === 'MEMBERS' && !requesterId) {
+        throw new NotFoundException('Member profile not found');
+      }
+    }
+
+    return user;
+  }
+
+  private memberAvatarUrl(publicId: string): string {
+    return `/api/v1/members/${publicId}/avatar`;
+  }
+
+  private nullableTrim(
+    value: string | null | undefined,
+  ): string | null | undefined {
     if (value === undefined || value === null) return value;
     const trimmed = value.trim();
     return trimmed || null;
   }
 
-  private nullableUpper(value: string | null | undefined): string | null | undefined {
+  private nullableUpper(
+    value: string | null | undefined,
+  ): string | null | undefined {
     if (value === undefined || value === null) return value;
     const trimmed = value.trim();
     return trimmed ? trimmed.toUpperCase() : null;
@@ -259,12 +471,17 @@ export class UsersService {
     }
   }
 
-  private auditProfile(profile: Record<string, unknown> | null): Record<string, unknown> | undefined {
+  private auditProfile(
+    profile: Record<string, unknown> | null,
+  ): Record<string, unknown> | undefined {
     if (!profile) return undefined;
     const { id, userId, createdAt, updatedAt, birthDate, ...safe } = profile;
     return {
       ...safe,
-      birthDate: birthDate instanceof Date ? birthDate.toISOString().slice(0, 10) : birthDate,
+      birthDate:
+        birthDate instanceof Date
+          ? birthDate.toISOString().slice(0, 10)
+          : birthDate,
     };
   }
 
@@ -276,6 +493,7 @@ export class UsersService {
     countryCode: string | null;
     city: string | null;
     avatarUrl: string | null;
+    avatarFileId: string | null;
     biography: string | null;
   } | null): number {
     if (!profile) return 0;
@@ -286,7 +504,7 @@ export class UsersService {
       Boolean(profile.birthDate),
       Boolean(profile.countryCode),
       Boolean(profile.city),
-      Boolean(profile.avatarUrl),
+      Boolean(profile.avatarFileId || profile.avatarUrl),
       Boolean(profile.biography),
     ].filter(Boolean).length;
     return Math.round((completed / 8) * 100);
