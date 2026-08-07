@@ -1,6 +1,6 @@
 {
   "name": "@al-saad/web",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "description": "Arabic-first web application for Al-Saad platform",
   "scripts": {
@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test:security-gate": "node scripts/security-gate.mjs",
-    "check": "npm run test:security-gate && npm run lint && npm run typecheck && npm run build"
+    "test:live-experience": "node scripts/live-experience-gate.mjs",
+    "check": "npm run test:security-gate && npm run test:live-experience && npm run lint && npm run typecheck && npm run build"
   },
   "dependencies": {
     "next": "16.2.0",
