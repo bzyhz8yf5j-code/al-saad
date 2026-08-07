@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AvatarManager } from '@/components/settings/avatar-manager';
 import {
   SettingsWorkspace,
   type ExperienceSettings,
@@ -7,11 +8,13 @@ import {
   type ProfileSettings,
 } from '@/components/settings/settings-workspace';
 import { authenticatedJson } from '@/lib/authenticated-api';
+import './avatar.css';
 
 export const metadata: Metadata = { title: 'الحساب والخصوصية' };
 export const dynamic = 'force-dynamic';
 
 interface ProfileResponse {
+  publicId?: string;
   profile?: {
     fullName?: string | null;
     displayName?: string | null;
@@ -19,6 +22,7 @@ interface ProfileResponse {
     birthDate?: string | null;
     countryCode?: string | null;
     city?: string | null;
+    avatarUrl?: string | null;
     biography?: string | null;
   } | null;
 }
@@ -86,15 +90,11 @@ export default async function SettingsPage() {
     announcements: notificationsResponse?.announcements ?? true,
     marketingMessages: notificationsResponse?.marketingMessages ?? false,
     quietHoursEnabled: notificationsResponse?.quietHoursEnabled ?? false,
-    quietHoursStart: timeInputValue(
-      notificationsResponse?.quietHoursStart,
-      '22:00',
-    ),
-    quietHoursEnd: timeInputValue(
-      notificationsResponse?.quietHoursEnd,
-      '06:00',
-    ),
+    quietHoursStart: timeInputValue(notificationsResponse?.quietHoursStart, '22:00'),
+    quietHoursEnd: timeInputValue(notificationsResponse?.quietHoursEnd, '06:00'),
   };
+
+  const displayName = profile?.displayName ?? profile?.fullName ?? 'عضو السعد';
 
   return (
     <>
@@ -103,6 +103,13 @@ export default async function SettingsPage() {
         <h1>الحساب والخصوصية</h1>
         <p>إعدادات حقيقية مرتبطة بالـBackend ومحفوظة على حسابك.</p>
       </section>
+      {profileResponse?.publicId && (
+        <AvatarManager
+          publicId={profileResponse.publicId}
+          displayName={displayName}
+          initialHasAvatar={Boolean(profile?.avatarUrl)}
+        />
+      )}
       <SettingsWorkspace
         initialProfile={initialProfile}
         initialPrivacy={initialPrivacy}
