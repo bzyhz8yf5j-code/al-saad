@@ -30,6 +30,12 @@ private struct MemberTabView: View {
             MihrabView()
                 .tabItem { Label("محراب السعد", systemImage: "moon.stars") }
 
+            MemberDirectoryView()
+                .tabItem { Label("الأعضاء", systemImage: "person.2.fill") }
+
+            MessagesInboxView()
+                .tabItem { Label("الرسائل", systemImage: "message.fill") }
+
             AccountView()
                 .tabItem { Label("الحساب", systemImage: "person.crop.circle") }
         }
