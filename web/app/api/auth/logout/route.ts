@@ -1,12 +1,14 @@
-import { accessToken, clearAuthCookies } from '@/lib/auth-proxy';
+import { accessToken, backendApiUrl, clearAuthCookies } from '@/lib/auth-proxy';
+import { requireCsrf } from '@/lib/csrf';
 
-export async function POST(): Promise<Response> {
+export async function POST(request: Request): Promise<Response> {
+  const rejected = await requireCsrf(request);
+  if (rejected) return rejected;
+
   const token = await accessToken();
-  const base = (process.env.AL_SAAD_API_URL ?? 'http://127.0.0.1:3000/api/v1').replace(/\/$/, '');
-
   if (token) {
     try {
-      await fetch(`${base}/auth/logout`, {
+      await fetch(backendApiUrl('/auth/logout'), {
         method: 'POST',
         headers: { authorization: `Bearer ${token}` },
         cache: 'no-store',
