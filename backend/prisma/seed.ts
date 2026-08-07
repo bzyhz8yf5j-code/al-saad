@@ -20,6 +20,18 @@ const permissions = [
   ['audit.read', 'audit', 'عرض سجل العمليات'],
   ['reports.read', 'moderation', 'عرض بلاغات الإشراف'],
   ['reports.manage', 'moderation', 'مراجعة البلاغات وتنفيذ القرارات'],
+  ['reports.assign', 'moderation', 'توزيع البلاغات على المراجعين'],
+  ['appeals.read', 'moderation', 'عرض اعتراضات قرارات الإشراف'],
+  ['appeals.manage', 'moderation', 'مراجعة الاعتراضات والبت بها'],
+  ['moderation.risk.read', 'moderation', 'عرض تقييم الحسابات كثيرة المخالفات'],
+] as const;
+
+const reviewerPermissionCodes = [
+  'reports.read',
+  'reports.manage',
+  'appeals.read',
+  'appeals.manage',
+  'moderation.risk.read',
 ] as const;
 
 async function main(): Promise<void> {
@@ -54,6 +66,24 @@ async function main(): Promise<void> {
     },
   });
 
+  const reviewer = await prisma.role.upsert({
+    where: { code: 'MODERATION_REVIEWER' },
+    create: {
+      publicId: `rol_${randomBytes(8).toString('hex')}`.slice(0, 20),
+      code: 'MODERATION_REVIEWER',
+      nameAr: 'مراجع السعد',
+      nameEn: 'Al-Saad Moderation Reviewer',
+      description: 'مراجعة البلاغات والاعتراضات دون صلاحيات إدارة المنصة العامة.',
+      isSystem: true,
+      isActive: true,
+    },
+    update: {
+      nameAr: 'مراجع السعد',
+      nameEn: 'Al-Saad Moderation Reviewer',
+      isActive: true,
+    },
+  });
+
   const allPermissions: Array<{ id: string }> =
     await prisma.permission.findMany({
       select: { id: true },
@@ -62,6 +92,18 @@ async function main(): Promise<void> {
   await prisma.rolePermission.createMany({
     data: allPermissions.map((permission: { id: string }) => ({
       roleId: admin.id,
+      permissionId: permission.id,
+    })),
+    skipDuplicates: true,
+  });
+
+  const reviewerPermissions = await prisma.permission.findMany({
+    where: { code: { in: [...reviewerPermissionCodes] } },
+    select: { id: true },
+  });
+  await prisma.rolePermission.createMany({
+    data: reviewerPermissions.map((permission) => ({
+      roleId: reviewer.id,
       permissionId: permission.id,
     })),
     skipDuplicates: true,
