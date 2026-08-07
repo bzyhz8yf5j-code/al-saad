@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import type { Prisma } from '../../generated/prisma/client';
 import { AuditService } from '../audit/audit.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { BlockMemberDto } from './dto/block-member.dto';
@@ -20,9 +21,39 @@ export class MemberInteractionsService {
 
   async search(requesterId: string, dto: SearchMembersDto) {
     const query = dto.q.trim();
+    if (query.length < 2) {
+      throw new BadRequestException('Search query must contain at least two characters');
+    }
+
     const limit = dto.limit ?? 20;
     const countryCode = dto.countryCode?.trim().toUpperCase();
     const city = dto.city?.trim();
+    const filters: Prisma.UserWhereInput[] = [
+      {
+        OR: [
+          { publicId: { contains: query, mode: 'insensitive' } },
+          {
+            profile: {
+              is: {
+                OR: [
+                  { fullName: { contains: query, mode: 'insensitive' } },
+                  { displayName: { contains: query, mode: 'insensitive' } },
+                ],
+              },
+            },
+          },
+        ],
+      },
+    ];
+
+    if (countryCode) {
+      filters.push({ profile: { is: { countryCode } } });
+    }
+    if (city) {
+      filters.push({
+        profile: { is: { city: { contains: city, mode: 'insensitive' } } },
+      });
+    }
 
     const users = await this.prisma.user.findMany({
       where: {
@@ -32,35 +63,7 @@ export class MemberInteractionsService {
         profileVisibility: { in: ['PUBLIC', 'MEMBERS'] },
         blocksInitiated: { none: { blockedId: requesterId } },
         blocksReceived: { none: { blockerId: requesterId } },
-        AND: [
-          {
-            OR: [
-              { publicId: { contains: query, mode: 'insensitive' } },
-              {
-                profile: {
-                  is: {
-                    OR: [
-                      { fullName: { contains: query, mode: 'insensitive' } },
-                      { displayName: { contains: query, mode: 'insensitive' } },
-                    ],
-                  },
-                },
-              },
-            ],
-          },
-          ...(countryCode
-            ? [{ profile: { is: { countryCode } } }]
-            : []),
-          ...(city
-            ? [
-                {
-                  profile: {
-                    is: { city: { contains: city, mode: 'insensitive' as const } },
-                  },
-                },
-              ]
-            : []),
-        ],
+        AND: filters,
       },
       cursor: dto.cursor ? { publicId: dto.cursor } : undefined,
       skip: dto.cursor ? 1 : 0,
@@ -240,7 +243,6 @@ export class MemberInteractionsService {
               select: {
                 displayName: true,
                 fullName: true,
-                avatarFileId: true,
               },
             },
           },
@@ -254,9 +256,7 @@ export class MemberInteractionsService {
         record.blocked.profile?.displayName ??
         record.blocked.profile?.fullName ??
         'عضو السعد',
-      avatarUrl: record.blocked.profile?.avatarFileId
-        ? this.memberAvatarUrl(record.blocked.publicId)
-        : null,
+      avatarUrl: null,
       reason: record.reason,
       blockedAt: record.createdAt,
     }));
