@@ -49,7 +49,7 @@ struct MemberDirectoryView: View {
                         .padding(.vertical, 4)
                     }
                     .onAppear {
-                        if member.id == store.results.last?.id {
+                        if let last = store.results.last, member.id == last.id {
                             Task { await store.loadMore() }
                         }
                     }
