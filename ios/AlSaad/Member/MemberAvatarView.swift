@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 
+@MainActor
 struct MemberAvatarView: View {
     let publicId: String
     var size: CGFloat = 48
