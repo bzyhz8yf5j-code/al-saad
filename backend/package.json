@@ -5,6 +5,8 @@
   "description": "Al-Saad platform backend API",
   "license": "UNLICENSED",
   "scripts": {
+    "postinstall": "node scripts/patch-adhan-commonjs.mjs",
+    "prestart": "node scripts/patch-adhan-commonjs.mjs",
     "build": "nest build",
     "start": "node scripts/start-built.mjs",
     "start:dev": "nest start --watch",
@@ -20,6 +22,7 @@
     "test:moderation-rate-limits": "node scripts/moderation-rate-limit-smoke-test.mjs",
     "test:moderation-appeals-risk": "node scripts/moderation-appeals-risk-smoke-test.mjs",
     "test:prayer-times": "node scripts/prayer-times-smoke-test.mjs",
+    "verify:adhan-runtime": "node scripts/patch-adhan-commonjs.mjs",
     "prisma:generate": "prisma generate --config ../prisma.config.ts",
     "prisma:validate": "prisma validate --config ../prisma.config.ts",
     "prisma:seed": "ts-node --project tsconfig.seed.json prisma/seed.ts",
