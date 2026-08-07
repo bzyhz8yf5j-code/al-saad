@@ -6,6 +6,8 @@
 **/dist/
 **/out/
 **/coverage/
+**/DerivedData/
+ios/AlSaad.xcodeproj/
 
 # Local environment files
 **/.env
