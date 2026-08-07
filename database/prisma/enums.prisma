@@ -1,7 +1,7 @@
 // ============================================================
 // Al-Saad Platform
 // Shared Enums
-// Version: DB-1.1
+// Version: DB-1.5
 // ============================================================
 
 // ------------------------------------------------------------
@@ -145,4 +145,40 @@ enum NotificationPriority {
   NORMAL
   HIGH
   URGENT
+}
+
+// ------------------------------------------------------------
+// Moderation
+// ------------------------------------------------------------
+
+enum AbuseReportTargetType {
+  USER
+  DIRECT_MESSAGE
+  MEMBER_GROUP
+}
+
+enum AbuseReportReason {
+  SPAM
+  HARASSMENT
+  HATE_OR_ABUSE
+  IMPERSONATION
+  INAPPROPRIATE_CONTENT
+  SCAM_OR_FRAUD
+  PRIVACY_VIOLATION
+  OTHER
+}
+
+enum AbuseReportStatus {
+  OPEN
+  IN_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+enum ModerationResolutionAction {
+  NONE
+  WARNING
+  CONTENT_REMOVED
+  USER_SUSPENDED
+  GROUP_ARCHIVED
 }
