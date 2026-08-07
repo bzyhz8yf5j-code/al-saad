@@ -9,6 +9,7 @@ export function GET(request: Request) {
   const days = url.searchParams.get('days');
   if (startDate) params.set('startDate', startDate);
   if (days) params.set('days', days);
-  const query = params.size > 0 ? `?${params.toString()}` : '';
+  const serialized = params.toString();
+  const query = serialized ? `?${serialized}` : '';
   return authenticatedRequest(`/prayer-times/schedule${query}`);
 }
