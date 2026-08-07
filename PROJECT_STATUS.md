@@ -7,7 +7,7 @@ Al-Saad Platform
 
 ## Current Version
 
-Foundation v0.9
+Foundation v1.0
 
 ---
 
@@ -15,19 +15,19 @@ Foundation v0.9
 
 | Module | Status |
 |---------|--------|
-| Database | ✅ DB-1.0 baseline and DB-1.1 profile privacy migration passed |
-| Backend API | 🔄 Multi-channel notification delivery v1.6.0 active |
+| Database | 🔄 DB-1.0 baseline, DB-1.1 privacy, and DB-1.2 avatar ownership chain active |
+| Backend API | 🔄 Member profile privacy and avatar lifecycle v1.7.0 active |
 | Web | ⏳ Pending |
 | iOS | ⏳ Pending |
 | Admin Panel | ⏳ Pending |
-| Testing | 🟡 Notification delivery runtime gate active |
+| Testing | 🟡 Member profile and avatar runtime gate active |
 | Deployment | ⏳ Pending |
 
 ---
 
 ## Current Milestone
 
-Backend API — In-app, email, SMS, and push notification delivery workers
+Backend API — Privacy-aware member profiles and owned profile-avatar lifecycle
 
 ---
 
@@ -42,8 +42,9 @@ Backend API — In-app, email, SMS, and push notification delivery workers
 - Backup archives and credentials must never be committed to Git.
 - Protected API routes must validate both the JWT and its active persisted session.
 - Internal worker routes require a separate high-entropy worker secret.
-- OTP values, TOTP secrets, recovery codes, device fingerprints, push tokens, and provider secrets must never be exposed in API responses.
-- Contact information must never be exposed through public-profile visibility settings.
+- OTP values, TOTP secrets, recovery codes, device fingerprints, push tokens, object keys, and provider secrets must never be exposed in API responses.
+- Contact information and hidden profile fields must never be exposed through member-profile rendering.
+- Profile avatars must be owned by the profile user and served only through privacy-aware routes.
 
 ---
 
@@ -54,19 +55,20 @@ Backend API — In-app, email, SMS, and push notification delivery workers
 - Backend API `/api/v1` runtime gate passed on PostgreSQL 16.
 - Authentication, account protection, trusted devices, and remote sessions passed.
 - Profile, privacy, personalization, language, timezone, and light-data mode passed.
+- Multi-channel in-app, email, SMS, and push notification delivery passed.
 - Compiled Backend startup and numeric environment validation passed.
 
 ---
 
 ## Active Delivery
 
-Run Backend API v1.6.0 against PostgreSQL 16 and verify worker-secret enforcement, notification preference routing, in-app persistence, email and push queues, provider processing, quiet-hour deferral, retry states, and user inbox visibility.
+Run DB-1.2 and Backend API v1.7.0 against PostgreSQL 16 and verify public, members-only, and private profile access; per-field redaction; contact-information non-disclosure; image-signature validation; avatar ownership; replacement cleanup; removal cleanup; and backup/restore integrity.
 
 ---
 
 ## Next Gate
 
-After v1.6.0 is green, enforce privacy on public member-profile rendering and add profile-avatar media ownership and replacement lifecycle.
+After v1.7.0 is green, implement privacy-safe member discovery and search, user blocking, and interaction restrictions before moving into the first Quran data and reading APIs.
 
 ---
 
