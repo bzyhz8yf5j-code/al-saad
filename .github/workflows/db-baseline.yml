@@ -95,6 +95,12 @@ jobs:
             --file database/sql/db1_2_profile_avatar_integrity_checks.sql \
             --config ./prisma.config.ts
 
+      - name: Run DB-1.3 member blocking checks
+        run: |
+          npx prisma db execute \
+            --file database/sql/db1_3_member_blocking_integrity_checks.sql \
+            --config ./prisma.config.ts
+
       - name: Upload committed migration chain
         uses: actions/upload-artifact@v4
         with:
