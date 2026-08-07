@@ -1,0 +1,44 @@
+.avatar-manager {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 1.25rem;
+  align-items: center;
+  margin-bottom: 1.25rem;
+}
+
+.avatar-manager__image {
+  width: 7rem;
+  height: 7rem;
+  border-radius: 50%;
+  background-position: center;
+  background-size: cover;
+  background-color: rgba(185, 148, 65, 0.14);
+  border: 1px solid rgba(215, 181, 100, 0.38);
+  display: grid;
+  place-items: center;
+  font-size: 2.4rem;
+  color: var(--gold, #d7b564);
+}
+
+.avatar-manager__content h2 {
+  margin-top: 0;
+}
+
+.avatar-manager__content p {
+  margin-bottom: 0.8rem;
+}
+
+@media (max-width: 640px) {
+  .avatar-manager {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .avatar-manager__image {
+    margin-inline: auto;
+  }
+
+  .avatar-manager .settings-actions {
+    justify-content: center;
+  }
+}
