@@ -1,6 +1,6 @@
 {
   "name": "@al-saad/backend",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "private": true,
   "description": "Al-Saad platform backend API",
   "license": "UNLICENSED",
@@ -14,6 +14,7 @@
     "test:security-management": "node scripts/security-management-smoke-test.mjs",
     "test:profile-preferences": "node scripts/profile-preferences-smoke-test.mjs",
     "test:notification-delivery": "node scripts/notification-delivery-smoke-test.mjs",
+    "test:member-profile-avatar": "node scripts/member-profile-avatar-smoke-test.mjs",
     "prisma:generate": "prisma generate --config ../prisma.config.ts",
     "prisma:validate": "prisma validate --config ../prisma.config.ts",
     "prisma:seed": "ts-node --project tsconfig.seed.json prisma/seed.ts",
