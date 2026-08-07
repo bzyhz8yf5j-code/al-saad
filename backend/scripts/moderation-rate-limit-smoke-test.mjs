@@ -42,7 +42,6 @@ async function register(label, suffix) {
       email,
       password,
       fullName: `مستخدم ${label}`,
-      displayName: `Moderation-${label}-${suffix}`,
       gender: 'MALE',
       birthDate: '1990-01-01',
       countryCode: 'IQ',
