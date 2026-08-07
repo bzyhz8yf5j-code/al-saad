@@ -1,10 +1,10 @@
--- Al-Saad DB-1.0
+-- Al-Saad DB-1.x
 -- Seed idempotency and RBAC integrity checks
--- Run after the seed has executed at least twice on a clean DB-1.0 database.
+-- Run after the seed has executed at least twice.
 
 DO $$
 DECLARE
-  expected_permission_count integer := 6;
+  expected_permission_count integer := 8;
   actual_permission_count integer;
   admin_role_count integer;
   admin_permission_count integer;
@@ -19,7 +19,9 @@ BEGIN
     'users.read',
     'users.manage',
     'admin.dashboard.read',
-    'audit.read'
+    'audit.read',
+    'reports.read',
+    'reports.manage'
   );
 
   IF actual_permission_count <> expected_permission_count THEN
@@ -62,7 +64,9 @@ BEGIN
       ('users.read'),
       ('users.manage'),
       ('admin.dashboard.read'),
-      ('audit.read')
+      ('audit.read'),
+      ('reports.read'),
+      ('reports.manage')
   ) AS expected(code)
   WHERE NOT EXISTS (
     SELECT 1
