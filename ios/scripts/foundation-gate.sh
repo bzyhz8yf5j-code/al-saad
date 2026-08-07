@@ -26,6 +26,19 @@ grep -q 'SecurityCenterView' ios/AlSaad/Member/AccountView.swift
 grep -q 'PhotosPicker' ios/AlSaad/Member/ProfileAvatarEditor.swift
 grep -q 'members/.*avatar' ios/AlSaad/Networking/APIClient.swift
 grep -q 'scenePhase' ios/AlSaad/App/AlSaadApp.swift
-grep -q 'ALSaadAPIBaseURL' ios/project.yml
 
-echo "Al-Saad iOS v0.2 security, prayer settings, account, and local-notification gate passed."
+grep -q 'users/me/profile' ios/AlSaad/Networking/APIClient+AccountSocial.swift
+grep -q 'users/me/privacy' ios/AlSaad/Networking/APIClient+AccountSocial.swift
+grep -q 'notifications/preferences/me' ios/AlSaad/Networking/APIClient+AccountSocial.swift
+grep -q 'members/search' ios/AlSaad/Networking/APIClient+AccountSocial.swift
+grep -q 'users/me/blocks' ios/AlSaad/Networking/APIClient+AccountSocial.swift
+grep -q 'conversations/direct' ios/AlSaad/Networking/APIClient+AccountSocial.swift
+grep -q 'sendDirectMessage' ios/AlSaad/Networking/APIClient+AccountSocial.swift
+grep -q 'AccountSettingsView' ios/AlSaad/Member/AccountView.swift
+grep -q 'BlockedMembersView' ios/AlSaad/Member/AccountView.swift
+grep -q 'MemberDirectoryView' ios/AlSaad/App/RootView.swift
+grep -q 'MessagesInboxView' ios/AlSaad/App/RootView.swift
+grep -q 'ALSaadAPIBaseURL' ios/project.yml
+grep -q 'MARKETING_VERSION: "0.3.0"' ios/project.yml
+
+echo "Al-Saad iOS v0.3 account, privacy, discovery, blocking, messaging, prayer, and security gate passed."
