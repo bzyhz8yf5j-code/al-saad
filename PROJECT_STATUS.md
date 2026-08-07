@@ -7,7 +7,7 @@ Al-Saad Platform
 
 ## Current Version
 
-Foundation v1.3
+Foundation v1.4
 
 ---
 
@@ -15,19 +15,19 @@ Foundation v1.3
 
 | Module | Status |
 |---------|--------|
-| Database | 🔄 DB-1.0 baseline through DB-1.5 moderation chain active |
-| Backend API | 🔄 Moderation queues and abuse protection v1.10.0 active |
+| Database | 🔄 DB-1.0 baseline through DB-1.6 moderation appeals and risk chain active |
+| Backend API | 🔄 Moderation assignment, appeals, safe reversal, and risk scoring v1.11.0 active |
 | Web | ⏳ Pending |
 | iOS | ⏳ Pending |
 | Admin Panel | ⏳ Pending |
-| Testing | 🟡 Reports, moderation actions, and interaction rate-limit gate active |
+| Testing | 🟡 Assignment, appeal, reversal, workload, and risk gate active |
 | Deployment | ⏳ Pending |
 
 ---
 
 ## Current Milestone
 
-Backend API — Abuse reports, moderation queues, resolution actions, and messaging/invitation rate limits
+Backend API — Reviewer workload, moderation appeals, reversible decisions, and repeated-offender scoring
 
 ---
 
@@ -50,8 +50,11 @@ Backend API — Abuse reports, moderation queues, resolution actions, and messag
 - Existing direct-message history may remain readable after a block, but no new message may be persisted.
 - Message body content must never be copied into security audit logs.
 - Group invitations may only be created or cancelled by an owner or moderator.
-- Moderation evidence is restricted to authorized reviewers and must not be copied into general audit logs.
-- Finalized moderation reports are immutable.
+- Moderation evidence and reversal snapshots are restricted to authorized reviewers.
+- Finalized reports and finalized appeals are immutable.
+- An assigned report cannot be resolved by another reviewer.
+- Reversal restores only the captured prior state; revoked sessions are never reactivated.
+- Overturned actions must be removed from repeated-offender scoring.
 - Message, invitation, and report rate limits must be enforced server-side.
 
 ---
@@ -63,6 +66,7 @@ Backend API — Abuse reports, moderation queues, resolution actions, and messag
 - DB-1.2 profile-avatar ownership and lifecycle passed.
 - DB-1.3 privacy-safe member discovery and bidirectional blocking passed.
 - DB-1.4 persisted conversations, messages, groups, and invitations passed.
+- DB-1.5 reports, moderation actions, and interaction rate limits passed.
 - Backend API `/api/v1` runtime gate passed on PostgreSQL 16.
 - Authentication, account protection, trusted devices, and remote sessions passed.
 - Profile, privacy, personalization, language, timezone, and light-data mode passed.
@@ -74,13 +78,13 @@ Backend API — Abuse reports, moderation queues, resolution actions, and messag
 
 ## Active Delivery
 
-Run DB-1.5 and Backend API v1.10.0 against PostgreSQL 16 and verify member, message, and group reports; duplicate-report prevention; evidence isolation; moderation permissions; queue filters; review transitions; message removal; user suspension and session revocation; group archiving; direct-message and invitation HTTP 429 limits; and backup/restore integrity.
+Run DB-1.6 and Backend API v1.11.0 against PostgreSQL 16 and verify report assignment, reviewer workload, assignment ownership, appeal-window enforcement, appeal review, reversible message restoration, strike creation and removal, reviewer role permissions, and backup/restore integrity.
 
 ---
 
 ## Next Gate
 
-After v1.10.0 is green, add moderation assignment, appeals, reversible actions, and repeated-offender scoring. The first Quran read-only milestone remains blocked until an approved versioned dataset and expected integrity hashes are supplied.
+When the canonical Quran dataset and expected integrity hashes are approved, begin the first read-only Quran reference-data milestone. If the dataset is still unavailable, begin the shared Web foundation, Arabic design system, authentication screens, and API client integration.
 
 ---
 
