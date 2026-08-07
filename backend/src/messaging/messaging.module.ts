@@ -1,10 +1,36 @@
 import { Module } from '@nestjs/common';
+import { AuditModule } from '../audit/audit.module';
+import { SecurityModule } from '../security/security.module';
+import { UsersModule } from '../users/users.module';
+import { ConversationsController } from './conversations.controller';
+import { ConversationsService } from './conversations.service';
 import { EmailService } from './email.service';
+import { GroupInvitationsController } from './group-invitations.controller';
+import { GroupsController } from './groups.controller';
+import { GroupsService } from './groups.service';
 import { PushService } from './push.service';
 import { SmsService } from './sms.service';
 
 @Module({
-  providers: [EmailService, SmsService, PushService],
-  exports: [EmailService, SmsService, PushService],
+  imports: [SecurityModule, AuditModule, UsersModule],
+  controllers: [
+    ConversationsController,
+    GroupsController,
+    GroupInvitationsController,
+  ],
+  providers: [
+    EmailService,
+    SmsService,
+    PushService,
+    ConversationsService,
+    GroupsService,
+  ],
+  exports: [
+    EmailService,
+    SmsService,
+    PushService,
+    ConversationsService,
+    GroupsService,
+  ],
 })
 export class MessagingModule {}
