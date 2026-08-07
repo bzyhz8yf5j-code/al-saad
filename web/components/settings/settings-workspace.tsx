@@ -1,0 +1,282 @@
+'use client';
+
+import { useState } from 'react';
+
+export interface ProfileSettings {
+  fullName: string;
+  displayName: string;
+  gender: 'MALE' | 'FEMALE' | '';
+  birthDate: string;
+  countryCode: string;
+  city: string;
+  biography: string;
+}
+
+export interface PrivacySettings {
+  profileVisibility: 'PUBLIC' | 'MEMBERS' | 'PRIVATE';
+  showFullName: boolean;
+  showBirthDate: boolean;
+  showGender: boolean;
+  showCountry: boolean;
+  showCity: boolean;
+  showBiography: boolean;
+  allowDirectMessages: boolean;
+  allowGroupInvites: boolean;
+}
+
+export interface ExperienceSettings {
+  preferredLanguage: 'AR' | 'EN';
+  timezone: string;
+  personalizationEnabled: boolean;
+  nearbyMosqueSuggestions: boolean;
+  lightModeEnabled: boolean;
+  contentSuggestionsEnabled: boolean;
+}
+
+export interface NotificationSettings {
+  pushEnabled: boolean;
+  emailEnabled: boolean;
+  smsEnabled: boolean;
+  inAppEnabled: boolean;
+  quranReminders: boolean;
+  memorizationReminders: boolean;
+  khatmahReminders: boolean;
+  securityAlerts: boolean;
+  announcements: boolean;
+  marketingMessages: boolean;
+  quietHoursEnabled: boolean;
+  quietHoursStart: string;
+  quietHoursEnd: string;
+}
+
+type Tab = 'profile' | 'privacy' | 'experience' | 'notifications';
+
+interface Props {
+  initialProfile: ProfileSettings;
+  initialPrivacy: PrivacySettings;
+  initialExperience: ExperienceSettings;
+  initialNotifications: NotificationSettings;
+}
+
+function responseMessage(value: unknown): string {
+  if (!value || typeof value !== 'object') return 'تعذر حفظ الإعدادات';
+  const message = (value as { message?: unknown }).message;
+  return typeof message === 'string' ? message : 'تعذر حفظ الإعدادات';
+}
+
+export function SettingsWorkspace({
+  initialProfile,
+  initialPrivacy,
+  initialExperience,
+  initialNotifications,
+}: Props) {
+  const [tab, setTab] = useState<Tab>('profile');
+  const [profile, setProfile] = useState(initialProfile);
+  const [privacy, setPrivacy] = useState(initialPrivacy);
+  const [experience, setExperience] = useState(initialExperience);
+  const [notifications, setNotifications] = useState(initialNotifications);
+  const [message, setMessage] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  async function save(path: string, body: unknown) {
+    setSaving(true);
+    setMessage('');
+    try {
+      const response = await fetch(path, {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = (await response.json().catch(() => null)) as unknown;
+      if (!response.ok) throw new Error(responseMessage(data));
+      setMessage('تم حفظ التغييرات بنجاح');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'تعذر حفظ الإعدادات');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section className="member-card member-card--wide">
+      <div className="settings-tabs" role="tablist" aria-label="إعدادات الحساب">
+        {([
+          ['profile', 'الملف الشخصي'],
+          ['privacy', 'الخصوصية'],
+          ['experience', 'تجربة السعد'],
+          ['notifications', 'الإشعارات'],
+        ] as const).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            role="tab"
+            aria-selected={tab === value}
+            onClick={() => {
+              setTab(value);
+              setMessage('');
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'profile' && (
+        <form
+          className="settings-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void save('/api/settings/profile', {
+              ...profile,
+              displayName: profile.displayName || null,
+              birthDate: profile.birthDate || null,
+              countryCode: profile.countryCode || null,
+              city: profile.city || null,
+              biography: profile.biography || null,
+            });
+          }}
+        >
+          <div className="field">
+            <label htmlFor="fullName">الاسم الكامل</label>
+            <input id="fullName" value={profile.fullName} minLength={2} maxLength={255} required onChange={(event) => setProfile({ ...profile, fullName: event.target.value })} />
+          </div>
+          <div className="field">
+            <label htmlFor="displayName">الاسم الظاهر</label>
+            <input id="displayName" value={profile.displayName} maxLength={150} onChange={(event) => setProfile({ ...profile, displayName: event.target.value })} />
+          </div>
+          <div className="field">
+            <label htmlFor="gender">الجنس</label>
+            <select id="gender" value={profile.gender} onChange={(event) => setProfile({ ...profile, gender: event.target.value as ProfileSettings['gender'] })}>
+              <option value="">غير محدد</option>
+              <option value="MALE">ذكر</option>
+              <option value="FEMALE">أنثى</option>
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="birthDate">تاريخ الميلاد</label>
+            <input id="birthDate" type="date" value={profile.birthDate} onChange={(event) => setProfile({ ...profile, birthDate: event.target.value })} />
+          </div>
+          <div className="field">
+            <label htmlFor="countryCode">رمز الدولة</label>
+            <input id="countryCode" value={profile.countryCode} minLength={2} maxLength={2} placeholder="IQ" onChange={(event) => setProfile({ ...profile, countryCode: event.target.value.toUpperCase() })} />
+          </div>
+          <div className="field">
+            <label htmlFor="city">المدينة</label>
+            <input id="city" value={profile.city} maxLength={100} onChange={(event) => setProfile({ ...profile, city: event.target.value })} />
+          </div>
+          <div className="field field--wide">
+            <label htmlFor="biography">نبذة مختصرة</label>
+            <textarea id="biography" value={profile.biography} maxLength={2000} onChange={(event) => setProfile({ ...profile, biography: event.target.value })} />
+          </div>
+          <SettingsFooter saving={saving} message={message} />
+        </form>
+      )}
+
+      {tab === 'privacy' && (
+        <form
+          className="settings-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void save('/api/settings/privacy', privacy);
+          }}
+        >
+          <div className="field field--wide">
+            <label htmlFor="visibility">من يستطيع رؤية ملفك؟</label>
+            <select id="visibility" value={privacy.profileVisibility} onChange={(event) => setPrivacy({ ...privacy, profileVisibility: event.target.value as PrivacySettings['profileVisibility'] })}>
+              <option value="PUBLIC">الجميع</option>
+              <option value="MEMBERS">أعضاء السعد فقط</option>
+              <option value="PRIVATE">أنا فقط</option>
+            </select>
+          </div>
+          <Toggle label="إظهار الاسم الكامل" checked={privacy.showFullName} onChange={(value) => setPrivacy({ ...privacy, showFullName: value })} />
+          <Toggle label="إظهار تاريخ الميلاد" checked={privacy.showBirthDate} onChange={(value) => setPrivacy({ ...privacy, showBirthDate: value })} />
+          <Toggle label="إظهار الجنس" checked={privacy.showGender} onChange={(value) => setPrivacy({ ...privacy, showGender: value })} />
+          <Toggle label="إظهار الدولة" checked={privacy.showCountry} onChange={(value) => setPrivacy({ ...privacy, showCountry: value })} />
+          <Toggle label="إظهار المدينة" checked={privacy.showCity} onChange={(value) => setPrivacy({ ...privacy, showCity: value })} />
+          <Toggle label="إظهار النبذة" checked={privacy.showBiography} onChange={(value) => setPrivacy({ ...privacy, showBiography: value })} />
+          <Toggle label="السماح بالرسائل الخاصة" checked={privacy.allowDirectMessages} onChange={(value) => setPrivacy({ ...privacy, allowDirectMessages: value })} />
+          <Toggle label="السماح بدعوات المجموعات" checked={privacy.allowGroupInvites} onChange={(value) => setPrivacy({ ...privacy, allowGroupInvites: value })} />
+          <SettingsFooter saving={saving} message={message} />
+        </form>
+      )}
+
+      {tab === 'experience' && (
+        <form
+          className="settings-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void save('/api/settings/preferences', experience);
+          }}
+        >
+          <div className="field">
+            <label htmlFor="language">اللغة المفضلة</label>
+            <select id="language" value={experience.preferredLanguage} onChange={(event) => setExperience({ ...experience, preferredLanguage: event.target.value as ExperienceSettings['preferredLanguage'] })}>
+              <option value="AR">العربية</option>
+              <option value="EN">English</option>
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="timezone">المنطقة الزمنية</label>
+            <input id="timezone" value={experience.timezone} maxLength={100} placeholder="Asia/Baghdad" onChange={(event) => setExperience({ ...experience, timezone: event.target.value })} />
+          </div>
+          <Toggle label="تخصيص المحتوى" checked={experience.personalizationEnabled} onChange={(value) => setExperience({ ...experience, personalizationEnabled: value })} />
+          <Toggle label="اقتراح المساجد القريبة" checked={experience.nearbyMosqueSuggestions} onChange={(value) => setExperience({ ...experience, nearbyMosqueSuggestions: value })} />
+          <Toggle label="وضع السعد الخفيف" checked={experience.lightModeEnabled} onChange={(value) => setExperience({ ...experience, lightModeEnabled: value })} />
+          <Toggle label="اقتراحات المحتوى" checked={experience.contentSuggestionsEnabled} onChange={(value) => setExperience({ ...experience, contentSuggestionsEnabled: value })} />
+          <SettingsFooter saving={saving} message={message} />
+        </form>
+      )}
+
+      {tab === 'notifications' && (
+        <form
+          className="settings-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void save('/api/settings/notifications', notifications);
+          }}
+        >
+          <Toggle label="إشعارات التطبيق" checked={notifications.pushEnabled} onChange={(value) => setNotifications({ ...notifications, pushEnabled: value })} />
+          <Toggle label="البريد الإلكتروني" checked={notifications.emailEnabled} onChange={(value) => setNotifications({ ...notifications, emailEnabled: value })} />
+          <Toggle label="الرسائل النصية" checked={notifications.smsEnabled} onChange={(value) => setNotifications({ ...notifications, smsEnabled: value })} />
+          <Toggle label="الإشعارات داخل المنصة" checked={notifications.inAppEnabled} onChange={(value) => setNotifications({ ...notifications, inAppEnabled: value })} />
+          <Toggle label="تذكيرات القرآن" checked={notifications.quranReminders} onChange={(value) => setNotifications({ ...notifications, quranReminders: value })} />
+          <Toggle label="تذكيرات الحفظ" checked={notifications.memorizationReminders} onChange={(value) => setNotifications({ ...notifications, memorizationReminders: value })} />
+          <Toggle label="تنبيهات الأمان" checked={notifications.securityAlerts} onChange={(value) => setNotifications({ ...notifications, securityAlerts: value })} />
+          <Toggle label="إعلانات المنصة" checked={notifications.announcements} onChange={(value) => setNotifications({ ...notifications, announcements: value })} />
+          <Toggle label="ساعات الهدوء" checked={notifications.quietHoursEnabled} onChange={(value) => setNotifications({ ...notifications, quietHoursEnabled: value })} />
+          <div className="field">
+            <label htmlFor="quietStart">بداية الهدوء</label>
+            <input id="quietStart" type="time" value={notifications.quietHoursStart} onChange={(event) => setNotifications({ ...notifications, quietHoursStart: event.target.value })} />
+          </div>
+          <div className="field">
+            <label htmlFor="quietEnd">نهاية الهدوء</label>
+            <input id="quietEnd" type="time" value={notifications.quietHoursEnd} onChange={(event) => setNotifications({ ...notifications, quietHoursEnd: event.target.value })} />
+          </div>
+          <SettingsFooter saving={saving} message={message} />
+        </form>
+      )}
+    </section>
+  );
+}
+
+function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (value: boolean) => void }) {
+  return (
+    <label className="toggle-row">
+      <span>{label}</span>
+      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
+    </label>
+  );
+}
+
+function SettingsFooter({ saving, message }: { saving: boolean; message: string }) {
+  return (
+    <>
+      {message && <p className="form-message" role="status">{message}</p>}
+      <div className="settings-actions">
+        <button className="button button--primary" type="submit" disabled={saving}>
+          {saving ? 'جارٍ الحفظ…' : 'حفظ التغييرات'}
+        </button>
+      </div>
+    </>
+  );
+}
