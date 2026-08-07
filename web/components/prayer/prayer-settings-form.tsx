@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 type PrayerKey = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
 
@@ -46,31 +46,33 @@ const prayerLabels: Record<PrayerKey, string> = {
   isha: 'العشاء',
 };
 
-export function PrayerSettingsForm() {
-  const [settings, setSettings] = useState<PrayerSettings>(defaults);
-  const [message, setMessage] = useState('');
+function initialSettings(): PrayerSettings {
+  if (typeof window === 'undefined') return defaults;
+  const saved = window.localStorage.getItem(STORAGE_KEY);
+  if (!saved) return defaults;
+  try {
+    const parsed = JSON.parse(saved) as Partial<PrayerSettings>;
+    return {
+      ...defaults,
+      ...parsed,
+      prayers: { ...defaults.prayers, ...parsed.prayers },
+    };
+  } catch {
+    window.localStorage.removeItem(STORAGE_KEY);
+    return defaults;
+  }
+}
 
-  useEffect(() => {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (!saved) return;
-    try {
-      const parsed = JSON.parse(saved) as Partial<PrayerSettings>;
-      setSettings({
-        ...defaults,
-        ...parsed,
-        prayers: { ...defaults.prayers, ...parsed.prayers },
-      });
-    } catch {
-      window.localStorage.removeItem(STORAGE_KEY);
-    }
-  }, []);
+export function PrayerSettingsForm() {
+  const [settings, setSettings] = useState<PrayerSettings>(initialSettings);
+  const [message, setMessage] = useState('');
 
   function save() {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
     setMessage('تم حفظ إعدادات محراب السعد على هذا الجهاز');
   }
 
-  async function requestLocation() {
+  function requestLocation() {
     setMessage('');
     if (!navigator.geolocation) {
       setMessage('خدمة الموقع غير متاحة في هذا المتصفح');
@@ -99,7 +101,12 @@ export function PrayerSettingsForm() {
         <select
           id="locationMode"
           value={settings.locationMode}
-          onChange={(event) => setSettings({ ...settings, locationMode: event.target.value as PrayerSettings['locationMode'] })}
+          onChange={(event) =>
+            setSettings({
+              ...settings,
+              locationMode: event.target.value as PrayerSettings['locationMode'],
+            })
+          }
         >
           <option value="CITY">مدينة أختارها يدوياً</option>
           <option value="DEVICE">موقع الجهاز بعد الإذن</option>
@@ -107,9 +114,28 @@ export function PrayerSettingsForm() {
       </div>
       <div className="field">
         <label htmlFor="city">المدينة الاحتياطية</label>
-        <select id="city" value={settings.city} onChange={(event) => setSettings({ ...settings, city: event.target.value })}>
-          {['بغداد', 'الرمادي', 'الفلوجة', 'الموصل', 'أربيل', 'كركوك', 'النجف', 'كربلاء', 'البصرة', 'السليمانية', 'الناصرية', 'الحلة'].map((city) => (
-            <option key={city} value={city}>{city}</option>
+        <select
+          id="city"
+          value={settings.city}
+          onChange={(event) => setSettings({ ...settings, city: event.target.value })}
+        >
+          {[
+            'بغداد',
+            'الرمادي',
+            'الفلوجة',
+            'الموصل',
+            'أربيل',
+            'كركوك',
+            'النجف',
+            'كربلاء',
+            'البصرة',
+            'السليمانية',
+            'الناصرية',
+            'الحلة',
+          ].map((city) => (
+            <option key={city} value={city}>
+              {city}
+            </option>
           ))}
         </select>
       </div>
@@ -118,7 +144,13 @@ export function PrayerSettingsForm() {
         <select
           id="calculationMethod"
           value={settings.calculationMethod}
-          onChange={(event) => setSettings({ ...settings, calculationMethod: event.target.value as PrayerSettings['calculationMethod'] })}
+          onChange={(event) =>
+            setSettings({
+              ...settings,
+              calculationMethod:
+                event.target.value as PrayerSettings['calculationMethod'],
+            })
+          }
         >
           <option value="IRAQ_DEFAULT">إعداد السعد المناسب للعراق</option>
           <option value="MUSLIM_WORLD_LEAGUE">رابطة العالم الإسلامي</option>
@@ -127,14 +159,32 @@ export function PrayerSettingsForm() {
       </div>
       <div className="field">
         <label htmlFor="asrMethod">حساب صلاة العصر</label>
-        <select id="asrMethod" value={settings.asrMethod} onChange={(event) => setSettings({ ...settings, asrMethod: event.target.value as PrayerSettings['asrMethod'] })}>
+        <select
+          id="asrMethod"
+          value={settings.asrMethod}
+          onChange={(event) =>
+            setSettings({
+              ...settings,
+              asrMethod: event.target.value as PrayerSettings['asrMethod'],
+            })
+          }
+        >
           <option value="STANDARD">الطريقة القياسية</option>
           <option value="HANAFI">الطريقة الحنفية</option>
         </select>
       </div>
       <div className="field">
         <label htmlFor="alertMode">موعد التنبيه</label>
-        <select id="alertMode" value={settings.alertMode} onChange={(event) => setSettings({ ...settings, alertMode: event.target.value as PrayerSettings['alertMode'] })}>
+        <select
+          id="alertMode"
+          value={settings.alertMode}
+          onChange={(event) =>
+            setSettings({
+              ...settings,
+              alertMode: event.target.value as PrayerSettings['alertMode'],
+            })
+          }
+        >
           <option value="AT_TIME">عند دخول الوقت</option>
           <option value="BEFORE">قبل دخول الوقت</option>
           <option value="BOTH">قبل الوقت وعند دخوله</option>
@@ -148,12 +198,23 @@ export function PrayerSettingsForm() {
           min={1}
           max={60}
           value={settings.minutesBefore}
-          onChange={(event) => setSettings({ ...settings, minutesBefore: Number(event.target.value) })}
+          onChange={(event) =>
+            setSettings({ ...settings, minutesBefore: Number(event.target.value) })
+          }
         />
       </div>
       <div className="field field--wide">
         <label htmlFor="soundMode">نوع التنبيه</label>
-        <select id="soundMode" value={settings.soundMode} onChange={(event) => setSettings({ ...settings, soundMode: event.target.value as PrayerSettings['soundMode'] })}>
+        <select
+          id="soundMode"
+          value={settings.soundMode}
+          onChange={(event) =>
+            setSettings({
+              ...settings,
+              soundMode: event.target.value as PrayerSettings['soundMode'],
+            })
+          }
+        >
           <option value="GENTLE">تنبيه هادئ</option>
           <option value="ADHAN">صوت أذان عند سماح النظام والحقوق</option>
         </select>
@@ -168,10 +229,15 @@ export function PrayerSettingsForm() {
               <input
                 type="checkbox"
                 checked={settings.prayers[prayer]}
-                onChange={(event) => setSettings({
-                  ...settings,
-                  prayers: { ...settings.prayers, [prayer]: event.target.checked },
-                })}
+                onChange={(event) =>
+                  setSettings({
+                    ...settings,
+                    prayers: {
+                      ...settings.prayers,
+                      [prayer]: event.target.checked,
+                    },
+                  })
+                }
               />
             </label>
           ))}
@@ -180,27 +246,50 @@ export function PrayerSettingsForm() {
 
       <label className="toggle-row">
         <span>تنبيه الشروق</span>
-        <input type="checkbox" checked={settings.sunriseAlert} onChange={(event) => setSettings({ ...settings, sunriseAlert: event.target.checked })} />
+        <input
+          type="checkbox"
+          checked={settings.sunriseAlert}
+          onChange={(event) =>
+            setSettings({ ...settings, sunriseAlert: event.target.checked })
+          }
+        />
       </label>
       <label className="toggle-row">
         <span>تنبيه قيام الليل</span>
-        <input type="checkbox" checked={settings.nightPrayerAlert} onChange={(event) => setSettings({ ...settings, nightPrayerAlert: event.target.checked })} />
+        <input
+          type="checkbox"
+          checked={settings.nightPrayerAlert}
+          onChange={(event) =>
+            setSettings({ ...settings, nightPrayerAlert: event.target.checked })
+          }
+        />
       </label>
 
       <div className="field field--wide">
         <div className="prayer-status">
-          هذه الشاشة تحفظ الاختيارات فقط. لم نعرض مواقيت حتى يكتمل محرك الحساب واختبارات الموقع والمنطقة الزمنية ومنع التنبيهات المكررة.
+          هذه الشاشة تحفظ الاختيارات فقط. لم نعرض مواقيت حتى يكتمل محرك الحساب
+          واختبارات الموقع والمنطقة الزمنية ومنع التنبيهات المكررة.
         </div>
       </div>
 
-      {message && <p className="form-message" role="status">{message}</p>}
+      {message && (
+        <p className="form-message" role="status">
+          {message}
+        </p>
+      )}
       <div className="settings-actions">
         {settings.locationMode === 'DEVICE' && (
-          <button className="button button--ghost" type="button" onClick={() => void requestLocation()}>
+          <button
+            className="button button--ghost"
+            type="button"
+            onClick={requestLocation}
+          >
             السماح بالموقع
           </button>
         )}
-        <button className="button button--primary" type="submit">حفظ إعدادات الصلاة</button>
+        <button className="button button--primary" type="submit">
+          حفظ إعدادات الصلاة
+        </button>
       </div>
     </form>
   );
