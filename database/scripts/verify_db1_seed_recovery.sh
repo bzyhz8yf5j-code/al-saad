@@ -33,7 +33,9 @@ seed_snapshot() {
         'users.read',
         'users.manage',
         'admin.dashboard.read',
-        'audit.read'
+        'audit.read',
+        'reports.read',
+        'reports.manage'
       )),
       (SELECT count(*)
        FROM role_permissions rp
@@ -91,6 +93,7 @@ psql_file "$DATABASE_URL" database/sql/db11_profile_privacy_checks.sql
 psql_file "$DATABASE_URL" database/sql/db1_2_profile_avatar_integrity_checks.sql
 psql_file "$DATABASE_URL" database/sql/db1_3_member_blocking_integrity_checks.sql
 psql_file "$DATABASE_URL" database/sql/db1_4_messaging_groups_integrity_checks.sql
+psql_file "$DATABASE_URL" database/sql/db1_5_moderation_integrity_checks.sql
 write_table_counts "$DATABASE_URL" "$REPORT_DIR/source-counts.txt"
 
 printf 'Creating database backup...\n'
@@ -134,6 +137,7 @@ psql_file "$RESTORE_DATABASE_URL" database/sql/db11_profile_privacy_checks.sql
 psql_file "$RESTORE_DATABASE_URL" database/sql/db1_2_profile_avatar_integrity_checks.sql
 psql_file "$RESTORE_DATABASE_URL" database/sql/db1_3_member_blocking_integrity_checks.sql
 psql_file "$RESTORE_DATABASE_URL" database/sql/db1_4_messaging_groups_integrity_checks.sql
+psql_file "$RESTORE_DATABASE_URL" database/sql/db1_5_moderation_integrity_checks.sql
 psql_file "$RESTORE_DATABASE_URL" database/sql/seed_idempotency_checks.sql
 write_table_counts "$RESTORE_DATABASE_URL" "$REPORT_DIR/restore-counts.txt"
 
