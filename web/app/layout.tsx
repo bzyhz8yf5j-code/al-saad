@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import './globals.css';
+import './prayer.css';
 
 export const metadata: Metadata = {
   title: {
@@ -21,7 +22,9 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="ar" dir="rtl">
       <body>
-        <a className="skip-link" href="#main-content">انتقل إلى المحتوى</a>
+        <a className="skip-link" href="#main-content">
+          انتقل إلى المحتوى
+        </a>
         {children}
       </body>
     </html>
