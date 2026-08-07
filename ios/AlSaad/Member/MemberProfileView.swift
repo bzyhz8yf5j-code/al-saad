@@ -6,6 +6,7 @@ struct MemberProfileView: View {
 
     @State private var profile: MemberPublicProfile?
     @State private var conversation: DirectConversation?
+    @State private var reportTarget: ReportTarget?
     @State private var loading = true
     @State private var working = false
     @State private var blocked = false
@@ -68,10 +69,21 @@ struct MemberProfileView: View {
                                 .buttonStyle(.borderedProminent)
                                 .disabled(working || !profile.canDirectMessage)
 
-                                Button(role: .destructive) {
-                                    confirmBlock = true
+                                Menu {
+                                    Button(role: .destructive) {
+                                        reportTarget = .user(publicId: profile.publicId, name: profile.displayName)
+                                    } label: {
+                                        Label("إبلاغ", systemImage: "exclamationmark.bubble")
+                                    }
+
+                                    Button(role: .destructive) {
+                                        confirmBlock = true
+                                    } label: {
+                                        Label("حظر", systemImage: "person.crop.circle.badge.xmark")
+                                    }
                                 } label: {
-                                    Label("حظر", systemImage: "person.crop.circle.badge.xmark")
+                                    Image(systemName: "ellipsis.circle")
+                                        .font(.title3)
                                 }
                                 .buttonStyle(.bordered)
                                 .disabled(working)
@@ -107,6 +119,9 @@ struct MemberProfileView: View {
             NavigationStack {
                 ChatView(conversation: value)
             }
+        }
+        .sheet(item: $reportTarget) { target in
+            ReportSheet(target: target)
         }
     }
 
