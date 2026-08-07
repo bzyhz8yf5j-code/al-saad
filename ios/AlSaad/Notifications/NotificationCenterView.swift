@@ -6,89 +6,138 @@ struct NotificationCenterView: View {
 
     var body: some View {
         List {
-            if !store.message.isEmpty {
-                Section {
-                    Text(store.message)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-            }
-
-            if store.notifications.isEmpty && !store.loading {
-                ContentUnavailableView(
-                    "لا توجد إشعارات",
-                    systemImage: "bell.slash",
-                    description: Text("ستظهر تنبيهات السعد هنا عند وصولها إلى حسابك.")
-                )
-            } else {
-                ForEach(store.notifications) { item in
-                    Button {
-                        Task { await store.markRead(item) }
-                    } label: {
-                        HStack(alignment: .top, spacing: 12) {
-                            Image(systemName: item.isRead ? "bell" : "bell.badge.fill")
-                                .foregroundStyle(item.isRead ? .secondary : .tint)
-                                .frame(width: 28)
-
-                            VStack(alignment: .leading, spacing: 5) {
-                                Text(item.title)
-                                    .font(item.isRead ? .body : .headline)
-                                    .foregroundStyle(.primary)
-                                Text(item.body)
-                                    .font(.subheadline)
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(4)
-                                Text(Self.dateLabel(item.createdAt))
-                                    .font(.caption2)
-                                    .foregroundStyle(.tertiary)
-                            }
-                            Spacer(minLength: 0)
-                            if !item.isRead {
-                                Circle()
-                                    .fill(Color.accentColor)
-                                    .frame(width: 8, height: 8)
-                                    .padding(.top, 6)
-                            }
-                        }
-                        .padding(.vertical, 4)
-                    }
-                    .buttonStyle(.plain)
-                    .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                        if !item.isRead {
-                            Button("قراءة") {
-                                Task { await store.markRead(item) }
-                            }
-                            .tint(.blue)
-                        }
-                    }
-                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        Button("أرشفة", role: .destructive) {
-                            Task { await store.archive(item) }
-                        }
-                    }
-                }
-            }
-
-            if store.loading {
-                HStack {
-                    Spacer()
-                    ProgressView()
-                    Spacer()
-                }
-            }
+            statusSection
+            notificationContent
+            loadingSection
         }
         .navigationTitle("إشعارات السعد")
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                if store.unreadCount > 0 {
-                    Button("قراءة الكل") {
-                        Task { await store.markAllRead() }
-                    }
+        .toolbar { toolbarContent }
+        .task { await store.load() }
+        .refreshable { await store.load() }
+    }
+
+    @ViewBuilder
+    private var statusSection: some View {
+        if !store.message.isEmpty {
+            Section {
+                Text(store.message)
+                    .font(.footnote)
+                    .foregroundStyle(Color.secondary)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var notificationContent: some View {
+        if store.notifications.isEmpty && !store.loading {
+            ContentUnavailableView(
+                "لا توجد إشعارات",
+                systemImage: "bell.slash",
+                description: Text("ستظهر تنبيهات السعد هنا عند وصولها إلى حسابك.")
+            )
+        } else {
+            ForEach(store.notifications) { item in
+                NotificationRowView(
+                    item: item,
+                    onRead: { Task { await store.markRead(item) } },
+                    onArchive: { Task { await store.archive(item) } }
+                )
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var loadingSection: some View {
+        if store.loading {
+            HStack {
+                Spacer()
+                ProgressView()
+                Spacer()
+            }
+        }
+    }
+
+    @ToolbarContentBuilder
+    private var toolbarContent: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            if store.unreadCount > 0 {
+                Button("قراءة الكل") {
+                    Task { await store.markAllRead() }
                 }
             }
         }
-        .task { await store.load() }
-        .refreshable { await store.load() }
+    }
+}
+
+private struct NotificationRowView: View {
+    let item: SaadNotification
+    let onRead: () -> Void
+    let onArchive: () -> Void
+
+    var body: some View {
+        Button(action: onRead) {
+            rowContent
+        }
+        .buttonStyle(.plain)
+        .swipeActions(edge: .leading, allowsFullSwipe: true) {
+            readAction
+        }
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+            archiveAction
+        }
+    }
+
+    private var rowContent: some View {
+        HStack(alignment: .top, spacing: 12) {
+            notificationIcon
+            notificationText
+            Spacer(minLength: 0)
+            unreadIndicator
+        }
+        .padding(.vertical, 4)
+    }
+
+    private var notificationIcon: some View {
+        Image(systemName: item.isRead ? "bell" : "bell.badge.fill")
+            .foregroundStyle(item.isRead ? Color.secondary : Color.accentColor)
+            .frame(width: 28)
+    }
+
+    private var notificationText: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(item.title)
+                .font(item.isRead ? Font.body : Font.headline)
+                .foregroundStyle(Color.primary)
+            Text(item.body)
+                .font(.subheadline)
+                .foregroundStyle(Color.secondary)
+                .lineLimit(4)
+            Text(Self.dateLabel(item.createdAt))
+                .font(.caption2)
+                .foregroundStyle(Color.secondary.opacity(0.75))
+        }
+    }
+
+    @ViewBuilder
+    private var unreadIndicator: some View {
+        if !item.isRead {
+            Circle()
+                .fill(Color.accentColor)
+                .frame(width: 8, height: 8)
+                .padding(.top, 6)
+        }
+    }
+
+    @ViewBuilder
+    private var readAction: some View {
+        if !item.isRead {
+            Button("قراءة", action: onRead)
+                .tint(Color.blue)
+        }
+    }
+
+    private var archiveAction: some View {
+        Button("أرشفة", role: .destructive, action: onArchive)
     }
 
     private static func dateLabel(_ value: String) -> String {
