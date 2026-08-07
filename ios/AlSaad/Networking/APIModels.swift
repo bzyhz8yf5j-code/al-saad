@@ -56,7 +56,7 @@ struct PrayerMoment: Codable, Hashable {
     let iso: String
     let local: String
 
-    var date: Date? { ISO8601DateFormatter.alSaad.date(from: iso) }
+    var date: Date? { parseAlSaadISO8601(iso) }
 }
 
 struct PrayerDay: Codable, Hashable {
@@ -73,7 +73,7 @@ struct NextPrayer: Codable, Hashable {
     let iso: String
     let local: String
 
-    var moment: Date? { ISO8601DateFormatter.alSaad.date(from: iso) }
+    var moment: Date? { parseAlSaadISO8601(iso) }
 }
 
 struct PrayerSchedule: Codable, Hashable {
@@ -112,20 +112,12 @@ struct PrayerSettings: Codable {
     }
 }
 
-extension ISO8601DateFormatter {
-    static let alSaad: ISO8601DateFormatter = {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return formatter
-    }()
+func parseAlSaadISO8601(_ value: String) -> Date? {
+    let fractional = ISO8601DateFormatter()
+    fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+    if let date = fractional.date(from: value) { return date }
 
-    static let alSaadFallback: ISO8601DateFormatter = {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime]
-        return formatter
-    }()
-
-    func alSaadDate(from value: String) -> Date? {
-        date(from: value) ?? Self.alSaadFallback.date(from: value)
-    }
+    let standard = ISO8601DateFormatter()
+    standard.formatOptions = [.withInternetDateTime]
+    return standard.date(from: value)
 }
