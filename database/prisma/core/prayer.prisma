@@ -1,0 +1,82 @@
+// ============================================================
+// Al-Saad Platform
+// Foundation — Prayer times and alerts
+// Version: DB-1.7
+// ============================================================
+
+model PrayerSetting {
+  id                 String                   @id @default(uuid()) @db.Uuid
+  userId             String                   @unique @map("user_id") @db.Uuid
+
+  locationMode       PrayerLocationMode       @default(CITY) @map("location_mode")
+  city               String?                  @db.VarChar(100)
+  countryCode        String                   @default("IQ") @map("country_code") @db.Char(2)
+  latitude           Decimal?                 @db.Decimal(9, 6)
+  longitude          Decimal?                 @db.Decimal(9, 6)
+  timezone           String                   @default("Asia/Baghdad") @db.VarChar(100)
+  locationConsentAt  DateTime?                @map("location_consent_at") @db.Timestamptz(6)
+
+  calculationMethod  PrayerCalculationMethod  @default(IRAQ_DEFAULT) @map("calculation_method")
+  madhab             PrayerMadhab              @default(STANDARD)
+  alertMode          PrayerAlertMode           @default(AT_TIME) @map("alert_mode")
+  minutesBefore      Int                       @default(10) @map("minutes_before") @db.SmallInt
+  soundMode          PrayerSoundMode           @default(GENTLE) @map("sound_mode")
+
+  fajrEnabled        Boolean                   @default(true) @map("fajr_enabled")
+  dhuhrEnabled       Boolean                   @default(true) @map("dhuhr_enabled")
+  asrEnabled         Boolean                   @default(true) @map("asr_enabled")
+  maghribEnabled     Boolean                   @default(true) @map("maghrib_enabled")
+  ishaEnabled        Boolean                   @default(true) @map("isha_enabled")
+  sunriseEnabled     Boolean                   @default(false) @map("sunrise_enabled")
+  nightPrayerEnabled Boolean                   @default(false) @map("night_prayer_enabled")
+
+  calculationVersion String                    @default("adhan-js@4.4.4") @map("calculation_version") @db.VarChar(80)
+  createdAt          DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([countryCode, city], map: "idx_prayer_settings_city")
+  @@index([locationMode], map: "idx_prayer_settings_location_mode")
+  @@map("prayer_settings")
+}
+
+model PrayerScheduleCache {
+  id                 String                   @id @default(uuid()) @db.Uuid
+  userId             String                   @map("user_id") @db.Uuid
+  prayerDate         DateTime                 @map("prayer_date") @db.Date
+
+  timezone           String                   @db.VarChar(100)
+  latitude           Decimal                  @db.Decimal(9, 6)
+  longitude          Decimal                  @db.Decimal(9, 6)
+  calculationMethod  PrayerCalculationMethod  @map("calculation_method")
+  madhab             PrayerMadhab
+  calculationVersion String                   @map("calculation_version") @db.VarChar(80)
+
+  schedule           Json                     @db.JsonB
+  fingerprint        String                   @db.Char(64)
+  generatedAt        DateTime                 @default(now()) @map("generated_at") @db.Timestamptz(6)
+  expiresAt          DateTime                 @map("expires_at") @db.Timestamptz(6)
+
+  @@unique([userId, prayerDate], map: "uq_prayer_schedule_user_date")
+  @@index([userId, prayerDate], map: "idx_prayer_schedule_user_date")
+  @@index([expiresAt], map: "idx_prayer_schedule_expires")
+  @@map("prayer_schedule_cache")
+}
+
+model PrayerAlertDelivery {
+  id           String            @id @default(uuid()) @db.Uuid
+  userId       String            @map("user_id") @db.Uuid
+  prayerDate   DateTime          @map("prayer_date") @db.Date
+  prayer       PrayerName
+  alertKind    PrayerAlertKind   @map("alert_kind")
+  status       PrayerAlertStatus @default(SCHEDULED)
+  scheduledFor DateTime          @map("scheduled_for") @db.Timestamptz(6)
+  deliveredAt  DateTime?         @map("delivered_at") @db.Timestamptz(6)
+  failureReason String?          @map("failure_reason") @db.Text
+  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([userId, prayerDate, prayer, alertKind], map: "uq_prayer_alert_delivery")
+  @@index([status, scheduledFor], map: "idx_prayer_alert_due")
+  @@index([userId, prayerDate], map: "idx_prayer_alert_user_date")
+  @@map("prayer_alert_deliveries")
+}
