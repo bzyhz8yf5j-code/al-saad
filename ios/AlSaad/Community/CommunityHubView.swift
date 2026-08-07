@@ -16,7 +16,7 @@ struct CommunityHubView: View {
                 .padding(.vertical, 10)
 
                 if section == 0 {
-                    MemberDirectoryView(embedded: true)
+                    MemberDirectoryView()
                 } else {
                     GroupsView()
                 }
