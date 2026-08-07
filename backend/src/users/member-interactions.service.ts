@@ -35,22 +35,35 @@ export class MemberInteractionsService {
           {
             profile: {
               is: {
-                OR: [
-                  { fullName: { contains: query, mode: 'insensitive' } },
-                  { displayName: { contains: query, mode: 'insensitive' } },
-                ],
+                displayName: { contains: query, mode: 'insensitive' },
               },
             },
+          },
+          {
+            AND: [
+              { showFullName: true },
+              {
+                profile: {
+                  is: {
+                    fullName: { contains: query, mode: 'insensitive' },
+                  },
+                },
+              },
+            ],
           },
         ],
       },
     ];
 
     if (countryCode) {
-      filters.push({ profile: { is: { countryCode } } });
+      filters.push({
+        showCountry: true,
+        profile: { is: { countryCode } },
+      });
     }
     if (city) {
       filters.push({
+        showCity: true,
         profile: { is: { city: { contains: city, mode: 'insensitive' } } },
       });
     }
