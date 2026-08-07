@@ -7,7 +7,7 @@ Al-Saad Platform
 
 ## Current Version
 
-Foundation v2.3
+Foundation v2.4
 
 ---
 
@@ -16,9 +16,9 @@ Foundation v2.3
 | Module | Status |
 |---------|--------|
 | Database | 🔄 DB-1.0 baseline through DB-1.7 prayer settings, schedule cache, and alert idempotency active |
-| Backend API | ✅ Prayer calculation, persisted settings, schedule cache, alert worker, discovery, blocking, messaging, groups, notifications, and moderation foundations active through v1.12.0 |
+| Backend API | 🔄 Safe affected-member moderation decisions and appeal discovery v1.13.0 active over the green v1.12.0 foundation |
 | Web | ✅ Live prayer countdown, reconnect refresh, browser-device registration, and notification onboarding v0.5.0 green |
-| iOS | 🔄 Notification center, community groups/invitations, and member/message/group reporting v0.4.0 active |
+| iOS | 🔄 Moderation history/appeals and safe notification action routing v0.5.0 active |
 | Admin Panel | ⏳ Pending |
 | Testing | 🟡 Independent Backend, Database, Web, and native iOS gates active |
 | Deployment | ⏳ Pending |
@@ -27,7 +27,7 @@ Foundation v2.3
 
 ## Current Milestone
 
-Native Community and Moderation — persisted in-app notifications with read/archive actions, privacy-safe `مجتمع السعد`, private groups and invitations, owner/moderator member invites, and abuse-report entry points for members, received direct messages, and groups through the existing Backend moderation boundary.
+Native Moderation History and Safe Notification Routing — let members see their submitted reports, privacy-safe moderation decisions affecting their account, appeal eligibility/deadlines and appeal history without reviewer internals; route notification taps only to explicitly allowlisted Al-Saad destinations; define the security/reconnect contract required before real-time messaging is enabled.
 
 ---
 
@@ -67,6 +67,8 @@ Native Community and Moderation — persisted in-app notifications with read/arc
 - Reversal restores only the captured prior state; revoked sessions are never reactivated.
 - Overturned actions must be removed from repeated-offender scoring.
 - Message, invitation, and report rate limits must be enforced server-side.
+- Affected-member moderation decision APIs must never expose reporter identity, reviewer identity, evidence, reversal snapshots, assignment metadata, or internal moderator notes.
+- Appeal eligibility displayed by clients is informational only; the Backend must revalidate subject ownership, decision state, deadline, overturn state, and existing appeal state.
 - مواقيت ومنبّه الصلاة داخل محراب السعد متطلب إلزامي في النسخة الأولى ولا يجوز نقله إلى خارطة التوسعة.
 - Prayer calculations must declare their library version, method, coordinates, and timezone.
 - The default Iraq calculation setting is reviewable and must not be presented as a religious ruling.
@@ -87,11 +89,13 @@ Native Community and Moderation — persisted in-app notifications with read/arc
 - Native block/unblock actions must use the persisted `users/me/blocks` API so the restriction applies across Web and iOS.
 - Native direct messages must use the existing persisted conversation APIs and inherit server-side rate limits and interaction checks.
 - Native notification-center actions must use persisted Backend notification state; local row state is not the source of truth.
+- Native notification action routing must accept only explicit relative Al-Saad paths; external origins, protocol-relative links, traversal paths, and unknown destinations must not be opened.
 - Native group creation, invitation acceptance/decline, and member invites must use the existing Backend group APIs and inherit owner/moderator permission, blocking, preference, expiry, and rate-limit rules.
 - Native abuse reports must use only Backend-approved report reasons and must not expose reviewer evidence, notes, assignments, or reversal snapshots.
 - A native direct-message report action must only be offered for a received, non-deleted message; Backend authorization remains authoritative.
 - Duplicate-report detection must remain server-side and the iOS client must display the returned duplicate state rather than create a second local report.
-- iOS v0.4 does not claim real-time socket delivery; conversation updates occur on open/manual refresh until an authenticated socket lifecycle is reviewed.
+- iOS v0.5 does not claim real-time socket delivery; conversation updates occur on open/manual refresh until an authenticated socket lifecycle is implemented and reviewed.
+- Future WebSocket authentication must never put access or refresh tokens in URL/query parameters, must stop on revoked sessions, and must use bounded reconnect/resume semantics.
 - APNs remote Push must not be enabled until production signing, entitlements, and push credentials are available.
 - Bundled adhan audio must not be enabled until an approved recording and usage rights are supplied and reviewed.
 - TestFlight and production iOS builds must use the production HTTPS API origin and reviewed Apple signing settings.
@@ -109,30 +113,31 @@ Native Community and Moderation — persisted in-app notifications with read/arc
 
 - DB-1.0 baseline migration, seed idempotency, backup, and restore passed.
 - DB-1.1 through DB-1.6 incremental integrity and recovery gates passed.
-- Backend API v1.12.0 build, prayer calculation, schedule cache, alert dispatch, and duplicate prevention passed.
+- Backend API v1.12.0 build, prayer calculation, schedule cache, alert dispatch, discovery, messaging, groups, notifications, and moderation foundation passed.
 - Web v0.5.0 session security, live prayer countdown, reconnect refresh, browser-device registration, and permission onboarding passed.
 - iOS v0.1.0 native authentication, Keychain rotation, Mihrab schedule sync, offline cache, prayer countdown, and local-notification foundation passed.
 - iOS v0.2.0 connected prayer settings, explicit location, foreground rescheduling, Saad Shield, session/device management, and avatar lifecycle passed.
 - iOS v0.3.0 profile/privacy/experience/notification settings, member discovery, public profiles, block/unblock, and persisted direct messaging passed.
+- iOS v0.4.0 notification center, community groups/invitations, and member/message/group reporting passed.
 - Multi-channel in-app, email, SMS, and push delivery foundation passed.
 
 ---
 
 ## Active Delivery
 
-- Run iOS v0.4.0 through the expanded source-security gate, XcodeGen generation, iPhone Simulator build, and XCTest.
-- Verify persisted notification list, unread count, mark-read, mark-all-read, and archive actions decode and execute through Backend notification APIs.
-- Verify `مجتمع السعد` keeps member discovery privacy-safe while adding private groups and incoming invitation handling.
-- Verify group creation, group detail/member list, invite acceptance/decline, and owner/moderator member invitation behavior use existing Backend permission and rate-limit gates.
-- Verify member, received-message, and group report entry points use only approved moderation reasons and return duplicate-report state safely.
-- Verify moderation reviewer internals are never decoded or rendered by the iOS client.
+- Run Backend v1.13.0 through TypeScript/build and the moderation assignment/appeal/reversal/risk smoke test with the new `GET /reports/decisions/me` assertions.
+- Verify the affected-member decision response exposes appeal deadline/eligibility but never reporter/reviewer/internal evidence fields.
+- Run iOS v0.5.0 through the expanded source-security gate, XcodeGen generation, iPhone Simulator build, and XCTest.
+- Verify native report history, decision history, appeal submission/history/withdrawal, and outcome notes decode through member-safe contracts.
+- Verify notification action routing accepts only allowlisted internal member/group/community/moderation/messages/Mihrab paths and rejects external/traversal/unknown paths.
+- Keep real-time messaging disabled while the authenticated socket gateway protocol and reconnect/resume tests remain unimplemented.
 - Complete or confirm the latest DB-1.7 recovery workflow independently if it is still pending.
 
 ---
 
 ## Next Gate
 
-After `iOS Application Check` for v0.4.0 is green, add native report history and eligible moderation-appeal entry points, safe notification action routing for explicitly supported destinations, and then evaluate an authenticated real-time messaging lifecycle before adding WebSocket delivery. APNs remote notifications and TestFlight preparation remain blocked until the production HTTPS API, Apple Developer signing, entitlements, and push credentials are available. The canonical Quran read-only milestone remains blocked until an approved versioned dataset and expected integrity hashes are supplied.
+After Backend v1.13.0 and `iOS Application Check` for v0.5.0 are green, add a privacy-safe Backend list for outgoing pending group invitations and native cancellation UI for owners/moderators. Then design and implement an authenticated Backend real-time messaging gateway with explicit protocol version, access-token handshake, session revocation, block enforcement, rate limits, reconnect/backoff, resume cursor, and duplicate-event tests before enabling native WebSocket consumption. APNs remote notifications and TestFlight preparation remain blocked until the production HTTPS API, Apple Developer signing, entitlements, and push credentials are available. The canonical Quran read-only milestone remains blocked until an approved versioned dataset and expected integrity hashes are supplied.
 
 ---
 
