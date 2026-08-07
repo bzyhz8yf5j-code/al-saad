@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PrayerLiveCompanion } from '@/components/prayer/prayer-live-companion';
 import {
   PrayerSettingsForm,
   type PrayerSchedule,
@@ -49,6 +50,8 @@ export default async function MihrabPage() {
           مستقل لكل صلاة ومنع إرسال التنبيه نفسه مرتين.
         </p>
       </section>
+
+      <PrayerLiveCompanion initialSchedule={schedule} />
 
       <section className="member-card member-card--wide">
         <div className="member-card__heading">
