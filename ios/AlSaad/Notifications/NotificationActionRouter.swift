@@ -26,7 +26,10 @@ enum NotificationDestination: Hashable, Identifiable, Sendable {
             return nil
         }
 
-        let rawPath = String(trimmed.split(separator: "?", maxSplits: 1).first ?? "")
+        let rawPath = trimmed
+            .split(separator: "?", maxSplits: 1)
+            .first
+            .map(String.init) ?? ""
         let path = rawPath.removingPercentEncoding ?? rawPath
         guard !path.contains("..") else { return nil }
 
