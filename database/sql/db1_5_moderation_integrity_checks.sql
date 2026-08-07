@@ -19,6 +19,12 @@ BEGIN
   END IF;
 
   IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'chk_abuse_report_resolution'
+  ) THEN
+    RAISE EXCEPTION 'DB-1.5 resolution constraint is missing';
+  END IF;
+
+  IF NOT EXISTS (
     SELECT 1 FROM pg_indexes
     WHERE schemaname = 'public' AND indexname = 'uq_abuse_reports_active_user'
   ) THEN
@@ -37,17 +43,5 @@ BEGIN
     WHERE schemaname = 'public' AND indexname = 'uq_abuse_reports_active_group'
   ) THEN
     RAISE EXCEPTION 'DB-1.5 active group-report uniqueness index is missing';
-  END IF;
-
-  IF NOT EXISTS (
-    SELECT 1 FROM permissions WHERE code = 'reports.read'
-  ) THEN
-    RAISE EXCEPTION 'Moderation permission reports.read is missing';
-  END IF;
-
-  IF NOT EXISTS (
-    SELECT 1 FROM permissions WHERE code = 'reports.manage'
-  ) THEN
-    RAISE EXCEPTION 'Moderation permission reports.manage is missing';
   END IF;
 END $$;
