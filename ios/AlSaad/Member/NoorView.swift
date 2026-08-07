@@ -36,10 +36,25 @@ struct NoorView: View {
                         title: "محراب السعد",
                         text: "افتح تبويب محراب السعد لتنزيل مواقيت سبعة أيام وتفعيل منبّه الصلاة المحلي."
                     )
+                    NoorCard(
+                        icon: "person.3.fill",
+                        title: "مجتمع السعد",
+                        text: "ابحث عن الأعضاء، تابع مجموعاتك، واستقبل الدعوات مع احترام الخصوصية والحظر."
+                    )
                 }
                 .padding(20)
             }
             .navigationTitle("قاعة النور")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink {
+                        NotificationCenterView()
+                    } label: {
+                        Image(systemName: "bell.fill")
+                    }
+                    .accessibilityLabel("إشعارات السعد")
+                }
+            }
         }
     }
 }
