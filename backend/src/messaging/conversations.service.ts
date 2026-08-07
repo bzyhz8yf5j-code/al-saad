@@ -19,16 +19,15 @@ export class ConversationsService {
   ) {}
 
   async openDirectConversation(userId: string, targetPublicId: string) {
+    const target = await this.activeTarget(targetPublicId);
+    if (target.id === userId) {
+      throw new BadRequestException('A direct conversation requires two users');
+    }
     await this.interactions.assertInteractionAllowed(
       userId,
       targetPublicId,
       'DIRECT_MESSAGE',
     );
-
-    const target = await this.activeTarget(targetPublicId);
-    if (target.id === userId) {
-      throw new BadRequestException('A direct conversation requires two users');
-    }
 
     const [participantOneId, participantTwoId] = [userId, target.id].sort();
     const conversation = await this.prisma.directConversation.upsert({
@@ -92,6 +91,7 @@ export class ConversationsService {
           select: {
             id: true,
             publicId: true,
+            showFullName: true,
             profile: {
               select: {
                 displayName: true,
@@ -105,6 +105,7 @@ export class ConversationsService {
           select: {
             id: true,
             publicId: true,
+            showFullName: true,
             profile: {
               select: {
                 displayName: true,
@@ -395,6 +396,7 @@ export class ConversationsService {
       where: { id: userId },
       select: {
         publicId: true,
+        showFullName: true,
         profile: {
           select: {
             displayName: true,
@@ -411,6 +413,7 @@ export class ConversationsService {
   private safeMember(member: {
     id: string;
     publicId: string;
+    showFullName: boolean;
     profile: {
       displayName: string | null;
       fullName: string;
@@ -420,7 +423,9 @@ export class ConversationsService {
     return {
       publicId: member.publicId,
       displayName:
-        member.profile?.displayName ?? member.profile?.fullName ?? 'عضو السعد',
+        member.profile?.displayName ??
+        (member.showFullName ? member.profile?.fullName : null) ??
+        'عضو السعد',
       avatarUrl: member.profile?.avatarFileId
         ? `/api/v1/members/${member.publicId}/avatar`
         : null,
