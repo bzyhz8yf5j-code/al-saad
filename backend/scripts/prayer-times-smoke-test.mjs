@@ -111,8 +111,8 @@ assert(updated.response.status === 200, 'Prayer settings update failed', updated
 assert(updated.body?.data?.fajrEnabled === true, 'Fajr setting did not persist', updated.body);
 assert(updated.body?.data?.dhuhrEnabled === false, 'Dhuhr setting did not persist', updated.body);
 
-const today = dateOffset(0);
-const schedule = await request(`/prayer-times/schedule?startDate=${today}&days=7`, {
+const futureStart = dateOffset(1);
+const schedule = await request(`/prayer-times/schedule?startDate=${futureStart}&days=7`, {
   headers: bearer(accessToken),
 });
 assert(schedule.response.status === 200, 'Prayer schedule calculation failed', schedule);
@@ -129,7 +129,7 @@ assert(
 );
 
 const repeatedSchedule = await request(
-  `/prayer-times/schedule?startDate=${today}&days=7`,
+  `/prayer-times/schedule?startDate=${futureStart}&days=7`,
   { headers: bearer(accessToken) },
 );
 assert(repeatedSchedule.response.status === 200, 'Cached prayer schedule read failed', repeatedSchedule);
