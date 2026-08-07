@@ -30,6 +30,13 @@ function apiUrl(path: string): string {
   return `${base.replace(/\/$/, '')}/${path.replace(/^\//, '')}`;
 }
 
+function unwrapData(value: unknown): unknown {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
+  return Object.prototype.hasOwnProperty.call(value, 'data')
+    ? (value as { data: unknown }).data
+    : value;
+}
+
 function isAuthTokens(value: unknown): value is AuthTokens {
   if (!value || typeof value !== 'object') return false;
   const candidate = value as Partial<AuthTokens>;
@@ -53,7 +60,9 @@ function isTwoFactorChallenge(value: unknown): value is TwoFactorChallenge {
 function errorMessage(value: unknown): string {
   if (!value || typeof value !== 'object') return 'تعذر إكمال الطلب حالياً';
   const message = (value as { message?: unknown }).message;
-  if (Array.isArray(message)) return message.filter((item) => typeof item === 'string').join('، ');
+  if (Array.isArray(message)) {
+    return message.filter((item) => typeof item === 'string').join('، ');
+  }
   if (typeof message === 'string') return message;
   return 'تعذر إكمال الطلب حالياً';
 }
@@ -68,7 +77,10 @@ async function readJson(response: Response): Promise<unknown> {
   }
 }
 
-export async function proxyAuthentication(path: string, body: unknown): Promise<Response> {
+export async function proxyAuthentication(
+  path: string,
+  body: unknown,
+): Promise<Response> {
   let upstream: Response;
   try {
     upstream = await fetch(apiUrl(path), {
@@ -84,10 +96,11 @@ export async function proxyAuthentication(path: string, body: unknown): Promise<
     );
   }
 
-  const data = await readJson(upstream);
+  const raw = await readJson(upstream);
   if (!upstream.ok) {
-    return Response.json({ message: errorMessage(data) }, { status: upstream.status });
+    return Response.json({ message: errorMessage(raw) }, { status: upstream.status });
   }
+  const data = unwrapData(raw);
 
   if (isTwoFactorChallenge(data)) {
     return Response.json(data);
@@ -141,7 +154,7 @@ export async function currentMember(): Promise<PublicMember | null> {
       cache: 'no-store',
     });
     if (!response.ok) return null;
-    return (await response.json()) as PublicMember;
+    return unwrapData(await response.json()) as PublicMember;
   } catch {
     return null;
   }
