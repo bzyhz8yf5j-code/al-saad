@@ -42,10 +42,5 @@ export class UpdateProfileDto {
   @IsOptional()
   @IsString()
   @MaxLength(2000)
-  avatarUrl?: string | null;
-
-  @IsOptional()
-  @IsString()
-  @MaxLength(2000)
   biography?: string | null;
 }
