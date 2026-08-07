@@ -179,6 +179,10 @@ jobs:
         working-directory: backend
         run: npm run test:moderation-rate-limits
 
+      - name: Run moderation assignment appeal reversal and risk smoke test
+        working-directory: backend
+        run: npm run test:moderation-appeals-risk
+
       - name: Run multi-channel notification delivery smoke test
         working-directory: backend
         run: npm run test:notification-delivery
