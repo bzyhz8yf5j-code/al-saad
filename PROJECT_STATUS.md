@@ -7,7 +7,7 @@ Al-Saad Platform
 
 ## Current Version
 
-Foundation v2.1
+Foundation v2.2
 
 ---
 
@@ -16,9 +16,9 @@ Foundation v2.1
 | Module | Status |
 |---------|--------|
 | Database | 🔄 DB-1.0 baseline through DB-1.7 prayer settings, schedule cache, and alert idempotency active |
-| Backend API | ✅ Prayer calculation, persisted settings, schedule cache, and alert worker v1.12.0 green |
+| Backend API | ✅ Prayer calculation, persisted settings, schedule cache, alert worker, discovery, blocking, messaging, and moderation foundations active through v1.12.0 |
 | Web | ✅ Live prayer countdown, reconnect refresh, browser-device registration, and notification onboarding v0.5.0 green |
-| iOS | 🔄 Connected prayer settings, explicit location, foreground rescheduling, Saad Shield, and avatar lifecycle v0.2.0 active |
+| iOS | 🔄 Profile/privacy/preferences, notification settings, member discovery, blocking, and direct messaging v0.3.0 active |
 | Admin Panel | ⏳ Pending |
 | Testing | 🟡 Independent Backend, Database, Web, and native iOS gates active |
 | Deployment | ⏳ Pending |
@@ -27,7 +27,7 @@ Foundation v2.1
 
 ## Current Milestone
 
-Connected Native Account and Mihrab — edit prayer settings from iPhone, request device location only by explicit member action, refresh and reschedule prayer alerts on foreground, manage sessions/devices through `درع السعد`, and manage the owned profile avatar through PhotosPicker.
+Native Member Experience — edit account/profile/privacy/notification preferences from iPhone, search only privacy-safe member results, view public profiles, block/unblock members, and use persisted direct conversations through the existing Backend security and rate-limit boundaries.
 
 ---
 
@@ -81,7 +81,13 @@ Connected Native Account and Mihrab — edit prayer settings from iPhone, reques
 - Returning the iOS app to the foreground must refresh prayer data and reschedule local alerts when a signed-in session is active.
 - Native profile-image selection must use PhotosPicker rather than broad photo-library enumeration.
 - Native avatar bytes must be loaded through the authenticated privacy-aware avatar route and uploads must remain within the Backend 5 MiB boundary.
-- Revoke-other-sessions must preserve the current iPhone session, and the first native device screen must not offer accidental one-tap revocation of the current device.
+- Revoke-other-sessions must preserve the current iPhone session, and the native device screen must not offer accidental one-tap revocation of the current device.
+- Native member search must consume Backend-filtered discovery results and must never infer hidden name/country/city fields from local data.
+- Native member-profile actions must honor Backend `canDirectMessage` and block enforcement; UI visibility alone is never authorization.
+- Native block/unblock actions must use the persisted `users/me/blocks` API so the restriction applies across Web and iOS.
+- Native direct messages must use the existing persisted conversation APIs and inherit server-side rate limits and interaction checks.
+- iOS v0.3 does not claim real-time socket delivery; conversation updates occur on open/manual refresh until an authenticated socket lifecycle is reviewed.
+- APNs remote Push must not be enabled until production signing, entitlements, and push credentials are available.
 - Bundled adhan audio must not be enabled until an approved recording and usage rights are supplied and reviewed.
 - TestFlight and production iOS builds must use the production HTTPS API origin and reviewed Apple signing settings.
 
@@ -101,25 +107,27 @@ Connected Native Account and Mihrab — edit prayer settings from iPhone, reques
 - Backend API v1.12.0 build, prayer calculation, schedule cache, alert dispatch, and duplicate prevention passed.
 - Web v0.5.0 session security, live prayer countdown, reconnect refresh, browser-device registration, and permission onboarding passed.
 - iOS v0.1.0 native authentication, Keychain rotation, Mihrab schedule sync, offline cache, prayer countdown, and local-notification foundation passed.
+- iOS v0.2.0 connected prayer settings, explicit location, foreground rescheduling, Saad Shield, session/device management, and avatar lifecycle passed.
 - Multi-channel in-app, email, SMS, and push delivery foundation passed.
 
 ---
 
 ## Active Delivery
 
-- Run iOS v0.2.0 through the security/account gate, XcodeGen generation, iPhone Simulator build, and XCTest.
-- Verify prayer-setting edits persist through the existing `PATCH /prayer-times/settings` contract and immediately refresh the seven-day schedule.
-- Verify location permission is requested only after the member selects device mode and taps the location action.
-- Verify app foreground transitions refresh prayer data and reschedule authorized local notifications.
-- Verify native session/device lists decode the Backend contract and destructive actions protect the current session/device.
-- Verify PhotosPicker avatar selection, JPEG conversion, 5 MiB rejection, authenticated upload, rendering, and removal.
+- Run iOS v0.3.0 through the expanded security/account/discovery/messaging gate, XcodeGen generation, iPhone Simulator build, and XCTest.
+- Verify profile edits, privacy switches, personalization, and notification preferences persist through existing Backend contracts.
+- Verify quiet-hour values round-trip between Backend ISO timestamps and native HH:mm controls.
+- Verify search shows only Backend-approved member fields and never reconstructs hidden full name, country, or city data.
+- Verify public member profile, block, unblock, and blocked-member list behavior uses the shared persisted Backend state.
+- Verify conversation list unread counts, history loading, mark-read, and sending work through existing interaction and rate-limit gates.
+- Verify a blocked relationship disables new sending while existing history behavior remains controlled by the Backend.
 - Complete or confirm the latest DB-1.7 recovery workflow independently if it is still pending.
 
 ---
 
 ## Next Gate
 
-After `iOS Application Check` for v0.2.0 is green, add native profile/privacy/experience/notification-preference editing, then member search, public member profiles, blocking, and direct-message entry points. APNs remote Push and TestFlight preparation remain blocked until production HTTPS API, Apple Developer signing, and push credentials are available. Installable PWA and real Web Push remain a separate reviewed gate. The canonical Quran read-only milestone remains blocked until an approved versioned dataset and expected integrity hashes are supplied.
+After `iOS Application Check` for v0.3.0 is green, add the native notification inbox with read/archive actions, private-group and group-invitation screens over the existing Backend APIs, and member/message/group abuse-report entry points. Real-time authenticated socket messaging and APNs remote notifications remain separate reviewed milestones. TestFlight preparation remains blocked until the production HTTPS API, Apple Developer signing, entitlements, and push credentials are available. The canonical Quran read-only milestone remains blocked until an approved versioned dataset and expected integrity hashes are supplied.
 
 ---
 
