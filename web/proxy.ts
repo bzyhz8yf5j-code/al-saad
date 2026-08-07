@@ -23,12 +23,11 @@ function authTokens(value: unknown): AuthTokens | null {
   if (!value || typeof value !== 'object') return null;
   const envelope = value as { data?: unknown };
   const candidate = (envelope.data ?? value) as Partial<AuthTokens>;
-  return
+  const valid =
     typeof candidate.accessToken === 'string' &&
     typeof candidate.refreshToken === 'string' &&
-    typeof candidate.expiresIn === 'number'
-      ? (candidate as AuthTokens)
-      : null;
+    typeof candidate.expiresIn === 'number';
+  return valid ? (candidate as AuthTokens) : null;
 }
 
 function loginRedirect(request: NextRequest): NextResponse {
