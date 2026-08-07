@@ -8,7 +8,7 @@ model AbuseReport {
   id                 String                     @id @default(uuid()) @db.Uuid
   publicId           String                     @unique @map("public_id") @db.VarChar(20)
   reporterId         String                     @map("reporter_id") @db.Uuid
-  subjectUserId      String                     @map("subject_user_id") @db.Uuid
+  subjectUserId      String?                    @map("subject_user_id") @db.Uuid
   targetType         AbuseReportTargetType      @map("target_type")
   reason             AbuseReportReason
   details            String?                    @db.VarChar(2000)
@@ -33,7 +33,7 @@ model AbuseReport {
   updatedAt          DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   reporter      User           @relation("AbuseReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
-  subjectUser   User           @relation("AbuseReportSubject", fields: [subjectUserId], references: [id], onDelete: Cascade)
+  subjectUser   User?          @relation("AbuseReportSubject", fields: [subjectUserId], references: [id], onDelete: Cascade)
   reportedUser  User?          @relation("AbuseReportTargetUser", fields: [reportedUserId], references: [id], onDelete: Cascade)
   directMessage DirectMessage? @relation(fields: [directMessageId], references: [id], onDelete: Cascade)
   memberGroup   MemberGroup?   @relation(fields: [memberGroupId], references: [id], onDelete: Cascade)
@@ -53,19 +53,19 @@ model AbuseReport {
 }
 
 model ModerationAppeal {
-  id             String                  @id @default(uuid()) @db.Uuid
-  publicId       String                  @unique @map("public_id") @db.VarChar(20)
-  reportId       String                  @unique @map("report_id") @db.Uuid
-  appellantId    String                  @map("appellant_id") @db.Uuid
-  status         ModerationAppealStatus  @default(OPEN)
-  reason         String                  @db.VarChar(2000)
-  reviewerId     String?                 @map("reviewer_id") @db.Uuid
-  reviewerNote   String?                 @map("reviewer_note") @db.Text
-  submittedAt    DateTime                @default(now()) @map("submitted_at") @db.Timestamptz(6)
-  reviewStartedAt DateTime?              @map("review_started_at") @db.Timestamptz(6)
-  resolvedAt     DateTime?               @map("resolved_at") @db.Timestamptz(6)
-  createdAt      DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt      DateTime                @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id              String                  @id @default(uuid()) @db.Uuid
+  publicId        String                  @unique @map("public_id") @db.VarChar(20)
+  reportId        String                  @unique @map("report_id") @db.Uuid
+  appellantId     String                  @map("appellant_id") @db.Uuid
+  status          ModerationAppealStatus  @default(OPEN)
+  reason          String                  @db.VarChar(2000)
+  reviewerId      String?                 @map("reviewer_id") @db.Uuid
+  reviewerNote    String?                 @map("reviewer_note") @db.Text
+  submittedAt     DateTime                @default(now()) @map("submitted_at") @db.Timestamptz(6)
+  reviewStartedAt DateTime?               @map("review_started_at") @db.Timestamptz(6)
+  resolvedAt      DateTime?               @map("resolved_at") @db.Timestamptz(6)
+  createdAt       DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime                @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   report    AbuseReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
   appellant User        @relation("ModerationAppealAppellant", fields: [appellantId], references: [id], onDelete: Cascade)
