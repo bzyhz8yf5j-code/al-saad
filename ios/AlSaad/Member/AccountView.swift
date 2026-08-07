@@ -38,6 +38,12 @@ struct AccountView: View {
                     }
 
                     NavigationLink {
+                        NotificationCenterView()
+                    } label: {
+                        Label("مركز إشعارات السعد", systemImage: "bell.fill")
+                    }
+
+                    NavigationLink {
                         BlockedMembersView()
                     } label: {
                         Label("الحسابات المحظورة", systemImage: "person.crop.circle.badge.xmark")
