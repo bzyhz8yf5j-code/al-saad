@@ -6,11 +6,20 @@ import { InteractionRateLimitService } from './interaction-rate-limit.service';
 import { ModerationAdminController } from './moderation-admin.controller';
 import { ModerationController } from './moderation.controller';
 import { ModerationService } from './moderation.service';
+import { ModerationWorkflowService } from './moderation-workflow.service';
 
 @Module({
   imports: [SecurityModule, RbacModule, AuditModule],
   controllers: [ModerationController, ModerationAdminController],
-  providers: [ModerationService, InteractionRateLimitService],
-  exports: [ModerationService, InteractionRateLimitService],
+  providers: [
+    ModerationService,
+    ModerationWorkflowService,
+    InteractionRateLimitService,
+  ],
+  exports: [
+    ModerationService,
+    ModerationWorkflowService,
+    InteractionRateLimitService,
+  ],
 })
 export class ModerationModule {}
