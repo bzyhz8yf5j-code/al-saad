@@ -86,7 +86,7 @@ jobs:
       - name: Run DB-1.1 profile privacy checks
         run: |
           npx prisma db execute \
-            --file database/sql/db1_1_profile_privacy_integrity_checks.sql \
+            --file database/sql/db11_profile_privacy_checks.sql \
             --config ./prisma.config.ts
 
       - name: Run DB-1.2 avatar ownership checks
