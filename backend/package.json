@@ -1,6 +1,6 @@
 {
   "name": "@al-saad/backend",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "private": true,
   "description": "Al-Saad platform backend API",
   "license": "UNLICENSED",
@@ -19,6 +19,7 @@
     "test:messaging-groups": "node scripts/messaging-groups-smoke-test.mjs",
     "test:moderation-rate-limits": "node scripts/moderation-rate-limit-smoke-test.mjs",
     "test:moderation-appeals-risk": "node scripts/moderation-appeals-risk-smoke-test.mjs",
+    "test:prayer-times": "node scripts/prayer-times-smoke-test.mjs",
     "prisma:generate": "prisma generate --config ../prisma.config.ts",
     "prisma:validate": "prisma validate --config ../prisma.config.ts",
     "prisma:seed": "ts-node --project tsconfig.seed.json prisma/seed.ts",
@@ -34,6 +35,7 @@
     "@nestjs/platform-express": "^11.1.6",
     "@prisma/adapter-pg": "^7.9.0",
     "@prisma/client": "7.9.0",
+    "adhan": "4.4.4",
     "bcryptjs": "^3.0.2",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.2",
