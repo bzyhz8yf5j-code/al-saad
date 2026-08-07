@@ -1,0 +1,18 @@
+import type { Metadata } from 'next';
+import { AuthShell } from '@/components/auth/auth-shell';
+import { LoginForm } from '@/components/auth/login-form';
+
+export const metadata: Metadata = {
+  title: 'تسجيل الدخول',
+};
+
+export default function LoginPage() {
+  return (
+    <AuthShell
+      title="أهلاً بعودتك"
+      description="سجّل الدخول للوصول إلى قاعة النور وإعداداتك ومساحات السعد."
+    >
+      <LoginForm />
+    </AuthShell>
+  );
+}
