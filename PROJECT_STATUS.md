@@ -56,6 +56,14 @@ Backend API — Reviewer workload, moderation appeals, reversible decisions, and
 - Reversal restores only the captured prior state; revoked sessions are never reactivated.
 - Overturned actions must be removed from repeated-offender scoring.
 - Message, invitation, and report rate limits must be enforced server-side.
+- مواقيت ومنبّه الصلاة داخل محراب السعد متطلب إلزامي في النسخة الأولى ولا يجوز نقله إلى خارطة التوسعة.
+
+---
+
+## Locked First-Release Requirements
+
+- **مواقيت ومنبّه الصلاة في محراب السعد** — معتمد للنسخة الأولى، ويشمل تحديد الموقع أو المدينة، الصلاة القادمة، التنبيه الفردي لكل صلاة، خيارات قبل الأذان وعند الوقت، إعداد طريقة الحساب، والعمل مع ضعف الإنترنت ووضع السعد الخفيف.
+- المرجع التفصيلي: `docs/requirements/FIRST_RELEASE_PRAYER_TIMES.md`.
 
 ---
 
@@ -84,7 +92,7 @@ Run DB-1.6 and Backend API v1.11.0 against PostgreSQL 16 and verify report assig
 
 ## Next Gate
 
-When the canonical Quran dataset and expected integrity hashes are approved, begin the first read-only Quran reference-data milestone. If the dataset is still unavailable, begin the shared Web foundation, Arabic design system, authentication screens, and API client integration.
+When the canonical Quran dataset and expected integrity hashes are approved, begin the first read-only Quran reference-data milestone. If the dataset is still unavailable, begin the shared Web foundation, Arabic design system, authentication screens, API client integration, and plan the first-release prayer-times and prayer-alerts milestone under محراب السعد.
 
 ---
 
