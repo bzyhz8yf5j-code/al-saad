@@ -183,6 +183,28 @@ assert(
   initialSubjectRisk,
 );
 
+const decisionsBeforeAppeal = await request('/reports/decisions/me', {
+  headers: bearer(subject.accessToken),
+});
+assert(
+  decisionsBeforeAppeal.response.status === 200,
+  'Member moderation decision listing failed',
+  decisionsBeforeAppeal,
+);
+const ownDecision = (decisionsBeforeAppeal.body?.data ?? []).find(
+  (item) => item.publicId === reportPublicId,
+);
+assert(
+  ownDecision?.resolutionAction === 'CONTENT_REMOVED' &&
+    ownDecision?.appealEligible === true &&
+    ownDecision?.appealDeadline &&
+    !Object.hasOwn(ownDecision, 'reporter') &&
+    !Object.hasOwn(ownDecision, 'reviewer') &&
+    !Object.hasOwn(ownDecision, 'moderatorNote'),
+  'Safe appeal-eligible decision was not exposed correctly',
+  ownDecision,
+);
+
 const appeal = await request(`/reports/decisions/${reportPublicId}/appeal`, {
   method: 'POST',
   headers: bearer(subject.accessToken),
@@ -192,6 +214,24 @@ const appeal = await request(`/reports/decisions/${reportPublicId}/appeal`, {
 });
 assert(appeal.response.status === 201, 'Appeal submission failed', appeal);
 const appealPublicId = appeal.body?.data?.publicId;
+
+const decisionsAfterAppeal = await request('/reports/decisions/me', {
+  headers: bearer(subject.accessToken),
+});
+assert(
+  decisionsAfterAppeal.response.status === 200,
+  'Member decision refresh after appeal failed',
+  decisionsAfterAppeal,
+);
+const decisionAfterAppeal = (decisionsAfterAppeal.body?.data ?? []).find(
+  (item) => item.publicId === reportPublicId,
+);
+assert(
+  decisionAfterAppeal?.appealEligible === false &&
+    decisionAfterAppeal?.appeal?.publicId === appealPublicId,
+  'Decision remained appeal-eligible after appeal submission',
+  decisionAfterAppeal,
+);
 
 const appealQueue = await request('/admin/moderation/appeals?status=OPEN', {
   headers: bearer(reviewer.accessToken),
@@ -262,4 +302,4 @@ assert(
   finalSubjectRisk,
 );
 
-console.log('Al-Saad moderation assignment, appeal, reversal, and risk smoke test passed.');
+console.log('Al-Saad moderation assignment, member decision, appeal, reversal, and risk smoke test passed.');
