@@ -12,6 +12,7 @@ import type { AuthenticatedRequest } from '../auth/jwt-auth.guard';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CreateAbuseReportDto } from './dto/create-abuse-report.dto';
 import { CreateModerationAppealDto } from './dto/create-moderation-appeal.dto';
+import { MemberModerationService } from './member-moderation.service';
 import { ModerationService } from './moderation.service';
 import { ModerationWorkflowService } from './moderation-workflow.service';
 
@@ -21,6 +22,7 @@ export class ModerationController {
   constructor(
     private readonly moderation: ModerationService,
     private readonly workflow: ModerationWorkflowService,
+    private readonly memberModeration: MemberModerationService,
   ) {}
 
   @Post('users/:publicId')
@@ -60,6 +62,11 @@ export class ModerationController {
   async listOwn(@Req() request: AuthenticatedRequest) {
     const reports = await this.moderation.listOwn(request.auth.sub);
     return reports.map(({ moderatorNote: _internalNote, ...report }) => report);
+  }
+
+  @Get('decisions/me')
+  decisions(@Req() request: AuthenticatedRequest) {
+    return this.memberModeration.listOwnDecisions(request.auth.sub);
   }
 
   @Post('decisions/:reportPublicId/appeal')
