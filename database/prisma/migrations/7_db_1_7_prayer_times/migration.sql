@@ -36,6 +36,7 @@ CREATE TABLE "prayer_settings" (
   "alert_mode" "PrayerAlertMode" NOT NULL DEFAULT 'AT_TIME',
   "minutes_before" SMALLINT NOT NULL DEFAULT 10,
   "sound_mode" "PrayerSoundMode" NOT NULL DEFAULT 'GENTLE',
+  "respect_quiet_hours" BOOLEAN NOT NULL DEFAULT false,
   "fajr_enabled" BOOLEAN NOT NULL DEFAULT true,
   "dhuhr_enabled" BOOLEAN NOT NULL DEFAULT true,
   "asr_enabled" BOOLEAN NOT NULL DEFAULT true,
