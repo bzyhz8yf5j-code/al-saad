@@ -28,12 +28,12 @@ extension APIClient {
     ) async throws -> AccountSnapshot {
         let payload: [String: Any] = [
             "fullName": fullName,
-            "displayName": displayName.isEmpty ? NSNull() : displayName,
+            "displayName": nullableString(displayName),
             "gender": gender,
-            "birthDate": birthDate ?? NSNull(),
-            "countryCode": countryCode.isEmpty ? NSNull() : countryCode.uppercased(),
-            "city": city.isEmpty ? NSNull() : city,
-            "biography": biography.isEmpty ? NSNull() : biography
+            "birthDate": birthDate.map { $0 as Any } ?? NSNull(),
+            "countryCode": nullableString(countryCode.uppercased()),
+            "city": nullableString(city),
+            "biography": nullableString(biography)
         ]
         let body = try JSONSerialization.data(withJSONObject: payload)
         _ = try await perform(
@@ -213,6 +213,11 @@ extension APIClient {
             body: nil,
             authenticated: true
         )
+    }
+
+    private func nullableString(_ value: String) -> Any {
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? NSNull() : trimmed
     }
 
     private func pathComponent(_ value: String) -> String {
