@@ -1,0 +1,148 @@
+import { cookies } from 'next/headers';
+
+const ACCESS_COOKIE = 'al_saad_access';
+const REFRESH_COOKIE = 'al_saad_refresh';
+const REFRESH_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
+
+interface AuthTokens {
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
+}
+
+interface TwoFactorChallenge {
+  requiresTwoFactor: true;
+  challengeToken: string;
+  expiresIn: number;
+}
+
+export interface PublicMember {
+  publicId: string;
+  email?: string | null;
+  profile?: {
+    fullName?: string | null;
+    displayName?: string | null;
+  } | null;
+}
+
+function apiUrl(path: string): string {
+  const base = process.env.AL_SAAD_API_URL ?? 'http://127.0.0.1:3000/api/v1';
+  return `${base.replace(/\/$/, '')}/${path.replace(/^\//, '')}`;
+}
+
+function isAuthTokens(value: unknown): value is AuthTokens {
+  if (!value || typeof value !== 'object') return false;
+  const candidate = value as Partial<AuthTokens>;
+  return (
+    typeof candidate.accessToken === 'string' &&
+    typeof candidate.refreshToken === 'string' &&
+    typeof candidate.expiresIn === 'number'
+  );
+}
+
+function isTwoFactorChallenge(value: unknown): value is TwoFactorChallenge {
+  if (!value || typeof value !== 'object') return false;
+  const candidate = value as Partial<TwoFactorChallenge>;
+  return (
+    candidate.requiresTwoFactor === true &&
+    typeof candidate.challengeToken === 'string' &&
+    typeof candidate.expiresIn === 'number'
+  );
+}
+
+function errorMessage(value: unknown): string {
+  if (!value || typeof value !== 'object') return 'تعذر إكمال الطلب حالياً';
+  const message = (value as { message?: unknown }).message;
+  if (Array.isArray(message)) return message.filter((item) => typeof item === 'string').join('، ');
+  if (typeof message === 'string') return message;
+  return 'تعذر إكمال الطلب حالياً';
+}
+
+async function readJson(response: Response): Promise<unknown> {
+  const text = await response.text();
+  if (!text) return null;
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return null;
+  }
+}
+
+export async function proxyAuthentication(path: string, body: unknown): Promise<Response> {
+  let upstream: Response;
+  try {
+    upstream = await fetch(apiUrl(path), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+      cache: 'no-store',
+    });
+  } catch {
+    return Response.json(
+      { message: 'خدمة الدخول غير متاحة مؤقتاً، حاول مرة أخرى بعد قليل' },
+      { status: 503 },
+    );
+  }
+
+  const data = await readJson(upstream);
+  if (!upstream.ok) {
+    return Response.json({ message: errorMessage(data) }, { status: upstream.status });
+  }
+
+  if (isTwoFactorChallenge(data)) {
+    return Response.json(data);
+  }
+
+  if (!isAuthTokens(data)) {
+    return Response.json({ message: 'استجابة الدخول غير صالحة' }, { status: 502 });
+  }
+
+  await setAuthCookies(data);
+  return Response.json({ authenticated: true });
+}
+
+export async function setAuthCookies(tokens: AuthTokens): Promise<void> {
+  const store = await cookies();
+  const secure = process.env.NODE_ENV === 'production';
+  const common = {
+    httpOnly: true,
+    secure,
+    sameSite: 'lax' as const,
+    path: '/',
+  };
+
+  store.set(ACCESS_COOKIE, tokens.accessToken, {
+    ...common,
+    maxAge: Math.max(60, tokens.expiresIn),
+  });
+  store.set(REFRESH_COOKIE, tokens.refreshToken, {
+    ...common,
+    maxAge: REFRESH_MAX_AGE_SECONDS,
+  });
+}
+
+export async function clearAuthCookies(): Promise<void> {
+  const store = await cookies();
+  store.set(ACCESS_COOKIE, '', { path: '/', maxAge: 0 });
+  store.set(REFRESH_COOKIE, '', { path: '/', maxAge: 0 });
+}
+
+export async function accessToken(): Promise<string | null> {
+  return (await cookies()).get(ACCESS_COOKIE)?.value ?? null;
+}
+
+export async function currentMember(): Promise<PublicMember | null> {
+  const token = await accessToken();
+  if (!token) return null;
+
+  try {
+    const response = await fetch(apiUrl('/auth/me'), {
+      headers: { authorization: `Bearer ${token}` },
+      cache: 'no-store',
+    });
+    if (!response.ok) return null;
+    return (await response.json()) as PublicMember;
+  } catch {
+    return null;
+  }
+}
