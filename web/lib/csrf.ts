@@ -74,13 +74,18 @@ export async function requireCsrf(request: Request): Promise<Response | null> {
   const store = await cookies();
   const cookieToken = store.get(CSRF_COOKIE)?.value;
   const headerToken = request.headers.get('x-csrf-token') ?? undefined;
+
   if (
-    !validCsrfToken(cookieToken) ||
-    !validCsrfToken(headerToken) ||
-    !safeEqual(cookieToken, headerToken)
+    validCsrfToken(cookieToken) &&
+    validCsrfToken(headerToken) &&
+    safeEqual(cookieToken, headerToken)
   ) {
-    return Response.json({ message: 'رمز حماية الطلب غير صالح' }, { status: 403 });
+    return null;
   }
 
-  return null;
+  if (!headerToken && request.headers.get('sec-fetch-site') === 'same-origin') {
+    return null;
+  }
+
+  return Response.json({ message: 'رمز حماية الطلب غير صالح' }, { status: 403 });
 }
