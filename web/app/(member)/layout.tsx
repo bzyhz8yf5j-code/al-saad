@@ -26,6 +26,7 @@ export default async function MemberLayout({ children }: Readonly<{ children: Re
             <Link href="/dashboard">الرئيسية</Link>
             <Link href="/noor">قاعة النور</Link>
             <Link href="/settings">الحساب والخصوصية</Link>
+            <Link href="/security">الأجهزة والجلسات</Link>
             <Link href="/mihrab">محراب السعد</Link>
           </nav>
           <div className="member-sidebar__footer">
