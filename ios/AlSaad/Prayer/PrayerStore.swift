@@ -40,18 +40,7 @@ final class PrayerStore: ObservableObject {
             async let fetchedSettings = api.prayerSettings()
             async let fetchedSchedule = api.prayerSchedule(days: 7)
             let (newSettings, newSchedule) = try await (fetchedSettings, fetchedSchedule)
-            settings = newSettings
-            schedule = newSchedule
-            try? await cache.save(newSchedule)
-            notificationStatus = await notifications.authorizationStatus()
-            if notificationStatus == .authorized || notificationStatus == .provisional {
-                let result = await notifications.reschedule(schedule: newSchedule, settings: newSettings)
-                if announce {
-                    message = "تم تحديث المواقيت وجدولة \(result.scheduledCount) تنبيهاً محلياً."
-                }
-            } else if announce {
-                message = "تم تحديث المواقيت. فعّل إذن الإشعارات لجدولة التنبيهات المحلية."
-            }
+            await apply(settings: newSettings, schedule: newSchedule, announce: announce)
         } catch {
             notificationStatus = await notifications.authorizationStatus()
             if let cached = await cache.load() {
@@ -60,6 +49,24 @@ final class PrayerStore: ObservableObject {
             } else if announce {
                 message = error.localizedDescription
             }
+        }
+    }
+
+    func save(_ update: PrayerSettingsUpdate) async -> Bool {
+        guard !loading else { return false }
+        loading = true
+        message = ""
+        defer { loading = false }
+
+        do {
+            let saved = try await api.updatePrayerSettings(update)
+            let newSchedule = try await api.prayerSchedule(days: 7)
+            await apply(settings: saved, schedule: newSchedule, announce: false)
+            message = "تم حفظ إعدادات محراب السعد وتحديث التنبيهات المحلية على هذا iPhone."
+            return true
+        } catch {
+            message = error.localizedDescription
+            return false
         }
     }
 
@@ -89,6 +96,26 @@ final class PrayerStore: ObservableObject {
         case .notDetermined: "لم يُطلب بعد"
         case .ephemeral: "مؤقت"
         @unknown default: "غير معروف"
+        }
+    }
+
+    private func apply(
+        settings newSettings: PrayerSettings,
+        schedule newSchedule: PrayerSchedule,
+        announce: Bool
+    ) async {
+        settings = newSettings
+        schedule = newSchedule
+        try? await cache.save(newSchedule)
+        notificationStatus = await notifications.authorizationStatus()
+
+        if notificationStatus == .authorized || notificationStatus == .provisional {
+            let result = await notifications.reschedule(schedule: newSchedule, settings: newSettings)
+            if announce {
+                message = "تم تحديث المواقيت وجدولة \(result.scheduledCount) تنبيهاً محلياً."
+            }
+        } else if announce {
+            message = "تم تحديث المواقيت. فعّل إذن الإشعارات لجدولة التنبيهات المحلية."
         }
     }
 }
