@@ -44,6 +44,12 @@ struct AccountView: View {
                     }
 
                     NavigationLink {
+                        ModerationHistoryView()
+                    } label: {
+                        Label("البلاغات والاعتراضات", systemImage: "checkmark.shield.fill")
+                    }
+
+                    NavigationLink {
                         BlockedMembersView()
                     } label: {
                         Label("الحسابات المحظورة", systemImage: "person.crop.circle.badge.xmark")
