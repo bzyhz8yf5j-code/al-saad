@@ -23,6 +23,16 @@ interface ProfileResponse {
   } | null;
 }
 
+function timeInputValue(value: string | undefined, fallback: string): string {
+  if (!value) return fallback;
+  if (/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) return value;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return fallback;
+  return `${String(date.getUTCHours()).padStart(2, '0')}:${String(
+    date.getUTCMinutes(),
+  ).padStart(2, '0')}`;
+}
+
 export default async function SettingsPage() {
   const [profileResponse, privacyResponse, experienceResponse, notificationsResponse] =
     await Promise.all([
@@ -76,8 +86,14 @@ export default async function SettingsPage() {
     announcements: notificationsResponse?.announcements ?? true,
     marketingMessages: notificationsResponse?.marketingMessages ?? false,
     quietHoursEnabled: notificationsResponse?.quietHoursEnabled ?? false,
-    quietHoursStart: notificationsResponse?.quietHoursStart ?? '22:00',
-    quietHoursEnd: notificationsResponse?.quietHoursEnd ?? '06:00',
+    quietHoursStart: timeInputValue(
+      notificationsResponse?.quietHoursStart,
+      '22:00',
+    ),
+    quietHoursEnd: timeInputValue(
+      notificationsResponse?.quietHoursEnd,
+      '06:00',
+    ),
   };
 
   return (
