@@ -26,6 +26,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
+      - name: Run iOS security and notification gate
+        run: bash ios/scripts/foundation-gate.sh
+
       - name: Install XcodeGen
         run: brew install xcodegen
 
