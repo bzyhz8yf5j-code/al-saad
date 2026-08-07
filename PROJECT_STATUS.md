@@ -7,7 +7,7 @@ Al-Saad Platform
 
 ## Current Version
 
-Foundation v1.2
+Foundation v1.3
 
 ---
 
@@ -15,19 +15,19 @@ Foundation v1.2
 
 | Module | Status |
 |---------|--------|
-| Database | 🔄 DB-1.0 baseline through DB-1.4 messaging and groups chain active |
-| Backend API | 🔄 Persisted direct messaging and group invitation lifecycle v1.9.0 active |
+| Database | 🔄 DB-1.0 baseline through DB-1.5 moderation chain active |
+| Backend API | 🔄 Moderation queues and abuse protection v1.10.0 active |
 | Web | ⏳ Pending |
 | iOS | ⏳ Pending |
 | Admin Panel | ⏳ Pending |
-| Testing | 🟡 Messaging, read receipts, deletion, groups, and invitations gate active |
+| Testing | 🟡 Reports, moderation actions, and interaction rate-limit gate active |
 | Deployment | ⏳ Pending |
 
 ---
 
 ## Current Milestone
 
-Backend API — Persisted direct conversations, messages, member groups, and invitation lifecycle
+Backend API — Abuse reports, moderation queues, resolution actions, and messaging/invitation rate limits
 
 ---
 
@@ -50,6 +50,9 @@ Backend API — Persisted direct conversations, messages, member groups, and inv
 - Existing direct-message history may remain readable after a block, but no new message may be persisted.
 - Message body content must never be copied into security audit logs.
 - Group invitations may only be created or cancelled by an owner or moderator.
+- Moderation evidence is restricted to authorized reviewers and must not be copied into general audit logs.
+- Finalized moderation reports are immutable.
+- Message, invitation, and report rate limits must be enforced server-side.
 
 ---
 
@@ -59,6 +62,7 @@ Backend API — Persisted direct conversations, messages, member groups, and inv
 - DB-1.1 profile privacy migration and restore integrity passed.
 - DB-1.2 profile-avatar ownership and lifecycle passed.
 - DB-1.3 privacy-safe member discovery and bidirectional blocking passed.
+- DB-1.4 persisted conversations, messages, groups, and invitations passed.
 - Backend API `/api/v1` runtime gate passed on PostgreSQL 16.
 - Authentication, account protection, trusted devices, and remote sessions passed.
 - Profile, privacy, personalization, language, timezone, and light-data mode passed.
@@ -70,13 +74,13 @@ Backend API — Persisted direct conversations, messages, member groups, and inv
 
 ## Active Delivery
 
-Run DB-1.4 and Backend API v1.9.0 against PostgreSQL 16 and verify canonical direct conversations, persisted message history, unread counts, read receipts, sender-only deletion, block-aware sending, invite-only groups, owner memberships, invitation refresh, acceptance, decline, cancellation, permission enforcement, and backup/restore integrity.
+Run DB-1.5 and Backend API v1.10.0 against PostgreSQL 16 and verify member, message, and group reports; duplicate-report prevention; evidence isolation; moderation permissions; queue filters; review transitions; message removal; user suspension and session revocation; group archiving; direct-message and invitation HTTP 429 limits; and backup/restore integrity.
 
 ---
 
 ## Next Gate
 
-After v1.9.0 is green, implement abuse reports and moderation queues for members, messages, and groups, plus messaging and invitation rate limits. The first Quran read-only milestone remains blocked until an approved versioned dataset and expected integrity hashes are supplied.
+After v1.10.0 is green, add moderation assignment, appeals, reversible actions, and repeated-offender scoring. The first Quran read-only milestone remains blocked until an approved versioned dataset and expected integrity hashes are supplied.
 
 ---
 
