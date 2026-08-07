@@ -1,7 +1,7 @@
 // ============================================================
 // Al-Saad Platform
 // Foundation — Messaging and Group Invitation Models
-// Version: DB-1.4
+// Version: DB-1.5
 // ============================================================
 
 enum DirectConversationStatus {
@@ -50,19 +50,20 @@ model DirectConversation {
 }
 
 model DirectMessage {
-  id             String   @id @default(uuid()) @db.Uuid
-  publicId       String   @unique @map("public_id") @db.VarChar(20)
-  conversationId String   @map("conversation_id") @db.Uuid
-  senderId       String   @map("sender_id") @db.Uuid
-  body           String   @db.Text
+  id             String    @id @default(uuid()) @db.Uuid
+  publicId       String    @unique @map("public_id") @db.VarChar(20)
+  conversationId String    @map("conversation_id") @db.Uuid
+  senderId       String    @map("sender_id") @db.Uuid
+  body           String    @db.Text
   readAt         DateTime? @map("read_at") @db.Timestamptz(6)
   editedAt       DateTime? @map("edited_at") @db.Timestamptz(6)
   deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(6)
-  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   conversation DirectConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   sender       User               @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  abuseReports AbuseReport[]
 
   @@index([conversationId, createdAt], map: "idx_direct_messages_conversation_created")
   @@index([senderId, createdAt], map: "idx_direct_messages_sender_created")
@@ -83,6 +84,7 @@ model MemberGroup {
   owner       User                    @relation("MemberGroupOwner", fields: [ownerId], references: [id], onDelete: Cascade)
   memberships MemberGroupMembership[]
   invitations MemberGroupInvitation[]
+  abuseReports AbuseReport[]
 
   @@index([ownerId, status], map: "idx_member_groups_owner_status")
   @@index([status, createdAt], map: "idx_member_groups_status_created")
