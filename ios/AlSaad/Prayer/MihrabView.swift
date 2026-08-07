@@ -35,6 +35,15 @@ struct MihrabView: View {
                     }
                     .disabled(store.loading)
                 }
+
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink {
+                        PrayerSettingsEditorView()
+                    } label: {
+                        Image(systemName: "gearshape.fill")
+                    }
+                    .accessibilityLabel("إعدادات الصلاة")
+                }
             }
             .task {
                 if store.schedule == nil {
