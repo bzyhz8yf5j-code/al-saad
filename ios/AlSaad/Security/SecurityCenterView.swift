@@ -1,5 +1,6 @@
 import SwiftUI
 
+@MainActor
 struct SecurityCenterView: View {
     @StateObject private var store = SecurityStore()
 
