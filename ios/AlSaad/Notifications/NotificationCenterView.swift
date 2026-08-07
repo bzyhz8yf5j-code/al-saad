@@ -84,7 +84,7 @@ struct NotificationCenterView: View {
         case .member(let publicId):
             MemberProfileView(publicId: publicId)
         case .group(let publicId):
-            GroupDetailView(publicId: publicId)
+            GroupDetailView(groupPublicId: publicId)
         case .groups:
             GroupsView()
         case .moderation:
