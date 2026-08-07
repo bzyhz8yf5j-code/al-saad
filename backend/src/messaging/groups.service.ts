@@ -85,6 +85,7 @@ export class GroupsService {
             owner: {
               select: {
                 publicId: true,
+                showFullName: true,
                 profile: { select: { displayName: true, fullName: true } },
               },
             },
@@ -104,10 +105,7 @@ export class GroupsService {
       memberCount: membership.group._count.memberships,
       owner: {
         publicId: membership.group.owner.publicId,
-        displayName:
-          membership.group.owner.profile?.displayName ??
-          membership.group.owner.profile?.fullName ??
-          'عضو السعد',
+        displayName: this.displayName(membership.group.owner),
       },
       joinedAt: membership.joinedAt,
       createdAt: membership.group.createdAt,
@@ -135,6 +133,7 @@ export class GroupsService {
                 user: {
                   select: {
                     publicId: true,
+                    showFullName: true,
                     profile: {
                       select: {
                         displayName: true,
@@ -162,10 +161,7 @@ export class GroupsService {
       createdAt: membership.group.createdAt,
       members: membership.group.memberships.map((entry) => ({
         publicId: entry.user.publicId,
-        displayName:
-          entry.user.profile?.displayName ??
-          entry.user.profile?.fullName ??
-          'عضو السعد',
+        displayName: this.displayName(entry.user),
         avatarUrl: entry.user.profile?.avatarFileId
           ? `/api/v1/members/${entry.user.publicId}/avatar`
           : null,
@@ -182,15 +178,15 @@ export class GroupsService {
     dto: InviteMemberToGroupDto,
   ) {
     const manager = await this.groupManager(inviterId, groupPublicId);
+    const invitee = await this.activeUser(memberPublicId);
+    if (invitee.id === inviterId) {
+      throw new BadRequestException('A user cannot invite their own account');
+    }
     await this.interactions.assertInteractionAllowed(
       inviterId,
       memberPublicId,
       'GROUP_INVITE',
     );
-    const invitee = await this.activeUser(memberPublicId);
-    if (invitee.id === inviterId) {
-      throw new BadRequestException('A user cannot invite their own account');
-    }
 
     const existingMember = await this.prisma.memberGroupMembership.findUnique({
       where: {
@@ -309,6 +305,7 @@ export class GroupsService {
         inviter: {
           select: {
             publicId: true,
+            showFullName: true,
             profile: {
               select: {
                 displayName: true,
@@ -335,10 +332,7 @@ export class GroupsService {
       },
       inviter: {
         publicId: invitation.inviter.publicId,
-        displayName:
-          invitation.inviter.profile?.displayName ??
-          invitation.inviter.profile?.fullName ??
-          'عضو السعد',
+        displayName: this.displayName(invitation.inviter),
         avatarUrl: invitation.inviter.profile?.avatarFileId
           ? `/api/v1/members/${invitation.inviter.publicId}/avatar`
           : null,
@@ -517,6 +511,17 @@ export class GroupsService {
       throw new NotFoundException('Member not found');
     }
     return user;
+  }
+
+  private displayName(user: {
+    showFullName: boolean;
+    profile: { displayName: string | null; fullName: string } | null;
+  }): string {
+    return (
+      user.profile?.displayName ??
+      (user.showFullName ? user.profile?.fullName : null) ??
+      'عضو السعد'
+    );
   }
 
   private nullableTrim(
