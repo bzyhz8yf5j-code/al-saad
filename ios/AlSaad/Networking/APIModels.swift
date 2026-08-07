@@ -65,6 +65,36 @@ struct PrayerDay: Codable, Hashable {
     let calculationMethod: String
     let calculationVersion: String
     let times: [PrayerName: PrayerMoment]
+
+    private enum CodingKeys: String, CodingKey {
+        case date
+        case timezone
+        case calculationMethod
+        case calculationVersion
+        case times
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        date = try container.decode(String.self, forKey: .date)
+        timezone = try container.decode(String.self, forKey: .timezone)
+        calculationMethod = try container.decode(String.self, forKey: .calculationMethod)
+        calculationVersion = try container.decode(String.self, forKey: .calculationVersion)
+        let rawTimes = try container.decode([String: PrayerMoment].self, forKey: .times)
+        times = Dictionary(uniqueKeysWithValues: rawTimes.compactMap { key, value in
+            PrayerName(rawValue: key).map { ($0, value) }
+        })
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(date, forKey: .date)
+        try container.encode(timezone, forKey: .timezone)
+        try container.encode(calculationMethod, forKey: .calculationMethod)
+        try container.encode(calculationVersion, forKey: .calculationVersion)
+        let rawTimes = Dictionary(uniqueKeysWithValues: times.map { ($0.key.rawValue, $0.value) })
+        try container.encode(rawTimes, forKey: .times)
+    }
 }
 
 struct NextPrayer: Codable, Hashable {
