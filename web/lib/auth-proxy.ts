@@ -1,14 +1,12 @@
 import { cookies } from 'next/headers';
+import {
+  ACCESS_COOKIE,
+  REFRESH_COOKIE,
+  REFRESH_MAX_AGE_SECONDS,
+  type AuthTokens,
+} from '@/lib/auth-constants';
 
-export const ACCESS_COOKIE = 'al_saad_access';
-export const REFRESH_COOKIE = 'al_saad_refresh';
-const REFRESH_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
-
-export interface AuthTokens {
-  accessToken: string;
-  refreshToken: string;
-  expiresIn: number;
-}
+export { ACCESS_COOKIE, REFRESH_COOKIE, type AuthTokens } from '@/lib/auth-constants';
 
 interface TwoFactorChallenge {
   requiresTwoFactor: true;
