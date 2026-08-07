@@ -22,6 +22,12 @@ const ALLOWED_MIME_TYPES = new Set([
   'audio/ogg',
 ]);
 
+const PROFILE_AVATAR_MIME_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+]);
+
 @Injectable()
 export class MediaService {
   constructor(
@@ -43,39 +49,7 @@ export class MediaService {
       throw new UnsupportedMediaTypeException('Unsupported file type');
     }
 
-    const extension = extname(file.originalname).replace('.', '').toLowerCase() || undefined;
-    const objectKey = this.objectKey(extension);
-    const root = this.storageRoot();
-    const absolutePath = join(root, objectKey);
-    await mkdir(dirname(absolutePath), { recursive: true });
-    await writeFile(absolutePath, file.buffer);
-
-    const record = await this.prisma.storedFile.create({
-      data: {
-        publicId: this.publicId('fil'),
-        ownerId,
-        provider: 'LOCAL',
-        visibility,
-        status: 'READY',
-        bucket: 'local',
-        objectKey,
-        originalName: file.originalname,
-        mimeType: file.mimetype,
-        extension,
-        sizeBytes: BigInt(file.size),
-        sha256: createHash('sha256').update(file.buffer).digest('hex'),
-      },
-      select: {
-        id: true,
-        publicId: true,
-        visibility: true,
-        status: true,
-        originalName: true,
-        mimeType: true,
-        sizeBytes: true,
-        uploadedAt: true,
-      },
-    });
+    const record = await this.persist(ownerId, file, visibility);
 
     await this.audit.write({
       actorId: ownerId,
@@ -83,10 +57,66 @@ export class MediaService {
       action: 'file.upload',
       entityType: 'StoredFile',
       entityId: record.id,
-      metadata: { mimeType: file.mimetype, sizeBytes: file.size, visibility },
+      metadata: {
+        mimeType: file.mimetype,
+        sizeBytes: file.size,
+        visibility,
+      },
     });
 
-    return { ...record, sizeBytes: record.sizeBytes.toString() };
+    return this.publicRecord(record);
+  }
+
+  async uploadProfileAvatar(ownerId: string, file: Express.Multer.File) {
+    this.assertProfileAvatar(file);
+
+    const record = await this.persist(ownerId, file, 'PRIVATE', {
+      purpose: 'PROFILE_AVATAR',
+    });
+
+    await this.audit.write({
+      actorId: ownerId,
+      module: 'PROFILE',
+      action: 'AVATAR_FILE_STORED',
+      entityType: 'StoredFile',
+      entityId: record.id,
+      metadata: {
+        mimeType: record.mimeType,
+        sizeBytes: record.sizeBytes.toString(),
+      },
+    });
+
+    return record;
+  }
+
+  async readProfileAvatar(fileId: string, ownerId: string) {
+    const file = await this.prisma.storedFile.findFirst({
+      where: {
+        id: fileId,
+        ownerId,
+        deletedAt: null,
+        status: 'READY',
+      },
+    });
+
+    if (!file || !this.isProfileAvatar(file.metadata)) {
+      throw new NotFoundException('Avatar not found');
+    }
+
+    const buffer = await readFile(join(this.storageRoot(), file.objectKey));
+    return { file, buffer };
+  }
+
+  async deletePhysicalObject(objectKey: string | null | undefined): Promise<void> {
+    if (!objectKey) return;
+    await rm(join(this.storageRoot(), objectKey), { force: true });
+  }
+
+  async rollbackUpload(fileId: string, objectKey: string): Promise<void> {
+    await this.prisma.storedFile
+      .delete({ where: { id: fileId } })
+      .catch(() => undefined);
+    await this.deletePhysicalObject(objectKey);
   }
 
   async listMine(ownerId: string) {
@@ -104,7 +134,10 @@ export class MediaService {
         uploadedAt: true,
       },
     });
-    return files.map((file) => ({ ...file, sizeBytes: file.sizeBytes.toString() }));
+    return files.map((file) => ({
+      ...file,
+      sizeBytes: file.sizeBytes.toString(),
+    }));
   }
 
   async read(publicId: string, requesterId?: string) {
@@ -125,11 +158,18 @@ export class MediaService {
     });
     if (!file) throw new NotFoundException('File not found');
 
-    await rm(join(this.storageRoot(), file.objectKey), { force: true });
-    await this.prisma.storedFile.update({
-      where: { id: file.id },
-      data: { status: 'DELETED', deletedAt: new Date() },
+    await this.prisma.$transaction(async (tx) => {
+      await tx.userProfile.updateMany({
+        where: { userId: ownerId, avatarFileId: file.id },
+        data: { avatarFileId: null, avatarUrl: null },
+      });
+      await tx.storedFile.update({
+        where: { id: file.id },
+        data: { status: 'DELETED', deletedAt: new Date() },
+      });
     });
+
+    await this.deletePhysicalObject(file.objectKey);
     await this.audit.write({
       actorId: ownerId,
       module: 'media',
@@ -139,8 +179,121 @@ export class MediaService {
     });
   }
 
+  private async persist(
+    ownerId: string,
+    file: Express.Multer.File,
+    visibility: 'PRIVATE' | 'PROTECTED' | 'PUBLIC',
+    metadata?: Record<string, string>,
+  ) {
+    const extension =
+      extname(file.originalname).replace('.', '').toLowerCase() || undefined;
+    const objectKey = this.objectKey(extension);
+    const absolutePath = join(this.storageRoot(), objectKey);
+    await mkdir(dirname(absolutePath), { recursive: true });
+    await writeFile(absolutePath, file.buffer);
+
+    try {
+      return await this.prisma.storedFile.create({
+        data: {
+          publicId: this.publicId('fil'),
+          ownerId,
+          provider: 'LOCAL',
+          visibility,
+          status: 'READY',
+          bucket: 'local',
+          objectKey,
+          originalName: file.originalname,
+          mimeType: file.mimetype,
+          extension,
+          sizeBytes: BigInt(file.size),
+          sha256: createHash('sha256').update(file.buffer).digest('hex'),
+          metadata,
+        },
+      });
+    } catch (error) {
+      await this.deletePhysicalObject(objectKey);
+      throw error;
+    }
+  }
+
+  private assertProfileAvatar(file: Express.Multer.File | undefined): void {
+    if (!file) throw new BadRequestException('An avatar image is required');
+    if (!PROFILE_AVATAR_MIME_TYPES.has(file.mimetype)) {
+      throw new UnsupportedMediaTypeException(
+        'Profile avatar must be JPEG, PNG, or WebP',
+      );
+    }
+    if (file.size <= 0 || file.size > 5 * 1024 * 1024) {
+      throw new BadRequestException('Profile avatar must not exceed 5 MB');
+    }
+    if (!this.matchesDeclaredImageType(file.buffer, file.mimetype)) {
+      throw new UnsupportedMediaTypeException(
+        'File content does not match its declared image type',
+      );
+    }
+  }
+
+  private matchesDeclaredImageType(buffer: Buffer, mimeType: string): boolean {
+    if (mimeType === 'image/jpeg') {
+      return (
+        buffer.length >= 3 &&
+        buffer[0] === 0xff &&
+        buffer[1] === 0xd8 &&
+        buffer[2] === 0xff
+      );
+    }
+    if (mimeType === 'image/png') {
+      return (
+        buffer.length >= 8 &&
+        buffer.subarray(0, 8).equals(
+          Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+        )
+      );
+    }
+    if (mimeType === 'image/webp') {
+      return (
+        buffer.length >= 12 &&
+        buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+        buffer.subarray(8, 12).toString('ascii') === 'WEBP'
+      );
+    }
+    return false;
+  }
+
+  private isProfileAvatar(metadata: unknown): boolean {
+    if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) {
+      return false;
+    }
+    return (metadata as Record<string, unknown>).purpose === 'PROFILE_AVATAR';
+  }
+
+  private publicRecord(record: {
+    id: string;
+    publicId: string;
+    visibility: string;
+    status: string;
+    originalName: string;
+    mimeType: string;
+    sizeBytes: bigint;
+    uploadedAt: Date;
+  }) {
+    return {
+      id: record.id,
+      publicId: record.publicId,
+      visibility: record.visibility,
+      status: record.status,
+      originalName: record.originalName,
+      mimeType: record.mimeType,
+      sizeBytes: record.sizeBytes.toString(),
+      uploadedAt: record.uploadedAt,
+    };
+  }
+
   private storageRoot(): string {
-    return this.config.get<string>('LOCAL_STORAGE_PATH') ?? join(process.cwd(), 'storage');
+    return (
+      this.config.get<string>('LOCAL_STORAGE_PATH') ??
+      join(process.cwd(), 'storage')
+    );
   }
 
   private objectKey(extension?: string): string {
