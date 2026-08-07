@@ -163,6 +163,10 @@ jobs:
         working-directory: backend
         run: npm run test:profile-preferences
 
+      - name: Run member profile and avatar lifecycle smoke test
+        working-directory: backend
+        run: npm run test:member-profile-avatar
+
       - name: Run multi-channel notification delivery smoke test
         working-directory: backend
         run: npm run test:notification-delivery
