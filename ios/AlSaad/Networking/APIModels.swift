@@ -12,13 +12,13 @@ struct AuthPayload: Decodable {
     let challengeToken: String?
 }
 
-enum AuthenticationOutcome {
+enum AuthenticationOutcome: Sendable {
     case authenticated
     case twoFactor(challengeToken: String)
 }
 
-struct PublicMember: Decodable {
-    struct Profile: Decodable {
+struct PublicMember: Decodable, Sendable {
+    struct Profile: Decodable, Sendable {
         let fullName: String?
         let displayName: String?
         let city: String?
@@ -30,7 +30,7 @@ struct PublicMember: Decodable {
     let profile: Profile?
 }
 
-enum PrayerName: String, Codable, CaseIterable {
+enum PrayerName: String, Codable, CaseIterable, Sendable {
     case fajr = "FAJR"
     case sunrise = "SUNRISE"
     case dhuhr = "DHUHR"
@@ -52,14 +52,14 @@ enum PrayerName: String, Codable, CaseIterable {
     }
 }
 
-struct PrayerMoment: Codable, Hashable {
+struct PrayerMoment: Codable, Sendable {
     let iso: String
     let local: String
 
     var date: Date? { parseAlSaadISO8601(iso) }
 }
 
-struct PrayerDay: Codable, Hashable {
+struct PrayerDay: Codable, Sendable {
     let date: String
     let timezone: String
     let calculationMethod: String
@@ -97,7 +97,7 @@ struct PrayerDay: Codable, Hashable {
     }
 }
 
-struct NextPrayer: Codable, Hashable {
+struct NextPrayer: Codable, Sendable {
     let prayer: PrayerName
     let date: String
     let iso: String
@@ -106,14 +106,14 @@ struct NextPrayer: Codable, Hashable {
     var moment: Date? { parseAlSaadISO8601(iso) }
 }
 
-struct PrayerSchedule: Codable, Hashable {
+struct PrayerSchedule: Codable, Sendable {
     let generatedAt: String
     let offlineCacheUntil: String
     let nextPrayer: NextPrayer?
     let days: [PrayerDay]
 }
 
-struct PrayerSettings: Codable {
+struct PrayerSettings: Codable, Sendable {
     let locationMode: String
     let city: String?
     let countryCode: String
