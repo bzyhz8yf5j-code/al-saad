@@ -100,12 +100,6 @@ export function PrayerLiveCompanion({ initialSchedule }: Props) {
   }, []);
 
   useEffect(() => {
-    setOnline(navigator.onLine);
-    if (!initialSchedule) {
-      const cached = cachedSchedule();
-      if (cached) setSchedule(cached);
-    }
-
     const clock = window.setInterval(() => setNow(Date.now()), 1000);
     const periodic = window.setInterval(() => void refresh(false), REFRESH_INTERVAL_MS);
     const handleOnline = () => {
@@ -131,7 +125,7 @@ export function PrayerLiveCompanion({ initialSchedule }: Props) {
       window.removeEventListener('offline', handleOffline);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, [initialSchedule, refresh]);
+  }, [refresh]);
 
   useEffect(() => {
     const iso = schedule?.nextPrayer?.iso;
