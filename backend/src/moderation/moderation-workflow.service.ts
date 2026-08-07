@@ -52,9 +52,13 @@ export class ModerationWorkflowService {
       },
       select: this.reportAssignmentSelect(),
     });
-    await this.assignmentAudit(reviewerId, report.id, report.publicId, 'REPORT_CLAIMED', {
+    await this.assignmentAudit(
       reviewerId,
-    });
+      report.id,
+      report.publicId,
+      'REPORT_CLAIMED',
+      { reviewerId },
+    );
     return updated;
   }
 
@@ -100,10 +104,16 @@ export class ModerationWorkflowService {
       },
       select: this.reportAssignmentSelect(),
     });
-    await this.assignmentAudit(actorId, report.id, report.publicId, 'REPORT_ASSIGNED', {
-      previousReviewerId: report.reviewerId,
-      reviewerPublicId: reviewer.publicId,
-    });
+    await this.assignmentAudit(
+      actorId,
+      report.id,
+      report.publicId,
+      'REPORT_ASSIGNED',
+      {
+        previousReviewerId: report.reviewerId,
+        reviewerPublicId: reviewer.publicId,
+      },
+    );
     return updated;
   }
 
@@ -126,42 +136,31 @@ export class ModerationWorkflowService {
       },
       select: this.reportAssignmentSelect(),
     });
-    await this.assignmentAudit(actorId, report.id, report.publicId, 'REPORT_ASSIGNMENT_RELEASED', {
-      previousReviewerId: report.reviewerId,
-    });
+    await this.assignmentAudit(
+      actorId,
+      report.id,
+      report.publicId,
+      'REPORT_ASSIGNMENT_RELEASED',
+      { previousReviewerId: report.reviewerId },
+    );
     return updated;
   }
 
   async workload() {
-    const activeStatuses = ['OPEN', 'IN_REVIEW'] as const;
-    const [grouped, unassigned, overdue] = await this.prisma.$transaction([
-      this.prisma.abuseReport.groupBy({
-        by: ['reviewerId', 'status'],
-        where: {
-          reviewerId: { not: null },
-          status: { in: [...activeStatuses] },
-        },
-        _count: { _all: true },
-      }),
-      this.prisma.abuseReport.count({
-        where: { reviewerId: null, status: { in: [...activeStatuses] } },
-      }),
-      this.prisma.abuseReport.groupBy({
-        by: ['reviewerId'],
-        where: {
-          reviewerId: { not: null },
-          status: { in: [...activeStatuses] },
-          assignmentDueAt: { lt: new Date() },
-        },
-        _count: { _all: true },
-      }),
-    ]);
+    const activeReports = await this.prisma.abuseReport.findMany({
+      where: { status: { in: ['OPEN', 'IN_REVIEW'] } },
+      select: {
+        reviewerId: true,
+        status: true,
+        assignmentDueAt: true,
+      },
+    });
 
     const reviewerIds = [
       ...new Set(
-        grouped
+        activeReports
           .map((entry) => entry.reviewerId)
-          .filter((value): value is string => Boolean(value)),
+          .filter((value): value is string => value !== null),
       ),
     ];
     const reviewers = await this.prisma.user.findMany({
@@ -172,24 +171,29 @@ export class ModerationWorkflowService {
         profile: { select: { displayName: true, fullName: true } },
       },
     });
-    const overdueMap = new Map(
-      overdue
-        .filter((entry) => entry.reviewerId)
-        .map((entry) => [entry.reviewerId as string, entry._count._all]),
-    );
+    const now = Date.now();
 
     return {
-      unassigned,
+      unassigned: activeReports.filter((entry) => entry.reviewerId === null)
+        .length,
       reviewers: reviewers.map((reviewer) => {
-        const rows = grouped.filter((entry) => entry.reviewerId === reviewer.id);
+        const rows = activeReports.filter(
+          (entry) => entry.reviewerId === reviewer.id,
+        );
         return {
           publicId: reviewer.publicId,
           displayName:
-            reviewer.profile?.displayName ?? reviewer.profile?.fullName ?? 'مراجع السعد',
-          open: rows.find((entry) => entry.status === 'OPEN')?._count._all ?? 0,
-          inReview:
-            rows.find((entry) => entry.status === 'IN_REVIEW')?._count._all ?? 0,
-          overdue: overdueMap.get(reviewer.id) ?? 0,
+            reviewer.profile?.displayName ??
+            reviewer.profile?.fullName ??
+            'مراجع السعد',
+          open: rows.filter((entry) => entry.status === 'OPEN').length,
+          inReview: rows.filter((entry) => entry.status === 'IN_REVIEW')
+            .length,
+          overdue: rows.filter(
+            (entry) =>
+              entry.assignmentDueAt !== null &&
+              entry.assignmentDueAt.getTime() < now,
+          ).length,
         };
       }),
     };
@@ -220,23 +224,31 @@ export class ModerationWorkflowService {
           assignedAt: report.assignedAt ?? now,
           reviewStartedAt: report.reviewStartedAt ?? now,
           assignmentDueAt:
-            report.assignmentDueAt ?? this.hoursFrom(now, REPORT_REVIEW_HOURS),
+            report.assignmentDueAt ??
+            this.hoursFrom(now, REPORT_REVIEW_HOURS),
           priority: dto.priority,
           moderatorNote: this.nullableTrim(dto.moderatorNote),
           resolutionAction: null,
           resolvedAt: null,
         },
       });
-      await this.reviewAudit(reviewerId, report, 'REPORT_REVIEW_STARTED', {
-        priority: updated.priority,
-      });
+      await this.reviewAudit(
+        reviewerId,
+        report,
+        'REPORT_REVIEW_STARTED',
+        { priority: updated.priority },
+      );
       return updated;
     }
 
     const action: ModerationResolutionAction =
-      dto.status === 'DISMISSED' ? 'NONE' : dto.resolutionAction ?? 'NONE';
+      dto.status === 'DISMISSED'
+        ? 'NONE'
+        : dto.resolutionAction ?? 'NONE';
     if (dto.status === 'RESOLVED' && action === 'NONE') {
-      throw new BadRequestException('Resolved reports require a moderation action');
+      throw new BadRequestException(
+        'Resolved reports require a moderation action',
+      );
     }
 
     const snapshot = await this.captureResolutionSnapshot(report, action);
@@ -295,13 +307,16 @@ export class ModerationWorkflowService {
       !report.resolvedAt ||
       report.overturnedAt
     ) {
-      throw new BadRequestException('This moderation decision cannot be appealed');
+      throw new BadRequestException(
+        'This moderation decision cannot be appealed',
+      );
     }
     if (report.appeal) {
       throw new ConflictException('An appeal already exists for this decision');
     }
     const deadline = new Date(
-      report.resolvedAt.getTime() + APPEAL_WINDOW_DAYS * 24 * 60 * 60_000,
+      report.resolvedAt.getTime() +
+        APPEAL_WINDOW_DAYS * 24 * 60 * 60_000,
     );
     if (deadline < new Date()) {
       throw new BadRequestException('The appeal window has expired');
@@ -449,13 +464,20 @@ export class ModerationWorkflowService {
           reviewStartedAt: appeal.reviewStartedAt ?? now,
         },
       });
-      await this.appealAudit(reviewerId, appeal.id, appeal.publicId, 'APPEAL_REVIEW_STARTED');
+      await this.appealAudit(
+        reviewerId,
+        appeal.id,
+        appeal.publicId,
+        'APPEAL_REVIEW_STARTED',
+      );
       return updated;
     }
 
     if (dto.status === 'OVERTURNED') {
       if (appeal.report.overturnedAt) {
-        throw new BadRequestException('Moderation decision is already overturned');
+        throw new BadRequestException(
+          'Moderation decision is already overturned',
+        );
       }
       await this.reverseResolution(appeal.report);
       await this.removeStrike(
@@ -482,10 +504,16 @@ export class ModerationWorkflowService {
         resolvedAt: now,
       },
     });
-    await this.appealAudit(reviewerId, appeal.id, appeal.publicId, 'APPEAL_FINALIZED', {
-      status: dto.status,
-      reportPublicId: appeal.report.publicId,
-    });
+    await this.appealAudit(
+      reviewerId,
+      appeal.id,
+      appeal.publicId,
+      'APPEAL_FINALIZED',
+      {
+        status: dto.status,
+        reportPublicId: appeal.report.publicId,
+      },
+    );
     return updated;
   }
 
@@ -517,7 +545,9 @@ export class ModerationWorkflowService {
         user: {
           publicId: item.user.publicId,
           displayName:
-            item.user.profile?.displayName ?? item.user.profile?.fullName ?? 'عضو السعد',
+            item.user.profile?.displayName ??
+            item.user.profile?.fullName ??
+            'عضو السعد',
           status: item.user.status,
         },
         strikeScore: item.strikeScore,
@@ -569,16 +599,24 @@ export class ModerationWorkflowService {
     if (!report || !report.subjectUserId || !report.subjectUser) {
       throw new NotFoundException('Report not found');
     }
-    return report;
+    return {
+      ...report,
+      subjectUserId: report.subjectUserId,
+      subjectUser: report.subjectUser,
+    };
   }
 
   private async captureResolutionSnapshot(
-    report: Awaited<ReturnType<ModerationWorkflowService['reportForDecision']>>,
+    report: Awaited<
+      ReturnType<ModerationWorkflowService['reportForDecision']>
+    >,
     action: ModerationResolutionAction,
   ): Promise<Record<string, unknown>> {
     if (action === 'CONTENT_REMOVED') {
       if (!report.directMessage) {
-        throw new BadRequestException('Content removal requires a message report');
+        throw new BadRequestException(
+          'Content removal requires a message report',
+        );
       }
       return {
         action,
@@ -588,7 +626,9 @@ export class ModerationWorkflowService {
     }
     if (action === 'GROUP_ARCHIVED') {
       if (!report.memberGroup) {
-        throw new BadRequestException('Group archiving requires a group report');
+        throw new BadRequestException(
+          'Group archiving requires a group report',
+        );
       }
       return { action, status: report.memberGroup.status };
     }
@@ -603,23 +643,32 @@ export class ModerationWorkflowService {
   }
 
   private async applyResolution(
-    report: Awaited<ReturnType<ModerationWorkflowService['reportForDecision']>>,
+    report: Awaited<
+      ReturnType<ModerationWorkflowService['reportForDecision']>
+    >,
     action: ModerationResolutionAction,
   ) {
     if (action === 'NONE' || action === 'WARNING') return;
     if (action === 'CONTENT_REMOVED') {
       if (!report.directMessageId) {
-        throw new BadRequestException('Content removal requires a message report');
+        throw new BadRequestException(
+          'Content removal requires a message report',
+        );
       }
       await this.prisma.directMessage.update({
         where: { id: report.directMessageId },
-        data: { body: 'تم حذف الرسالة بواسطة الإشراف', deletedAt: new Date() },
+        data: {
+          body: 'تم حذف الرسالة بواسطة الإشراف',
+          deletedAt: new Date(),
+        },
       });
       return;
     }
     if (action === 'GROUP_ARCHIVED') {
       if (!report.memberGroupId) {
-        throw new BadRequestException('Group archiving requires a group report');
+        throw new BadRequestException(
+          'Group archiving requires a group report',
+        );
       }
       await this.prisma.memberGroup.update({
         where: { id: report.memberGroupId },
@@ -662,7 +711,9 @@ export class ModerationWorkflowService {
 
     if (action === 'CONTENT_REMOVED') {
       if (!report.directMessageId || typeof snapshot.body !== 'string') {
-        throw new BadRequestException('Message restoration snapshot is unavailable');
+        throw new BadRequestException(
+          'Message restoration snapshot is unavailable',
+        );
       }
       await this.prisma.directMessage.update({
         where: { id: report.directMessageId },
@@ -678,7 +729,9 @@ export class ModerationWorkflowService {
     }
     if (action === 'GROUP_ARCHIVED') {
       if (!report.memberGroupId || snapshot.status !== 'ACTIVE') {
-        throw new BadRequestException('Group restoration snapshot is unavailable');
+        throw new BadRequestException(
+          'Group restoration snapshot is unavailable',
+        );
       }
       await this.prisma.memberGroup.update({
         where: { id: report.memberGroupId },
@@ -689,16 +742,27 @@ export class ModerationWorkflowService {
     if (action === 'USER_SUSPENDED') {
       const previousStatus = snapshot.status;
       if (
-        !['PENDING', 'ACTIVE', 'SUSPENDED', 'BLOCKED', 'DEACTIVATED'].includes(
-          String(previousStatus),
-        )
+        ![
+          'PENDING',
+          'ACTIVE',
+          'SUSPENDED',
+          'BLOCKED',
+          'DEACTIVATED',
+        ].includes(String(previousStatus))
       ) {
-        throw new BadRequestException('User restoration snapshot is unavailable');
+        throw new BadRequestException(
+          'User restoration snapshot is unavailable',
+        );
       }
       await this.prisma.user.update({
         where: { id: report.subjectUserId },
         data: {
-          status: previousStatus as 'PENDING' | 'ACTIVE' | 'SUSPENDED' | 'BLOCKED' | 'DEACTIVATED',
+          status: previousStatus as
+            | 'PENDING'
+            | 'ACTIVE'
+            | 'SUSPENDED'
+            | 'BLOCKED'
+            | 'DEACTIVATED',
           lockedUntil:
             typeof snapshot.lockedUntil === 'string'
               ? new Date(snapshot.lockedUntil)
@@ -730,11 +794,14 @@ export class ModerationWorkflowService {
           resolvedReports: current.resolvedReports + 1,
           warnings: current.warnings + (action === 'WARNING' ? 1 : 0),
           contentRemovals:
-            current.contentRemovals + (action === 'CONTENT_REMOVED' ? 1 : 0),
+            current.contentRemovals +
+            (action === 'CONTENT_REMOVED' ? 1 : 0),
           suspensions:
-            current.suspensions + (action === 'USER_SUSPENDED' ? 1 : 0),
+            current.suspensions +
+            (action === 'USER_SUSPENDED' ? 1 : 0),
           groupArchives:
-            current.groupArchives + (action === 'GROUP_ARCHIVED' ? 1 : 0),
+            current.groupArchives +
+            (action === 'GROUP_ARCHIVED' ? 1 : 0),
           lastIncidentAt: incidentAt,
         },
       });
@@ -760,18 +827,24 @@ export class ModerationWorkflowService {
           strikeScore: nextScore,
           riskLevel: this.riskLevel(nextScore),
           resolvedReports: Math.max(0, current.resolvedReports - 1),
-          warnings: Math.max(0, current.warnings - (action === 'WARNING' ? 1 : 0)),
+          warnings: Math.max(
+            0,
+            current.warnings - (action === 'WARNING' ? 1 : 0),
+          ),
           contentRemovals: Math.max(
             0,
-            current.contentRemovals - (action === 'CONTENT_REMOVED' ? 1 : 0),
+            current.contentRemovals -
+              (action === 'CONTENT_REMOVED' ? 1 : 0),
           ),
           suspensions: Math.max(
             0,
-            current.suspensions - (action === 'USER_SUSPENDED' ? 1 : 0),
+            current.suspensions -
+              (action === 'USER_SUSPENDED' ? 1 : 0),
           ),
           groupArchives: Math.max(
             0,
-            current.groupArchives - (action === 'GROUP_ARCHIVED' ? 1 : 0),
+            current.groupArchives -
+              (action === 'GROUP_ARCHIVED' ? 1 : 0),
           ),
           overturnedActions: current.overturnedActions + 1,
         },
@@ -864,10 +937,9 @@ export class ModerationWorkflowService {
       submittedAt: appeal.submittedAt,
       reviewStartedAt: appeal.reviewStartedAt,
       resolvedAt: appeal.resolvedAt,
-      outcomeNote:
-        ['UPHELD', 'OVERTURNED'].includes(appeal.status)
-          ? appeal.reviewerNote
-          : null,
+      outcomeNote: ['UPHELD', 'OVERTURNED'].includes(appeal.status)
+        ? appeal.reviewerNote
+        : null,
       report: appeal.report,
     };
   }
