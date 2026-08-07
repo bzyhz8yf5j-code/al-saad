@@ -30,7 +30,7 @@ struct PublicMember: Decodable, Sendable {
     let profile: Profile?
 }
 
-enum PrayerName: String, Codable, CaseIterable, Sendable {
+enum PrayerName: String, Codable, CaseIterable, Hashable, Sendable {
     case fajr = "FAJR"
     case sunrise = "SUNRISE"
     case dhuhr = "DHUHR"
