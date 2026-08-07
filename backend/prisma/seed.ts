@@ -18,6 +18,8 @@ const permissions = [
   ['users.manage', 'users', 'إدارة المستخدمين'],
   ['admin.dashboard.read', 'admin', 'عرض لوحة الإدارة'],
   ['audit.read', 'audit', 'عرض سجل العمليات'],
+  ['reports.read', 'moderation', 'عرض بلاغات الإشراف'],
+  ['reports.manage', 'moderation', 'مراجعة البلاغات وتنفيذ القرارات'],
 ] as const;
 
 async function main(): Promise<void> {
