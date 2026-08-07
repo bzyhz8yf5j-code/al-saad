@@ -4,10 +4,12 @@
 
 DO $$
 DECLARE
-  expected_permission_count integer := 8;
+  expected_permission_count integer := 12;
   actual_permission_count integer;
   admin_role_count integer;
+  reviewer_role_count integer;
   admin_permission_count integer;
+  reviewer_permission_count integer;
   missing_permission_count integer;
 BEGIN
   SELECT count(*)
@@ -21,7 +23,11 @@ BEGIN
     'admin.dashboard.read',
     'audit.read',
     'reports.read',
-    'reports.manage'
+    'reports.manage',
+    'reports.assign',
+    'appeals.read',
+    'appeals.manage',
+    'moderation.risk.read'
   );
 
   IF actual_permission_count <> expected_permission_count THEN
@@ -31,19 +37,19 @@ BEGIN
       actual_permission_count;
   END IF;
 
-  SELECT count(*)
-  INTO admin_role_count
-  FROM roles
-  WHERE code = 'PLATFORM_ADMIN';
+  SELECT count(*) INTO admin_role_count
+  FROM roles WHERE code = 'PLATFORM_ADMIN';
+  SELECT count(*) INTO reviewer_role_count
+  FROM roles WHERE code = 'MODERATION_REVIEWER';
 
   IF admin_role_count <> 1 THEN
-    RAISE EXCEPTION
-      'Expected exactly one PLATFORM_ADMIN role, found %',
-      admin_role_count;
+    RAISE EXCEPTION 'Expected exactly one PLATFORM_ADMIN role, found %', admin_role_count;
+  END IF;
+  IF reviewer_role_count <> 1 THEN
+    RAISE EXCEPTION 'Expected exactly one MODERATION_REVIEWER role, found %', reviewer_role_count;
   END IF;
 
-  SELECT count(*)
-  INTO admin_permission_count
+  SELECT count(*) INTO admin_permission_count
   FROM role_permissions rp
   JOIN roles r ON r.id = rp.role_id
   WHERE r.code = 'PLATFORM_ADMIN';
@@ -53,6 +59,25 @@ BEGIN
       'Expected PLATFORM_ADMIN to have % permissions, found %',
       expected_permission_count,
       admin_permission_count;
+  END IF;
+
+  SELECT count(*) INTO reviewer_permission_count
+  FROM role_permissions rp
+  JOIN roles r ON r.id = rp.role_id
+  JOIN permissions p ON p.id = rp.permission_id
+  WHERE r.code = 'MODERATION_REVIEWER'
+    AND p.code IN (
+      'reports.read',
+      'reports.manage',
+      'appeals.read',
+      'appeals.manage',
+      'moderation.risk.read'
+    );
+
+  IF reviewer_permission_count <> 5 THEN
+    RAISE EXCEPTION
+      'Expected MODERATION_REVIEWER to have 5 moderation permissions, found %',
+      reviewer_permission_count;
   END IF;
 
   SELECT count(*)
@@ -66,7 +91,11 @@ BEGIN
       ('admin.dashboard.read'),
       ('audit.read'),
       ('reports.read'),
-      ('reports.manage')
+      ('reports.manage'),
+      ('reports.assign'),
+      ('appeals.read'),
+      ('appeals.manage'),
+      ('moderation.risk.read')
   ) AS expected(code)
   WHERE NOT EXISTS (
     SELECT 1
@@ -84,19 +113,13 @@ BEGIN
   END IF;
 
   IF EXISTS (
-    SELECT code
-    FROM permissions
-    GROUP BY code
-    HAVING count(*) > 1
+    SELECT code FROM permissions GROUP BY code HAVING count(*) > 1
   ) THEN
     RAISE EXCEPTION 'Duplicate permission codes detected';
   END IF;
 
   IF EXISTS (
-    SELECT code
-    FROM roles
-    GROUP BY code
-    HAVING count(*) > 1
+    SELECT code FROM roles GROUP BY code HAVING count(*) > 1
   ) THEN
     RAISE EXCEPTION 'Duplicate role codes detected';
   END IF;
