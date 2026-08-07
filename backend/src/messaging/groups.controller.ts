@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import type { AuthenticatedRequest } from '../auth/jwt-auth.guard';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { InteractionRateLimitService } from '../moderation/interaction-rate-limit.service';
 import { CreateMemberGroupDto } from './dto/create-member-group.dto';
 import { InviteMemberToGroupDto } from './dto/invite-member-to-group.dto';
 import { GroupsService } from './groups.service';
@@ -17,7 +18,10 @@ import { GroupsService } from './groups.service';
 @UseGuards(JwtAuthGuard)
 @Controller('groups')
 export class GroupsController {
-  constructor(private readonly groups: GroupsService) {}
+  constructor(
+    private readonly groups: GroupsService,
+    private readonly rateLimits: InteractionRateLimitService,
+  ) {}
 
   @Post()
   create(
@@ -41,12 +45,13 @@ export class GroupsController {
   }
 
   @Post(':groupPublicId/invitations/:memberPublicId')
-  invite(
+  async invite(
     @Req() request: AuthenticatedRequest,
     @Param('groupPublicId') groupPublicId: string,
     @Param('memberPublicId') memberPublicId: string,
     @Body() dto: InviteMemberToGroupDto,
   ) {
+    await this.rateLimits.assertGroupInvitationAllowed(request.auth.sub);
     return this.groups.inviteMember(
       request.auth.sub,
       groupPublicId,
