@@ -20,20 +20,21 @@ targets:
       path: AlSaad/Info.plist
       properties:
         CFBundleDisplayName: "السعد"
-        CFBundleShortVersionString: "0.1.0"
-        CFBundleVersion: "1"
+        CFBundleShortVersionString: "0.2.0"
+        CFBundleVersion: "2"
         LSRequiresIPhoneOS: true
         UIApplicationSupportsIndirectInputEvents: true
         UILaunchScreen: {}
         ALSaadAPIBaseURL: "http://127.0.0.1:3000/api/v1"
+        NSLocationWhenInUseUsageDescription: "يستخدم السعد موقعك بعد موافقتك لحساب مواقيت الصلاة في محراب السعد، ويمكنك استخدام المدينة اليدوية بدلاً منه."
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: org.alsaad.app
         CODE_SIGN_STYLE: Automatic
-        CURRENT_PROJECT_VERSION: "1"
-        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "2"
+        MARKETING_VERSION: "0.2.0"
     scheme:
       testTargets:
         - AlSaadTests
