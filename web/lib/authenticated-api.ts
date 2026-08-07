@@ -24,6 +24,13 @@ function safeMessage(value: unknown): string {
   return typeof message === 'string' ? message : 'تعذر إكمال الطلب حالياً';
 }
 
+function unwrapData(value: unknown): unknown {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
+  return Object.prototype.hasOwnProperty.call(value, 'data')
+    ? (value as { data: unknown }).data
+    : value;
+}
+
 export async function authenticatedRequest(
   path: string,
   init: RequestInit = {},
@@ -61,5 +68,5 @@ export async function authenticatedRequest(
 export async function authenticatedJson<T>(path: string): Promise<T | null> {
   const response = await authenticatedRequest(path);
   if (!response.ok) return null;
-  return (await response.json()) as T;
+  return unwrapData(await response.json()) as T;
 }
