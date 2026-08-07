@@ -7,7 +7,7 @@ Al-Saad Platform
 
 ## Current Version
 
-Foundation v2.2
+Foundation v2.3
 
 ---
 
@@ -16,9 +16,9 @@ Foundation v2.2
 | Module | Status |
 |---------|--------|
 | Database | 🔄 DB-1.0 baseline through DB-1.7 prayer settings, schedule cache, and alert idempotency active |
-| Backend API | ✅ Prayer calculation, persisted settings, schedule cache, alert worker, discovery, blocking, messaging, and moderation foundations active through v1.12.0 |
+| Backend API | ✅ Prayer calculation, persisted settings, schedule cache, alert worker, discovery, blocking, messaging, groups, notifications, and moderation foundations active through v1.12.0 |
 | Web | ✅ Live prayer countdown, reconnect refresh, browser-device registration, and notification onboarding v0.5.0 green |
-| iOS | 🔄 Profile/privacy/preferences, notification settings, member discovery, blocking, and direct messaging v0.3.0 active |
+| iOS | 🔄 Notification center, community groups/invitations, and member/message/group reporting v0.4.0 active |
 | Admin Panel | ⏳ Pending |
 | Testing | 🟡 Independent Backend, Database, Web, and native iOS gates active |
 | Deployment | ⏳ Pending |
@@ -27,7 +27,7 @@ Foundation v2.2
 
 ## Current Milestone
 
-Native Member Experience — edit account/profile/privacy/notification preferences from iPhone, search only privacy-safe member results, view public profiles, block/unblock members, and use persisted direct conversations through the existing Backend security and rate-limit boundaries.
+Native Community and Moderation — persisted in-app notifications with read/archive actions, privacy-safe `مجتمع السعد`, private groups and invitations, owner/moderator member invites, and abuse-report entry points for members, received direct messages, and groups through the existing Backend moderation boundary.
 
 ---
 
@@ -86,7 +86,12 @@ Native Member Experience — edit account/profile/privacy/notification preferenc
 - Native member-profile actions must honor Backend `canDirectMessage` and block enforcement; UI visibility alone is never authorization.
 - Native block/unblock actions must use the persisted `users/me/blocks` API so the restriction applies across Web and iOS.
 - Native direct messages must use the existing persisted conversation APIs and inherit server-side rate limits and interaction checks.
-- iOS v0.3 does not claim real-time socket delivery; conversation updates occur on open/manual refresh until an authenticated socket lifecycle is reviewed.
+- Native notification-center actions must use persisted Backend notification state; local row state is not the source of truth.
+- Native group creation, invitation acceptance/decline, and member invites must use the existing Backend group APIs and inherit owner/moderator permission, blocking, preference, expiry, and rate-limit rules.
+- Native abuse reports must use only Backend-approved report reasons and must not expose reviewer evidence, notes, assignments, or reversal snapshots.
+- A native direct-message report action must only be offered for a received, non-deleted message; Backend authorization remains authoritative.
+- Duplicate-report detection must remain server-side and the iOS client must display the returned duplicate state rather than create a second local report.
+- iOS v0.4 does not claim real-time socket delivery; conversation updates occur on open/manual refresh until an authenticated socket lifecycle is reviewed.
 - APNs remote Push must not be enabled until production signing, entitlements, and push credentials are available.
 - Bundled adhan audio must not be enabled until an approved recording and usage rights are supplied and reviewed.
 - TestFlight and production iOS builds must use the production HTTPS API origin and reviewed Apple signing settings.
@@ -108,26 +113,26 @@ Native Member Experience — edit account/profile/privacy/notification preferenc
 - Web v0.5.0 session security, live prayer countdown, reconnect refresh, browser-device registration, and permission onboarding passed.
 - iOS v0.1.0 native authentication, Keychain rotation, Mihrab schedule sync, offline cache, prayer countdown, and local-notification foundation passed.
 - iOS v0.2.0 connected prayer settings, explicit location, foreground rescheduling, Saad Shield, session/device management, and avatar lifecycle passed.
+- iOS v0.3.0 profile/privacy/experience/notification settings, member discovery, public profiles, block/unblock, and persisted direct messaging passed.
 - Multi-channel in-app, email, SMS, and push delivery foundation passed.
 
 ---
 
 ## Active Delivery
 
-- Run iOS v0.3.0 through the expanded security/account/discovery/messaging gate, XcodeGen generation, iPhone Simulator build, and XCTest.
-- Verify profile edits, privacy switches, personalization, and notification preferences persist through existing Backend contracts.
-- Verify quiet-hour values round-trip between Backend ISO timestamps and native HH:mm controls.
-- Verify search shows only Backend-approved member fields and never reconstructs hidden full name, country, or city data.
-- Verify public member profile, block, unblock, and blocked-member list behavior uses the shared persisted Backend state.
-- Verify conversation list unread counts, history loading, mark-read, and sending work through existing interaction and rate-limit gates.
-- Verify a blocked relationship disables new sending while existing history behavior remains controlled by the Backend.
+- Run iOS v0.4.0 through the expanded source-security gate, XcodeGen generation, iPhone Simulator build, and XCTest.
+- Verify persisted notification list, unread count, mark-read, mark-all-read, and archive actions decode and execute through Backend notification APIs.
+- Verify `مجتمع السعد` keeps member discovery privacy-safe while adding private groups and incoming invitation handling.
+- Verify group creation, group detail/member list, invite acceptance/decline, and owner/moderator member invitation behavior use existing Backend permission and rate-limit gates.
+- Verify member, received-message, and group report entry points use only approved moderation reasons and return duplicate-report state safely.
+- Verify moderation reviewer internals are never decoded or rendered by the iOS client.
 - Complete or confirm the latest DB-1.7 recovery workflow independently if it is still pending.
 
 ---
 
 ## Next Gate
 
-After `iOS Application Check` for v0.3.0 is green, add the native notification inbox with read/archive actions, private-group and group-invitation screens over the existing Backend APIs, and member/message/group abuse-report entry points. Real-time authenticated socket messaging and APNs remote notifications remain separate reviewed milestones. TestFlight preparation remains blocked until the production HTTPS API, Apple Developer signing, entitlements, and push credentials are available. The canonical Quran read-only milestone remains blocked until an approved versioned dataset and expected integrity hashes are supplied.
+After `iOS Application Check` for v0.4.0 is green, add native report history and eligible moderation-appeal entry points, safe notification action routing for explicitly supported destinations, and then evaluate an authenticated real-time messaging lifecycle before adding WebSocket delivery. APNs remote notifications and TestFlight preparation remain blocked until the production HTTPS API, Apple Developer signing, entitlements, and push credentials are available. The canonical Quran read-only milestone remains blocked until an approved versioned dataset and expected integrity hashes are supplied.
 
 ---
 
