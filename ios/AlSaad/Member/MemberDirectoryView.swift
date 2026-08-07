@@ -66,7 +66,7 @@ struct MemberDirectoryView: View {
             .navigationTitle("الأعضاء")
             .searchable(text: $store.query, prompt: "ابحث بالاسم أو معرّف العضو")
             .task(id: store.query) {
-                try? await Task.sleep(for: .milliseconds(350))
+                try? await Task.sleep(nanoseconds: 350_000_000)
                 guard !Task.isCancelled else { return }
                 await store.search()
             }
