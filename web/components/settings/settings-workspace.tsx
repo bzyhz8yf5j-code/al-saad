@@ -25,7 +25,7 @@ export interface PrivacySettings {
 }
 
 export interface ExperienceSettings {
-  preferredLanguage: 'AR' | 'EN';
+  preferredLanguage: 'ar' | 'en';
   timezone: string;
   personalizationEnabled: boolean;
   nearbyMosqueSuggestions: boolean;
@@ -211,8 +211,8 @@ export function SettingsWorkspace({
           <div className="field">
             <label htmlFor="language">اللغة المفضلة</label>
             <select id="language" value={experience.preferredLanguage} onChange={(event) => setExperience({ ...experience, preferredLanguage: event.target.value as ExperienceSettings['preferredLanguage'] })}>
-              <option value="AR">العربية</option>
-              <option value="EN">English</option>
+              <option value="ar">العربية</option>
+              <option value="en">English</option>
             </select>
           </div>
           <div className="field">
