@@ -18,7 +18,7 @@ actor APIClient {
     static let shared = APIClient()
 
     private let session: URLSession
-    private let encoder = JSONEncoder()
+    let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
 
     init(session: URLSession = .shared) {
@@ -241,7 +241,7 @@ actor APIClient {
         }
     }
 
-    private func request<Value: Decodable>(
+    func request<Value: Decodable>(
         path: String,
         method: String,
         body: Data?,
@@ -263,7 +263,7 @@ actor APIClient {
         }
     }
 
-    private func perform(
+    func perform(
         path: String,
         method: String,
         body: Data?,
