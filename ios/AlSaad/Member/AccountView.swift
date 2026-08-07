@@ -30,6 +30,20 @@ struct AccountView: View {
                     .padding(.vertical, 8)
                 }
 
+                Section("الحساب") {
+                    NavigationLink {
+                        AccountSettingsView()
+                    } label: {
+                        Label("الملف والخصوصية والإشعارات", systemImage: "slider.horizontal.3")
+                    }
+
+                    NavigationLink {
+                        BlockedMembersView()
+                    } label: {
+                        Label("الحسابات المحظورة", systemImage: "person.crop.circle.badge.xmark")
+                    }
+                }
+
                 Section("الأمان") {
                     NavigationLink {
                         SecurityCenterView()
