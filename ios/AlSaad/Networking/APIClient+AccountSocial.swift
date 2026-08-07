@@ -182,7 +182,7 @@ extension APIClient {
     }
 
     func directMessages(conversationPublicId: String, cursor: String? = nil, limit: Int = 50) async throws -> DirectMessagePage {
-        let safeLimit = min(max(limit, 1), 100)
+        let safeLimit = min(max(limit, 1), 50)
         var components = URLComponents()
         components.queryItems = [URLQueryItem(name: "limit", value: String(safeLimit))]
         if let cursor, !cursor.isEmpty {
