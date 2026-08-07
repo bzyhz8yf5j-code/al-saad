@@ -117,10 +117,16 @@ struct PrayerSettings: Codable, Sendable {
     let locationMode: String
     let city: String?
     let countryCode: String
+    let latitude: Double?
+    let longitude: Double?
     let timezone: String
+    let locationConsent: Bool
+    let calculationMethod: String
+    let madhab: String
     let alertMode: String
     let minutesBefore: Int
     let soundMode: String
+    let respectQuietHours: Bool
     let fajrEnabled: Bool
     let dhuhrEnabled: Bool
     let asrEnabled: Bool
@@ -128,6 +134,7 @@ struct PrayerSettings: Codable, Sendable {
     let ishaEnabled: Bool
     let sunriseEnabled: Bool
     let nightPrayerEnabled: Bool
+    let calculationVersion: String?
 
     func alertsEnabled(for prayer: PrayerName) -> Bool {
         switch prayer {
@@ -140,6 +147,89 @@ struct PrayerSettings: Codable, Sendable {
         case .nightPrayer: nightPrayerEnabled
         }
     }
+}
+
+struct PrayerSettingsUpdate: Encodable, Sendable {
+    let locationMode: String
+    let city: String?
+    let countryCode: String
+    let latitude: Double?
+    let longitude: Double?
+    let timezone: String
+    let locationConsent: Bool
+    let calculationMethod: String
+    let madhab: String
+    let alertMode: String
+    let minutesBefore: Int
+    let soundMode: String
+    let respectQuietHours: Bool
+    let fajrEnabled: Bool
+    let dhuhrEnabled: Bool
+    let asrEnabled: Bool
+    let maghribEnabled: Bool
+    let ishaEnabled: Bool
+    let sunriseEnabled: Bool
+    let nightPrayerEnabled: Bool
+}
+
+struct SecurityOverview: Decodable, Sendable {
+    let emailVerified: Bool
+    let phoneVerified: Bool
+    let twoFactorEnabled: Bool
+    let lastLoginAt: String?
+    let passwordChangedAt: String?
+    let activeSessions: Int
+    let activeDevices: Int
+    let trustedDevices: Int
+}
+
+struct SecuritySession: Decodable, Identifiable, Sendable {
+    struct DeviceSummary: Decodable, Sendable {
+        let id: String
+        let publicId: String
+        let platform: String
+        let deviceName: String?
+        let deviceModel: String?
+        let operatingSystem: String?
+        let osVersion: String?
+        let appVersion: String?
+        let isTrusted: Bool
+        let isActive: Bool
+        let lastSeenAt: String?
+    }
+
+    let id: String
+    let publicId: String
+    let status: String
+    let ipAddress: String?
+    let userAgent: String?
+    let issuedAt: String
+    let expiresAt: String
+    let refreshExpiresAt: String
+    let lastActivityAt: String
+    let revokedAt: String?
+    let revokeReason: String?
+    let device: DeviceSummary?
+    let isCurrent: Bool
+}
+
+struct SecurityDevice: Decodable, Identifiable, Sendable {
+    let id: String
+    let publicId: String
+    let platform: String
+    let deviceName: String?
+    let deviceModel: String?
+    let operatingSystem: String?
+    let osVersion: String?
+    let appVersion: String?
+    let isTrusted: Bool
+    let isActive: Bool
+    let lastIpAddress: String?
+    let lastSeenAt: String?
+    let createdAt: String
+    let updatedAt: String
+    let revokedAt: String?
+    let isCurrent: Bool
 }
 
 func parseAlSaadISO8601(_ value: String) -> Date? {
