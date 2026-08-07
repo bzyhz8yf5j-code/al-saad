@@ -21,6 +21,7 @@ model PrayerSetting {
   alertMode          PrayerAlertMode           @default(AT_TIME) @map("alert_mode")
   minutesBefore      Int                       @default(10) @map("minutes_before") @db.SmallInt
   soundMode          PrayerSoundMode           @default(GENTLE) @map("sound_mode")
+  respectQuietHours  Boolean                   @default(false) @map("respect_quiet_hours")
 
   fajrEnabled        Boolean                   @default(true) @map("fajr_enabled")
   dhuhrEnabled       Boolean                   @default(true) @map("dhuhr_enabled")
@@ -63,17 +64,17 @@ model PrayerScheduleCache {
 }
 
 model PrayerAlertDelivery {
-  id           String            @id @default(uuid()) @db.Uuid
-  userId       String            @map("user_id") @db.Uuid
-  prayerDate   DateTime          @map("prayer_date") @db.Date
-  prayer       PrayerName
-  alertKind    PrayerAlertKind   @map("alert_kind")
-  status       PrayerAlertStatus @default(SCHEDULED)
-  scheduledFor DateTime          @map("scheduled_for") @db.Timestamptz(6)
-  deliveredAt  DateTime?         @map("delivered_at") @db.Timestamptz(6)
-  failureReason String?          @map("failure_reason") @db.Text
-  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt    DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id            String            @id @default(uuid()) @db.Uuid
+  userId        String            @map("user_id") @db.Uuid
+  prayerDate    DateTime          @map("prayer_date") @db.Date
+  prayer        PrayerName
+  alertKind     PrayerAlertKind   @map("alert_kind")
+  status        PrayerAlertStatus @default(SCHEDULED)
+  scheduledFor  DateTime          @map("scheduled_for") @db.Timestamptz(6)
+  deliveredAt   DateTime?         @map("delivered_at") @db.Timestamptz(6)
+  failureReason String?           @map("failure_reason") @db.Text
+  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   @@unique([userId, prayerDate, prayer, alertKind], map: "uq_prayer_alert_delivery")
   @@index([status, scheduledFor], map: "idx_prayer_alert_due")
