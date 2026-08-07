@@ -1,0 +1,228 @@
+import Foundation
+
+enum APIClientError: LocalizedError {
+    case invalidResponse
+    case unauthenticated
+    case backend(String)
+
+    var errorDescription: String? {
+        switch self {
+        case .invalidResponse: "استجابة الخادم غير صالحة"
+        case .unauthenticated: "انتهت جلسة الدخول"
+        case .backend(let message): message
+        }
+    }
+}
+
+actor APIClient {
+    static let shared = APIClient()
+
+    private let session: URLSession
+    private let encoder = JSONEncoder()
+    private let decoder = JSONDecoder()
+
+    init(session: URLSession = .shared) {
+        self.session = session
+    }
+
+    func login(email: String, password: String) async throws -> AuthenticationOutcome {
+        let body = try encoder.encode(["email": email, "password": password])
+        let payload: AuthPayload = try await request(
+            path: "auth/login",
+            method: "POST",
+            body: body,
+            authenticated: false
+        )
+        return try persistAuthentication(payload)
+    }
+
+    func completeTwoFactor(challengeToken: String, code: String) async throws -> AuthenticationOutcome {
+        let body = try encoder.encode(["challengeToken": challengeToken, "code": code])
+        let payload: AuthPayload = try await request(
+            path: "auth/2fa/login/verify",
+            method: "POST",
+            body: body,
+            authenticated: false
+        )
+        return try persistAuthentication(payload)
+    }
+
+    func currentMember() async throws -> PublicMember {
+        try await request(path: "auth/me", method: "GET", body: nil, authenticated: true)
+    }
+
+    func prayerSettings() async throws -> PrayerSettings {
+        try await request(path: "prayer-times/settings", method: "GET", body: nil, authenticated: true)
+    }
+
+    func prayerSchedule(days: Int = 7) async throws -> PrayerSchedule {
+        let safeDays = min(max(days, 1), 7)
+        return try await request(
+            path: "prayer-times/schedule?days=\(safeDays)",
+            method: "GET",
+            body: nil,
+            authenticated: true
+        )
+    }
+
+    func registerCurrentDevice(name: String, model: String, operatingSystem: String, osVersion: String) async throws {
+        let identifier = try KeychainStore.stableDeviceIdentifier()
+        let payload: [String: Any] = [
+            "platform": "IOS",
+            "deviceName": name,
+            "deviceModel": model,
+            "operatingSystem": operatingSystem,
+            "osVersion": osVersion,
+            "appVersion": AppConfig.applicationVersion,
+            "deviceFingerprint": identifier,
+            "isTrusted": false
+        ]
+        let body = try JSONSerialization.data(withJSONObject: payload)
+        let _: DeviceRegistrationResponse = try await request(
+            path: "security/devices",
+            method: "POST",
+            body: body,
+            authenticated: true
+        )
+    }
+
+    func logout() async {
+        if let access = KeychainStore.string(for: .accessToken) {
+            var request = URLRequest(url: url(path: "auth/logout"))
+            request.httpMethod = "POST"
+            request.setValue("Bearer \(access)", forHTTPHeaderField: "Authorization")
+            _ = try? await session.data(for: request)
+        }
+        clearAuthentication()
+    }
+
+    func hasRefreshToken() -> Bool {
+        KeychainStore.string(for: .refreshToken) != nil
+    }
+
+    func restoreSession() async throws -> PublicMember {
+        if KeychainStore.string(for: .accessToken) == nil {
+            try await refreshAuthentication()
+        }
+        return try await currentMember()
+    }
+
+    private func persistAuthentication(_ payload: AuthPayload) throws -> AuthenticationOutcome {
+        if payload.requiresTwoFactor == true, let challenge = payload.challengeToken {
+            return .twoFactor(challengeToken: challenge)
+        }
+        guard let access = payload.accessToken, let refresh = payload.refreshToken else {
+            throw APIClientError.invalidResponse
+        }
+        try KeychainStore.set(access, for: .accessToken)
+        try KeychainStore.set(refresh, for: .refreshToken)
+        return .authenticated
+    }
+
+    private func refreshAuthentication() async throws {
+        guard let refreshToken = KeychainStore.string(for: .refreshToken) else {
+            throw APIClientError.unauthenticated
+        }
+        let body = try encoder.encode(["refreshToken": refreshToken])
+        do {
+            let payload: AuthPayload = try await request(
+                path: "auth/refresh",
+                method: "POST",
+                body: body,
+                authenticated: false,
+                mayRefresh: false
+            )
+            guard let access = payload.accessToken, let rotatedRefresh = payload.refreshToken else {
+                throw APIClientError.invalidResponse
+            }
+            try KeychainStore.set(access, for: .accessToken)
+            try KeychainStore.set(rotatedRefresh, for: .refreshToken)
+        } catch {
+            clearAuthentication()
+            throw error
+        }
+    }
+
+    private func request<Value: Decodable>(
+        path: String,
+        method: String,
+        body: Data?,
+        authenticated: Bool,
+        mayRefresh: Bool = true
+    ) async throws -> Value {
+        var request = URLRequest(url: url(path: path))
+        request.httpMethod = method
+        request.httpBody = body
+        request.timeoutInterval = 20
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        if body != nil { request.setValue("application/json", forHTTPHeaderField: "Content-Type") }
+        if authenticated {
+            guard let token = KeychainStore.string(for: .accessToken) else {
+                if mayRefresh {
+                    try await refreshAuthentication()
+                    return try await self.request(
+                        path: path,
+                        method: method,
+                        body: body,
+                        authenticated: true,
+                        mayRefresh: false
+                    )
+                }
+                throw APIClientError.unauthenticated
+            }
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
+
+        let (data, response) = try await session.data(for: request)
+        guard let http = response as? HTTPURLResponse else { throw APIClientError.invalidResponse }
+
+        if http.statusCode == 401, authenticated, mayRefresh {
+            try await refreshAuthentication()
+            return try await self.request(
+                path: path,
+                method: method,
+                body: body,
+                authenticated: true,
+                mayRefresh: false
+            )
+        }
+
+        guard (200..<300).contains(http.statusCode) else {
+            throw APIClientError.backend(Self.message(from: data))
+        }
+
+        guard !data.isEmpty else { throw APIClientError.invalidResponse }
+        do {
+            return try decoder.decode(APIEnvelope<Value>.self, from: data).data
+        } catch {
+            throw APIClientError.invalidResponse
+        }
+    }
+
+    private func url(path: String) -> URL {
+        let base = AppConfig.apiBaseURL.absoluteString.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        guard let value = URL(string: "\(base)/\(path)") else {
+            preconditionFailure("Invalid API path")
+        }
+        return value
+    }
+
+    private func clearAuthentication() {
+        KeychainStore.remove(.accessToken)
+        KeychainStore.remove(.refreshToken)
+    }
+
+    private static func message(from data: Data) -> String {
+        guard
+            let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+            let message = object["message"]
+        else { return "تعذر إكمال الطلب حالياً" }
+        if let text = message as? String { return text }
+        if let values = message as? [String] { return values.joined(separator: "، ") }
+        return "تعذر إكمال الطلب حالياً"
+    }
+}
+
+private struct DeviceRegistrationResponse: Decodable {
+    let publicId: String
+}
