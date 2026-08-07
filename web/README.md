@@ -2,23 +2,19 @@
 
 Arabic-first, right-to-left web application for the Al-Saad platform.
 
-## Delivered in v0.3.0
+## Delivered in v0.4.0
 
-- Responsive Arabic landing page and shared visual tokens.
-- Registration page aligned with the Backend `RegisterDto` contract.
-- Login page with TOTP or recovery-code challenge support.
-- Server-side authentication proxy using HttpOnly cookies.
-- Backend response-envelope unwrapping for registration, login, current member, and server settings pages.
-- Secure logout that also attempts to revoke the persisted Backend session.
-- Protected first-login experience: `قاعة النور`.
-- Protected authenticated shell with dashboard navigation.
-- Connected profile, privacy, experience, and notification-preference settings.
-- Same-origin authenticated API proxy for account and prayer settings.
-- Persisted `محراب السعد` prayer settings linked to Backend v1.12.0.
-- Real calculated next prayer and daily prayer-time display.
-- Seven-day non-secret browser schedule cache for light-data use.
-- Device location is used only after browser permission and explicit persisted consent.
-- Independent GitHub Actions quality gate for ESLint, TypeScript, and production build.
+- Responsive Arabic landing page and protected member shell.
+- Registration and login with TOTP or recovery-code challenge support.
+- Access and refresh tokens stored only in server-set HttpOnly cookies.
+- Automatic access-token refresh before protected-page rendering and on authenticated API `401` responses.
+- Refresh-token rotation through a dedicated cookie-setting server route.
+- Signed CSRF tokens, strict same-site cookie policy, and `Origin` validation for state-changing Web routes.
+- Connected profile, privacy, experience, and notification settings.
+- Profile avatar upload, replacement, private rendering, and removal.
+- Connected session and device screen with revoke-other-sessions, device trust, and device revocation actions.
+- Persisted `محراب السعد` settings, next-prayer display, and seven-day schedule cache.
+- Independent GitHub Actions quality gate for the security boundary, ESLint, TypeScript, and production build.
 
 ## Local development
 
@@ -34,21 +30,23 @@ The Backend API is expected at `AL_SAAD_API_URL`, which defaults to:
 http://127.0.0.1:3000/api/v1
 ```
 
+Set `AL_SAAD_CSRF_SECRET` to a random value containing at least 32 characters before any production deployment.
+
 ## Security boundary
 
-- Access and refresh tokens are never returned to application UI code after authentication.
-- Tokens are stored in server-set HttpOnly cookies.
-- The browser calls same-origin `/api/auth/*`, `/api/settings/*`, and `/api/prayer/*` routes.
-- Account and prayer changes are proxied from the Next.js server to the Backend API.
-- No authentication token is written to `localStorage` or `sessionStorage`.
-- Local storage holds only the non-secret calculated prayer schedule used for light-data/offline preparation.
-- Exact device coordinates are sent only after permission and are not copied into browser schedule cache or audit values.
-- The first release still needs automatic refresh rotation, CSRF hardening for state-changing proxy routes, and deployment-specific cookie-domain review.
+- Authentication tokens are never returned to browser application code after login.
+- Tokens are never written to `localStorage` or `sessionStorage`.
+- Account, prayer, avatar, session, and device mutations pass through same-origin server routes.
+- State-changing routes validate the request origin; current clients also use a signed double-submit CSRF token.
+- Refresh rotation occurs only on the server, and an invalid refresh token clears both authentication cookies.
+- Avatar bytes are served through a privacy-aware authenticated proxy rather than exposing storage object keys.
+- Local storage holds only the non-secret calculated prayer schedule used for light-data preparation.
+- Exact device coordinates are sent only after permission and are not copied into browser schedule caches or audit values.
 
 ## Next web gate
 
-- Confirm Backend v1.12.0, DB-1.7, and Web v0.3.0 workflows are green.
-- Add automatic access-token refresh and CSRF protection.
-- Add avatar upload and account-session screens.
-- Add live countdown and schedule refresh when the browser regains connectivity.
+- Confirm Web v0.4.0 is green in GitHub Actions.
+- Add live prayer countdown and refresh after connectivity returns.
+- Add explicit browser-device registration and push-permission onboarding.
 - Add installable PWA/service-worker support after cache invalidation rules are reviewed.
+- Begin the native iOS foundation and local prayer-notification scheduling.
