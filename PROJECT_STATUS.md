@@ -7,7 +7,7 @@ Al-Saad Platform
 
 ## Current Version
 
-Foundation v1.0
+Foundation v1.1
 
 ---
 
@@ -15,19 +15,19 @@ Foundation v1.0
 
 | Module | Status |
 |---------|--------|
-| Database | 🔄 DB-1.0 baseline, DB-1.1 privacy, and DB-1.2 avatar ownership chain active |
-| Backend API | 🔄 Member profile privacy and avatar lifecycle v1.7.0 active |
+| Database | 🔄 DB-1.0 baseline through DB-1.3 member blocking chain active |
+| Backend API | 🔄 Privacy-safe member discovery and blocking v1.8.0 active |
 | Web | ⏳ Pending |
 | iOS | ⏳ Pending |
 | Admin Panel | ⏳ Pending |
-| Testing | 🟡 Member profile and avatar runtime gate active |
+| Testing | 🟡 Member discovery, blocking, and interaction-policy gate active |
 | Deployment | ⏳ Pending |
 
 ---
 
 ## Current Milestone
 
-Backend API — Privacy-aware member profiles and owned profile-avatar lifecycle
+Backend API — Privacy-safe member discovery, user blocking, and central interaction restrictions
 
 ---
 
@@ -43,8 +43,10 @@ Backend API — Privacy-aware member profiles and owned profile-avatar lifecycle
 - Protected API routes must validate both the JWT and its active persisted session.
 - Internal worker routes require a separate high-entropy worker secret.
 - OTP values, TOTP secrets, recovery codes, device fingerprints, push tokens, object keys, and provider secrets must never be exposed in API responses.
-- Contact information and hidden profile fields must never be exposed through member-profile rendering.
+- Contact information and hidden profile fields must never be exposed through member-profile rendering or search.
 - Profile avatars must be owned by the profile user and served only through privacy-aware routes.
+- Direct-message and group-invitation modules must enforce `MemberInteractionsService`; client-side hiding is not security enforcement.
+- A block in either direction must disable discovery, profile access, avatars, direct messages, and group invitations.
 
 ---
 
@@ -52,23 +54,25 @@ Backend API — Privacy-aware member profiles and owned profile-avatar lifecycle
 
 - DB-1.0 baseline migration, seed idempotency, backup, and restore passed.
 - DB-1.1 profile privacy migration and restore integrity passed.
+- DB-1.2 profile-avatar ownership and lifecycle passed.
 - Backend API `/api/v1` runtime gate passed on PostgreSQL 16.
 - Authentication, account protection, trusted devices, and remote sessions passed.
 - Profile, privacy, personalization, language, timezone, and light-data mode passed.
 - Multi-channel in-app, email, SMS, and push notification delivery passed.
+- Privacy-aware public, members-only, and private profiles passed.
 - Compiled Backend startup and numeric environment validation passed.
 
 ---
 
 ## Active Delivery
 
-Run DB-1.2 and Backend API v1.7.0 against PostgreSQL 16 and verify public, members-only, and private profile access; per-field redaction; contact-information non-disclosure; image-signature validation; avatar ownership; replacement cleanup; removal cleanup; and backup/restore integrity.
+Run DB-1.3 and Backend API v1.8.0 against PostgreSQL 16 and verify authenticated member search, private-profile exclusion, hidden-field redaction, contact-information non-disclosure, bidirectional blocked-pair exclusion, block management, profile and avatar denial, direct-message and group-invite authorization, self-block rejection, and backup/restore integrity.
 
 ---
 
 ## Next Gate
 
-After v1.7.0 is green, implement privacy-safe member discovery and search, user blocking, and interaction restrictions before moving into the first Quran data and reading APIs.
+After v1.8.0 is green, begin the first Quran reference-data and read-only reading API milestone. Canonical Quran text remains blocked until an approved, versioned dataset and expected integrity hashes are supplied. If the dataset is not ready, implement persisted direct conversations and group-invitation lifecycle using the central interaction policy.
 
 ---
 
