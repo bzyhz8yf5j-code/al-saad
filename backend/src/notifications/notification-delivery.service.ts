@@ -145,6 +145,7 @@ export class NotificationDeliveryService {
       const notification = delivery.notification;
       const user = notification.user;
       const preferences = this.preferenceSnapshot(user.notificationPreference);
+      const actionData = this.jsonObject(notification.actionData);
 
       if (
         this.isQuietHours(
@@ -152,6 +153,7 @@ export class NotificationDeliveryService {
           user.timezone,
           notification.type,
           new Date(),
+          actionData,
         )
       ) {
         result.deferred += 1;
@@ -167,7 +169,7 @@ export class NotificationDeliveryService {
           title: notification.title,
           body: notification.body,
           actionUrl: notification.actionUrl,
-          actionData: this.jsonObject(notification.actionData),
+          actionData,
         });
         const deliveredAt = new Date();
         await this.prisma.notificationDelivery.update({
@@ -279,8 +281,15 @@ export class NotificationDeliveryService {
     timezone: string,
     type: NotificationType,
     now: Date,
+    actionData?: Record<string, unknown>,
   ): boolean {
+    const isTrustedPrayerBypass =
+      type === 'REMINDER' &&
+      actionData?.category === 'PRAYER' &&
+      actionData.bypassQuietHours === true;
+
     if (
+      isTrustedPrayerBypass ||
       type === 'SECURITY' ||
       !preferences.quietHoursEnabled ||
       !preferences.quietHoursStart ||
@@ -334,7 +343,9 @@ export class NotificationDeliveryService {
     };
   }
 
-  private jsonObject(value: Prisma.JsonValue | null): Record<string, unknown> | undefined {
+  private jsonObject(
+    value: Prisma.JsonValue | null,
+  ): Record<string, unknown> | undefined {
     if (!value || Array.isArray(value) || typeof value !== 'object') return undefined;
     return value as Record<string, unknown>;
   }
