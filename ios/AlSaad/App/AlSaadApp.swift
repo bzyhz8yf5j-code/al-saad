@@ -1,6 +1,7 @@
 import SwiftUI
 
 @main
+@MainActor
 struct AlSaadApp: App {
     @StateObject private var session = SessionStore()
     @StateObject private var prayer = PrayerStore()
