@@ -7,7 +7,7 @@ Al-Saad Platform
 
 ## Current Version
 
-Foundation v1.7
+Foundation v1.8
 
 ---
 
@@ -16,18 +16,18 @@ Foundation v1.7
 | Module | Status |
 |---------|--------|
 | Database | 🔄 DB-1.0 baseline through DB-1.7 prayer settings, schedule cache, and alert idempotency active |
-| Backend API | 🔄 Prayer calculation, persisted settings, schedule cache, and alert worker v1.12.0 active |
-| Web | 🔄 Persisted Mihrab settings and calculated prayer schedule v0.3.0 active |
+| Backend API | ✅ Prayer calculation, persisted settings, schedule cache, and alert worker v1.12.0 green |
+| Web | 🔄 Automatic session refresh, CSRF protection, avatar management, and device/session screens v0.4.0 active |
 | iOS | ⏳ Pending |
 | Admin Panel | ⏳ Pending |
-| Testing | 🟡 Independent Backend, Database, and Web prayer-time gates active |
+| Testing | 🟡 Independent Backend, Database, and Web security gates active |
 | Deployment | ⏳ Pending |
 
 ---
 
 ## Current Milestone
 
-Prayer Times — persisted member settings, explicit device-location consent, versioned calculation engine, seven-day schedule cache, next-prayer display, and database-level duplicate-alert prevention
+Secure Web Account Management — refresh-token rotation, signed CSRF protection, privacy-aware avatar lifecycle, and member-controlled device and session revocation
 
 ---
 
@@ -44,9 +44,11 @@ Prayer Times — persisted member settings, explicit device-location consent, ve
 - Internal worker routes require a separate high-entropy worker secret.
 - OTP values, TOTP secrets, recovery codes, device fingerprints, push tokens, object keys, provider secrets, access tokens, and refresh tokens must never be exposed in browser application code.
 - Web authentication tokens must use server-set HttpOnly cookies and must not be stored in localStorage or sessionStorage.
+- Refresh-token rotation must occur only on the server and invalid rotation must clear both authentication cookies.
+- State-changing Web routes must validate the request origin; signed CSRF tokens are required for migrated clients.
 - Backend response envelopes must be unwrapped before server-rendered Web pages consume member data.
-- Account and prayer-setting writes must pass through same-origin authenticated server routes.
-- Local storage may hold only non-secret calculated prayer schedules; persisted prayer settings remain server-side.
+- Account, prayer, avatar, device, and session writes must pass through same-origin authenticated server routes.
+- Local storage may hold only non-secret calculated prayer schedules; persisted settings remain server-side.
 - Device coordinates require explicit consent and must not be copied into audit values or browser schedule caches.
 - Contact information and hidden profile fields must never be exposed through member-profile rendering or search.
 - Profile avatars must be owned by the profile user and served only through privacy-aware routes.
@@ -78,30 +80,26 @@ Prayer Times — persisted member settings, explicit device-location consent, ve
 ## Last Completed Gates
 
 - DB-1.0 baseline migration, seed idempotency, backup, and restore passed.
-- DB-1.1 profile privacy migration and restore integrity passed.
-- DB-1.2 profile-avatar ownership and lifecycle passed.
-- DB-1.3 privacy-safe member discovery and bidirectional blocking passed.
-- DB-1.4 persisted conversations, messages, groups, and invitations passed.
-- DB-1.5 reports, moderation actions, and interaction rate limits passed.
-- DB-1.6 moderation assignment, appeals, reversal, and risk integrity passed.
-- Backend API v1.11.0 build and smoke tests passed.
-- Web v0.2.0 authenticated shell, connected account settings, and initial Mihrab preferences passed.
+- DB-1.1 through DB-1.6 incremental integrity and recovery gates passed.
+- Backend API v1.12.0 build, prayer calculation, schedule cache, alert dispatch, and duplicate prevention passed.
+- Web v0.3.0 persisted Mihrab, calculated prayer schedule, and authentication response handling passed.
 - Multi-channel in-app, email, SMS, and push notification delivery passed.
 
 ---
 
 ## Active Delivery
 
-- Run DB-1.7 through migration, integrity, backup, and restore checks.
-- Run Backend v1.12.0 through Prisma generation, TypeScript, production build, seven-day prayer calculation, cache reuse, explicit location-consent rejection, worker dispatch, and duplicate-alert prevention.
-- Run Web v0.3.0 through ESLint, strict TypeScript, and production Next.js build.
-- Verify real registration/login response unwrapping, persisted Mihrab settings, next-prayer rendering, and the non-secret browser schedule cache.
+- Run Web v0.4.0 through the session/CSRF security gate, ESLint, strict TypeScript, and production Next.js build.
+- Verify protected-page refresh rotation and authenticated API retry after `401`.
+- Verify avatar upload, replacement, rendering, and removal.
+- Verify session revocation, revoke-other-sessions, device trust, and device revocation from the Web UI.
+- Complete the still-running DB-1.7 recovery workflow if it has not finished yet.
 
 ---
 
 ## Next Gate
 
-After DB-1.7, Backend v1.12.0, and Web v0.3.0 are green, add automatic access-token refresh and CSRF protection, avatar upload and session screens, then begin the iOS application foundation with native local prayer-notification scheduling. The canonical Quran read-only milestone remains blocked until an approved versioned dataset and expected integrity hashes are supplied.
+After Web v0.4.0 and DB-1.7 are green, add live prayer countdown and reconnection refresh, explicit browser-device registration and push-permission onboarding, then begin the native iOS application foundation with local prayer-notification scheduling. The canonical Quran read-only milestone remains blocked until an approved versioned dataset and expected integrity hashes are supplied.
 
 ---
 
