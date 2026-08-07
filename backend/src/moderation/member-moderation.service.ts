@@ -12,7 +12,6 @@ export class MemberModerationService {
       where: {
         subjectUserId,
         status: 'RESOLVED',
-        resolutionAction: { not: null },
       },
       orderBy: { resolvedAt: 'desc' },
       take: 100,
@@ -32,45 +31,47 @@ export class MemberModerationService {
     });
 
     const now = Date.now();
-    return reports.map((report) => {
-      const appealDeadline = report.resolvedAt
-        ? new Date(
-            report.resolvedAt.getTime() +
-              APPEAL_WINDOW_DAYS * 24 * 60 * 60_000,
-          )
-        : null;
-      const appealEligible = Boolean(
-        report.resolutionAction &&
-          report.resolutionAction !== 'NONE' &&
-          report.resolvedAt &&
-          !report.overturnedAt &&
-          !report.appeal &&
-          appealDeadline &&
-          appealDeadline.getTime() >= now,
-      );
+    return reports
+      .filter((report) => report.resolutionAction !== null)
+      .map((report) => {
+        const appealDeadline = report.resolvedAt
+          ? new Date(
+              report.resolvedAt.getTime() +
+                APPEAL_WINDOW_DAYS * 24 * 60 * 60_000,
+            )
+          : null;
+        const appealEligible = Boolean(
+          report.resolutionAction &&
+            report.resolutionAction !== 'NONE' &&
+            report.resolvedAt &&
+            !report.overturnedAt &&
+            !report.appeal &&
+            appealDeadline &&
+            appealDeadline.getTime() >= now,
+        );
 
-      return {
-        publicId: report.publicId,
-        targetType: report.targetType,
-        target: report.reportedUser
-          ? { publicId: report.reportedUser.publicId }
-          : report.directMessage
-            ? { publicId: report.directMessage.publicId }
-            : report.memberGroup
-              ? {
-                  publicId: report.memberGroup.publicId,
-                  name: report.memberGroup.name,
-                }
-              : null,
-        reason: report.reason,
-        status: report.status,
-        resolutionAction: report.resolutionAction,
-        resolvedAt: report.resolvedAt,
-        overturnedAt: report.overturnedAt,
-        appeal: report.appeal,
-        appealDeadline,
-        appealEligible,
-      };
-    });
+        return {
+          publicId: report.publicId,
+          targetType: report.targetType,
+          target: report.reportedUser
+            ? { publicId: report.reportedUser.publicId }
+            : report.directMessage
+              ? { publicId: report.directMessage.publicId }
+              : report.memberGroup
+                ? {
+                    publicId: report.memberGroup.publicId,
+                    name: report.memberGroup.name,
+                  }
+                : null,
+          reason: report.reason,
+          status: report.status,
+          resolutionAction: report.resolutionAction,
+          resolvedAt: report.resolvedAt,
+          overturnedAt: report.overturnedAt,
+          appeal: report.appeal,
+          appealDeadline,
+          appealEligible,
+        };
+      });
   }
 }
