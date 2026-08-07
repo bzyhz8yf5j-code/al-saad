@@ -1,7 +1,7 @@
 // ============================================================
 // Al-Saad Platform
 // Foundation — Identity Models
-// Version: DB-1.1
+// Version: DB-1.2
 // ============================================================
 
 model User {
@@ -74,30 +74,33 @@ model User {
 }
 
 model UserProfile {
-  id          String    @id @default(uuid()) @db.Uuid
-  publicId    String    @unique @map("public_id") @db.VarChar(20)
+  id           String    @id @default(uuid()) @db.Uuid
+  publicId     String    @unique @map("public_id") @db.VarChar(20)
 
-  userId      String    @unique @map("user_id") @db.Uuid
+  userId       String    @unique @map("user_id") @db.Uuid
+  avatarFileId String?   @unique @map("avatar_file_id") @db.Uuid
 
-  fullName    String    @map("full_name") @db.VarChar(255)
-  displayName String?   @map("display_name") @db.VarChar(150)
+  fullName     String    @map("full_name") @db.VarChar(255)
+  displayName  String?   @map("display_name") @db.VarChar(150)
 
-  gender      Gender    @default(UNSPECIFIED)
-  birthDate   DateTime? @map("birth_date") @db.Date
+  gender       Gender    @default(UNSPECIFIED)
+  birthDate    DateTime? @map("birth_date") @db.Date
 
-  countryCode String?   @map("country_code") @db.Char(2)
-  city        String?   @db.VarChar(100)
+  countryCode  String?   @map("country_code") @db.Char(2)
+  city         String?   @db.VarChar(100)
 
-  avatarUrl   String?   @map("avatar_url") @db.Text
-  biography   String?   @db.Text
+  avatarUrl    String?   @map("avatar_url") @db.Text
+  biography    String?   @db.Text
 
-  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  avatarFile StoredFile? @relation("ProfileAvatar", fields: [avatarFileId], references: [id], onDelete: SetNull)
 
   @@index([fullName], map: "idx_user_profiles_full_name")
   @@index([countryCode, city], map: "idx_user_profiles_location")
+  @@index([avatarFileId], map: "idx_user_profiles_avatar_file")
   @@map("user_profiles")
 }
 
