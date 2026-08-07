@@ -1,0 +1,235 @@
+.member-body {
+  min-height: 100vh;
+  background: linear-gradient(180deg, rgba(220, 235, 229, 0.35), transparent 28rem), var(--saad-paper);
+}
+
+.member-shell {
+  display: grid;
+  min-height: 100vh;
+  grid-template-columns: 260px minmax(0, 1fr);
+}
+
+.member-sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  height: 100vh;
+  flex-direction: column;
+  gap: 28px;
+  padding: 28px 22px;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  color: white;
+  background: linear-gradient(155deg, #0f5c4d, #071c18 72%);
+}
+
+.member-nav {
+  display: grid;
+  gap: 8px;
+}
+
+.member-nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  color: rgba(255, 255, 255, 0.78);
+  font-weight: 800;
+}
+
+.member-nav a:hover,
+.member-nav a:focus-visible {
+  color: white;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.member-sidebar__footer {
+  margin-top: auto;
+}
+
+.member-main {
+  min-width: 0;
+  padding: 28px;
+}
+
+.member-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 28px;
+  padding: 18px 20px;
+  border: 1px solid var(--saad-line);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 12px 32px rgba(7, 28, 24, 0.06);
+}
+
+.member-topbar p,
+.member-heading p {
+  margin: 5px 0 0;
+  color: var(--saad-muted);
+}
+
+.member-content {
+  width: min(1120px, 100%);
+  margin-inline: auto;
+}
+
+.member-heading {
+  margin-bottom: 24px;
+}
+
+.member-heading h1 {
+  margin: 0;
+  font-size: clamp(30px, 4vw, 48px);
+}
+
+.dashboard-grid,
+.settings-grid,
+.mihrab-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.member-card {
+  padding: 22px;
+  border: 1px solid var(--saad-line);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 12px 30px rgba(7, 28, 24, 0.05);
+}
+
+.member-card--wide {
+  grid-column: 1 / -1;
+}
+
+.member-card h2,
+.member-card h3 {
+  margin-top: 0;
+}
+
+.member-card p {
+  color: var(--saad-muted);
+  line-height: 1.8;
+}
+
+.settings-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.settings-tabs button {
+  padding: 10px 14px;
+  border: 1px solid var(--saad-line);
+  border-radius: 999px;
+  color: var(--saad-green);
+  background: white;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.settings-tabs button[aria-selected='true'] {
+  color: white;
+  background: var(--saad-green);
+}
+
+.settings-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.settings-form .field--wide,
+.settings-form .settings-actions,
+.settings-form .form-message {
+  grid-column: 1 / -1;
+}
+
+.settings-form textarea {
+  min-height: 120px;
+  padding: 13px;
+  border: 1px solid rgba(14, 91, 76, 0.2);
+  border-radius: 14px;
+  resize: vertical;
+}
+
+.toggle-row {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--saad-line);
+  border-radius: 14px;
+  background: rgba(220, 235, 229, 0.22);
+}
+
+.toggle-row input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--saad-green);
+}
+
+.settings-actions {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.prayer-setting-list {
+  display: grid;
+  gap: 10px;
+}
+
+.prayer-status {
+  padding: 14px;
+  border: 1px dashed rgba(184, 138, 66, 0.45);
+  border-radius: 14px;
+  color: #725322;
+  background: rgba(242, 231, 211, 0.46);
+  line-height: 1.8;
+}
+
+@media (max-width: 850px) {
+  .member-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .member-sidebar {
+    position: static;
+    height: auto;
+  }
+
+  .member-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .member-sidebar__footer {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 620px) {
+  .member-main {
+    padding: 16px;
+  }
+
+  .member-topbar,
+  .settings-form,
+  .dashboard-grid,
+  .settings-grid,
+  .mihrab-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .member-card--wide,
+  .settings-form .field--wide,
+  .settings-form .settings-actions,
+  .settings-form .form-message {
+    grid-column: auto;
+  }
+}
