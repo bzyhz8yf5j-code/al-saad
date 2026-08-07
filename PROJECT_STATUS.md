@@ -7,7 +7,7 @@ Al-Saad Platform
 
 ## Current Version
 
-Foundation v1.9
+Foundation v2.0
 
 ---
 
@@ -17,17 +17,17 @@ Foundation v1.9
 |---------|--------|
 | Database | 🔄 DB-1.0 baseline through DB-1.7 prayer settings, schedule cache, and alert idempotency active |
 | Backend API | ✅ Prayer calculation, persisted settings, schedule cache, and alert worker v1.12.0 green |
-| Web | 🔄 Live prayer countdown, reconnect refresh, browser-device registration, and notification onboarding v0.5.0 active |
-| iOS | ⏳ Pending next foundation gate |
+| Web | ✅ Live prayer countdown, reconnect refresh, browser-device registration, and notification onboarding v0.5.0 green |
+| iOS | 🔄 Native authentication, Keychain session rotation, Mihrab sync, offline cache, and local prayer notifications v0.1.0 active |
 | Admin Panel | ⏳ Pending |
-| Testing | 🟡 Independent Backend, Database, Web security, and live-experience gates active |
+| Testing | 🟡 Independent Backend, Database, Web, and native iOS gates active |
 | Deployment | ⏳ Pending |
 
 ---
 
 ## Current Milestone
 
-Live Prayer and Browser Device Experience — per-second next-prayer countdown, reconnect and visibility refresh, light-mode cached schedule, explicit browser registration, and notification-permission onboarding
+Native iPhone Foundation — SwiftUI Arabic shell, secure Keychain authentication, two-factor login, automatic refresh-token rotation, random device registration, Mihrab synchronization, protected offline schedule cache, and native local prayer-notification scheduling
 
 ---
 
@@ -44,11 +44,11 @@ Live Prayer and Browser Device Experience — per-second next-prayer countdown, 
 - Internal worker routes require a separate high-entropy worker secret.
 - OTP values, TOTP secrets, recovery codes, device fingerprints, push tokens, object keys, provider secrets, access tokens, and refresh tokens must never be exposed in browser application code.
 - Web authentication tokens must use server-set HttpOnly cookies and must not be stored in localStorage or sessionStorage.
-- Refresh-token rotation must occur only on the server and invalid rotation must clear both authentication cookies.
+- Refresh-token rotation must occur only on the server and invalid rotation must clear both Web authentication cookies.
 - State-changing Web routes must validate the request origin; signed CSRF tokens are required for migrated clients.
 - Backend response envelopes must be unwrapped before server-rendered Web pages consume member data.
-- Account, prayer, avatar, device, and session writes must pass through same-origin authenticated server routes.
-- Local storage may hold only non-secret calculated prayer schedules and a random browser-device identifier.
+- Account, prayer, avatar, device, and session writes must pass through same-origin authenticated Web server routes.
+- Local Web storage may hold only non-secret calculated prayer schedules and a random browser-device identifier.
 - Browser-device registration must be explicit and must not use hidden hardware or behavioral fingerprinting.
 - Notification permission must be requested only after an explicit member action.
 - Browser notification permission must not be represented as an active remote Push subscription.
@@ -72,6 +72,12 @@ Live Prayer and Browser Device Experience — per-second next-prayer countdown, 
 - The default Iraq calculation setting is reviewable and must not be presented as a religious ruling.
 - The same user/date/prayer/alert-kind combination must never be delivered twice.
 - A browser page must not claim guaranteed closed-app alerts; native iOS local notifications or a reviewed Service Worker/Web Push stack are required.
+- iOS access and refresh tokens must live only in Keychain and must never be written to UserDefaults or plain files.
+- iOS device registration must use a random app-generated identifier stored in Keychain; IDFA and `identifierForVendor` are not account-device identifiers.
+- iOS prayer schedule cache may contain calculated prayer times only and must not contain authentication secrets or exact location coordinates.
+- Native prayer notifications must use stable identifiers and retain at most the earliest 60 prayer requests so the operating-system pending-notification limit is not exhausted.
+- Bundled adhan audio must not be enabled until an approved recording and usage rights are supplied and reviewed.
+- TestFlight and production iOS builds must use the production HTTPS API origin and reviewed Apple signing settings.
 
 ---
 
@@ -87,25 +93,26 @@ Live Prayer and Browser Device Experience — per-second next-prayer countdown, 
 - DB-1.0 baseline migration, seed idempotency, backup, and restore passed.
 - DB-1.1 through DB-1.6 incremental integrity and recovery gates passed.
 - Backend API v1.12.0 build, prayer calculation, schedule cache, alert dispatch, and duplicate prevention passed.
-- Web v0.3.0 persisted Mihrab, calculated prayer schedule, and authentication response handling passed.
+- Web v0.5.0 session security, live prayer countdown, reconnect refresh, browser-device registration, and permission onboarding passed.
 - Multi-channel in-app, email, SMS, and push delivery foundation passed.
 
 ---
 
 ## Active Delivery
 
-- Run Web v0.5.0 through the session/CSRF security gate, live-experience gate, ESLint, strict TypeScript, and production Next.js build.
-- Verify the per-second countdown transitions to the next prayer without a manual reload.
-- Verify schedule refresh when connectivity returns and when the Mihrab tab becomes visible.
-- Verify explicit browser-device registration attaches the current session to the registered Web device.
-- Verify notification permission is requested only by a member action and no placeholder Push token is stored.
-- Complete or confirm the DB-1.7 recovery workflow if its latest run is still pending.
+- Generate the native Xcode project from `ios/project.yml` using XcodeGen.
+- Build the SwiftUI application on a GitHub-hosted macOS runner.
+- Run XCTest against the real prayer-schedule response contract.
+- Verify login, two-factor challenge handling, Keychain token storage, refresh rotation, and current-device registration compile under Swift 6.
+- Verify the seven-day schedule cache is protected on device and remains readable without network access.
+- Verify local prayer notification identifiers, ordering, and the 60-request scheduling ceiling.
+- Complete or confirm the latest DB-1.7 recovery workflow independently if it is still pending.
 
 ---
 
 ## Next Gate
 
-After Web v0.5.0 and DB-1.7 are green, begin the native iOS application foundation with secure authentication, a shared Arabic design system, Mihrab schedule synchronization, and native local prayer-notification scheduling. Installable PWA and real Web Push remain a separate reviewed gate requiring a Service Worker, cache invalidation policy, subscription storage, and deployment secrets. The canonical Quran read-only milestone remains blocked until an approved versioned dataset and expected integrity hashes are supplied.
+After `iOS Application Check` is green, add native connected prayer-setting editing and explicit location permission, reschedule local reminders on foreground/settings changes, then add native session/device management and profile/avatar editing. TestFlight preparation remains blocked until the production HTTPS API origin and Apple Developer signing details are available. Installable PWA and real Web Push remain a separate reviewed gate. The canonical Quran read-only milestone remains blocked until an approved versioned dataset and expected integrity hashes are supplied.
 
 ---
 
