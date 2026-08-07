@@ -1,19 +1,23 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { csrfFetch } from '@/lib/csrf-fetch';
 
 const DEVICE_ID_KEY = 'al_saad_browser_device_id_v1';
 const DEVICE_REGISTERED_KEY = 'al_saad_browser_device_registered_v1';
 
-type BrowserPermission = NotificationPermission | 'unsupported' | 'unknown';
+type BrowserPermission = NotificationPermission | 'unsupported';
 
 type BrowserDetails = {
   deviceName: string;
   operatingSystem: string;
   osVersion?: string;
 };
+
+interface Props {
+  initialRegistered: boolean;
+}
 
 function randomDeviceId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -74,17 +78,12 @@ async function responseMessage(response: Response): Promise<string> {
   return typeof body?.message === 'string' ? body.message : 'تعذر تنفيذ العملية';
 }
 
-export function BrowserDeviceOnboarding() {
+export function BrowserDeviceOnboarding({ initialRegistered }: Props) {
   const router = useRouter();
-  const [permission, setPermission] = useState<BrowserPermission>('unknown');
-  const [registered, setRegistered] = useState(false);
+  const [permission, setPermission] = useState<BrowserPermission>('default');
+  const [registered, setRegistered] = useState(initialRegistered);
   const [busy, setBusy] = useState<'device' | 'notifications' | null>(null);
   const [message, setMessage] = useState('');
-
-  useEffect(() => {
-    setRegistered(window.localStorage.getItem(DEVICE_REGISTERED_KEY) === 'true');
-    setPermission('Notification' in window ? Notification.permission : 'unsupported');
-  }, []);
 
   async function registerBrowser(showSuccess = true): Promise<boolean> {
     setBusy('device');
@@ -153,9 +152,7 @@ export function BrowserDeviceOnboarding() {
         ? 'مرفوض'
         : permission === 'unsupported'
           ? 'غير مدعوم حالياً'
-          : permission === 'default'
-            ? 'لم يُطلب بعد'
-            : 'جارٍ التحقق';
+          : 'لم يُطلب بعد';
 
   return (
     <section className="member-card member-card--wide browser-onboarding">
