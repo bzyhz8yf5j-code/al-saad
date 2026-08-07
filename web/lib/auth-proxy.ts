@@ -1,10 +1,10 @@
 import { cookies } from 'next/headers';
 
-const ACCESS_COOKIE = 'al_saad_access';
-const REFRESH_COOKIE = 'al_saad_refresh';
+export const ACCESS_COOKIE = 'al_saad_access';
+export const REFRESH_COOKIE = 'al_saad_refresh';
 const REFRESH_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
 
-interface AuthTokens {
+export interface AuthTokens {
   accessToken: string;
   refreshToken: string;
   expiresIn: number;
@@ -22,15 +22,16 @@ export interface PublicMember {
   profile?: {
     fullName?: string | null;
     displayName?: string | null;
+    avatarUrl?: string | null;
   } | null;
 }
 
-function apiUrl(path: string): string {
+export function backendApiUrl(path: string): string {
   const base = process.env.AL_SAAD_API_URL ?? 'http://127.0.0.1:3000/api/v1';
   return `${base.replace(/\/$/, '')}/${path.replace(/^\//, '')}`;
 }
 
-function unwrapData(value: unknown): unknown {
+export function unwrapData(value: unknown): unknown {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
   return Object.prototype.hasOwnProperty.call(value, 'data')
     ? (value as { data: unknown }).data
@@ -67,7 +68,7 @@ function errorMessage(value: unknown): string {
   return 'تعذر إكمال الطلب حالياً';
 }
 
-async function readJson(response: Response): Promise<unknown> {
+export async function readJson(response: Response): Promise<unknown> {
   const text = await response.text();
   if (!text) return null;
   try {
@@ -83,7 +84,7 @@ export async function proxyAuthentication(
 ): Promise<Response> {
   let upstream: Response;
   try {
-    upstream = await fetch(apiUrl(path), {
+    upstream = await fetch(backendApiUrl(path), {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
@@ -102,16 +103,37 @@ export async function proxyAuthentication(
   }
   const data = unwrapData(raw);
 
-  if (isTwoFactorChallenge(data)) {
-    return Response.json(data);
-  }
-
+  if (isTwoFactorChallenge(data)) return Response.json(data);
   if (!isAuthTokens(data)) {
     return Response.json({ message: 'استجابة الدخول غير صالحة' }, { status: 502 });
   }
 
   await setAuthCookies(data);
   return Response.json({ authenticated: true });
+}
+
+export async function refreshAccessToken(): Promise<string | null> {
+  const store = await cookies();
+  const refreshToken = store.get(REFRESH_COOKIE)?.value;
+  if (!refreshToken) return null;
+
+  try {
+    const response = await fetch(backendApiUrl('/auth/refresh'), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ refreshToken }),
+      cache: 'no-store',
+    });
+    const data = unwrapData(await readJson(response));
+    if (!response.ok || !isAuthTokens(data)) {
+      await clearAuthCookies();
+      return null;
+    }
+    await setAuthCookies(data);
+    return data.accessToken;
+  } catch {
+    return null;
+  }
 }
 
 export async function setAuthCookies(tokens: AuthTokens): Promise<void> {
@@ -145,14 +167,22 @@ export async function accessToken(): Promise<string | null> {
 }
 
 export async function currentMember(): Promise<PublicMember | null> {
-  const token = await accessToken();
+  let token = await accessToken();
   if (!token) return null;
 
   try {
-    const response = await fetch(apiUrl('/auth/me'), {
+    let response = await fetch(backendApiUrl('/auth/me'), {
       headers: { authorization: `Bearer ${token}` },
       cache: 'no-store',
     });
+    if (response.status === 401) {
+      token = await refreshAccessToken();
+      if (!token) return null;
+      response = await fetch(backendApiUrl('/auth/me'), {
+        headers: { authorization: `Bearer ${token}` },
+        cache: 'no-store',
+      });
+    }
     if (!response.ok) return null;
     return unwrapData(await response.json()) as PublicMember;
   } catch {
