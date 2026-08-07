@@ -26,7 +26,7 @@ seed_snapshot() {
   local database_url="$1"
   psql "$database_url" -X -A -t -F '|' -v ON_ERROR_STOP=1 -c "
     SELECT
-      (SELECT count(*) FROM roles WHERE code = 'PLATFORM_ADMIN'),
+      (SELECT count(*) FROM roles WHERE code IN ('PLATFORM_ADMIN', 'MODERATION_REVIEWER')),
       (SELECT count(*) FROM permissions WHERE code IN (
         'rbac.read',
         'rbac.assign',
@@ -35,12 +35,20 @@ seed_snapshot() {
         'admin.dashboard.read',
         'audit.read',
         'reports.read',
-        'reports.manage'
+        'reports.manage',
+        'reports.assign',
+        'appeals.read',
+        'appeals.manage',
+        'moderation.risk.read'
       )),
       (SELECT count(*)
        FROM role_permissions rp
        JOIN roles r ON r.id = rp.role_id
-       WHERE r.code = 'PLATFORM_ADMIN');
+       WHERE r.code = 'PLATFORM_ADMIN'),
+      (SELECT count(*)
+       FROM role_permissions rp
+       JOIN roles r ON r.id = rp.role_id
+       WHERE r.code = 'MODERATION_REVIEWER');
   "
 }
 
@@ -94,6 +102,7 @@ psql_file "$DATABASE_URL" database/sql/db1_2_profile_avatar_integrity_checks.sql
 psql_file "$DATABASE_URL" database/sql/db1_3_member_blocking_integrity_checks.sql
 psql_file "$DATABASE_URL" database/sql/db1_4_messaging_groups_integrity_checks.sql
 psql_file "$DATABASE_URL" database/sql/db1_5_moderation_integrity_checks.sql
+psql_file "$DATABASE_URL" database/sql/db1_6_moderation_appeals_integrity_checks.sql
 write_table_counts "$DATABASE_URL" "$REPORT_DIR/source-counts.txt"
 
 printf 'Creating database backup...\n'
@@ -138,6 +147,7 @@ psql_file "$RESTORE_DATABASE_URL" database/sql/db1_2_profile_avatar_integrity_ch
 psql_file "$RESTORE_DATABASE_URL" database/sql/db1_3_member_blocking_integrity_checks.sql
 psql_file "$RESTORE_DATABASE_URL" database/sql/db1_4_messaging_groups_integrity_checks.sql
 psql_file "$RESTORE_DATABASE_URL" database/sql/db1_5_moderation_integrity_checks.sql
+psql_file "$RESTORE_DATABASE_URL" database/sql/db1_6_moderation_appeals_integrity_checks.sql
 psql_file "$RESTORE_DATABASE_URL" database/sql/seed_idempotency_checks.sql
 write_table_counts "$RESTORE_DATABASE_URL" "$REPORT_DIR/restore-counts.txt"
 
