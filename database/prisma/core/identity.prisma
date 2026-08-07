@@ -1,7 +1,7 @@
 // ============================================================
 // Al-Saad Platform
 // Foundation — Identity Models
-// Version: DB-1.5
+// Version: DB-1.6
 // ============================================================
 
 model User {
@@ -77,9 +77,15 @@ model User {
   sentMemberGroupInvitations  MemberGroupInvitation[] @relation("MemberGroupInvitationInviter")
   receivedMemberGroupInvitations MemberGroupInvitation[] @relation("MemberGroupInvitationInvitee")
 
-  abuseReportsSubmitted AbuseReport[] @relation("AbuseReportReporter")
-  abuseReportsReceived  AbuseReport[] @relation("AbuseReportTargetUser")
-  abuseReportsReviewed  AbuseReport[] @relation("AbuseReportReviewer")
+  abuseReportsSubmitted  AbuseReport[] @relation("AbuseReportReporter")
+  abuseReportsReceived   AbuseReport[] @relation("AbuseReportTargetUser")
+  abuseReportsAsSubject  AbuseReport[] @relation("AbuseReportSubject")
+  abuseReportsReviewed   AbuseReport[] @relation("AbuseReportReviewer")
+  abuseReportsOverturned AbuseReport[] @relation("AbuseReportOverturnedBy")
+
+  moderationAppealsSubmitted ModerationAppeal[] @relation("ModerationAppealAppellant")
+  moderationAppealsReviewed  ModerationAppeal[] @relation("ModerationAppealReviewer")
+  moderationProfile         UserModerationProfile?
 
   @@index([status], map: "idx_users_status")
   @@index([createdAt], map: "idx_users_created_at")
