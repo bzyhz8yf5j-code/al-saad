@@ -11,19 +11,42 @@ import {
   OptionalJwtAuthGuard,
   type OptionalAuthenticatedRequest,
 } from '../auth/optional-jwt-auth.guard';
+import { MemberInteractionsService } from './member-interactions.service';
 import { UsersService } from './users.service';
 
 @UseGuards(OptionalJwtAuthGuard)
 @Controller('members')
 export class MembersController {
-  constructor(private readonly users: UsersService) {}
+  constructor(
+    private readonly users: UsersService,
+    private readonly interactions: MemberInteractionsService,
+  ) {}
 
   @Get(':publicId')
-  profile(
+  async profile(
     @Param('publicId') publicId: string,
     @Req() request: OptionalAuthenticatedRequest,
   ) {
-    return this.users.publicMemberProfile(publicId, request.auth?.sub);
+    await this.interactions.assertProfileAccessible(
+      request.auth?.sub,
+      publicId,
+    );
+    const profile = await this.users.publicMemberProfile(
+      publicId,
+      request.auth?.sub,
+    );
+
+    if (!request.auth?.sub) return profile;
+    const capabilities = await this.interactions.capabilities(
+      request.auth.sub,
+      publicId,
+    );
+
+    return {
+      ...profile,
+      canDirectMessage: capabilities.canDirectMessage,
+      canInviteToGroup: capabilities.canInviteToGroup,
+    };
   }
 
   @Get(':publicId/avatar')
@@ -32,6 +55,10 @@ export class MembersController {
     @Req() request: OptionalAuthenticatedRequest,
     @Res() response: Response,
   ) {
+    await this.interactions.assertProfileAccessible(
+      request.auth?.sub,
+      publicId,
+    );
     const { file, buffer } = await this.users.memberAvatar(
       publicId,
       request.auth?.sub,
