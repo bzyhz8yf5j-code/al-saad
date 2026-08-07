@@ -68,6 +68,19 @@ final class SessionStore: ObservableObject {
         message = ""
     }
 
+    func refreshMember() async {
+        guard state == .signedIn else { return }
+        do {
+            member = try await api.currentMember()
+        } catch {
+            message = error.localizedDescription
+        }
+    }
+
+    func applyMember(_ updated: PublicMember) {
+        member = updated
+    }
+
     func logout() async {
         busy = true
         await api.logout()
