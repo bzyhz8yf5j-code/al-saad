@@ -167,6 +167,10 @@ jobs:
         working-directory: backend
         run: npm run test:member-profile-avatar
 
+      - name: Run member search, blocking, and interaction restriction smoke test
+        working-directory: backend
+        run: npm run test:member-search-blocking
+
       - name: Run multi-channel notification delivery smoke test
         working-directory: backend
         run: npm run test:notification-delivery
