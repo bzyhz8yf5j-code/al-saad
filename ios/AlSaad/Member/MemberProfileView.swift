@@ -158,6 +158,7 @@ struct MemberProfileView: View {
             _ = try await APIClient.shared.blockMember(publicId: publicId)
             blocked = true
             conversation = nil
+            profile = nil
             message = "تم حظر العضو. يمكنك إدارة الحسابات المحظورة من إعدادات الحساب."
         } catch {
             message = error.localizedDescription
