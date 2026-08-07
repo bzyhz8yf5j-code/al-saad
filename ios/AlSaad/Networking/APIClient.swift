@@ -55,11 +55,70 @@ actor APIClient {
         try await request(path: "prayer-times/settings", method: "GET", body: nil, authenticated: true)
     }
 
+    func updatePrayerSettings(_ update: PrayerSettingsUpdate) async throws -> PrayerSettings {
+        let body = try encoder.encode(update)
+        return try await request(
+            path: "prayer-times/settings",
+            method: "PATCH",
+            body: body,
+            authenticated: true
+        )
+    }
+
     func prayerSchedule(days: Int = 7) async throws -> PrayerSchedule {
         let safeDays = min(max(days, 1), 7)
         return try await request(
             path: "prayer-times/schedule?days=\(safeDays)",
             method: "GET",
+            body: nil,
+            authenticated: true
+        )
+    }
+
+    func securityOverview() async throws -> SecurityOverview {
+        try await request(path: "security/overview", method: "GET", body: nil, authenticated: true)
+    }
+
+    func securitySessions() async throws -> [SecuritySession] {
+        try await request(path: "security/sessions", method: "GET", body: nil, authenticated: true)
+    }
+
+    func securityDevices() async throws -> [SecurityDevice] {
+        try await request(path: "security/devices", method: "GET", body: nil, authenticated: true)
+    }
+
+    func revokeSession(id: String) async throws {
+        _ = try await perform(
+            path: "security/sessions/\(id)/revoke",
+            method: "POST",
+            body: nil,
+            authenticated: true
+        )
+    }
+
+    func revokeOtherSessions() async throws {
+        _ = try await perform(
+            path: "security/sessions/revoke-others",
+            method: "POST",
+            body: nil,
+            authenticated: true
+        )
+    }
+
+    func updateDeviceTrust(id: String, isTrusted: Bool) async throws {
+        let body = try encoder.encode(["isTrusted": isTrusted])
+        _ = try await perform(
+            path: "security/devices/\(id)/trust",
+            method: "PATCH",
+            body: body,
+            authenticated: true
+        )
+    }
+
+    func revokeDevice(id: String) async throws {
+        _ = try await perform(
+            path: "security/devices/\(id)/revoke",
+            method: "POST",
             body: nil,
             authenticated: true
         )
@@ -84,6 +143,45 @@ actor APIClient {
             body: body,
             authenticated: true
         )
+    }
+
+    func avatarData(publicId: String) async throws -> Data {
+        try await perform(
+            path: "members/\(publicId)/avatar",
+            method: "GET",
+            body: nil,
+            authenticated: true,
+            accept: "image/*"
+        )
+    }
+
+    func replaceAvatar(jpegData: Data) async throws -> PublicMember {
+        let boundary = "AlSaadBoundary\(UUID().uuidString.replacingOccurrences(of: "-", with: ""))"
+        var body = Data()
+        body.appendString("--\(boundary)\r\n")
+        body.appendString("Content-Disposition: form-data; name=\"avatar\"; filename=\"avatar.jpg\"\r\n")
+        body.appendString("Content-Type: image/jpeg\r\n\r\n")
+        body.append(jpegData)
+        body.appendString("\r\n--\(boundary)--\r\n")
+
+        _ = try await perform(
+            path: "users/me/avatar",
+            method: "POST",
+            body: body,
+            authenticated: true,
+            contentType: "multipart/form-data; boundary=\(boundary)"
+        )
+        return try await currentMember()
+    }
+
+    func removeAvatar() async throws -> PublicMember {
+        _ = try await perform(
+            path: "users/me/avatar",
+            method: "DELETE",
+            body: nil,
+            authenticated: true
+        )
+        return try await currentMember()
     }
 
     func logout() async {
@@ -150,22 +248,53 @@ actor APIClient {
         authenticated: Bool,
         mayRefresh: Bool = true
     ) async throws -> Value {
+        let data = try await perform(
+            path: path,
+            method: method,
+            body: body,
+            authenticated: authenticated,
+            mayRefresh: mayRefresh
+        )
+        guard !data.isEmpty else { throw APIClientError.invalidResponse }
+        do {
+            return try decoder.decode(APIEnvelope<Value>.self, from: data).data
+        } catch {
+            throw APIClientError.invalidResponse
+        }
+    }
+
+    private func perform(
+        path: String,
+        method: String,
+        body: Data?,
+        authenticated: Bool,
+        mayRefresh: Bool = true,
+        contentType: String? = nil,
+        accept: String = "application/json"
+    ) async throws -> Data {
         var request = URLRequest(url: url(path: path))
         request.httpMethod = method
         request.httpBody = body
         request.timeoutInterval = 20
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
-        if body != nil { request.setValue("application/json", forHTTPHeaderField: "Content-Type") }
+        request.setValue(accept, forHTTPHeaderField: "Accept")
+        if let contentType {
+            request.setValue(contentType, forHTTPHeaderField: "Content-Type")
+        } else if body != nil {
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        }
+
         if authenticated {
             guard let token = KeychainStore.string(for: .accessToken) else {
                 if mayRefresh {
                     try await refreshAuthentication()
-                    return try await self.request(
+                    return try await perform(
                         path: path,
                         method: method,
                         body: body,
                         authenticated: true,
-                        mayRefresh: false
+                        mayRefresh: false,
+                        contentType: contentType,
+                        accept: accept
                     )
                 }
                 throw APIClientError.unauthenticated
@@ -178,25 +307,21 @@ actor APIClient {
 
         if http.statusCode == 401, authenticated, mayRefresh {
             try await refreshAuthentication()
-            return try await self.request(
+            return try await perform(
                 path: path,
                 method: method,
                 body: body,
                 authenticated: true,
-                mayRefresh: false
+                mayRefresh: false,
+                contentType: contentType,
+                accept: accept
             )
         }
 
         guard (200..<300).contains(http.statusCode) else {
             throw APIClientError.backend(Self.message(from: data))
         }
-
-        guard !data.isEmpty else { throw APIClientError.invalidResponse }
-        do {
-            return try decoder.decode(APIEnvelope<Value>.self, from: data).data
-        } catch {
-            throw APIClientError.invalidResponse
-        }
+        return data
     }
 
     private func url(path: String) -> URL {
@@ -225,4 +350,12 @@ actor APIClient {
 
 private struct DeviceRegistrationResponse: Decodable {
     let publicId: String
+}
+
+private extension Data {
+    mutating func appendString(_ value: String) {
+        if let data = value.data(using: .utf8) {
+            append(data)
+        }
+    }
 }
