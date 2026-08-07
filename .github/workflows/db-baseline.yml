@@ -113,6 +113,12 @@ jobs:
             --file database/sql/db1_5_moderation_integrity_checks.sql \
             --config ./prisma.config.ts
 
+      - name: Run DB-1.6 moderation appeal and risk checks
+        run: |
+          npx prisma db execute \
+            --file database/sql/db1_6_moderation_appeals_integrity_checks.sql \
+            --config ./prisma.config.ts
+
       - name: Upload committed migration chain
         uses: actions/upload-artifact@v4
         with:
