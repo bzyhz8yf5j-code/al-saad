@@ -7,7 +7,7 @@ Al-Saad Platform
 
 ## Current Version
 
-Foundation v1.6
+Foundation v1.7
 
 ---
 
@@ -15,19 +15,19 @@ Foundation v1.6
 
 | Module | Status |
 |---------|--------|
-| Database | 🔄 DB-1.0 baseline through DB-1.6 moderation appeals and risk chain active |
-| Backend API | ✅ Moderation assignment, appeals, safe reversal, and risk scoring v1.11.0 green |
-| Web | 🔄 Authenticated shell, account settings, and Mihrab prayer preferences v0.2.0 active |
+| Database | 🔄 DB-1.0 baseline through DB-1.7 prayer settings, schedule cache, and alert idempotency active |
+| Backend API | 🔄 Prayer calculation, persisted settings, schedule cache, and alert worker v1.12.0 active |
+| Web | 🔄 Persisted Mihrab settings and calculated prayer schedule v0.3.0 active |
 | iOS | ⏳ Pending |
 | Admin Panel | ⏳ Pending |
-| Testing | 🟡 Independent Backend, Database, and Web quality gates active |
+| Testing | 🟡 Independent Backend, Database, and Web prayer-time gates active |
 | Deployment | ⏳ Pending |
 
 ---
 
 ## Current Milestone
 
-Web Application — protected member shell, dashboard, connected profile and privacy settings, experience preferences, notification preferences, and first Mihrab prayer-alert settings screen
+Prayer Times — persisted member settings, explicit device-location consent, versioned calculation engine, seven-day schedule cache, next-prayer display, and database-level duplicate-alert prevention
 
 ---
 
@@ -44,8 +44,10 @@ Web Application — protected member shell, dashboard, connected profile and pri
 - Internal worker routes require a separate high-entropy worker secret.
 - OTP values, TOTP secrets, recovery codes, device fingerprints, push tokens, object keys, provider secrets, access tokens, and refresh tokens must never be exposed in browser application code.
 - Web authentication tokens must use server-set HttpOnly cookies and must not be stored in localStorage or sessionStorage.
-- Account-setting writes must pass through same-origin authenticated server routes.
-- Local storage may hold only non-secret temporary prayer preferences until the persisted prayer-settings model is introduced.
+- Backend response envelopes must be unwrapped before server-rendered Web pages consume member data.
+- Account and prayer-setting writes must pass through same-origin authenticated server routes.
+- Local storage may hold only non-secret calculated prayer schedules; persisted prayer settings remain server-side.
+- Device coordinates require explicit consent and must not be copied into audit values or browser schedule caches.
 - Contact information and hidden profile fields must never be exposed through member-profile rendering or search.
 - Profile avatars must be owned by the profile user and served only through privacy-aware routes.
 - Direct-message and group-invitation modules must enforce `MemberInteractionsService`; client-side hiding is not security enforcement.
@@ -60,7 +62,9 @@ Web Application — protected member shell, dashboard, connected profile and pri
 - Overturned actions must be removed from repeated-offender scoring.
 - Message, invitation, and report rate limits must be enforced server-side.
 - مواقيت ومنبّه الصلاة داخل محراب السعد متطلب إلزامي في النسخة الأولى ولا يجوز نقله إلى خارطة التوسعة.
-- Prayer times must never be displayed before a tested calculation method and location/timezone pipeline are active.
+- Prayer calculations must declare their library version, method, coordinates, and timezone.
+- The default Iraq calculation setting is reviewable and must not be presented as a religious ruling.
+- The same user/date/prayer/alert-kind combination must never be delivered twice.
 
 ---
 
@@ -81,23 +85,23 @@ Web Application — protected member shell, dashboard, connected profile and pri
 - DB-1.5 reports, moderation actions, and interaction rate limits passed.
 - DB-1.6 moderation assignment, appeals, reversal, and risk integrity passed.
 - Backend API v1.11.0 build and smoke tests passed.
-- Web v0.1.0 Arabic foundation, authentication, secure cookies, and Qaat Al-Noor passed.
+- Web v0.2.0 authenticated shell, connected account settings, and initial Mihrab preferences passed.
 - Multi-channel in-app, email, SMS, and push notification delivery passed.
 
 ---
 
 ## Active Delivery
 
-- Run Web v0.2.0 through ESLint, strict TypeScript, and production Next.js build.
-- Verify protected dashboard and navigation.
-- Verify profile, privacy, experience, and notification settings against the Backend API.
-- Verify first Mihrab prayer preferences are saved locally without displaying unverified times.
+- Run DB-1.7 through migration, integrity, backup, and restore checks.
+- Run Backend v1.12.0 through Prisma generation, TypeScript, production build, seven-day prayer calculation, cache reuse, explicit location-consent rejection, worker dispatch, and duplicate-alert prevention.
+- Run Web v0.3.0 through ESLint, strict TypeScript, and production Next.js build.
+- Verify real registration/login response unwrapping, persisted Mihrab settings, next-prayer rendering, and the non-secret browser schedule cache.
 
 ---
 
 ## Next Gate
 
-After Web v0.2.0 is green, add automatic access-token refresh, CSRF protection, persisted prayer settings, an approved prayer-time calculation engine, multi-day offline cache, and non-duplicate local alert scheduling. The canonical Quran read-only milestone remains blocked until an approved versioned dataset and expected integrity hashes are supplied.
+After DB-1.7, Backend v1.12.0, and Web v0.3.0 are green, add automatic access-token refresh and CSRF protection, avatar upload and session screens, then begin the iOS application foundation with native local prayer-notification scheduling. The canonical Quran read-only milestone remains blocked until an approved versioned dataset and expected integrity hashes are supplied.
 
 ---
 
