@@ -20,8 +20,8 @@ targets:
       path: AlSaad/Info.plist
       properties:
         CFBundleDisplayName: "السعد"
-        CFBundleShortVersionString: "0.3.0"
-        CFBundleVersion: "3"
+        CFBundleShortVersionString: "0.4.0"
+        CFBundleVersion: "4"
         LSRequiresIPhoneOS: true
         UIApplicationSupportsIndirectInputEvents: true
         UILaunchScreen: {}
@@ -33,8 +33,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: org.alsaad.app
         CODE_SIGN_STYLE: Automatic
-        CURRENT_PROJECT_VERSION: "3"
-        MARKETING_VERSION: "0.3.0"
+        CURRENT_PROJECT_VERSION: "4"
+        MARKETING_VERSION: "0.4.0"
     scheme:
       testTargets:
         - AlSaadTests
