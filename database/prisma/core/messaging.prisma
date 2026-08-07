@@ -1,0 +1,128 @@
+// ============================================================
+// Al-Saad Platform
+// Foundation — Messaging and Group Invitation Models
+// Version: DB-1.4
+// ============================================================
+
+enum DirectConversationStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum MemberGroupStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum MemberGroupRole {
+  OWNER
+  MODERATOR
+  MEMBER
+}
+
+enum MemberGroupInvitationStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  CANCELLED
+  EXPIRED
+}
+
+model DirectConversation {
+  id               String                   @id @default(uuid()) @db.Uuid
+  publicId         String                   @unique @map("public_id") @db.VarChar(20)
+  participantOneId String                   @map("participant_one_id") @db.Uuid
+  participantTwoId String                   @map("participant_two_id") @db.Uuid
+  status           DirectConversationStatus @default(ACTIVE)
+  lastMessageAt    DateTime?                @map("last_message_at") @db.Timestamptz(6)
+  createdAt        DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  participantOne User @relation("DirectConversationParticipantOne", fields: [participantOneId], references: [id], onDelete: Cascade)
+  participantTwo User @relation("DirectConversationParticipantTwo", fields: [participantTwoId], references: [id], onDelete: Cascade)
+  messages       DirectMessage[]
+
+  @@unique([participantOneId, participantTwoId], map: "uq_direct_conversation_pair")
+  @@index([participantOneId, lastMessageAt], map: "idx_direct_conversations_first_last")
+  @@index([participantTwoId, lastMessageAt], map: "idx_direct_conversations_second_last")
+  @@index([status], map: "idx_direct_conversations_status")
+  @@map("direct_conversations")
+}
+
+model DirectMessage {
+  id             String   @id @default(uuid()) @db.Uuid
+  publicId       String   @unique @map("public_id") @db.VarChar(20)
+  conversationId String   @map("conversation_id") @db.Uuid
+  senderId       String   @map("sender_id") @db.Uuid
+  body           String   @db.Text
+  readAt         DateTime? @map("read_at") @db.Timestamptz(6)
+  editedAt       DateTime? @map("edited_at") @db.Timestamptz(6)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  conversation DirectConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User               @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt], map: "idx_direct_messages_conversation_created")
+  @@index([senderId, createdAt], map: "idx_direct_messages_sender_created")
+  @@index([conversationId, readAt], map: "idx_direct_messages_unread")
+  @@map("direct_messages")
+}
+
+model MemberGroup {
+  id          String            @id @default(uuid()) @db.Uuid
+  publicId    String            @unique @map("public_id") @db.VarChar(20)
+  ownerId     String            @map("owner_id") @db.Uuid
+  name        String            @db.VarChar(150)
+  description String?           @db.Text
+  status      MemberGroupStatus @default(ACTIVE)
+  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner       User                    @relation("MemberGroupOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  memberships MemberGroupMembership[]
+  invitations MemberGroupInvitation[]
+
+  @@index([ownerId, status], map: "idx_member_groups_owner_status")
+  @@index([status, createdAt], map: "idx_member_groups_status_created")
+  @@map("member_groups")
+}
+
+model MemberGroupMembership {
+  groupId  String          @map("group_id") @db.Uuid
+  userId   String          @map("user_id") @db.Uuid
+  role     MemberGroupRole @default(MEMBER)
+  joinedAt DateTime        @default(now()) @map("joined_at") @db.Timestamptz(6)
+
+  group MemberGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, userId])
+  @@index([userId, joinedAt], map: "idx_member_group_memberships_user_joined")
+  @@index([groupId, role], map: "idx_member_group_memberships_group_role")
+  @@map("member_group_memberships")
+}
+
+model MemberGroupInvitation {
+  id          String                      @id @default(uuid()) @db.Uuid
+  publicId    String                      @unique @map("public_id") @db.VarChar(20)
+  groupId     String                      @map("group_id") @db.Uuid
+  inviterId   String                      @map("inviter_id") @db.Uuid
+  inviteeId   String                      @map("invitee_id") @db.Uuid
+  status      MemberGroupInvitationStatus @default(PENDING)
+  message     String?                     @db.VarChar(500)
+  expiresAt   DateTime                    @map("expires_at") @db.Timestamptz(6)
+  respondedAt DateTime?                   @map("responded_at") @db.Timestamptz(6)
+  createdAt   DateTime                    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime                    @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  group   MemberGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  inviter User        @relation("MemberGroupInvitationInviter", fields: [inviterId], references: [id], onDelete: Cascade)
+  invitee User        @relation("MemberGroupInvitationInvitee", fields: [inviteeId], references: [id], onDelete: Cascade)
+
+  @@index([inviteeId, status, createdAt], map: "idx_member_group_invitations_invitee_status")
+  @@index([groupId, status, createdAt], map: "idx_member_group_invitations_group_status")
+  @@index([inviterId, createdAt], map: "idx_member_group_invitations_inviter_created")
+  @@map("member_group_invitations")
+}
