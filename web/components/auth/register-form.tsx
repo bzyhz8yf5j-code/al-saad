@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FormEvent, useState } from 'react';
+import { csrfFetch } from '@/lib/csrf-fetch';
 
 interface ApiResult {
   authenticated?: boolean;
@@ -36,7 +37,7 @@ export function RegisterForm() {
       return;
     }
 
-    const response = await fetch('/api/auth/register', {
+    const response = await csrfFetch('/api/auth/register', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
@@ -66,26 +67,11 @@ export function RegisterForm() {
       <form className="form-grid" onSubmit={submit}>
         <div className="field field--full">
           <label htmlFor="fullName">الاسم الكامل</label>
-          <input
-            id="fullName"
-            name="fullName"
-            autoComplete="name"
-            minLength={2}
-            maxLength={255}
-            required
-            placeholder="اكتب اسمك الكامل"
-          />
+          <input id="fullName" name="fullName" autoComplete="name" minLength={2} maxLength={255} required placeholder="اكتب اسمك الكامل" />
         </div>
         <div className="field field--full">
           <label htmlFor="email">البريد الإلكتروني</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            placeholder="name@example.com"
-          />
+          <input id="email" name="email" type="email" autoComplete="email" required placeholder="name@example.com" />
         </div>
         <div className="field">
           <label htmlFor="gender">الجنس</label>
@@ -101,15 +87,7 @@ export function RegisterForm() {
         </div>
         <div className="field">
           <label htmlFor="countryCode">رمز الدولة</label>
-          <input
-            id="countryCode"
-            name="countryCode"
-            defaultValue="IQ"
-            minLength={2}
-            maxLength={2}
-            required
-            autoCapitalize="characters"
-          />
+          <input id="countryCode" name="countryCode" defaultValue="IQ" minLength={2} maxLength={2} required autoCapitalize="characters" />
         </div>
         <div className="field">
           <label htmlFor="city">المدينة</label>
@@ -117,28 +95,12 @@ export function RegisterForm() {
         </div>
         <div className="field">
           <label htmlFor="password">كلمة المرور</label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            minLength={10}
-            maxLength={128}
-            required
-          />
+          <input id="password" name="password" type="password" autoComplete="new-password" minLength={10} maxLength={128} required />
           <span className="field__hint">عشرة أحرف على الأقل.</span>
         </div>
         <div className="field">
           <label htmlFor="passwordConfirmation">تأكيد كلمة المرور</label>
-          <input
-            id="passwordConfirmation"
-            name="passwordConfirmation"
-            type="password"
-            autoComplete="new-password"
-            minLength={10}
-            maxLength={128}
-            required
-          />
+          <input id="passwordConfirmation" name="passwordConfirmation" type="password" autoComplete="new-password" minLength={10} maxLength={128} required />
         </div>
         {error && <div className="form-message form-message--error" role="alert">{error}</div>}
         <div className="form-actions">
