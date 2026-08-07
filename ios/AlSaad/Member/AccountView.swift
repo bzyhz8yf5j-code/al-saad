@@ -13,11 +13,10 @@ struct AccountView: View {
         NavigationStack {
             List {
                 Section {
-                    HStack(spacing: 14) {
-                        Image(systemName: "person.crop.circle.fill")
-                            .font(.system(size: 52))
-                            .foregroundStyle(.tint)
-                        VStack(alignment: .leading, spacing: 4) {
+                    VStack(spacing: 12) {
+                        ProfileAvatarEditor()
+
+                        VStack(spacing: 4) {
                             Text(displayName).font(.headline)
                             if let email = session.member?.email {
                                 Text(email)
@@ -27,10 +26,17 @@ struct AccountView: View {
                             }
                         }
                     }
+                    .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
                 }
 
                 Section("الأمان") {
+                    NavigationLink {
+                        SecurityCenterView()
+                    } label: {
+                        Label("درع السعد — الأجهزة والجلسات", systemImage: "lock.shield.fill")
+                    }
+
                     Label("الجلسة محفوظة في Keychain", systemImage: "key.fill")
                     Label("الجهاز مرتبط بمعرّف عشوائي", systemImage: "iphone.gen3")
                     Label("تجديد الدخول يتم تلقائياً", systemImage: "arrow.triangle.2.circlepath")
@@ -49,6 +55,7 @@ struct AccountView: View {
                 }
             }
             .navigationTitle("الحساب")
+            .refreshable { await session.refreshMember() }
         }
     }
 }
