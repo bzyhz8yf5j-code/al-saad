@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { csrfFetch } from '@/lib/csrf-fetch';
 
 export function SignOutButton() {
   const router = useRouter();
@@ -9,7 +10,7 @@ export function SignOutButton() {
 
   async function signOut() {
     setBusy(true);
-    await fetch('/api/auth/logout', { method: 'POST' });
+    await csrfFetch('/api/auth/logout', { method: 'POST' });
     router.replace('/login');
     router.refresh();
   }
