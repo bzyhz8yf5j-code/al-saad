@@ -175,6 +175,10 @@ jobs:
         working-directory: backend
         run: npm run test:messaging-groups
 
+      - name: Run moderation queue and abuse rate-limit smoke test
+        working-directory: backend
+        run: npm run test:moderation-rate-limits
+
       - name: Run multi-channel notification delivery smoke test
         working-directory: backend
         run: npm run test:notification-delivery
