@@ -8,6 +8,7 @@ import { HealthModule } from './health/health.module';
 import { MediaModule } from './media/media.module';
 import { MemorizationModule } from './memorization/memorization.module';
 import { MessagingModule } from './messaging/messaging.module';
+import { ModerationModule } from './moderation/moderation.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { OtpModule } from './otp/otp.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -37,6 +38,7 @@ import { UsersModule } from './users/users.module';
     AuditModule,
     AdminModule,
     MediaModule,
+    ModerationModule,
     MessagingModule,
     NotificationsModule,
     OtpModule,
