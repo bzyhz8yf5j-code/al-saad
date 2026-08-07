@@ -1,5 +1,6 @@
 import SwiftUI
 
+@MainActor
 struct PrayerSettingsEditorView: View {
     @EnvironmentObject private var store: PrayerStore
     @Environment(\.dismiss) private var dismiss
