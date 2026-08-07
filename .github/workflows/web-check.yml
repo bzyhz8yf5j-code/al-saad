@@ -24,6 +24,7 @@ jobs:
     env:
       AL_SAAD_API_URL: http://127.0.0.1:3000/api/v1
       NEXT_PUBLIC_SITE_URL: http://localhost:3001
+      AL_SAAD_CSRF_SECRET: ci-web-csrf-secret-for-al-saad-at-least-32-characters
 
     steps:
       - name: Checkout repository
