@@ -2,7 +2,7 @@
 
 Native SwiftUI application for the first iPhone release of Al-Saad.
 
-## Delivered through iOS v0.4.0
+## Delivered through iOS v0.5.0
 
 - Native SwiftUI app targeting iOS 17 and later with Arabic-first right-to-left presentation.
 - Login, TOTP/recovery-code two-factor challenge, Keychain-only access/refresh tokens, and automatic refresh-token rotation.
@@ -18,10 +18,13 @@ Native SwiftUI application for the first iPhone release of Al-Saad.
 - Connected native editing for profile fields, privacy, language, timezone, personalization, nearby-mosque suggestions, light mode, content suggestions, and notification preferences.
 - Privacy-safe member search, public member profiles, block/unblock management, direct-message inbox, unread counts, conversation history, mark-read behavior, and sending through the existing Backend gates.
 - Native `مركز إشعارات السعد` for listing in-app notifications, unread state, mark-read, mark-all-read, and archive actions.
+- Notification taps route only through an internal allowlist for supported Al-Saad member, group, moderation, messaging, and Mihrab destinations; external/unknown paths are never opened by the native router.
 - Native `مجتمع السعد` combining privacy-safe member discovery with private member groups.
 - Native group creation, group detail/member list, incoming invitations, accept/decline actions, and owner/moderator member invitations through the existing group permission and rate-limit gates.
 - Native abuse-report entry points for a member, a received direct message, or a group using only the Backend-approved report reasons.
-- Duplicate-report handling remains server-side; the client displays the returned duplicate flag rather than creating a second local record.
+- Native moderation history for reports submitted by the member, privacy-safe decisions affecting the member, appeal eligibility/deadlines, appeal submission, appeal history, outcome notes, and withdrawal of open appeals.
+- Affected-member moderation decisions never expose reporter identity, reviewer identity, moderation evidence, reversal snapshots, or internal moderator notes.
+- Duplicate-report and appeal eligibility enforcement remain server-side; iOS never treats a displayed button as authorization.
 - Independent macOS GitHub Actions gate using XcodeGen, an available iPhone Simulator, `xcodebuild`, XCTest contract tests, and an iOS source security gate.
 
 ## Generate the Xcode project
@@ -59,32 +62,34 @@ Before TestFlight or App Store distribution:
 - Exact device coordinates are sent only when the member explicitly saves device-location prayer mode and are not copied into the offline prayer cache.
 - Profile images are loaded through the authenticated privacy-aware avatar route.
 - Member search consumes only privacy-filtered Backend results; hidden fields are not reconstructed by iOS.
-- Blocking, messaging permission, group invitation permission, rate limits, and report duplicate prevention are server-side controls. Client-side hiding is not treated as enforcement.
+- Blocking, messaging permission, group invitation permission, rate limits, report duplicate prevention, and appeal eligibility are server-side controls. Client-side hiding is not treated as enforcement.
 - A message report action is exposed only for a received, non-deleted message in the native chat UI; the Backend remains the final authorization boundary.
 - Group invitations are sent only through the existing owner/moderator endpoint and remain subject to blocking and invite preferences.
-- Report details warn members not to include unnecessary sensitive information, and moderation internals are not exposed to the iOS client.
+- Report details warn members not to include unnecessary sensitive information.
+- Member moderation decision/history APIs do not expose reporter/reviewer internals or moderation evidence.
 
 ## Notification boundary
 
 Prayer reminders are local notifications in this milestone, not remote APNs Push. They are scheduled on the iPhone from the downloaded prayer schedule and therefore do not need internet access at firing time.
 
-`مركز إشعارات السعد` reads persisted in-app notifications from the Backend. Remote APNs registration remains pending until Apple signing, production entitlements, and production push credentials are available.
+`مركز إشعارات السعد` reads persisted in-app notifications from the Backend. Tapping a notification may navigate only to an explicitly allowlisted internal Al-Saad destination. `http://`, `https://`, protocol-relative, traversal, and unknown routes are rejected by the native router.
+
+Remote APNs registration remains pending until Apple signing, production entitlements, and production push credentials are available.
 
 The current prayer notification sound is the iOS default sound. The `ADHAN` preference is not mapped to bundled audio until an approved recording and usage rights are supplied and reviewed.
 
 ## Messaging boundary
 
-Direct messages are persisted in the existing Backend and respect server-side blocking, member preferences, moderation rate limits, and audit rules. iOS v0.4 refreshes conversations when the inbox/chat is opened or manually refreshed. It does not claim real-time socket delivery yet.
+Direct messages are persisted in the existing Backend and respect server-side blocking, member preferences, moderation rate limits, and audit rules. iOS v0.5 refreshes conversations when the inbox/chat is opened or manually refreshed. It does not claim real-time socket delivery yet.
 
-Real-time WebSocket delivery, typing indicators, and APNs message notifications remain separate reviewed milestones.
+The required authentication, reconnect, resume-cursor, deduplication, privacy, and background limits for future real-time delivery are documented in `REALTIME_MESSAGING_BOUNDARY_V0.5.md`. No socket connection is enabled until the Backend exposes a reviewed authenticated gateway contract.
 
 ## Next iOS gate
 
-After `iOS Application Check` for v0.4.0 is green:
+After both `iOS Application Check` for v0.5.0 and Backend v1.13.0 checks are green:
 
-- Add native report history and eligible moderation-appeal entry points without exposing reviewer internals.
-- Add notification action routing only for explicitly supported safe destinations.
-- Add group invitation cancellation UI for owner/moderator pending invitations when the Backend exposes an appropriate list to the member client.
-- Evaluate authenticated real-time messaging lifecycle and reconnect policy before adding WebSocket delivery.
+- Add owner/moderator outgoing group-invitation listing and cancellation once the Backend exposes a privacy-safe member endpoint for pending outgoing invitations.
+- Design and implement the authenticated Backend real-time messaging gateway only after the socket protocol, resume cursor, token expiry, session revocation, blocking, and rate-limit tests are approved.
+- Add native real-time message consumption only after that Backend gateway is green.
 - Add APNs registration only after production Apple signing and push credentials are available.
 - Prepare TestFlight only after the production HTTPS API and Apple Developer signing details are available.
