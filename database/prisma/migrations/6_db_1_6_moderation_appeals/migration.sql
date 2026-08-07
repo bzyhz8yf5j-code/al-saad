@@ -26,6 +26,40 @@ ALTER TABLE "abuse_reports"
   ADD COLUMN "overturned_by_id" UUID,
   ADD COLUMN "overturn_reason" TEXT;
 
+CREATE OR REPLACE FUNCTION "set_abuse_report_subject_user"()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  NEW."subject_user_id" := CASE
+    WHEN NEW."reported_user_id" IS NOT NULL THEN NEW."reported_user_id"
+    WHEN NEW."direct_message_id" IS NOT NULL THEN (
+      SELECT message."sender_id"
+      FROM "direct_messages" AS message
+      WHERE message."id" = NEW."direct_message_id"
+    )
+    WHEN NEW."member_group_id" IS NOT NULL THEN (
+      SELECT member_group."owner_id"
+      FROM "member_groups" AS member_group
+      WHERE member_group."id" = NEW."member_group_id"
+    )
+    ELSE NULL
+  END;
+
+  IF NEW."subject_user_id" IS NULL THEN
+    RAISE EXCEPTION 'Unable to derive moderation subject user';
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER "trg_abuse_reports_subject_user"
+BEFORE INSERT OR UPDATE OF "reported_user_id", "direct_message_id", "member_group_id"
+ON "abuse_reports"
+FOR EACH ROW
+EXECUTE FUNCTION "set_abuse_report_subject_user"();
+
 UPDATE "abuse_reports" AS report
 SET "subject_user_id" = CASE
   WHEN report."reported_user_id" IS NOT NULL THEN report."reported_user_id"
@@ -132,3 +166,56 @@ ALTER TABLE "moderation_appeals"
 ALTER TABLE "user_moderation_profiles"
   ADD CONSTRAINT "user_moderation_profiles_user_id_fkey"
   FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+WITH resolved_actions AS (
+  SELECT
+    "subject_user_id" AS user_id,
+    count(*) FILTER (
+      WHERE "status" = 'RESOLVED' AND "resolution_action" <> 'NONE'
+    )::integer AS resolved_reports,
+    count(*) FILTER (WHERE "resolution_action" = 'WARNING')::integer AS warnings,
+    count(*) FILTER (WHERE "resolution_action" = 'CONTENT_REMOVED')::integer AS content_removals,
+    count(*) FILTER (WHERE "resolution_action" = 'USER_SUSPENDED')::integer AS suspensions,
+    count(*) FILTER (WHERE "resolution_action" = 'GROUP_ARCHIVED')::integer AS group_archives,
+    coalesce(sum(CASE "resolution_action"
+      WHEN 'WARNING' THEN 1
+      WHEN 'CONTENT_REMOVED' THEN 2
+      WHEN 'GROUP_ARCHIVED' THEN 3
+      WHEN 'USER_SUSPENDED' THEN 5
+      ELSE 0
+    END), 0)::integer AS strike_score,
+    max("resolved_at") AS last_incident_at
+  FROM "abuse_reports"
+  WHERE "status" = 'RESOLVED'
+  GROUP BY "subject_user_id"
+)
+INSERT INTO "user_moderation_profiles" (
+  "user_id",
+  "strike_score",
+  "risk_level",
+  "resolved_reports",
+  "warnings",
+  "content_removals",
+  "suspensions",
+  "group_archives",
+  "last_incident_at",
+  "updated_at"
+)
+SELECT
+  user_id,
+  strike_score,
+  CASE
+    WHEN strike_score >= 10 THEN 'CRITICAL'::"ModerationRiskLevel"
+    WHEN strike_score >= 6 THEN 'HIGH'::"ModerationRiskLevel"
+    WHEN strike_score >= 3 THEN 'MEDIUM'::"ModerationRiskLevel"
+    ELSE 'LOW'::"ModerationRiskLevel"
+  END,
+  resolved_reports,
+  warnings,
+  content_removals,
+  suspensions,
+  group_archives,
+  last_incident_at,
+  CURRENT_TIMESTAMP
+FROM resolved_actions
+WHERE strike_score > 0;
