@@ -53,7 +53,7 @@ struct MemberProfileView: View {
                         if !message.isEmpty {
                             Text(message)
                                 .font(.footnote)
-                                .foregroundStyle(blocked ? .red : .secondary)
+                                .foregroundStyle(blocked ? Color.red : Color.secondary)
                                 .multilineTextAlignment(.center)
                         }
 
@@ -121,9 +121,9 @@ struct MemberProfileView: View {
 
     private func genderLabel(_ value: String?) -> String? {
         switch value {
-        case "MALE": "ذكر"
-        case "FEMALE": "أنثى"
-        default: nil
+        case "MALE": return "ذكر"
+        case "FEMALE": return "أنثى"
+        default: return nil
         }
     }
 
