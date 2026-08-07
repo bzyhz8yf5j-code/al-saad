@@ -52,7 +52,19 @@ grep -q 'ReportSheet' ios/AlSaad/Member/MemberProfileView.swift
 grep -q 'ReportSheet' ios/AlSaad/Messaging/ChatView.swift
 grep -q 'ReportSheet' ios/AlSaad/Community/GroupDetailView.swift
 
-grep -q 'ALSaadAPIBaseURL' ios/project.yml
-grep -q 'MARKETING_VERSION: "0.4.0"' ios/project.yml
+grep -q 'reports/decisions/me' ios/AlSaad/Networking/APIClient+ModerationHistory.swift
+grep -q 'reports/appeals/me' ios/AlSaad/Networking/APIClient+ModerationHistory.swift
+grep -q 'createModerationAppeal' ios/AlSaad/Networking/APIClient+ModerationHistory.swift
+grep -q 'ModerationHistoryView' ios/AlSaad/Member/AccountView.swift
+grep -q 'NotificationDestination.parse' ios/AlSaad/Notifications/NotificationCenterView.swift
+grep -q 'trimmed.hasPrefix("/")' ios/AlSaad/Notifications/NotificationActionRouter.swift
+grep -q '!trimmed.hasPrefix("//")' ios/AlSaad/Notifications/NotificationActionRouter.swift
+if grep -q 'https://' ios/AlSaad/Notifications/NotificationActionRouter.swift; then
+  echo "Notification router must not contain allowlisted external origins" >&2
+  exit 1
+fi
 
-echo "Al-Saad iOS v0.4 notifications, groups, invitations, reporting, account, messaging, prayer, and security gate passed."
+grep -q 'ALSaadAPIBaseURL' ios/project.yml
+grep -q 'MARKETING_VERSION: "0.5.0"' ios/project.yml
+
+echo "Al-Saad iOS v0.5 moderation history, safe notification routing, community, messaging, prayer, and security gate passed."
