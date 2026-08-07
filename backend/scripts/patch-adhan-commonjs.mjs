@@ -43,9 +43,10 @@ if (existing.type !== 'commonjs') {
 }
 
 const adhan = require('adhan');
+const calculationMethodType = typeof adhan.CalculationMethod;
 if (
   typeof adhan.Coordinates !== 'function' ||
-  typeof adhan.CalculationMethod !== 'object' ||
+  !['function', 'object'].includes(calculationMethodType) ||
   typeof adhan.PrayerTimes !== 'function'
 ) {
   throw new Error('Adhan CommonJS runtime verification failed.');
