@@ -56,7 +56,7 @@ export default async function SettingsPage() {
   };
 
   const initialExperience: ExperienceSettings = {
-    preferredLanguage: experienceResponse?.preferredLanguage ?? 'AR',
+    preferredLanguage: experienceResponse?.preferredLanguage ?? 'ar',
     timezone: experienceResponse?.timezone ?? 'Asia/Baghdad',
     personalizationEnabled: experienceResponse?.personalizationEnabled ?? true,
     nearbyMosqueSuggestions: experienceResponse?.nearbyMosqueSuggestions ?? true,
