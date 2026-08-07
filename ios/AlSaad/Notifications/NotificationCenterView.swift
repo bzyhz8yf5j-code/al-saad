@@ -3,6 +3,7 @@ import SwiftUI
 @MainActor
 struct NotificationCenterView: View {
     @StateObject private var store = NotificationCenterStore()
+    @State private var destination: NotificationDestination?
 
     var body: some View {
         List {
@@ -14,6 +15,9 @@ struct NotificationCenterView: View {
         .toolbar { toolbarContent }
         .task { await store.load() }
         .refreshable { await store.load() }
+        .navigationDestination(item: $destination) { value in
+            destinationView(value)
+        }
     }
 
     @ViewBuilder
@@ -39,6 +43,7 @@ struct NotificationCenterView: View {
             ForEach(store.notifications) { item in
                 NotificationRowView(
                     item: item,
+                    onOpen: { Task { await open(item) } },
                     onRead: { Task { await store.markRead(item) } },
                     onArchive: { Task { await store.archive(item) } }
                 )
@@ -67,15 +72,39 @@ struct NotificationCenterView: View {
             }
         }
     }
+
+    private func open(_ item: SaadNotification) async {
+        await store.markRead(item)
+        destination = NotificationDestination.parse(item.actionUrl)
+    }
+
+    @ViewBuilder
+    private func destinationView(_ value: NotificationDestination) -> some View {
+        switch value {
+        case .member(let publicId):
+            MemberProfileView(publicId: publicId)
+        case .group(let publicId):
+            GroupDetailView(publicId: publicId)
+        case .groups:
+            GroupsView()
+        case .moderation:
+            ModerationHistoryView()
+        case .messages:
+            MessagesInboxView()
+        case .mihrab:
+            MihrabView()
+        }
+    }
 }
 
 private struct NotificationRowView: View {
     let item: SaadNotification
+    let onOpen: () -> Void
     let onRead: () -> Void
     let onArchive: () -> Void
 
     var body: some View {
-        Button(action: onRead) {
+        Button(action: onOpen) {
             rowContent
         }
         .buttonStyle(.plain)
