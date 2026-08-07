@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ACCESS_COOKIE, REFRESH_COOKIE, type AuthTokens } from '@/lib/auth-proxy';
+import {
+  ACCESS_COOKIE,
+  REFRESH_COOKIE,
+  REFRESH_MAX_AGE_SECONDS,
+  type AuthTokens,
+} from '@/lib/auth-constants';
 
 function backendUrl(): string {
   const base = process.env.AL_SAAD_API_URL ?? 'http://127.0.0.1:3000/api/v1';
@@ -67,7 +72,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     });
     response.cookies.set(REFRESH_COOKIE, tokens.refreshToken, {
       ...common,
-      maxAge: 30 * 24 * 60 * 60,
+      maxAge: REFRESH_MAX_AGE_SECONDS,
     });
     return response;
   } catch {
