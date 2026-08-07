@@ -24,7 +24,7 @@ export class SaadCardService {
           select: {
             fullName: true,
             displayName: true,
-            avatarUrl: true,
+            avatarFileId: true,
             biography: true,
             countryCode: true,
             city: true,
@@ -119,8 +119,13 @@ export class SaadCardService {
       identity: {
         publicId: user.publicId,
         fullName: user.profile?.fullName ?? 'مستخدم السعد',
-        displayName: user.profile?.displayName ?? user.profile?.fullName ?? 'مستخدم السعد',
-        avatarUrl: user.profile?.avatarUrl ?? null,
+        displayName:
+          user.profile?.displayName ??
+          user.profile?.fullName ??
+          'مستخدم السعد',
+        avatarUrl: user.profile?.avatarFileId
+          ? `/api/v1/members/${user.publicId}/avatar`
+          : null,
         biography: user.profile?.biography ?? null,
         location: {
           countryCode: user.profile?.countryCode ?? null,
@@ -136,7 +141,10 @@ export class SaadCardService {
         totalPoints,
         nextLevelAt,
         levelProgress,
-        frame: this.resolveFrame(level, achievements.filter((item) => item.unlocked).length),
+        frame: this.resolveFrame(
+          level,
+          achievements.filter((item) => item.unlocked).length,
+        ),
       },
       quran: {
         bookmarks: bookmarkCount,
@@ -178,10 +186,34 @@ export class SaadCardService {
     completedMemorizationPlans: number;
   }): Achievement[] {
     return [
-      this.achievement('FIRST_BOOKMARK', 'أول علامة', 'First Bookmark', input.bookmarkCount, 1),
-      this.achievement('BOOKMARK_COLLECTOR', 'جامع العلامات', 'Bookmark Collector', input.bookmarkCount, 25),
-      this.achievement('FIRST_WIRD', 'بداية الورد', 'First Wird', input.completedWirdCount, 1),
-      this.achievement('WIRD_30', 'ثبات ثلاثين وردًا', 'Thirty Wirds', input.completedWirdCount, 30),
+      this.achievement(
+        'FIRST_BOOKMARK',
+        'أول علامة',
+        'First Bookmark',
+        input.bookmarkCount,
+        1,
+      ),
+      this.achievement(
+        'BOOKMARK_COLLECTOR',
+        'جامع العلامات',
+        'Bookmark Collector',
+        input.bookmarkCount,
+        25,
+      ),
+      this.achievement(
+        'FIRST_WIRD',
+        'بداية الورد',
+        'First Wird',
+        input.completedWirdCount,
+        1,
+      ),
+      this.achievement(
+        'WIRD_30',
+        'ثبات ثلاثين وردًا',
+        'Thirty Wirds',
+        input.completedWirdCount,
+        30,
+      ),
       this.achievement(
         'FIRST_MEMORIZATION_SESSION',
         'أول جلسة حفظ',
@@ -203,8 +235,20 @@ export class SaadCardService {
         input.completedMemorizationPlans,
         1,
       ),
-      this.achievement('FIRST_KHATMAH', 'الختمة الأولى', 'First Khatmah', input.completedKhatmahCount, 1),
-      this.achievement('KHATMAH_5', 'خمس ختمات', 'Five Khatmahs', input.completedKhatmahCount, 5),
+      this.achievement(
+        'FIRST_KHATMAH',
+        'الختمة الأولى',
+        'First Khatmah',
+        input.completedKhatmahCount,
+        1,
+      ),
+      this.achievement(
+        'KHATMAH_5',
+        'خمس ختمات',
+        'Five Khatmahs',
+        input.completedKhatmahCount,
+        5,
+      ),
     ];
   }
 
