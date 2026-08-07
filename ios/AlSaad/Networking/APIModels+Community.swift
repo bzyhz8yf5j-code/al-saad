@@ -102,7 +102,7 @@ struct SentGroupInvitation: Decodable, Sendable {
     let createdAt: String
 }
 
-enum AbuseReportReason: String, CaseIterable, Sendable {
+enum AbuseReportReason: String, CaseIterable, Hashable, Sendable {
     case spam = "SPAM"
     case harassment = "HARASSMENT"
     case hateOrAbuse = "HATE_OR_ABUSE"
