@@ -187,6 +187,10 @@ jobs:
         working-directory: backend
         run: npm run test:notification-delivery
 
+      - name: Run persisted prayer settings and alert idempotency smoke test
+        working-directory: backend
+        run: npm run test:prayer-times
+
       - name: Show backend log on failure
         if: failure()
         run: cat /tmp/al-saad-backend.log || true
