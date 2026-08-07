@@ -4,6 +4,7 @@ import SwiftUI
 struct ChatView: View {
     let conversation: DirectConversation
     @StateObject private var store: ChatStore
+    @State private var reportTarget: ReportTarget?
 
     init(conversation: DirectConversation) {
         self.conversation = conversation
@@ -39,6 +40,15 @@ struct ChatView: View {
                                 if !item.sentByMe { Spacer(minLength: 44) }
                             }
                             .id(item.id)
+                            .contextMenu {
+                                if !item.sentByMe && item.isDeleted != true {
+                                    Button(role: .destructive) {
+                                        reportTarget = .message(publicId: item.publicId)
+                                    } label: {
+                                        Label("إبلاغ عن الرسالة", systemImage: "exclamationmark.bubble")
+                                    }
+                                }
+                            }
                         }
                     }
                     .padding(14)
@@ -99,6 +109,9 @@ struct ChatView: View {
                 }
                 .disabled(store.loading)
             }
+        }
+        .sheet(item: $reportTarget) { target in
+            ReportSheet(target: target)
         }
     }
 
