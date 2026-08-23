@@ -27,6 +27,10 @@ grep -q 'PhotosPicker' ios/AlSaad/Member/ProfileAvatarEditor.swift
 grep -q 'members/.*avatar' ios/AlSaad/Networking/APIClient.swift
 grep -q 'scenePhase' ios/AlSaad/App/AlSaadApp.swift
 
+grep -q 'private var refreshTask: Task<Void, Error>?' ios/AlSaad/Networking/APIClient.swift
+grep -q 'currentAccessToken != accessTokenUsed' ios/AlSaad/Networking/APIClient.swift
+grep -q 'path == "auth/refresh"' ios/AlSaad/Networking/APIClient.swift
+
 grep -q 'users/me/profile' ios/AlSaad/Networking/APIClient+AccountSocial.swift
 grep -q 'users/me/privacy' ios/AlSaad/Networking/APIClient+AccountSocial.swift
 grep -q 'notifications/preferences/me' ios/AlSaad/Networking/APIClient+AccountSocial.swift
@@ -55,6 +59,11 @@ grep -q 'ReportSheet' ios/AlSaad/Community/GroupDetailView.swift
 grep -q 'reports/decisions/me' ios/AlSaad/Networking/APIClient+ModerationHistory.swift
 grep -q 'reports/appeals/me' ios/AlSaad/Networking/APIClient+ModerationHistory.swift
 grep -q 'createModerationAppeal' ios/AlSaad/Networking/APIClient+ModerationHistory.swift
+grep -q 'moderationPathComponent' ios/AlSaad/Networking/APIClient+ModerationHistory.swift
+if grep -q '\.urlPathAllowed' ios/AlSaad/Networking/APIClient+ModerationHistory.swift; then
+  echo "Moderation identifiers must not use the broad URL path character set" >&2
+  exit 1
+fi
 grep -q 'ModerationHistoryView' ios/AlSaad/Member/AccountView.swift
 grep -q 'NotificationDestination.parse' ios/AlSaad/Notifications/NotificationCenterView.swift
 grep -q 'trimmed.hasPrefix("/")' ios/AlSaad/Notifications/NotificationActionRouter.swift
@@ -67,4 +76,4 @@ fi
 grep -q 'ALSaadAPIBaseURL' ios/project.yml
 grep -q 'MARKETING_VERSION: "0.5.0"' ios/project.yml
 
-echo "Al-Saad iOS v0.5 moderation history, safe notification routing, community, messaging, prayer, and security gate passed."
+echo "Al-Saad iOS v0.5 moderation history, safe notification routing, serialized refresh rotation, community, messaging, prayer, and security gate passed."
