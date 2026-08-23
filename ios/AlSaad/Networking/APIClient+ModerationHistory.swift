@@ -16,7 +16,7 @@ extension APIClient {
     func createModerationAppeal(reportPublicId: String, reason: String) async throws -> MemberModerationAppeal {
         let body = try encoder.encode(["reason": reason])
         return try await request(
-            path: "reports/decisions/\(moderationPath(reportPublicId))/appeal",
+            path: "reports/decisions/\(moderationPathComponent(reportPublicId))/appeal",
             method: "POST",
             body: body,
             authenticated: true
@@ -25,14 +25,15 @@ extension APIClient {
 
     func withdrawModerationAppeal(publicId: String) async throws -> WithdrawAppealResult {
         try await request(
-            path: "reports/appeals/\(moderationPath(publicId))",
+            path: "reports/appeals/\(moderationPathComponent(publicId))",
             method: "DELETE",
             body: nil,
             authenticated: true
         )
     }
 
-    private func moderationPath(_ value: String) -> String {
-        value.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? value
+    private func moderationPathComponent(_ value: String) -> String {
+        let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "_-"))
+        return value.addingPercentEncoding(withAllowedCharacters: allowed) ?? ""
     }
 }
