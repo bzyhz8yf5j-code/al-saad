@@ -20,6 +20,7 @@ actor APIClient {
     private let session: URLSession
     let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
+    private var refreshTask: Task<Void, Error>?
 
     init(session: URLSession = .shared) {
         self.session = session
@@ -191,6 +192,8 @@ actor APIClient {
             request.setValue("Bearer \(access)", forHTTPHeaderField: "Authorization")
             _ = try? await session.data(for: request)
         }
+        refreshTask?.cancel()
+        refreshTask = nil
         clearAuthentication()
     }
 
@@ -218,6 +221,26 @@ actor APIClient {
     }
 
     private func refreshAuthentication() async throws {
+        if let refreshTask {
+            try await refreshTask.value
+            return
+        }
+
+        let task = Task<Void, Error> {
+            try await self.performRefreshAuthentication()
+        }
+        refreshTask = task
+
+        do {
+            try await task.value
+            refreshTask = nil
+        } catch {
+            refreshTask = nil
+            throw error
+        }
+    }
+
+    private func performRefreshAuthentication() async throws {
         guard let refreshToken = KeychainStore.string(for: .refreshToken) else {
             throw APIClientError.unauthenticated
         }
@@ -235,8 +258,10 @@ actor APIClient {
             }
             try KeychainStore.set(access, for: .accessToken)
             try KeychainStore.set(rotatedRefresh, for: .refreshToken)
-        } catch {
+        } catch APIClientError.unauthenticated {
             clearAuthentication()
+            throw APIClientError.unauthenticated
+        } catch {
             throw error
         }
     }
@@ -283,6 +308,7 @@ actor APIClient {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
 
+        var accessTokenUsed: String?
         if authenticated {
             guard let token = KeychainStore.string(for: .accessToken) else {
                 if mayRefresh {
@@ -299,6 +325,7 @@ actor APIClient {
                 }
                 throw APIClientError.unauthenticated
             }
+            accessTokenUsed = token
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
 
@@ -306,6 +333,22 @@ actor APIClient {
         guard let http = response as? HTTPURLResponse else { throw APIClientError.invalidResponse }
 
         if http.statusCode == 401, authenticated, mayRefresh {
+            if
+                let accessTokenUsed,
+                let currentAccessToken = KeychainStore.string(for: .accessToken),
+                currentAccessToken != accessTokenUsed
+            {
+                return try await perform(
+                    path: path,
+                    method: method,
+                    body: body,
+                    authenticated: true,
+                    mayRefresh: false,
+                    contentType: contentType,
+                    accept: accept
+                )
+            }
+
             try await refreshAuthentication()
             return try await perform(
                 path: path,
@@ -316,6 +359,10 @@ actor APIClient {
                 contentType: contentType,
                 accept: accept
             )
+        }
+
+        if path == "auth/refresh", [401, 403].contains(http.statusCode) {
+            throw APIClientError.unauthenticated
         }
 
         guard (200..<300).contains(http.statusCode) else {
