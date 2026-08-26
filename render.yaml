@@ -1,0 +1,84 @@
+services:
+  - type: web
+    name: al-saad-api-staging-bzyhz8yf5j
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    autoDeployTrigger: checksPass
+    buildCommand: >-
+      npm install --no-save --no-package-lock prisma@7.9.0 @prisma/client@7.9.0 dotenv &&
+      npm --prefix backend install --no-package-lock &&
+      npm --prefix backend run prisma:generate &&
+      npm --prefix backend run typecheck &&
+      npm --prefix backend run build
+    startCommand: >-
+      npx prisma migrate deploy --config ./prisma.config.ts &&
+      npm --prefix backend run prisma:seed &&
+      npm --prefix backend run start
+    healthCheckPath: /api/v1/health/ready
+    buildFilter:
+      paths:
+        - backend/**
+        - database/prisma/**
+        - prisma.config.ts
+        - render.yaml
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: al-saad-postgres-staging-bzyhz8yf5j
+          property: connectionString
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: TWO_FACTOR_ENCRYPTION_KEY
+        generateValue: true
+      - key: JWT_ACCESS_TTL
+        value: 15m
+      - key: JWT_REFRESH_TTL_DAYS
+        value: "30"
+      - key: CORS_ORIGINS
+        value: https://al-saad-web-staging-bzyhz8yf5j.onrender.com
+      - key: LOCAL_STORAGE_PATH
+        value: /tmp/al-saad-storage
+      - key: DELIVERY_TEST_MODE
+        value: "false"
+      - key: NOTIFICATION_WORKER_SECRET
+        generateValue: true
+
+  - type: web
+    name: al-saad-web-staging-bzyhz8yf5j
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    rootDir: web
+    autoDeployTrigger: checksPass
+    buildCommand: npm install --no-package-lock && npm run typecheck && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    buildFilter:
+      paths:
+        - web/**
+        - render.yaml
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: AL_SAAD_API_URL
+        value: https://al-saad-api-staging-bzyhz8yf5j.onrender.com/api/v1
+      - key: NEXT_PUBLIC_SITE_URL
+        value: https://al-saad-web-staging-bzyhz8yf5j.onrender.com
+      - key: AL_SAAD_CSRF_SECRET
+        generateValue: true
+
+databases:
+  - name: al-saad-postgres-staging-bzyhz8yf5j
+    plan: free
+    region: frankfurt
+    postgresMajorVersion: "16"
+    databaseName: al_saad_staging
+    user: al_saad_staging
+    ipAllowList: []
