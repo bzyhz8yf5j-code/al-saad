@@ -179,29 +179,31 @@ export class AuthService {
       throw new UnauthorizedException('Invalid token type');
     }
 
-    const session = await this.prisma.userSession.findUnique({
-      where: { id: payload.sid },
-    });
     const tokenHash = this.sha256(rawRefreshToken);
-    if (
-      !session ||
-      session.userId !== payload.sub ||
-      session.status !== 'ACTIVE' ||
-      session.refreshTokenHash !== tokenHash ||
-      session.refreshExpiresAt <= new Date()
-    ) {
-      throw new UnauthorizedException('Session is no longer active');
-    }
+    const rotatedAt = new Date();
 
-    await this.prisma.userSession.update({
-      where: { id: session.id },
-      data: {
-        status: 'REVOKED',
-        revokedAt: new Date(),
-        revokeReason: 'ROTATED',
-      },
+    return this.prisma.$transaction(async (database) => {
+      const rotation = await database.userSession.updateMany({
+        where: {
+          id: payload.sid,
+          userId: payload.sub,
+          status: 'ACTIVE',
+          refreshTokenHash: tokenHash,
+          refreshExpiresAt: { gt: rotatedAt },
+        },
+        data: {
+          status: 'REVOKED',
+          revokedAt: rotatedAt,
+          revokeReason: 'ROTATED',
+        },
+      });
+
+      if (rotation.count !== 1) {
+        throw new UnauthorizedException('Session is no longer active');
+      }
+
+      return this.createSession(payload.sub, database);
     });
-    return this.createSession(session.userId);
   }
 
   async logout(userId: string, sessionId: string): Promise<void> {
@@ -260,7 +262,10 @@ export class AuthService {
     });
   }
 
-  private async createSession(userId: string): Promise<AuthTokens> {
+  private async createSession(
+    userId: string,
+    database: Pick<PrismaService, 'userSession'> = this.prisma,
+  ): Promise<AuthTokens> {
     const sessionId = randomUUID();
     const refreshDays = this.config.get<number>('JWT_REFRESH_TTL_DAYS') ?? 30;
     const accessTtlSeconds = durationToSeconds(
@@ -293,7 +298,7 @@ export class AuthService {
       expiresIn: refreshDays * 86_400,
     });
 
-    await this.prisma.userSession.create({
+    await database.userSession.create({
       data: {
         id: sessionId,
         publicId: this.publicId('ses'),

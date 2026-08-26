@@ -18,9 +18,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  ios:
-    name: Generate build and test native iPhone app
-    runs-on: macos-15
+  foundation:
+    name: Run native security and routing gate
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
@@ -28,6 +28,15 @@ jobs:
 
       - name: Run iOS security and notification gate
         run: bash ios/scripts/foundation-gate.sh
+
+  ios:
+    name: Generate build and test native iPhone app
+    needs: foundation
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
 
       - name: Install XcodeGen
         run: brew install xcodegen
@@ -53,5 +62,4 @@ jobs:
             -project ios/AlSaad.xcodeproj \
             -scheme AlSaad \
             -destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.device_id }}" \
-            CODE_SIGNING_ALLOWED=NO \
             test

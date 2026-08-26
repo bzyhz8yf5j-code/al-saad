@@ -30,6 +30,10 @@ grep -q 'scenePhase' ios/AlSaad/App/AlSaadApp.swift
 grep -q 'private var refreshTask: Task<Void, Error>?' ios/AlSaad/Networking/APIClient.swift
 grep -q 'currentAccessToken != accessTokenUsed' ios/AlSaad/Networking/APIClient.swift
 grep -q 'path == "auth/refresh"' ios/AlSaad/Networking/APIClient.swift
+grep -q 'SessionExpirationCenter.shared.expire' ios/AlSaad/Networking/APIClient.swift
+grep -q 'SessionExpirationCenter.shared.register' ios/AlSaad/Auth/SessionStore.swift
+grep -q 'testConcurrentAuthenticatedRequestsShareOneRefresh' ios/AlSaadTests/APIClientAuthenticationTests.swift
+grep -q 'testRejectedRefreshSignsSessionOut' ios/AlSaadTests/APIClientAuthenticationTests.swift
 
 grep -q 'users/me/profile' ios/AlSaad/Networking/APIClient+AccountSocial.swift
 grep -q 'users/me/privacy' ios/AlSaad/Networking/APIClient+AccountSocial.swift
@@ -60,6 +64,8 @@ grep -q 'reports/decisions/me' ios/AlSaad/Networking/APIClient+ModerationHistory
 grep -q 'reports/appeals/me' ios/AlSaad/Networking/APIClient+ModerationHistory.swift
 grep -q 'createModerationAppeal' ios/AlSaad/Networking/APIClient+ModerationHistory.swift
 grep -q 'moderationPathComponent' ios/AlSaad/Networking/APIClient+ModerationHistory.swift
+grep -q 'async let reportsRequest' ios/AlSaad/Moderation/ModerationHistoryStore.swift
+grep -q 'testModerationIdentifierStaysInsideOnePathComponent' ios/AlSaadTests/APIClientAuthenticationTests.swift
 if grep -q '\.urlPathAllowed' ios/AlSaad/Networking/APIClient+ModerationHistory.swift; then
   echo "Moderation identifiers must not use the broad URL path character set" >&2
   exit 1
@@ -76,4 +82,4 @@ fi
 grep -q 'ALSaadAPIBaseURL' ios/project.yml
 grep -q 'MARKETING_VERSION: "0.5.0"' ios/project.yml
 
-echo "Al-Saad iOS v0.5 moderation history, safe notification routing, serialized refresh rotation, community, messaging, prayer, and security gate passed."
+echo "Al-Saad iOS v0.5 moderation history, safe notification routing, atomic refresh rotation, session expiry, safe parallel moderation, community, messaging, prayer, and security gate passed."
