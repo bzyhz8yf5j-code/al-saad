@@ -21,12 +21,16 @@ final class ModerationHistoryStore: ObservableObject {
         message = ""
         defer { loading = false }
         do {
-            // Keep these authenticated reads sequential. Refresh tokens are rotated
-            // server-side, so concurrent 401 retries must not start independent
-            // refresh attempts from this screen.
-            let reportValues = try await api.ownReports()
-            let decisionValues = try await api.ownModerationDecisions()
-            let appealValues = try await api.ownModerationAppeals()
+            // APIClient serializes refresh-token rotation, so these independent
+            // reads can stay parallel without starting duplicate refresh requests.
+            async let reportsRequest = api.ownReports()
+            async let decisionsRequest = api.ownModerationDecisions()
+            async let appealsRequest = api.ownModerationAppeals()
+            let (reportValues, decisionValues, appealValues) = try await (
+                reportsRequest,
+                decisionsRequest,
+                appealsRequest
+            )
 
             reports = reportValues
             decisions = decisionValues

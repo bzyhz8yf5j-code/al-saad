@@ -18,12 +18,17 @@ actor APIClient {
     static let shared = APIClient()
 
     private let session: URLSession
+    private let baseURL: URL
     let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
     private var refreshTask: Task<Void, Error>?
 
-    init(session: URLSession = .shared) {
+    init(
+        session: URLSession = .shared,
+        baseURL: URL = AppConfig.apiBaseURL
+    ) {
         self.session = session
+        self.baseURL = baseURL
     }
 
     func login(email: String, password: String) async throws -> AuthenticationOutcome {
@@ -241,11 +246,11 @@ actor APIClient {
     }
 
     private func performRefreshAuthentication() async throws {
-        guard let refreshToken = KeychainStore.string(for: .refreshToken) else {
-            throw APIClientError.unauthenticated
-        }
-        let body = try encoder.encode(["refreshToken": refreshToken])
         do {
+            guard let refreshToken = KeychainStore.string(for: .refreshToken) else {
+                throw APIClientError.unauthenticated
+            }
+            let body = try encoder.encode(["refreshToken": refreshToken])
             let payload: AuthPayload = try await request(
                 path: "auth/refresh",
                 method: "POST",
@@ -259,7 +264,7 @@ actor APIClient {
             try KeychainStore.set(access, for: .accessToken)
             try KeychainStore.set(rotatedRefresh, for: .refreshToken)
         } catch APIClientError.unauthenticated {
-            clearAuthentication()
+            await expireAuthentication()
             throw APIClientError.unauthenticated
         } catch {
             throw error
@@ -332,12 +337,25 @@ actor APIClient {
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw APIClientError.invalidResponse }
 
-        if http.statusCode == 401, authenticated, mayRefresh {
-            if
-                let accessTokenUsed,
-                let currentAccessToken = KeychainStore.string(for: .accessToken),
-                currentAccessToken != accessTokenUsed
-            {
+        if http.statusCode == 401, authenticated {
+            if mayRefresh {
+                if
+                    let accessTokenUsed,
+                    let currentAccessToken = KeychainStore.string(for: .accessToken),
+                    currentAccessToken != accessTokenUsed
+                {
+                    return try await perform(
+                        path: path,
+                        method: method,
+                        body: body,
+                        authenticated: true,
+                        mayRefresh: false,
+                        contentType: contentType,
+                        accept: accept
+                    )
+                }
+
+                try await refreshAuthentication()
                 return try await perform(
                     path: path,
                     method: method,
@@ -349,16 +367,8 @@ actor APIClient {
                 )
             }
 
-            try await refreshAuthentication()
-            return try await perform(
-                path: path,
-                method: method,
-                body: body,
-                authenticated: true,
-                mayRefresh: false,
-                contentType: contentType,
-                accept: accept
-            )
+            await expireAuthentication()
+            throw APIClientError.unauthenticated
         }
 
         if path == "auth/refresh", [401, 403].contains(http.statusCode) {
@@ -372,11 +382,16 @@ actor APIClient {
     }
 
     private func url(path: String) -> URL {
-        let base = AppConfig.apiBaseURL.absoluteString.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        let base = baseURL.absoluteString.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         guard let value = URL(string: "\(base)/\(path)") else {
             preconditionFailure("Invalid API path")
         }
         return value
+    }
+
+    private func expireAuthentication() async {
+        clearAuthentication()
+        await SessionExpirationCenter.shared.expire()
     }
 
     private func clearAuthentication() {

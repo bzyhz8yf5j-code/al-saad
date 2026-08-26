@@ -120,12 +120,43 @@ const emailVerification = await request('/otp/verify', {
 });
 assert(emailVerification.response.status === 200, 'Email OTP verification failed', emailVerification);
 
-const refresh = await request('/auth/refresh', {
+const concurrentRefreshes = await Promise.all([
+  request('/auth/refresh', {
+    method: 'POST',
+    body: JSON.stringify({ refreshToken: firstTokens.refreshToken }),
+  }),
+  request('/auth/refresh', {
+    method: 'POST',
+    body: JSON.stringify({ refreshToken: firstTokens.refreshToken }),
+  }),
+]);
+const successfulRefreshes = concurrentRefreshes.filter(
+  (attempt) => attempt.response.status === 200,
+);
+const rejectedRefreshes = concurrentRefreshes.filter(
+  (attempt) => attempt.response.status === 401,
+);
+assert(
+  successfulRefreshes.length === 1 && rejectedRefreshes.length === 1,
+  'Concurrent refresh-token reuse was not rejected atomically',
+  concurrentRefreshes,
+);
+const rotatedTokens = successfulRefreshes[0].body?.data;
+assert(
+  rotatedTokens?.accessToken && rotatedTokens?.refreshToken,
+  'Successful refresh did not return a rotated token pair',
+  successfulRefreshes[0],
+);
+
+const oldRefreshReplay = await request('/auth/refresh', {
   method: 'POST',
   body: JSON.stringify({ refreshToken: firstTokens.refreshToken }),
 });
-assert(refresh.response.status === 200, 'Refresh failed', refresh);
-const rotatedTokens = refresh.body?.data;
+assert(
+  oldRefreshReplay.response.status === 401,
+  'Rotated refresh token remained reusable',
+  oldRefreshReplay,
+);
 
 const oldAccessAfterRefresh = await request('/auth/me', {
   headers: bearer(firstTokens.accessToken),

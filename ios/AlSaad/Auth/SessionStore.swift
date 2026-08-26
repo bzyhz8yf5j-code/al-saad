@@ -3,7 +3,7 @@ import Foundation
 import UIKit
 
 @MainActor
-final class SessionStore: ObservableObject {
+final class SessionStore: ObservableObject, SessionExpirationHandling {
     enum State: Equatable {
         case loading
         case signedOut
@@ -20,6 +20,7 @@ final class SessionStore: ObservableObject {
 
     init(api: APIClient = .shared) {
         self.api = api
+        SessionExpirationCenter.shared.register(self)
     }
 
     func restore() async {
@@ -87,6 +88,13 @@ final class SessionStore: ObservableObject {
         member = nil
         state = .signedOut
         busy = false
+    }
+
+    func sessionDidExpire() {
+        member = nil
+        state = .signedOut
+        busy = false
+        message = APIClientError.unauthenticated.errorDescription ?? "انتهت جلسة الدخول"
     }
 
     private func accept(_ outcome: AuthenticationOutcome) async throws {
