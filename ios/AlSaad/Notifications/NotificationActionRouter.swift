@@ -34,11 +34,17 @@ enum NotificationDestination: Hashable, Identifiable, Sendable {
         guard !path.contains("..") else { return nil }
 
         let parts = path.split(separator: "/", omittingEmptySubsequences: true).map(String.init)
+        if parts.count == 2 {
+            let publicId = parts[1]
+            if parts[0] == "members", safeId(publicId, prefix: "usr_") {
+                return .member(publicId)
+            }
+            if parts[0] == "groups", safeId(publicId, prefix: "grp_") {
+                return .group(publicId)
+            }
+        }
+
         switch parts {
-        case ["members", let publicId] where safeId(publicId, prefix: "usr_"):
-            return .member(publicId)
-        case ["groups", let publicId] where safeId(publicId, prefix: "grp_"):
-            return .group(publicId)
         case ["groups"], ["group-invitations"]:
             return .groups
         case ["reports"], ["reports", "me"], ["moderation"]:
