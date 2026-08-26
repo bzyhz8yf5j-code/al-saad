@@ -1,0 +1,173 @@
+name: Post-Merge Staging Smoke
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "backend/**"
+      - "database/prisma/**"
+      - "prisma.config.ts"
+      - ".github/workflows/post-merge-smoke.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - "database/prisma/**"
+      - "prisma.config.ts"
+      - ".github/workflows/post-merge-smoke.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: post-merge-staging-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  staging-smoke:
+    name: Exercise login, token rotation, and moderation flows
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: al_saad_staging_smoke
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d al_saad_staging_smoke"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      NODE_ENV: test
+      PORT: "3000"
+      DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/al_saad_staging_smoke"
+      JWT_ACCESS_SECRET: "staging-smoke-access-secret-at-least-32-characters"
+      JWT_REFRESH_SECRET: "staging-smoke-refresh-secret-at-least-32-characters"
+      JWT_ACCESS_TTL: "15m"
+      JWT_REFRESH_TTL_DAYS: "30"
+      CORS_ORIGINS: "http://localhost:3000"
+      LOCAL_STORAGE_PATH: ".tmp/storage"
+      API_BASE_URL: "http://127.0.0.1:3000/api/v1"
+      DELIVERY_TEST_MODE: "true"
+      NOTIFICATION_WORKER_SECRET: "staging-smoke-worker-secret-at-least-32-characters"
+
+    steps:
+      - name: Checkout main candidate
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Install Prisma tooling
+        run: npm install --no-save --no-package-lock prisma@7.9.0 @prisma/client@7.9.0 dotenv
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm install --no-package-lock
+
+      - name: Generate and build backend
+        working-directory: backend
+        run: |
+          npm run prisma:generate
+          npm run typecheck
+          npm run build
+
+      - name: Prepare staging database
+        run: |
+          npx prisma migrate deploy --config ./prisma.config.ts
+          (
+            cd backend
+            npm run prisma:seed
+          )
+
+      - name: Start ephemeral staging API
+        run: |
+          mkdir -p .tmp/post-merge-smoke
+          (
+            cd backend
+            npm run start
+          ) > .tmp/post-merge-smoke/backend.log 2>&1 &
+          echo $! > .tmp/post-merge-smoke/backend.pid
+
+          for attempt in $(seq 1 30); do
+            if ! kill -0 "$(cat .tmp/post-merge-smoke/backend.pid)" 2>/dev/null; then
+              echo "Staging API stopped before readiness."
+              cat .tmp/post-merge-smoke/backend.log
+              exit 1
+            fi
+
+            if curl --fail --silent "$API_BASE_URL/health/ready" > /dev/null; then
+              echo "Ephemeral staging API is ready."
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "Staging API did not become ready."
+          cat .tmp/post-merge-smoke/backend.log
+          exit 1
+
+      - name: Smoke login and refresh-token rotation
+        id: auth
+        continue-on-error: true
+        working-directory: backend
+        run: npm run test:api:smoke
+
+      - name: Smoke moderation queue and safe actions
+        id: moderation
+        continue-on-error: true
+        working-directory: backend
+        run: npm run test:moderation-rate-limits
+
+      - name: Smoke moderation appeals and reversal
+        id: appeals
+        continue-on-error: true
+        working-directory: backend
+        run: npm run test:moderation-appeals-risk
+
+      - name: Publish smoke-test report
+        if: always()
+        run: |
+          {
+            echo "## Al-Saad post-merge staging smoke"
+            echo
+            echo "| Flow | Result |"
+            echo "| --- | --- |"
+            echo "| Login, account protection, and refresh rotation | ${{ steps.auth.outcome }} |"
+            echo "| Moderation reports, queue, actions, and limits | ${{ steps.moderation.outcome }} |"
+            echo "| Appeal, reversal, content restoration, and risk | ${{ steps.appeals.outcome }} |"
+            echo
+            echo "Commit: \`${{ github.sha }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Enforce smoke-test result
+        if: always()
+        run: |
+          if [ "${{ steps.auth.outcome }}" != "success" ] ||
+             [ "${{ steps.moderation.outcome }}" != "success" ] ||
+             [ "${{ steps.appeals.outcome }}" != "success" ]; then
+            echo "One or more post-merge staging flows failed."
+            exit 1
+          fi
+
+      - name: Upload diagnostic log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: al-saad-post-merge-smoke-log
+          path: .tmp/post-merge-smoke/backend.log
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Stop ephemeral staging API
+        if: always()
+        run: |
+          if [ -f .tmp/post-merge-smoke/backend.pid ]; then
+            kill "$(cat .tmp/post-merge-smoke/backend.pid)" || true
+          fi
