@@ -1,6 +1,5 @@
 import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { Prisma } from '@prisma/client';
 import { JwtService } from '@nestjs/jwt';
 import { compare, hash } from 'bcryptjs';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
@@ -265,7 +264,7 @@ export class AuthService {
 
   private async createSession(
     userId: string,
-    database: Pick<Prisma.TransactionClient, 'userSession'> = this.prisma,
+    database: Pick<PrismaService, 'userSession'> = this.prisma,
   ): Promise<AuthTokens> {
     const sessionId = randomUUID();
     const refreshDays = this.config.get<number>('JWT_REFRESH_TTL_DAYS') ?? 30;
