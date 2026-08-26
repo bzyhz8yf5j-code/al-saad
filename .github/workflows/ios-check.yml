@@ -62,5 +62,4 @@ jobs:
             -project ios/AlSaad.xcodeproj \
             -scheme AlSaad \
             -destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.device_id }}" \
-            CODE_SIGNING_ALLOWED=NO \
             test
