@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import type { Route } from 'next';
 import { useMemo, useState } from 'react';
 import type { QuranProgress, QuranSurah } from '@/app/(member)/quran/page';
 
@@ -43,9 +44,9 @@ export function QuranSurahDirectory({
         <div className="quran-surah-grid">
           {filtered.map((surah) => {
             const isCurrent = progress?.surahNumber === surah.surahNumber;
-            const href = isCurrent
+            const href = (isCurrent
               ? `/quran/${surah.surahNumber}?ayah=${progress.ayahNumber}#ayah-${progress.ayahNumber}`
-              : `/quran/${surah.surahNumber}`;
+              : `/quran/${surah.surahNumber}`) as Route;
             return (
               <Link className={`quran-surah-card${isCurrent ? ' is-current' : ''}`} href={href} key={surah.surahNumber}>
                 <span className="quran-surah-card__number">{arabicNumber(surah.surahNumber)}</span>
