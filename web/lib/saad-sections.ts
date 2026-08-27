@@ -1,0 +1,242 @@
+export type SaadSection = {
+  slug: string;
+  title: string;
+  kicker: string;
+  icon: string;
+  description: string;
+  features: readonly string[];
+  status?: 'متاح الآن' | 'هيكل النسخة الأولى';
+};
+
+export type SaadSectionGroup = {
+  id: string;
+  title: string;
+  description: string;
+  sections: readonly SaadSection[];
+};
+
+export const saadSectionGroups: readonly SaadSectionGroup[] = [
+  {
+    id: 'worship',
+    title: 'العبادة والقرآن',
+    description: 'مسارات يومية هادئة للقراءة والذكر والصلاة.',
+    sections: [
+      {
+        slug: 'quran',
+        title: 'القرآن الكريم',
+        kicker: 'المصحف الهادئ',
+        icon: '۞',
+        description: 'قراءة ومتابعة وحفظ واستماع من مصدر قرآني موثّق.',
+        features: ['متابعة القراءة', 'التفسير', 'الحفظ', 'الاستماع'],
+      },
+      {
+        slug: 'wird',
+        title: 'ورد اليوم',
+        kicker: 'خطوتك اليومية',
+        icon: '◌',
+        description: 'ورد قرآني يومي بسيط يناسب وقت العضو وتقدمه.',
+        features: ['ورد مقترح', 'تذكير هادئ', 'سجل الاستمرار'],
+      },
+      {
+        slug: 'khatma',
+        title: 'ختمة السعد',
+        kicker: 'رحلة جماعية',
+        icon: '◎',
+        description: 'ختمات فردية وجماعية مع متابعة الأجزاء ونسبة الإنجاز.',
+        features: ['إنشاء ختمة', 'الانضمام لختمة', 'توزيع الأجزاء'],
+      },
+      {
+        slug: 'verse',
+        title: 'آية رافقتني',
+        kicker: 'أثر آية',
+        icon: '❖',
+        description: 'حفظ الآيات القريبة من القلب والعودة إليها ومشاركتها.',
+        features: ['حفظ آية', 'ملاحظة خاصة', 'مشاركة'],
+      },
+      {
+        slug: 'mihrab',
+        title: 'محراب السعد',
+        kicker: 'الصلاة والمواقيت',
+        icon: '☾',
+        description: 'مواقيت الصلاة والمنبّهات المستقلة بحسب المدينة أو الموقع.',
+        features: ['المواقيت', 'الصلاة القادمة', 'إعدادات التنبيه'],
+        status: 'متاح الآن',
+      },
+      {
+        slug: 'fajr',
+        title: 'فجر السعد',
+        kicker: 'بداية مباركة',
+        icon: '☼',
+        description: 'مساحة الصباح التي تجمع الفجر والذكر والورد الأول.',
+        features: ['أذكار الصباح', 'ورد الفجر', 'تذكير يومي'],
+      },
+      {
+        slug: 'pause',
+        title: 'وقفة السعد',
+        kicker: 'وقفة قصيرة',
+        icon: '✦',
+        description: 'تأمل قصير وموثوق يساعد على تهدئة اليوم وتجديد النية.',
+        features: ['وقفة اليوم', 'حفظ', 'مشاركة'],
+      },
+      {
+        slug: 'today',
+        title: 'نافذة اليوم',
+        kicker: 'ملخص يومك',
+        icon: '▣',
+        description: 'نافذة تجمع الصلاة والورد والذكر والتنبيهات في مكان واحد.',
+        features: ['مهام اليوم', 'التقدم', 'التنبيهات'],
+      },
+    ],
+  },
+  {
+    id: 'mercy',
+    title: 'الدعاء والرحمة',
+    description: 'مساحات للدعاء والذكرى الطيبة مع الخصوصية والإشراف.',
+    sections: [
+      {
+        slug: 'dua-box',
+        title: 'صندوق الدعاء',
+        kicker: 'ادعُ وشارك',
+        icon: '♡',
+        description: 'نشر طلب دعاء أو الاحتفاظ به بصورة خاصة وآمنة.',
+        features: ['إضافة دعاء', 'دعاء عام', 'دعاء خاص'],
+      },
+      {
+        slug: 'dua-cloud',
+        title: 'سحابة الدعاء',
+        kicker: 'دعوات المجتمع',
+        icon: '☁',
+        description: 'عرض طلبات الدعاء الخفيفة والتفاعل معها دون تعقيد.',
+        features: ['ادعُ له', 'حفظ', 'إبلاغ'],
+      },
+      {
+        slug: 'lasting-light',
+        title: 'نور باقٍ',
+        kicker: 'دعاء للميت',
+        icon: '✧',
+        description: 'صفحات ذكرى للمتوفين تشجّع على الدعاء وقراءة الفاتحة.',
+        features: ['إضافة ذكرى', 'قراءة الفاتحة', 'مشاركة الصفحة'],
+      },
+      {
+        slug: 'rahmat',
+        title: 'رحمات السعد',
+        kicker: 'أثر من الرحمة',
+        icon: '❀',
+        description: 'مساحة للرحمة والذكرى والأعمال الطيبة المرتبطة بها.',
+        features: ['قصص الأثر', 'أعمال طيبة', 'دعاء'],
+      },
+    ],
+  },
+  {
+    id: 'community',
+    title: 'المجتمع والمكان',
+    description: 'صحبة نافعة ومجالس آمنة وخدمات قريبة من العضو.',
+    sections: [
+      {
+        slug: 'dar',
+        title: 'دار السعد',
+        kicker: 'بيت المحتوى',
+        icon: '⌂',
+        description: 'بوابة المحتوى الإسلامي الموثوق والمسارات النافعة.',
+        features: ['مقالات', 'سلاسل', 'محفوظات'],
+      },
+      {
+        slug: 'majalis',
+        title: 'مجالس السعد',
+        kicker: 'حلقات ومجالس',
+        icon: '◉',
+        description: 'مجالس القرآن والعلم والذكر بإشراف واضح وآمن.',
+        features: ['استكشف المجالس', 'الانضمام', 'متابعة الحلقة'],
+      },
+      {
+        slug: 'family',
+        title: 'سعد الأسرة',
+        kicker: 'مساحة العائلة',
+        icon: '♧',
+        description: 'مسارات أسرية خفيفة تعين العائلة على العبادة والتواصل.',
+        features: ['مجلس الأسرة', 'ورد مشترك', 'تنبيهات العائلة'],
+      },
+      {
+        slug: 'community',
+        title: 'مجتمع السعد',
+        kicker: 'صحبة نافعة',
+        icon: '☵',
+        description: 'مجموعات ومحادثات آمنة مع الحظر والبلاغات والإشراف.',
+        features: ['المجموعات', 'المحادثات', 'البلاغات'],
+      },
+      {
+        slug: 'nearby',
+        title: 'قريب منك',
+        kicker: 'المساجد القريبة',
+        icon: '⌖',
+        description: 'اكتشاف المساجد والمجالس القريبة بعد إذن الموقع.',
+        features: ['الخريطة', 'اختيار المدينة', 'المساجد القريبة'],
+      },
+      {
+        slug: 'place',
+        title: 'أثر المكان',
+        kicker: 'خدمة المجتمع',
+        icon: '◇',
+        description: 'إضافة مواقع المساجد والتحقق منها وخدمة المجتمع المحلي.',
+        features: ['إضافة مسجد', 'تصحيح موقع', 'طلب تحقق'],
+      },
+    ],
+  },
+  {
+    id: 'impact',
+    title: 'الأثر والنمو',
+    description: 'عرض رحلة العضو وأثره وتقدمه بصورة واضحة ومحفّزة.',
+    sections: [
+      {
+        slug: 'saad-card',
+        title: 'بطاقة السعد',
+        kicker: 'بطاقتك الشخصية',
+        icon: '▤',
+        description: 'ملخص مرئي للورد والتقدم والمشاركة والأثر.',
+        features: ['عرض البطاقة', 'تخصيص الإطار', 'مشاركة'],
+      },
+      {
+        slug: 'saad-tree',
+        title: 'شجرة السعد',
+        kicker: 'شجرة الأثر',
+        icon: '♜',
+        description: 'شجرة تنمو بصرياً مع العبادات والمساهمات النافعة.',
+        features: ['نمو الشجرة', 'سجل الأثر', 'مراحل جديدة'],
+      },
+      {
+        slug: 'achievements',
+        title: 'لوحة الإنجازات',
+        kicker: 'تقدمك',
+        icon: '★',
+        description: 'لوحة تعرض الاستمرار والإنجازات دون منافسة مزعجة.',
+        features: ['الإنجازات', 'سجل الأيام', 'أهداف هادئة'],
+      },
+      {
+        slug: 'seed',
+        title: 'غرسة السعد',
+        kicker: 'فكرة من عضو',
+        icon: '♢',
+        description: 'استقبال أفكار الأعضاء النافعة وإبراز المساهمات المعتمدة.',
+        features: ['إضافة فكرة', 'متابعة المراجعة', 'الغرسات المعتمدة'],
+      },
+      {
+        slug: 'library',
+        title: 'مكتبة السعد',
+        kicker: 'محتوى موثوق',
+        icon: '▥',
+        description: 'مكتبة مرتبة للمحتوى والمراجع والمواد المحفوظة.',
+        features: ['تصفح المكتبة', 'البحث', 'المفضلة'],
+      },
+    ],
+  },
+];
+
+export const saadSections = saadSectionGroups.flatMap((group) => group.sections);
+
+export function getSaadSection(slug: string) {
+  return saadSections.find((section) => section.slug === slug);
+}
+
+export function getSaadSectionHref(section: SaadSection) {
+  return `/${section.slug}`;
+}
