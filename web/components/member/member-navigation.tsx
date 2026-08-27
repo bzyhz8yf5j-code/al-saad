@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { SaadIcon } from '@/components/brand/saad-icon';
 
 type NavigationItem = {
-  href: Route;
+  href: string;
   label: string;
   icon: string;
 };
@@ -36,7 +36,7 @@ const mobileItems: readonly NavigationItem[] = [
   { href: '/settings', label: 'حسابي', icon: 'settings' },
 ];
 
-function matchesPath(pathname: string, href: Route) {
+function matchesPath(pathname: string, href: string) {
   return pathname === href || (href !== '/dashboard' && pathname.startsWith(`${href}/`));
 }
 
@@ -53,7 +53,7 @@ function NavigationLink({
     <Link
       aria-current={active ? 'page' : undefined}
       className={active ? 'is-active' : undefined}
-      href={item.href}
+      href={item.href as Route}
     >
       <SaadIcon name={item.icon} size={21} />
       <span>{item.label}</span>
@@ -86,7 +86,7 @@ export function MemberNavigation() {
             <Link
               aria-current={active ? 'page' : undefined}
               className={active ? 'is-active' : undefined}
-              href={item.href}
+              href={item.href as Route}
               key={item.href}
             >
               <SaadIcon name={item.icon} size={22} />
