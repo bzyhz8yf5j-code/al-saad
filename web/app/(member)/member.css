@@ -233,3 +233,253 @@
     grid-column: auto;
   }
 }
+
+
+/* Complete application shell */
+
+.member-sidebar {
+  overflow-y: auto;
+}
+
+.member-nav__label {
+  margin: 10px 12px 2px;
+  color: rgba(244, 220, 174, 0.78);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.member-heading--dashboard {
+  padding: 8px 0;
+}
+
+.dashboard-quick {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.dashboard-quick__item {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--saad-line);
+  border-radius: 17px;
+  color: var(--saad-green);
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 10px 24px rgba(7, 28, 24, 0.04);
+  font-weight: 900;
+}
+
+.dashboard-quick__item span {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 11px;
+  color: #725322;
+  background: var(--saad-gold-soft);
+}
+
+.dashboard-sections {
+  display: grid;
+  gap: 36px;
+}
+
+.dashboard-section {
+  scroll-margin-top: 24px;
+}
+
+.dashboard-section__heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 15px;
+}
+
+.dashboard-section__heading h2 {
+  margin: 0 0 6px;
+  font-size: clamp(23px, 3vw, 31px);
+}
+
+.dashboard-section__heading p {
+  margin: 0;
+  color: var(--saad-muted);
+  line-height: 1.7;
+}
+
+.dashboard-section__heading > span {
+  flex: 0 0 auto;
+  padding: 7px 11px;
+  border-radius: 999px;
+  color: var(--saad-green);
+  background: var(--saad-green-soft);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.section-card {
+  display: flex;
+  min-height: 300px;
+  flex-direction: column;
+}
+
+.section-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.section-card__icon,
+.section-shell-hero__icon {
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(184, 138, 66, 0.2);
+  color: var(--saad-green);
+  background: linear-gradient(145deg, var(--saad-green-soft), white);
+}
+
+.section-card__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  font-size: 22px;
+}
+
+.status-chip {
+  display: inline-flex;
+  width: fit-content;
+  padding: 6px 10px;
+  border-radius: 999px;
+  color: #725322;
+  background: var(--saad-gold-soft);
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.status-chip--live {
+  color: var(--saad-green);
+  background: var(--saad-green-soft);
+}
+
+.section-card__kicker {
+  color: var(--saad-gold);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.section-card h3 {
+  margin: 7px 0 4px;
+  font-size: 22px;
+}
+
+.section-card p {
+  flex: 1;
+  margin: 5px 0 20px;
+}
+
+.section-card .button {
+  align-self: flex-start;
+}
+
+.section-shell-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 24px;
+  padding: 28px;
+  border: 1px solid var(--saad-line);
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 8% 10%, rgba(184, 138, 66, 0.12), transparent 30%),
+    rgba(255, 255, 255, 0.78);
+}
+
+.section-shell-hero__icon {
+  width: 76px;
+  height: 76px;
+  border-radius: 23px;
+  font-size: 34px;
+}
+
+.section-shell-hero h1 {
+  margin: 0;
+  font-size: clamp(30px, 4vw, 48px);
+}
+
+.section-shell-hero p {
+  max-width: 720px;
+  margin: 8px 0 0;
+  color: var(--saad-muted);
+  line-height: 1.8;
+}
+
+.section-shell-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.section-feature-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 20px;
+}
+
+.section-feature-list span {
+  padding: 9px 12px;
+  border: 1px solid var(--saad-line);
+  border-radius: 999px;
+  color: var(--saad-green);
+  background: rgba(220, 235, 229, 0.32);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.section-shell-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+@media (max-width: 850px) {
+  .member-sidebar {
+    overflow: visible;
+  }
+
+  .member-nav__label {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 620px) {
+  .dashboard-quick {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-section__heading {
+    align-items: start;
+    flex-direction: column;
+  }
+
+  .section-shell-hero {
+    grid-template-columns: 1fr;
+    padding: 22px;
+  }
+
+  .section-shell-hero__icon {
+    width: 62px;
+    height: 62px;
+    border-radius: 19px;
+  }
+}
