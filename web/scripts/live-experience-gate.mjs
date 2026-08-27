@@ -58,4 +58,44 @@ for (const required of [
   }
 }
 
-console.log('Al-Saad live prayer, member card, reconnect refresh, and browser-device onboarding gate passed.');
+
+const quranPage = await readFile('app/(member)/quran/page.tsx', 'utf8');
+for (const required of [
+  "authenticatedJson<QuranSurah[]>('/quran/surahs')",
+  "authenticatedJson<QuranProgress>('/quran/me/progress')",
+  'https://tanzil.net',
+  'QuranSurahDirectory',
+]) {
+  if (!quranPage.includes(required)) {
+    throw new Error(`Live Quran directory is missing: ${required}`);
+  }
+}
+
+const quranSurahPage = await readFile(
+  'app/(member)/quran/[surahNumber]/page.tsx',
+  'utf8',
+);
+if (!quranSurahPage.includes('QuranReader') || !quranSurahPage.includes('https://tanzil.net')) {
+  throw new Error('Quran surah page is missing the verified reader or source attribution');
+}
+
+const quranReader = await readFile('components/quran/quran-reader.tsx', 'utf8');
+for (const required of [
+  "csrfFetch('/api/quran/progress'",
+  "'/api/quran/bookmarks'",
+  'uthmaniText',
+  'textHash',
+]) {
+  if (!quranReader.includes(required)) {
+    throw new Error(`Quran reader is missing: ${required}`);
+  }
+}
+
+const quranRoute = await readFile('app/api/quran/[...path]/route.ts', 'utf8');
+for (const required of ['requireCsrf', "path[0] === 'progress'", "path[0] === 'bookmarks'", 'UUID.test']) {
+  if (!quranRoute.includes(required)) {
+    throw new Error(`Protected Quran proxy is missing: ${required}`);
+  }
+}
+
+console.log('Al-Saad live Quran, prayer, member card, reconnect refresh, and browser-device onboarding gate passed.');
