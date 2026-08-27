@@ -103,6 +103,19 @@ const firstTokens = registration.body?.data;
 assert(firstTokens?.accessToken, 'Registration did not return an access token', registration.body);
 assert(firstTokens?.refreshToken, 'Registration did not return a refresh token', registration.body);
 
+const saadCard = await request('/saad-card/me', {
+  headers: bearer(firstTokens.accessToken),
+});
+assert(saadCard.response.status === 200, 'Saad Card endpoint failed', saadCard);
+assert(saadCard.body?.data?.identity?.publicId, 'Saad Card identity is missing', saadCard.body);
+assert(saadCard.body?.data?.card?.level === 1, 'New member Saad Card level is invalid', saadCard.body);
+assert(saadCard.body?.data?.card?.totalPoints === 0, 'New member Saad Card points are invalid', saadCard.body);
+assert(
+  Array.isArray(saadCard.body?.data?.achievements),
+  'Saad Card achievements are missing',
+  saadCard.body,
+);
+
 const emailOtp = await request('/otp/request', {
   method: 'POST',
   body: JSON.stringify({ email, type: 'EMAIL_VERIFICATION' }),
@@ -317,4 +330,4 @@ const finalLogout = await request('/auth/logout', {
 });
 assert(finalLogout.response.status === 204, 'Final logout failed', finalLogout);
 
-console.log('Al-Saad API phone verification, lockout, and two-factor smoke test passed.');
+console.log('Al-Saad API, Saad Card, phone verification, lockout, and two-factor smoke test passed.');
