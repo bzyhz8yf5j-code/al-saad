@@ -78,7 +78,7 @@ function errorMessage(value: unknown): string {
     'Too Many Requests': 'محاولات كثيرة؛ انتظر قليلاً ثم أعد المحاولة',
   };
 
-  return localized[normalized] ?? normalized || 'تعذر إكمال الطلب حالياً';
+  return localized[normalized] ?? (normalized || 'تعذر إكمال الطلب حالياً');
 }
 
 export async function readJson(response: Response): Promise<unknown> {
