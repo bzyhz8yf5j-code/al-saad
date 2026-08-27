@@ -4,18 +4,11 @@ import { notFound } from 'next/navigation';
 import {
   getSaadSection,
   getSaadSectionHref,
-  saadSections,
 } from '@/lib/saad-sections';
 
 type SectionPageProps = {
   params: Promise<{ section: string }>;
 };
-
-export function generateStaticParams() {
-  return saadSections
-    .filter((section) => section.slug !== 'mihrab')
-    .map((section) => ({ section: section.slug }));
-}
 
 export async function generateMetadata({
   params,
