@@ -1,6 +1,6 @@
--- Al-Saad DB-1.0
+-- Al-Saad committed migration chain
 -- Restore integrity checks
--- Run against a database restored from the DB-1.0 backup artifact.
+-- Run against a database restored from the current backup artifact.
 
 DO $$
 DECLARE
@@ -23,7 +23,10 @@ DECLARE
     'quran_hizb',
     'quran_pages',
     'quran_bookmarks',
-    'quran_reading_progress'
+    'quran_reading_progress',
+    'quran_khatmah',
+    'quran_khatmah_progress',
+    'quran_daily_wird'
   ];
 BEGIN
   FOREACH required_table IN ARRAY required_tables LOOP
@@ -31,11 +34,6 @@ BEGIN
       RAISE EXCEPTION 'Required restored table is missing: %', required_table;
     END IF;
   END LOOP;
-
-  IF to_regclass('public.quran_khatmah') IS NOT NULL
-     OR to_regclass('public.quran_daily_wird') IS NOT NULL THEN
-    RAISE EXCEPTION 'DB-2.0 Quran tables were restored into the DB-1.0 database';
-  END IF;
 
   IF NOT EXISTS (
     SELECT 1
