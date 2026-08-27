@@ -1,3 +1,5 @@
+import type { Route } from 'next';
+
 export type SaadSection = {
   slug: string;
   title: string;
@@ -237,6 +239,6 @@ export function getSaadSection(slug: string) {
   return saadSections.find((section) => section.slug === slug);
 }
 
-export function getSaadSectionHref(section: SaadSection) {
-  return `/${section.slug}`;
+export function getSaadSectionHref(section: SaadSection): Route {
+  return `/${section.slug}` as Route;
 }
