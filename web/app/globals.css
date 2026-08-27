@@ -553,6 +553,23 @@ a {
   background: rgba(165, 63, 63, 0.07);
 }
 
+.form-message--info {
+  border: 1px solid rgba(11, 91, 67, 0.18);
+  color: var(--saad-green);
+  background: rgba(220, 235, 229, 0.62);
+}
+
+.form-message__retry {
+  margin-inline-start: 8px;
+  padding: 2px 6px;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  font-weight: 800;
+}
+
 .form-message--success {
   border: 1px solid rgba(31, 118, 95, 0.18);
   color: var(--saad-success);
