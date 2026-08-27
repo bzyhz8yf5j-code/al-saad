@@ -196,6 +196,7 @@ export const saadSectionGroups: readonly SaadSectionGroup[] = [
         icon: '▤',
         description: 'ملخص مرئي للورد والتقدم والمشاركة والأثر.',
         features: ['عرض البطاقة', 'تخصيص الإطار', 'مشاركة'],
+        status: 'متاح الآن',
       },
       {
         slug: 'saad-tree',

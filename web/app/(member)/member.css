@@ -953,6 +953,431 @@
   align-self: flex-start;
 }
 
+/* Live Saad Card */
+
+.saad-card-hero {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  grid-template-columns: minmax(0, 0.9fr) minmax(360px, 1.1fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 64px);
+  margin-bottom: 16px;
+  padding: clamp(28px, 5vw, 52px);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  border-radius: 32px;
+  color: white;
+  background:
+    radial-gradient(circle at 8% 8%, rgba(212, 175, 55, 0.3), transparent 28%),
+    radial-gradient(circle at 88% 90%, rgba(11, 91, 67, 0.4), transparent 32%),
+    linear-gradient(145deg, #0b5b43, #07392f 48%, #081f2a);
+  box-shadow: 0 28px 70px rgba(8, 31, 42, 0.18);
+}
+
+.saad-card-hero::after {
+  position: absolute;
+  inset: auto -110px -190px auto;
+  width: 390px;
+  height: 390px;
+  border: 1px solid rgba(244, 220, 174, 0.14);
+  border-radius: 50%;
+  content: "";
+  box-shadow:
+    0 0 0 45px rgba(212, 175, 55, 0.035),
+    0 0 0 90px rgba(255, 255, 255, 0.02);
+}
+
+.saad-card-hero__ornament {
+  position: absolute;
+  top: 24px;
+  left: 27px;
+  color: rgba(244, 220, 174, 0.32);
+  font-size: 31px;
+}
+
+.saad-card-identity {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.saad-card-identity__avatar {
+  display: grid;
+  width: 86px;
+  height: 86px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgba(244, 220, 174, 0.4);
+  border-radius: 28px;
+  color: #f4dcae;
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 0 0 7px rgba(255, 255, 255, 0.035);
+  font-size: 37px;
+  font-weight: 900;
+}
+
+.saad-card-identity > div {
+  display: grid;
+  gap: 3px;
+}
+
+.saad-card-identity__kicker {
+  color: #f4dcae;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.saad-card-identity h1 {
+  margin: 0;
+  font-family: "Aref Ruqaa", "SF Arabic", serif;
+  font-size: clamp(42px, 6vw, 66px);
+  line-height: 1;
+}
+
+.saad-card-identity strong {
+  margin-top: 9px;
+  font-size: 17px;
+}
+
+.saad-card-identity p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 12px;
+}
+
+.saad-card-pass {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  min-height: 285px;
+  padding: 25px;
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  border-radius: 27px;
+  color: #08261f;
+  background:
+    radial-gradient(circle at 85% 12%, rgba(255, 255, 255, 0.75), transparent 30%),
+    linear-gradient(145deg, #fffdf5, #f4e8c7);
+  box-shadow: 0 22px 55px rgba(3, 18, 15, 0.24);
+}
+
+.saad-card-pass[data-frame="bronze"] {
+  border-color: #b47a46;
+}
+
+.saad-card-pass[data-frame="silver"] {
+  border-color: #b5c1bd;
+  background: linear-gradient(145deg, #ffffff, #e5ece9);
+}
+
+.saad-card-pass[data-frame="gold"] {
+  border-color: #d4af37;
+  box-shadow:
+    0 22px 55px rgba(3, 18, 15, 0.24),
+    0 0 0 3px rgba(212, 175, 55, 0.15);
+}
+
+.saad-card-pass::before {
+  position: absolute;
+  inset: 13px;
+  border: 1px solid rgba(11, 91, 67, 0.1);
+  border-radius: 20px;
+  content: "";
+  pointer-events: none;
+}
+
+.saad-card-pass > * {
+  position: relative;
+  z-index: 1;
+}
+
+.saad-card-pass__top,
+.saad-card-pass__footer,
+.saad-card-pass__progress > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.saad-card-pass__top {
+  color: var(--saad-green);
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.saad-card-pass__level {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 20px 0 14px;
+}
+
+.saad-card-pass__level small {
+  color: var(--saad-muted);
+  font-weight: 800;
+}
+
+.saad-card-pass__level strong {
+  color: var(--saad-green);
+  font-size: 58px;
+  line-height: 1;
+}
+
+.saad-card-pass__progress {
+  display: grid;
+  gap: 8px;
+}
+
+.saad-card-pass__progress > div:first-child {
+  color: var(--saad-muted);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.saad-progress {
+  overflow: hidden;
+  width: 100%;
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(11, 91, 67, 0.12);
+}
+
+.saad-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--saad-green), var(--saad-gold));
+}
+
+.saad-card-pass__footer {
+  margin-top: auto;
+  padding-top: 23px;
+  color: var(--saad-green);
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.saad-card-pass__footer small {
+  color: var(--saad-muted);
+  direction: ltr;
+  font-size: 9px;
+}
+
+.saad-card-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 11px;
+  margin-bottom: 16px;
+}
+
+.saad-stat {
+  display: grid;
+  min-height: 125px;
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  padding: 17px;
+  border: 1px solid var(--saad-line);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.84);
+  box-shadow: 0 11px 28px rgba(8, 31, 42, 0.045);
+  text-align: center;
+}
+
+.saad-stat__icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 4px;
+  place-items: center;
+  border-radius: 13px;
+  color: var(--saad-green);
+  background: var(--saad-green-soft);
+}
+
+.saad-stat strong {
+  color: var(--saad-deep);
+  font-size: 25px;
+}
+
+.saad-stat > span:last-child {
+  color: var(--saad-muted);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.saad-achievements {
+  padding: clamp(23px, 4vw, 34px);
+}
+
+.saad-achievements__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 20px;
+}
+
+.saad-achievements__heading h2 {
+  margin: 0 0 5px;
+  color: var(--saad-deep);
+  font-size: 25px;
+}
+
+.saad-achievements__heading p {
+  margin: 0;
+  font-size: 12px;
+}
+
+.saad-achievements__heading > strong {
+  flex: 0 0 auto;
+  padding: 9px 13px;
+  border-radius: 999px;
+  color: var(--saad-green);
+  background: var(--saad-green-soft);
+  font-size: 11px;
+}
+
+.saad-achievement-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.saad-achievement {
+  display: grid;
+  min-height: 108px;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 11px;
+  padding: 15px;
+  border: 1px solid var(--saad-line);
+  border-radius: 17px;
+  background: rgba(247, 243, 232, 0.48);
+  opacity: 0.68;
+}
+
+.saad-achievement.is-unlocked {
+  border-color: rgba(212, 175, 55, 0.32);
+  background: rgba(244, 232, 199, 0.5);
+  opacity: 1;
+}
+
+.saad-achievement__mark {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 13px;
+  color: #9a7128;
+  background: rgba(212, 175, 55, 0.12);
+  font-weight: 900;
+}
+
+.saad-achievement > div:not(.saad-progress) {
+  display: grid;
+  gap: 3px;
+}
+
+.saad-achievement > div strong {
+  color: var(--saad-deep);
+  font-size: 12px;
+}
+
+.saad-achievement > div span {
+  color: var(--saad-muted);
+  font-size: 10px;
+}
+
+.saad-progress--small {
+  height: 5px;
+  grid-column: 1 / -1;
+}
+
+.saad-card-unavailable {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.saad-card-unavailable h1,
+.saad-card-unavailable p {
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .saad-card-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .saad-card-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .saad-achievement-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .saad-card-hero {
+    gap: 24px;
+    padding: 28px 21px;
+    border-radius: 26px;
+  }
+
+  .saad-card-identity {
+    align-items: flex-start;
+  }
+
+  .saad-card-identity__avatar {
+    width: 62px;
+    height: 62px;
+    border-radius: 20px;
+    font-size: 27px;
+  }
+
+  .saad-card-identity h1 {
+    font-size: 43px;
+  }
+
+  .saad-card-pass {
+    min-height: 255px;
+    padding: 22px;
+    border-radius: 23px;
+  }
+
+  .saad-card-pass__level strong {
+    font-size: 48px;
+  }
+
+  .saad-card-stats,
+  .saad-achievement-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .saad-stat {
+    min-height: 112px;
+  }
+
+  .saad-achievements__heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .saad-achievement {
+    min-height: 104px;
+    grid-template-columns: 1fr;
+  }
+
+  .saad-achievement__mark {
+    width: 32px;
+    height: 32px;
+  }
+}
+
 /* Existing settings, privacy, and prayer flows */
 
 .settings-tabs {

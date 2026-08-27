@@ -44,6 +44,16 @@ if (!routeProxy.includes('REFRESH_COOKIE') || !routeProxy.includes("'/security/:
   throw new Error('Protected-page refresh proxy or security matcher is missing');
 }
 
+const sectionRegistry = await readFile('lib/saad-sections.ts', 'utf8');
+const sectionSlugs = [
+  ...sectionRegistry.matchAll(/slug: '([^']+)'/g),
+].map((match) => match[1]);
+for (const slug of sectionSlugs) {
+  if (!routeProxy.includes(`'/${slug}/:path*'`)) {
+    throw new Error(`Member section is missing refresh protection: ${slug}`);
+  }
+}
+
 const sensitiveFiles = [
   'lib/auth-proxy.ts',
   'lib/authenticated-api.ts',

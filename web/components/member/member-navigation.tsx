@@ -13,6 +13,7 @@ type NavigationItem = {
 
 const primaryItems: readonly NavigationItem[] = [
   { href: '/dashboard', label: 'جميع الأقسام', icon: 'dashboard' },
+  { href: '/saad-card', label: 'بطاقة السعد', icon: 'saad-card' },
   { href: '/quran', label: 'القرآن الكريم', icon: 'quran' },
   { href: '/mihrab', label: 'محراب السعد', icon: 'mihrab' },
   { href: '/dua-box', label: 'صندوق الدعاء', icon: 'dua-box' },
@@ -31,7 +32,7 @@ const accountItems: readonly NavigationItem[] = [
 const mobileItems: readonly NavigationItem[] = [
   { href: '/dashboard', label: 'الرئيسية', icon: 'home' },
   { href: '/quran', label: 'القرآن', icon: 'quran' },
-  { href: '/majalis', label: 'المجالس', icon: 'majalis' },
+  { href: '/saad-card', label: 'بطاقتي', icon: 'saad-card' },
   { href: '/community', label: 'المجتمع', icon: 'community' },
   { href: '/settings', label: 'حسابي', icon: 'settings' },
 ];
