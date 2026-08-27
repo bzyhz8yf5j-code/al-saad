@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Route } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { QuranReader, type QuranAyah } from '@/components/quran/quran-reader';
@@ -35,8 +35,8 @@ export default async function QuranSurahPage({ params }: Context) {
         <h1>سورة {detail.surah.nameAr}</h1>
         <p>{detail.surah.versesCount} آية · ترتيب النزول {detail.surah.revelationOrder}</p>
         <div className="quran-reader-heading__nav">
-          {surahNumber > 1 ? <Link href={`/quran/${surahNumber - 1}`}>السورة السابقة</Link> : <span />}
-          {surahNumber < 114 ? <Link href={`/quran/${surahNumber + 1}`}>السورة التالية</Link> : <span />}
+          {surahNumber > 1 ? <Link href={`/quran/${surahNumber - 1}` as Route}>السورة السابقة</Link> : <span />}
+          {surahNumber < 114 ? <Link href={`/quran/${surahNumber + 1}` as Route}>السورة التالية</Link> : <span />}
         </div>
       </section>
 
