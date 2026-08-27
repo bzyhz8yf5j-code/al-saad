@@ -1,20 +1,20 @@
 :root {
-  --saad-ink: #10231f;
-  --saad-muted: #5e6f6a;
-  --saad-deep: #071c18;
-  --saad-green: #0e5b4c;
+  --saad-ink: #1c1c1c;
+  --saad-muted: #62706b;
+  --saad-deep: #081f2a;
+  --saad-green: #0b5b43;
   --saad-green-soft: #dcebe5;
-  --saad-gold: #b88a42;
-  --saad-gold-soft: #f2e7d3;
-  --saad-paper: #fbfaf6;
+  --saad-gold: #d4af37;
+  --saad-gold-soft: #f4e8c7;
+  --saad-paper: #f7f3e8;
   --saad-card: rgba(255, 255, 255, 0.88);
-  --saad-line: rgba(14, 91, 76, 0.15);
+  --saad-line: rgba(11, 91, 67, 0.15);
   --saad-danger: #a53f3f;
   --saad-success: #1f765f;
   --radius-sm: 12px;
   --radius-md: 20px;
   --radius-lg: 30px;
-  --shadow-soft: 0 24px 70px rgba(7, 28, 24, 0.11);
+  --shadow-soft: 0 24px 70px rgba(8, 31, 42, 0.11);
   --font-arabic: "SF Arabic", "Geeza Pro", "Noto Kufi Arabic", Tahoma, Arial, sans-serif;
 }
 
@@ -747,4 +747,21 @@ a {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
+}
+
+
+/* Al-Saad visual signature */
+.brand-mark__symbol {
+  position: relative;
+}
+
+.brand-mark__star {
+  position: absolute;
+  top: 5px;
+  left: 6px;
+  color: #d4af37;
+  font-family: sans-serif;
+  font-size: 8px;
+  line-height: 1;
+  text-shadow: 0 1px 4px rgba(8, 31, 42, 0.28);
 }

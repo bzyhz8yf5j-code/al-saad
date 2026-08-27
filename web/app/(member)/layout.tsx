@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { SaadIcon } from '@/components/brand/saad-icon';
 import { SaadMark } from '@/components/brand/saad-mark';
 import { SignOutButton } from '@/components/auth/sign-out-button';
+import { MemberNavigation } from '@/components/member/member-navigation';
 import { currentMember } from '@/lib/auth-proxy';
 import './member.css';
 
@@ -18,28 +20,29 @@ export default async function MemberLayout({
     member.profile?.fullName ??
     member.email?.split('@')[0] ??
     'عضو السعد';
+  const initial = name.trim().charAt(0) || 'س';
 
   return (
     <div className="member-body">
       <div className="member-shell">
         <aside className="member-sidebar" aria-label="التنقل الداخلي">
-          <SaadMark />
-          <nav className="member-nav">
-            <span className="member-nav__label">هيكل التطبيق</span>
-            <Link href="/dashboard">جميع الأقسام</Link>
-            <Link href="/quran">القرآن الكريم</Link>
-            <Link href="/mihrab">محراب السعد</Link>
-            <Link href="/dua-box">صندوق الدعاء</Link>
-            <Link href="/lasting-light">نور باقٍ</Link>
-            <Link href="/community">مجتمع السعد</Link>
-            <Link href="/nearby">قريب منك</Link>
-            <Link href="/noor">قاعة النور</Link>
+          <div className="member-sidebar__brand">
+            <SaadMark />
+            <span>وقف رقمي وأثرٌ باقٍ</span>
+          </div>
 
-            <span className="member-nav__label">الحساب</span>
-            <Link href="/settings">الحساب والخصوصية</Link>
-            <Link href="/security">الأجهزة والجلسات</Link>
-          </nav>
+          <MemberNavigation />
+
           <div className="member-sidebar__footer">
+            <div className="member-profile">
+              <span className="member-profile__avatar" aria-hidden="true">
+                {initial}
+              </span>
+              <div>
+                <strong>{name}</strong>
+                <small>عضو السعد</small>
+              </div>
+            </div>
             <SignOutButton />
           </div>
         </aside>
@@ -47,13 +50,28 @@ export default async function MemberLayout({
         <main className="member-main" id="main-content">
           <div className="member-content">
             <header className="member-topbar">
-              <div>
+              <div className="member-topbar__greeting">
+                <span>✦ وقف السعد الرقمي</span>
                 <strong>السلام عليكم، {name}</strong>
-                <p>مساحتك الشخصية في منصة السعد</p>
+                <p>هنا تبدأ خطواتك الهادئة نحو أثرٍ يبقى</p>
               </div>
-              <Link className="button button--ghost" href="/dashboard">
-                كل الأقسام
-              </Link>
+              <div className="member-topbar__actions">
+                <Link
+                  aria-label="نافذة اليوم"
+                  className="topbar-action"
+                  href="/today"
+                >
+                  <SaadIcon name="today" size={20} />
+                  <span>نافذة اليوم</span>
+                </Link>
+                <Link
+                  aria-label="إعدادات الحساب"
+                  className="topbar-action topbar-action--icon"
+                  href="/settings"
+                >
+                  <SaadIcon name="settings" size={21} />
+                </Link>
+              </div>
             </header>
             {children}
           </div>

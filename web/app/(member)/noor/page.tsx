@@ -1,94 +1,111 @@
-import type { Metadata } from 'next';
+import type { Metadata, Route } from 'next';
 import Link from 'next/link';
+import { SaadIcon } from '@/components/brand/saad-icon';
 
 export const metadata: Metadata = {
   title: 'قاعة النور',
 };
 
-const cardActionStyle = {
-  marginTop: 18,
-} as const;
+const firstSteps: ReadonlyArray<{
+  title: string;
+  tag: string;
+  description: string;
+  action: string;
+  href: string;
+  icon: string;
+  featured?: boolean;
+}> = [
+  {
+    tag: 'وردك الأول',
+    title: 'ابدأ بصفحة واحدة',
+    description:
+      'سيظهر هنا أول ورد قرآني مقترح بعد اعتماد مصدر النص القرآني الموثق وبصمات التحقق.',
+    action: 'ابدأ القراءة',
+    href: '/quran',
+    icon: 'quran',
+    featured: true,
+  },
+  {
+    tag: 'ذكر اليوم',
+    title: 'سبحان الله وبحمده',
+    description: 'مساحة ذكر خفيفة تساعدك على بدء يومك بخطوة بسيطة غير معقدة.',
+    action: 'متابعة يومك',
+    href: '/today',
+    icon: 'wird',
+  },
+  {
+    tag: 'محراب السعد',
+    title: 'فعّل منبّه الصلاة',
+    description:
+      'اختر مدينتك أو اسمح بالموقع، ثم اضبط تنبيه كل صلاة بصورة مستقلة.',
+    action: 'فتح المحراب',
+    href: '/mihrab',
+    icon: 'mihrab',
+  },
+  {
+    tag: 'قريب منك',
+    title: 'مسجد أو مجلس مناسب',
+    description:
+      'ستظهر الاقتراحات القريبة بعد موافقتك، مع بقاء اختيار المدينة اليدوي متاحاً.',
+    action: 'استكشف القريب',
+    href: '/nearby',
+    icon: 'nearby',
+  },
+];
 
 export default function NoorPage() {
   return (
     <>
-      <section className="noor-hero">
-        <span className="eyebrow">قاعة النور</span>
-        <h1>بدايتك الهادئة في السعد</h1>
-        <p>
-          جهزنا لك أربع خطوات قصيرة، وسترتبط بالمحتوى الفعلي تباعاً عند اكتمال مراحل
-          القرآن والمواقيت والمجموعات والمساجد.
-        </p>
-        <Link
-          className="button button--primary"
-          href="/dashboard"
-          style={cardActionStyle}
-        >
-          استكشف أقسام السعد
+      <section className="noor-hero noor-hero--member">
+        <div className="noor-hero__ornament" aria-hidden="true">
+          ✦
+        </div>
+        <div>
+          <span className="eyebrow">قاعة النور</span>
+          <h1>أربع خطوات لبداية هادئة</h1>
+          <p>
+            صممنا هذه البداية لتوصلك إلى أول فائدة في أقل من دقيقة، من دون
+            ازدحام أو خيارات مربكة.
+          </p>
+        </div>
+        <Link className="button button--gold" href="/dashboard">
+          <SaadIcon name="dashboard" size={20} />
+          استكشف كل الأقسام
         </Link>
       </section>
 
       <section className="noor-grid" aria-label="اقتراحات البداية">
-        <article className="noor-card noor-card--featured">
-          <span className="status-chip">وردك الأول</span>
-          <h2>ابدأ بصفحة واحدة</h2>
-          <p>
-            سيظهر هنا أول ورد قرآني مقترح بعد اعتماد مصدر النص القرآني الموثق
-            وبصمات التحقق.
-          </p>
-          <Link
-            className="button button--secondary"
-            href="/dashboard"
-            style={cardActionStyle}
+        {firstSteps.map((step, index) => (
+          <article
+            className={
+              step.featured ? 'noor-card noor-card--featured' : 'noor-card'
+            }
+            key={step.title}
           >
-            فتح الرئيسية
-          </Link>
-        </article>
-
-        <article className="noor-card">
-          <span className="status-chip">ذكر اليوم</span>
-          <h2>سبحان الله وبحمده</h2>
-          <p>مساحة ذكر خفيفة تساعدك على بدء يومك بخطوة بسيطة غير معقدة.</p>
-          <Link
-            className="button button--secondary"
-            href="/dashboard"
-            style={cardActionStyle}
-          >
-            متابعة يومك
-          </Link>
-        </article>
-
-        <article className="noor-card">
-          <span className="status-chip">محراب السعد</span>
-          <h2>فعّل منبّه الصلاة</h2>
-          <p>
-            ستختار مدينتك أو تسمح بالموقع، ثم تضبط تنبيه كل صلاة بصورة مستقلة
-            ضمن النسخة الأولى.
-          </p>
-          <Link
-            className="button button--secondary"
-            href="/mihrab"
-            style={cardActionStyle}
-          >
-            فتح المحراب
-          </Link>
-        </article>
-
-        <article className="noor-card">
-          <span className="status-chip">قريب منك</span>
-          <h2>مسجد أو مجموعة مناسبة</h2>
-          <p>
-            ستظهر الاقتراحات القريبة فقط بعد موافقتك، مع بقاء خيار المدينة
-            اليدوي متاحاً دائماً.
-          </p>
-          <Link
-            className="button button--secondary"
-            href="/settings"
-            style={cardActionStyle}
-          >
-            إعداد الموقع والخصوصية
-          </Link>
-        </article>
+            <div className="noor-card__top">
+              <span className="noor-card__number">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <span className="noor-card__icon" aria-hidden="true">
+                <SaadIcon name={step.icon} size={25} />
+              </span>
+            </div>
+            <span className="noor-card__tag">{step.tag}</span>
+            <h2>{step.title}</h2>
+            <p>{step.description}</p>
+            <Link
+              className={
+                step.featured
+                  ? 'button button--gold'
+                  : 'button button--secondary'
+              }
+              href={step.href as Route}
+            >
+              {step.action}
+              <span aria-hidden="true">←</span>
+            </Link>
+          </article>
+        ))}
       </section>
     </>
   );

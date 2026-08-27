@@ -1,47 +1,110 @@
 import Link from 'next/link';
+import { SaadIcon } from '@/components/brand/saad-icon';
 import {
   getSaadSectionHref,
   saadSectionGroups,
+  saadSections,
 } from '@/lib/saad-sections';
 
 export const metadata = { title: 'بيت السعد' };
 
+const quickLinks = [
+  {
+    href: '/quran' as const,
+    title: 'ابدأ القراءة',
+    description: 'القرآن الكريم',
+    icon: 'quran',
+  },
+  {
+    href: '/mihrab' as const,
+    title: 'الصلاة القادمة',
+    description: 'محراب السعد',
+    icon: 'mihrab',
+  },
+  {
+    href: '/dua-box' as const,
+    title: 'أضف دعاءً',
+    description: 'صندوق الدعاء',
+    icon: 'dua-box',
+  },
+  {
+    href: '/nearby' as const,
+    title: 'اكتشف القريب',
+    description: 'المساجد والمجالس',
+    icon: 'nearby',
+  },
+];
+
 export default function DashboardPage() {
   return (
     <>
-      <section className="member-heading member-heading--dashboard">
-        <span className="eyebrow">بيت السعد</span>
-        <h1>هيكل النسخة الأولى كاملاً</h1>
-        <p>
-          جميع الأقسام المعتمدة موجودة هنا لتجربة ترتيب التطبيق والتنقل بينها
-          قبل إضافة الوظائف والتفاصيل النهائية.
-        </p>
+      <section className="dashboard-hero">
+        <div className="dashboard-hero__ornament" aria-hidden="true">
+          ✦
+        </div>
+        <div className="dashboard-hero__content">
+          <span className="dashboard-hero__eyebrow">السعد 1.0 — البذرة</span>
+          <h1>بيت السعد</h1>
+          <p>
+            مساحة واحدة تجمع القرآن والصلاة والدعاء والصحبة النافعة، بهدوء
+            ووضوح ومن دون تشتيت.
+          </p>
+          <div className="dashboard-hero__actions">
+            <Link className="button button--gold" href="/noor">
+              <SaadIcon name="noor" size={20} />
+              ابدأ من قاعة النور
+            </Link>
+            <Link className="button button--glass" href="/quran">
+              <SaadIcon name="quran" size={20} />
+              قراءة القرآن
+            </Link>
+          </div>
+        </div>
+
+        <aside className="dashboard-hero__summary" aria-label="ملخص الهيكل">
+          <span className="dashboard-hero__summary-label">النسخة الأولى</span>
+          <strong>{saadSections.length}</strong>
+          <span>قسماً مترابطاً</span>
+          <div className="dashboard-hero__summary-line" />
+          <small>الهيكل والتصميم قيد الاعتماد</small>
+        </aside>
       </section>
 
-      <section className="dashboard-quick" aria-label="اختصارات الحساب">
-        <Link className="dashboard-quick__item" href="/noor">
-          <span aria-hidden="true">✦</span>
-          <strong>قاعة النور</strong>
-        </Link>
-        <Link className="dashboard-quick__item" href="/settings">
-          <span aria-hidden="true">⚙</span>
-          <strong>الحساب</strong>
-        </Link>
-        <Link className="dashboard-quick__item" href="/security">
-          <span aria-hidden="true">◈</span>
-          <strong>الأمان</strong>
-        </Link>
+      <section className="dashboard-quick" aria-label="اختصارات اليوم">
+        {quickLinks.map((item) => (
+          <Link className="dashboard-quick__item" href={item.href} key={item.href}>
+            <span className="dashboard-quick__icon">
+              <SaadIcon name={item.icon} size={23} />
+            </span>
+            <span className="dashboard-quick__copy">
+              <strong>{item.title}</strong>
+              <small>{item.description}</small>
+            </span>
+            <span className="dashboard-quick__arrow" aria-hidden="true">
+              ←
+            </span>
+          </Link>
+        ))}
       </section>
 
       <div className="dashboard-sections">
-        {saadSectionGroups.map((group) => (
-          <section className="dashboard-section" key={group.id}>
+        {saadSectionGroups.map((group, groupIndex) => (
+          <section
+            className="dashboard-section"
+            data-group={group.id}
+            key={group.id}
+          >
             <div className="dashboard-section__heading">
-              <div>
-                <h2>{group.title}</h2>
-                <p>{group.description}</p>
+              <div className="dashboard-section__title">
+                <span>{String(groupIndex + 1).padStart(2, '0')}</span>
+                <div>
+                  <h2>{group.title}</h2>
+                  <p>{group.description}</p>
+                </div>
               </div>
-              <span>{group.sections.length} أقسام</span>
+              <span className="dashboard-section__count">
+                {group.sections.length} أقسام
+              </span>
             </div>
 
             <div className="dashboard-grid">
@@ -49,7 +112,7 @@ export default function DashboardPage() {
                 <article className="member-card section-card" key={section.slug}>
                   <div className="section-card__top">
                     <div className="section-card__icon" aria-hidden="true">
-                      {section.icon}
+                      <SaadIcon name={section.slug} size={27} />
                     </div>
                     <span
                       className={
@@ -58,17 +121,22 @@ export default function DashboardPage() {
                           : 'status-chip'
                       }
                     >
-                      {section.status ?? 'هيكل'}
+                      {section.status ?? 'الهيكل جاهز'}
                     </span>
                   </div>
                   <span className="section-card__kicker">{section.kicker}</span>
                   <h3>{section.title}</h3>
                   <p>{section.description}</p>
                   <Link
-                    className="button button--secondary"
+                    className="section-card__link"
                     href={getSaadSectionHref(section)}
                   >
-                    فتح القسم
+                    <span>
+                      {section.status === 'متاح الآن'
+                        ? 'فتح القسم'
+                        : 'معاينة القسم'}
+                    </span>
+                    <span aria-hidden="true">←</span>
                   </Link>
                 </article>
               ))}
