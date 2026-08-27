@@ -58,12 +58,27 @@ function isTwoFactorChallenge(value: unknown): value is TwoFactorChallenge {
 
 function errorMessage(value: unknown): string {
   if (!value || typeof value !== 'object') return 'تعذر إكمال الطلب حالياً';
-  const message = (value as { message?: unknown }).message;
-  if (Array.isArray(message)) {
-    return message.filter((item) => typeof item === 'string').join('، ');
-  }
-  if (typeof message === 'string') return message;
-  return 'تعذر إكمال الطلب حالياً';
+
+  const envelope = value as {
+    message?: unknown;
+    error?: { message?: unknown };
+  };
+  const message = envelope.message ?? envelope.error?.message;
+  const normalized = Array.isArray(message)
+    ? message.filter((item) => typeof item === 'string').join('، ')
+    : typeof message === 'string'
+      ? message
+      : '';
+
+  const localized: Record<string, string> = {
+    'Invalid credentials': 'البريد الإلكتروني أو كلمة المرور غير صحيحة',
+    'Email is already registered': 'هذا البريد مسجل مسبقاً؛ استخدم تسجيل الدخول',
+    'Account is not available': 'الحساب غير متاح حالياً',
+    'Internal server error': 'خدمة الدخول غير متاحة مؤقتاً، حاول مرة أخرى',
+    'Too Many Requests': 'محاولات كثيرة؛ انتظر قليلاً ثم أعد المحاولة',
+  };
+
+  return localized[normalized] ?? normalized || 'تعذر إكمال الطلب حالياً';
 }
 
 export async function readJson(response: Response): Promise<unknown> {
