@@ -2,6 +2,7 @@ import { PrismaClient } from '../generated/prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Pool } from 'pg';
 import { randomBytes } from 'node:crypto';
+import { seedQuranReference } from './quran-reference-seed';
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -35,6 +36,8 @@ const reviewerPermissionCodes = [
 ] as const;
 
 async function main(): Promise<void> {
+  await seedQuranReference(prisma);
+
   for (const [code, module, nameAr] of permissions) {
     await prisma.permission.upsert({
       where: { code },
