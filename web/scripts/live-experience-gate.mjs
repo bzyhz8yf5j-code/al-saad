@@ -47,4 +47,15 @@ if (!securityPage.includes('BrowserDeviceOnboarding')) {
   throw new Error('Security page does not render browser-device onboarding');
 }
 
-console.log('Al-Saad live prayer, reconnect refresh, and browser-device onboarding gate passed.');
+const saadCardPage = await readFile('app/(member)/saad-card/page.tsx', 'utf8');
+for (const required of [
+  "authenticatedJson<SaadCard>('/saad-card/me')",
+  'card.card.levelProgress',
+  'card.achievements.map',
+]) {
+  if (!saadCardPage.includes(required)) {
+    throw new Error(`Live Saad Card is missing: ${required}`);
+  }
+}
+
+console.log('Al-Saad live prayer, member card, reconnect refresh, and browser-device onboarding gate passed.');
