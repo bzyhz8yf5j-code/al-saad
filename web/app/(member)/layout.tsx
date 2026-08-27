@@ -7,7 +7,9 @@ import './member.css';
 
 export const dynamic = 'force-dynamic';
 
-export default async function MemberLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function MemberLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   const member = await currentMember();
   if (!member) redirect('/login');
 
@@ -23,11 +25,19 @@ export default async function MemberLayout({ children }: Readonly<{ children: Re
         <aside className="member-sidebar" aria-label="التنقل الداخلي">
           <SaadMark />
           <nav className="member-nav">
-            <Link href="/dashboard">الرئيسية</Link>
+            <span className="member-nav__label">هيكل التطبيق</span>
+            <Link href="/dashboard">جميع الأقسام</Link>
+            <Link href="/quran">القرآن الكريم</Link>
+            <Link href="/mihrab">محراب السعد</Link>
+            <Link href="/dua-box">صندوق الدعاء</Link>
+            <Link href="/lasting-light">نور باقٍ</Link>
+            <Link href="/community">مجتمع السعد</Link>
+            <Link href="/nearby">قريب منك</Link>
             <Link href="/noor">قاعة النور</Link>
+
+            <span className="member-nav__label">الحساب</span>
             <Link href="/settings">الحساب والخصوصية</Link>
             <Link href="/security">الأجهزة والجلسات</Link>
-            <Link href="/mihrab">محراب السعد</Link>
           </nav>
           <div className="member-sidebar__footer">
             <SignOutButton />
@@ -41,8 +51,8 @@ export default async function MemberLayout({ children }: Readonly<{ children: Re
                 <strong>السلام عليكم، {name}</strong>
                 <p>مساحتك الشخصية في منصة السعد</p>
               </div>
-              <Link className="button button--ghost" href="/settings">
-                الإعدادات
+              <Link className="button button--ghost" href="/dashboard">
+                كل الأقسام
               </Link>
             </header>
             {children}
