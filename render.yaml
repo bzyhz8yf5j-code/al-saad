@@ -7,8 +7,8 @@ services:
     branch: main
     autoDeployTrigger: checksPass
     buildCommand: >-
-      npm install --no-save --no-package-lock prisma@7.9.0 @prisma/client@7.9.0 dotenv &&
-      npm --prefix backend install --no-package-lock &&
+      npm install --include=dev --no-save --no-package-lock prisma@7.9.0 @prisma/client@7.9.0 dotenv &&
+      npm --prefix backend install --include=dev --no-package-lock &&
       npm --prefix backend run prisma:generate &&
       npm --prefix backend run typecheck &&
       npm --prefix backend run build
@@ -24,8 +24,8 @@ services:
         - prisma.config.ts
         - render.yaml
     envVars:
-      - key: NODE_ENV
-        value: production
+      - key: NODE_VERSION
+        value: "22.22.0"
       - key: DATABASE_URL
         fromDatabase:
           name: al-saad-postgres-staging-bzyhz8yf5j
@@ -57,7 +57,7 @@ services:
     branch: main
     rootDir: web
     autoDeployTrigger: checksPass
-    buildCommand: npm install --no-package-lock && npm run typecheck && npm run build
+    buildCommand: npm install --include=dev --no-package-lock && npm run typecheck && npm run build
     startCommand: npm start
     healthCheckPath: /
     buildFilter:
@@ -65,8 +65,8 @@ services:
         - web/**
         - render.yaml
     envVars:
-      - key: NODE_ENV
-        value: production
+      - key: NODE_VERSION
+        value: "22.22.0"
       - key: AL_SAAD_API_URL
         value: https://al-saad-api-staging-bzyhz8yf5j.onrender.com/api/v1
       - key: NEXT_PUBLIC_SITE_URL
