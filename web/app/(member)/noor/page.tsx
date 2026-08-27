@@ -11,7 +11,7 @@ const firstSteps: ReadonlyArray<{
   tag: string;
   description: string;
   action: string;
-  href: Route;
+  href: string;
   icon: string;
   featured?: boolean;
 }> = [
@@ -99,7 +99,7 @@ export default function NoorPage() {
                   ? 'button button--gold'
                   : 'button button--secondary'
               }
-              href={step.href}
+              href={step.href as Route}
             >
               {step.action}
               <span aria-hidden="true">←</span>
