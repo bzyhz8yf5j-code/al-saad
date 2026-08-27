@@ -1,46 +1,81 @@
 import Link from 'next/link';
+import {
+  getSaadSectionHref,
+  saadSectionGroups,
+} from '@/lib/saad-sections';
 
-export const metadata = { title: 'الرئيسية الداخلية' };
+export const metadata = { title: 'بيت السعد' };
 
 export default function DashboardPage() {
   return (
     <>
-      <section className="member-heading">
-        <span className="eyebrow">بداية السعد</span>
-        <h1>يومك في مكان واحد</h1>
-        <p>واجهة أولية خفيفة تجمع المسارات الأساسية من دون ازدحام.</p>
+      <section className="member-heading member-heading--dashboard">
+        <span className="eyebrow">بيت السعد</span>
+        <h1>هيكل النسخة الأولى كاملاً</h1>
+        <p>
+          جميع الأقسام المعتمدة موجودة هنا لتجربة ترتيب التطبيق والتنقل بينها
+          قبل إضافة الوظائف والتفاصيل النهائية.
+        </p>
       </section>
 
-      <section className="dashboard-grid" aria-label="أقسام الحساب">
-        <article className="member-card">
-          <h2>محراب السعد</h2>
-          <p>اضبط مدينتك وطريقة الحساب والتنبيهات الفردية لكل صلاة.</p>
-          <Link className="button button--secondary" href="/mihrab">
-            فتح المحراب
-          </Link>
-        </article>
-        <article className="member-card">
-          <h2>ملفك وخصوصيتك</h2>
-          <p>تحكم بالاسم الظاهر والحقول العامة والرسائل ودعوات المجموعات.</p>
-          <Link className="button button--secondary" href="/settings">
-            إدارة الحساب
-          </Link>
-        </article>
-        <article className="member-card">
-          <h2>قاعة النور</h2>
-          <p>ارجع إلى تجربة البداية والورد والذكر والاقتراحات الهادئة.</p>
-          <Link className="button button--ghost" href="/noor">
-            دخول القاعة
-          </Link>
-        </article>
-        <article className="member-card">
-          <h2>نور اليوم</h2>
-          <p>سيظهر المحتوى اليومي الفعلي بعد اعتماد مصادره ومراجعته.</p>
-          <button className="button button--ghost" type="button" disabled>
-            قريباً
-          </button>
-        </article>
+      <section className="dashboard-quick" aria-label="اختصارات الحساب">
+        <Link className="dashboard-quick__item" href="/noor">
+          <span aria-hidden="true">✦</span>
+          <strong>قاعة النور</strong>
+        </Link>
+        <Link className="dashboard-quick__item" href="/settings">
+          <span aria-hidden="true">⚙</span>
+          <strong>الحساب</strong>
+        </Link>
+        <Link className="dashboard-quick__item" href="/security">
+          <span aria-hidden="true">◈</span>
+          <strong>الأمان</strong>
+        </Link>
       </section>
+
+      <div className="dashboard-sections">
+        {saadSectionGroups.map((group) => (
+          <section className="dashboard-section" key={group.id}>
+            <div className="dashboard-section__heading">
+              <div>
+                <h2>{group.title}</h2>
+                <p>{group.description}</p>
+              </div>
+              <span>{group.sections.length} أقسام</span>
+            </div>
+
+            <div className="dashboard-grid">
+              {group.sections.map((section) => (
+                <article className="member-card section-card" key={section.slug}>
+                  <div className="section-card__top">
+                    <div className="section-card__icon" aria-hidden="true">
+                      {section.icon}
+                    </div>
+                    <span
+                      className={
+                        section.status === 'متاح الآن'
+                          ? 'status-chip status-chip--live'
+                          : 'status-chip'
+                      }
+                    >
+                      {section.status ?? 'هيكل'}
+                    </span>
+                  </div>
+                  <span className="section-card__kicker">{section.kicker}</span>
+                  <h3>{section.title}</h3>
+                  <p>{section.description}</p>
+                  <Link
+                    className="button button--secondary"
+                    href={getSaadSectionHref(section)}
+                  >
+                    فتح القسم
+                  </Link>
+                </article>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
     </>
   );
 }
