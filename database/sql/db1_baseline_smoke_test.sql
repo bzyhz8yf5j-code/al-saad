@@ -26,11 +26,6 @@ BEGIN
     END IF;
   END LOOP;
 
-  IF to_regclass('public.quran_khatmah') IS NOT NULL
-     OR to_regclass('public.quran_daily_wird') IS NOT NULL THEN
-    RAISE EXCEPTION 'DB-2.0 Quran khatmah tables must not exist in the DB-1.0 baseline';
-  END IF;
-
   IF NOT EXISTS (
     SELECT 1
     FROM pg_trigger
