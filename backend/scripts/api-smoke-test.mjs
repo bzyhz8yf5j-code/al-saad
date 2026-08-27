@@ -1,4 +1,4 @@
-import { createHmac, randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomUUID } from 'node:crypto';
 
 const baseUrl = process.env.API_BASE_URL ?? 'http://127.0.0.1:3000/api/v1';
 const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
@@ -76,6 +76,40 @@ assert(ready.body?.data?.database === 'ok', 'Database readiness failed', ready.b
 const systemInfo = await request('/system/info');
 assert(systemInfo.response.status === 200, 'System info endpoint failed', systemInfo);
 assert(systemInfo.body?.data?.apiVersion === 'v1', 'System API version mismatch', systemInfo.body);
+
+
+const quranSurahs = await request('/quran/surahs');
+assert(quranSurahs.response.status === 200, 'Quran surah directory failed', quranSurahs);
+assert(
+  Array.isArray(quranSurahs.body?.data) && quranSurahs.body.data.length === 114,
+  'Quran surah directory is incomplete',
+  { count: quranSurahs.body?.data?.length },
+);
+assert(
+  quranSurahs.body.data[0]?.surahNumber === 1 &&
+    quranSurahs.body.data[0]?.versesCount === 7 &&
+    quranSurahs.body.data[113]?.surahNumber === 114,
+  'Quran surah boundaries are invalid',
+  quranSurahs.body.data,
+);
+
+const alFatiha = await request('/quran/surahs/1?from=1&to=7');
+assert(alFatiha.response.status === 200, 'Quran surah reading failed', alFatiha);
+assert(
+  alFatiha.body?.data?.surah?.surahNumber === 1 &&
+    alFatiha.body?.data?.ayahs?.length === 7,
+  'Al-Fatiha ayahs are incomplete',
+  alFatiha.body,
+);
+assert(
+  alFatiha.body.data.ayahs.every(
+    (ayah) =>
+      /^[0-9a-f]{64}$/.test(ayah.textHash) &&
+      createHash('sha256').update(ayah.uthmaniText).digest('hex') === ayah.textHash,
+  ),
+  'Quran ayah hash verification failed',
+  alFatiha.body.data.ayahs.map(({ surahNumber, ayahNumber }) => ({ surahNumber, ayahNumber })),
+);
 
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const email = `api-smoke-${suffix}@example.com`;
@@ -330,4 +364,4 @@ const finalLogout = await request('/auth/logout', {
 });
 assert(finalLogout.response.status === 204, 'Final logout failed', finalLogout);
 
-console.log('Al-Saad API, Saad Card, phone verification, lockout, and two-factor smoke test passed.');
+console.log('Al-Saad API, verified Quran, Saad Card, phone verification, lockout, and two-factor smoke test passed.');
