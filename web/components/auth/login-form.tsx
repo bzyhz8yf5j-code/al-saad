@@ -3,7 +3,9 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FormEvent, useState } from 'react';
+import { AuthServiceNotice } from '@/components/auth/auth-service-notice';
 import { csrfFetch } from '@/lib/csrf-fetch';
+import { useAuthServiceStatus } from '@/lib/use-auth-service-status';
 
 interface ApiResult {
   authenticated?: boolean;
@@ -20,42 +22,62 @@ async function parseResult(response: Response): Promise<ApiResult> {
   }
 }
 
+function submitLabel(
+  busy: boolean,
+  serviceState: 'checking' | 'ready' | 'unavailable',
+): string {
+  if (busy) return 'جارٍ الدخول…';
+  if (serviceState === 'checking') return 'جارٍ تجهيز الخدمة…';
+  if (serviceState === 'unavailable') return 'الخدمة غير متاحة';
+  return 'دخول إلى السعد';
+}
+
 export function LoginForm() {
   const router = useRouter();
+  const { state: serviceState, retry } = useAuthServiceStatus();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [challengeToken, setChallengeToken] = useState<string | null>(null);
 
   async function submitCredentials(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (serviceState !== 'ready') {
+      setError('انتظر حتى تجهز خدمة الدخول ثم أعد المحاولة');
+      return;
+    }
+
     setBusy(true);
     setError(null);
 
-    const data = new FormData(event.currentTarget);
-    const response = await csrfFetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        email: String(data.get('email') ?? '').trim(),
-        password: String(data.get('password') ?? ''),
-      }),
-    });
-    const result = await parseResult(response);
+    try {
+      const data = new FormData(event.currentTarget);
+      const response = await csrfFetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          email: String(data.get('email') ?? '').trim(),
+          password: String(data.get('password') ?? ''),
+        }),
+      });
+      const result = await parseResult(response);
 
-    if (!response.ok) {
-      setError(result.message ?? 'تعذر تسجيل الدخول');
+      if (!response.ok) {
+        setError(result.message ?? 'تعذر تسجيل الدخول');
+        return;
+      }
+
+      if (result.requiresTwoFactor && result.challengeToken) {
+        setChallengeToken(result.challengeToken);
+        return;
+      }
+
+      router.replace('/noor');
+      router.refresh();
+    } catch {
+      setError('تعذر الاتصال بالخادم، تحقق من الإنترنت ثم أعد المحاولة');
+    } finally {
       setBusy(false);
-      return;
     }
-
-    if (result.requiresTwoFactor && result.challengeToken) {
-      setChallengeToken(result.challengeToken);
-      setBusy(false);
-      return;
-    }
-
-    router.replace('/noor');
-    router.refresh();
   }
 
   async function submitTwoFactor(event: FormEvent<HTMLFormElement>) {
@@ -64,25 +86,30 @@ export function LoginForm() {
     setBusy(true);
     setError(null);
 
-    const data = new FormData(event.currentTarget);
-    const response = await csrfFetch('/api/auth/two-factor', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        challengeToken,
-        code: String(data.get('code') ?? '').trim(),
-      }),
-    });
-    const result = await parseResult(response);
+    try {
+      const data = new FormData(event.currentTarget);
+      const response = await csrfFetch('/api/auth/two-factor', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          challengeToken,
+          code: String(data.get('code') ?? '').trim(),
+        }),
+      });
+      const result = await parseResult(response);
 
-    if (!response.ok) {
-      setError(result.message ?? 'رمز التحقق غير صحيح أو منتهي');
+      if (!response.ok) {
+        setError(result.message ?? 'رمز التحقق غير صحيح أو منتهي');
+        return;
+      }
+
+      router.replace('/noor');
+      router.refresh();
+    } catch {
+      setError('تعذر الاتصال بالخادم، تحقق من الإنترنت ثم أعد المحاولة');
+    } finally {
       setBusy(false);
-      return;
     }
-
-    router.replace('/noor');
-    router.refresh();
   }
 
   if (challengeToken) {
@@ -133,10 +160,21 @@ export function LoginForm() {
           <label htmlFor="password">كلمة المرور</label>
           <input id="password" name="password" type="password" autoComplete="current-password" required maxLength={128} placeholder="أدخل كلمة المرور" />
         </div>
+        <AuthServiceNotice
+          state={serviceState}
+          onRetry={async () => {
+            setError(null);
+            await retry();
+          }}
+        />
         {error && <div className="form-message form-message--error" role="alert">{error}</div>}
         <div className="form-actions">
-          <button className="button button--primary" disabled={busy} type="submit">
-            {busy ? 'جارٍ الدخول…' : 'دخول إلى السعد'}
+          <button
+            className="button button--primary"
+            disabled={busy || serviceState !== 'ready'}
+            type="submit"
+          >
+            {submitLabel(busy, serviceState)}
           </button>
         </div>
       </form>

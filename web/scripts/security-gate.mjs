@@ -25,6 +25,19 @@ const authProxy = await readFile('lib/auth-proxy.ts', 'utf8');
 if (!authProxy.includes('/auth/refresh') || !authProxy.includes('setAuthCookies')) {
   throw new Error('Automatic access-token refresh is not wired into the Web auth proxy');
 }
+if (!authProxy.includes('envelope.error?.message')) {
+  throw new Error('Nested backend authentication errors are not surfaced safely');
+}
+
+const authStatusRoute = await readFile('app/api/auth/status/route.ts', 'utf8');
+if (!authStatusRoute.includes("backendApiUrl('/health')") || !authStatusRoute.includes("cache: 'no-store'")) {
+  throw new Error('Authentication service readiness probe is missing or cacheable');
+}
+
+const authStatusHook = await readFile('lib/use-auth-service-status.ts', 'utf8');
+if (!authStatusHook.includes("fetch('/api/auth/status'")) {
+  throw new Error('Authentication forms do not wake the staging service');
+}
 
 const routeProxy = await readFile('proxy.ts', 'utf8');
 if (!routeProxy.includes('REFRESH_COOKIE') || !routeProxy.includes("'/security/:path*'")) {
