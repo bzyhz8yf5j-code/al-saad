@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Route } from 'next';
 import Link from 'next/link';
 import { QuranSurahDirectory } from '@/components/quran/quran-surah-directory';
 import { authenticatedJson } from '@/lib/authenticated-api';
@@ -42,6 +42,9 @@ export default async function QuranPage() {
   const currentSurah = progress
     ? availableSurahs.find((surah) => surah.surahNumber === progress.surahNumber)
     : null;
+  const resumeHref = (progress
+    ? `/quran/${progress.surahNumber}?ayah=${progress.ayahNumber}#ayah-${progress.ayahNumber}`
+    : '/quran/1') as Route;
 
   return (
     <>
@@ -55,7 +58,7 @@ export default async function QuranPage() {
           <div className="quran-hero__actions">
             <Link
               className="button button--primary"
-              href={progress ? `/quran/${progress.surahNumber}?ayah=${progress.ayahNumber}#ayah-${progress.ayahNumber}` : '/quran/1'}
+              href={resumeHref}
             >
               {progress ? 'متابعة القراءة' : 'ابدأ بسورة الفاتحة'}
             </Link>
