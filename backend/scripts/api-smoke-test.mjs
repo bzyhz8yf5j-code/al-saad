@@ -482,10 +482,76 @@ const cancelledKhatmah = await request(`/quran/me/khatmahs/${cancellableKhatmahI
 assert(cancelledKhatmah.response.status === 200, 'Member khatmah cancellation failed', cancelledKhatmah);
 assert(cancelledKhatmah.body?.data?.status === 'CANCELLED', 'Member khatmah was not cancelled', cancelledKhatmah.body);
 
+const savedVerse = await request('/quran/me/bookmarks', {
+  method: 'POST',
+  headers: bearer(finalTokens.accessToken),
+  body: JSON.stringify({
+    surahNumber: 2,
+    ayahNumber: 1,
+    note: 'آية البداية',
+  }),
+});
+assert(savedVerse.response.status === 201, 'Saved verse creation failed', savedVerse);
+assert(savedVerse.body?.data?.id, 'Saved verse id is missing', savedVerse.body);
+assert(savedVerse.body?.data?.ayah?.uthmaniText, 'Saved verse does not include verified Quran text', savedVerse.body);
+assert(savedVerse.body?.data?.ayah?.surah?.nameAr === 'البقرة', 'Saved verse surah metadata is missing', savedVerse.body);
+const savedVerseId = savedVerse.body.data.id;
+
+const duplicateSavedVerse = await request('/quran/me/bookmarks', {
+  method: 'POST',
+  headers: bearer(finalTokens.accessToken),
+  body: JSON.stringify({ surahNumber: 2, ayahNumber: 1 }),
+});
+assert(duplicateSavedVerse.response.status === 201, 'Duplicate saved verse request failed', duplicateSavedVerse);
+assert(
+  duplicateSavedVerse.body?.data?.id === savedVerseId,
+  'Duplicate saved verse created a second active bookmark',
+  duplicateSavedVerse.body,
+);
+
+const updatedSavedVerse = await request(`/quran/me/bookmarks/${savedVerseId}`, {
+  method: 'PUT',
+  headers: bearer(finalTokens.accessToken),
+  body: JSON.stringify({ note: '  ملاحظة خاصة محفوظة  ' }),
+});
+assert(updatedSavedVerse.response.status === 200, 'Saved verse note update failed', updatedSavedVerse);
+assert(updatedSavedVerse.body?.data?.note === 'ملاحظة خاصة محفوظة', 'Saved verse note was not normalized', updatedSavedVerse.body);
+
+const savedVerseLibrary = await request('/quran/me/bookmarks', {
+  headers: bearer(finalTokens.accessToken),
+});
+assert(savedVerseLibrary.response.status === 200, 'Saved verse library failed', savedVerseLibrary);
+assert(
+  savedVerseLibrary.body?.data?.some(
+    (item) =>
+      item.id === savedVerseId &&
+      item.ayah?.surah?.nameAr === 'البقرة' &&
+      item.ayah?.textHash,
+  ),
+  'Saved verse library is missing verified ayah metadata',
+  savedVerseLibrary.body,
+);
+
+const removedSavedVerse = await request(`/quran/me/bookmarks/${savedVerseId}`, {
+  method: 'DELETE',
+  headers: bearer(finalTokens.accessToken),
+});
+assert(removedSavedVerse.response.status === 200, 'Saved verse removal failed', removedSavedVerse);
+assert(removedSavedVerse.body?.data?.deleted === true, 'Saved verse was not soft-deleted', removedSavedVerse.body);
+
+const savedVerseLibraryAfterRemoval = await request('/quran/me/bookmarks', {
+  headers: bearer(finalTokens.accessToken),
+});
+assert(
+  !savedVerseLibraryAfterRemoval.body?.data?.some((item) => item.id === savedVerseId),
+  'Removed saved verse still appears in the private library',
+  savedVerseLibraryAfterRemoval.body,
+);
+
 const finalLogout = await request('/auth/logout', {
   method: 'POST',
   headers: bearer(finalTokens.accessToken),
 });
 assert(finalLogout.response.status === 204, 'Final logout failed', finalLogout);
 
-console.log('Al-Saad API, verified Quran, daily wird, member khatmah, Saad Card, and authentication smoke test passed.');
+console.log('Al-Saad API, saved verses, daily wird, member khatmah, verified Quran, Saad Card, and authentication smoke test passed.');
