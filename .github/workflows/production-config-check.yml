@@ -56,6 +56,10 @@ jobs:
         working-directory: backend
         run: npm install --no-package-lock
 
+      - name: Generate Prisma client
+        working-directory: backend
+        run: npm run prisma:generate
+
       - name: Type-check Backend
         working-directory: backend
         run: npm run typecheck
