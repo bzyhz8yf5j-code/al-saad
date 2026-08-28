@@ -7,9 +7,9 @@ Al-Saad Platform
 
 ## Current Milestone
 
-**Release 1.0 Native Parity Candidate**
+**Release 1.0 Production Readiness Candidate**
 
-حزمة الإشراف وجاهزية الإصدار دُمجت في `main`. العمل النشط الآن يغلق التكافؤ Native على iPhone لميزتي **سعد الأسرة** و**نور باقٍ** مع إبقاء الإطلاق الرسمي محكومًا ببوابات الاختبار والنشر.
+حزمة الإشراف وجاهزية 1.0 والتكافؤ Native على iPhone أصبحت مدمجة في `main`. المرحلة الحالية تغلق متطلبات Production والتشغيل الفعلي قبل إعلان الإصدار الرسمي.
 
 ---
 
@@ -17,14 +17,14 @@ Al-Saad Platform
 
 | Module | Status |
 |---------|--------|
-| Database | ✅ DB-1.0 through DB-2.5 active; migrations, seed idempotency, backup and restore passed on PR #27 |
-| Quran Reference | ✅ Versioned Uthmani source + metadata with fixed SHA-256 checks, 114 surahs / 6236 ayahs and coordinate integrity |
+| Database | ✅ DB-1.0 through DB-2.5 active; migrations, seed idempotency, backup and restore validated |
+| Quran Reference | ✅ Versioned Uthmani source + metadata with fixed SHA-256 checks, 114 سورة و6236 آية and coordinate integrity |
 | Backend API | ✅ v1.13.0 foundation with auth, privacy, prayer, messaging, Majalis, Dua Box, Lasting Light, Saad Family, moderation and RBAC |
-| Web | ✅ v0.5.0 feature baseline + Arabic supervision console + release-readiness gate merged to `main` |
-| iOS | 🟡 v0.5.0 foundation + Native سعد الأسرة/نور باقٍ parity source implemented on `feat/ios-1-0-parity`; macOS CI re-verification pending runner availability |
-| Supervision | ✅ Arabic «لوحة الإشراف» merged with Backend RBAC, account status safety and audit trail |
-| Testing | 🟡 PR #27 passed all six gates including iPhone Simulator XCTest; current post-merge Actions jobs are failing before runner/Checkout and must resume normal execution |
-| Deployment | ⏳ Production HTTPS/API environment, deployment credentials, branch protection and final operational setup pending |
+| Web | ✅ v0.5.0 feature baseline + Arabic supervision console + release-readiness gate |
+| iOS | ✅ Native iPhone parity for سعد الأسرة and نور باقٍ merged through PR #28 after XcodeGen, Simulator build and XCTest passed |
+| Supervision | ✅ Arabic «لوحة الإشراف» with Backend RBAC, account status safety and audit trail |
+| Testing | ✅ Actions runners restored; PR #28 executed Checkout, native security, XcodeGen and XCTest successfully |
+| Deployment | 🟡 Production fail-closed contract candidate active; real domains/TLS, production database/storage/secrets, branch protection and Apple signing remain operational blockers |
 
 ---
 
@@ -32,37 +32,49 @@ Al-Saad Platform
 
 - شاشة البداية، قاعة النور، الصفحة الرئيسية، القرآن الكريم، بطاقة السعد.
 - محراب السعد ومواقيت الصلاة والتنبيهات ومتطلبات العمل مع ضعف الإنترنت.
-- مجالس السعد مع فئات الرجال/النساء، الدعوات، التسميع الصوتي والإشراف.
-- معالجة إنشاء المجلس للحسابات القديمة ذات `UNSPECIFIED` مع منع تبديل الفئة بعد تثبيتها.
+- مجالس السعد مع الدعوات والتسميع الصوتي والإشراف.
 - صندوق الدعاء وسحابة الدعاء والخصوصية والإشراف.
-- نور باقٍ على Web/Backend مع صفحات الذكرى، الصورة المحمية وقراءة الفاتحة غير المكررة.
-- سعد الأسرة على Web/Backend مع المساحات الخاصة، الدعوات، الورد العائلي، الإنجاز والتذكير.
+- نور باقٍ على Web/Backend وNative iPhone، مع الصور المحمية وقراءة الفاتحة غير المكررة.
+- سعد الأسرة على Web/Backend وNative iPhone، مع المساحات والدعوات والورد والإنجاز وإعداد التنبيه.
 - الحسابات والخصوصية والحظر والجلسات والأجهزة والمراسلات والإشعارات.
 - البلاغات والاعتراضات وقرارات الإشراف الآمنة للمستخدم المتأثر.
 - مرجع القرآن العثماني المضمّن مع تحقق المصدر والمحتوى والحدود.
-- لوحة الإشراف العربية مع صلاحيات Backend، البحث بالحسابات، التعليق المؤقت، إعادة التفعيل وسجل العمليات.
+- لوحة الإشراف العربية مع صلاحيات Backend والبحث والتعليق المؤقت وإعادة التفعيل وسجل العمليات.
 
 ---
 
-## Native 1.0 Parity Work
+## Native iPhone parity
 
-الفرع `feat/ios-1-0-parity` يضيف على iPhone:
+PR #28 دُمج في `main` بعد نجاح:
 
-- `سعد الأسرة`: المساحات، الدعوات قبول/رفض، تفاصيل الأعضاء، البحث الآمن ودعوة عضو، الورد اليومي، تسجيل الإنجاز، وإعداد التنبيه.
-- `نور باقٍ`: سحابة الذكر، بطاقات العضو، إضافة ذكرى، صورة اختيارية عبر PhotosPicker/JPEG ≤ 5MB، قراءة الفاتحة، وإخفاء/إعادة نشر بطاقة المالك.
-- صور نور باقٍ تُرفع `PROTECTED` وتُقرأ عبر endpoint يثبت أن الذكرى ظاهرة أو أن طالب الصورة هو المالك.
-- صلاحيات الدعوات والحظر وملكية التعديل وidempotency تبقى Backend-authoritative؛ الواجهة لا تُعامل كحد أمني.
-- عقود decoding جديدة في `ReleaseParityModelsTests.swift` وعقد source/security جديد داخل `ios/scripts/foundation-gate.sh`.
-- ميزتا الأسرة ونور باقٍ مدمجتان داخل `مجتمع السعد` للحفاظ على خمسة تبويبات رئيسية واضحة في iPhone.
+- `Release 1.0 Readiness`.
+- Native security and routing gate.
+- XcodeGen project generation.
+- iPhone Simulator selection/build.
+- XCTest بما فيه `ReleaseParityModelsTests`.
+
+التكافؤ Native يشمل **سعد الأسرة** و**نور باقٍ** مع بقاء التفويض والحظر والملكية وidempotency في Backend وعدم اعتبار الواجهة حدًا أمنيًا.
 
 ---
 
-## CI State After PR #27 Merge
+## Actions runner state
 
-- PR #27 مرّ قبل الدمج عبر `Release 1.0 Readiness`, `Web Application Check`, `Prisma and Backend Check`, `Post-Merge Staging Smoke`, `DB-1.0 Baseline and Recovery`, و`iOS Application Check` بنجاح.
-- `iOS Application Check` على PR شمل source security gate، XcodeGen، اختيار iPhone Simulator، وبناء/XCTest ناجح.
-- بعد merge commit `5f7c20db4ec0ca6f250a70bad813939ce480ca41` بدأت runs الخاصة بـ`main` تفشل قبل `Checkout` ومن دون steps للrunner؛ أُعيد تشغيلها وحدث النمط نفسه.
-- لا يُصنّف هذا كفشل تطبيق، لكنه يمنع وصف `main` بأنه post-merge green حتى تعود GitHub Actions إلى تخصيص runners وتنفيذ الخطوات فعليًا.
+**Actions runners restored.**
+
+بعد استنفاد 3,000 دقيقة شهرية في المستودع الخاص كانت jobs تنتهي قبل `Checkout`. بعد تعديل ميزانية Actions عاد GitHub-hosted runner إلى التنفيذ الفعلي، ونجحت بوابات PR #28 بما فيها macOS/XCTest. يجب إبقاء الاستهلاك مضبوطًا؛ فحص iOS الثقيل يعمل فقط عند تغييرات `ios/**` أو workflow نفسه.
+
+---
+
+## Production Readiness Candidate
+
+المرشح الحالي يضيف:
+
+- فصل صريح بين `local` و`staging` و`production`.
+- Backend fail-closed يمنع Production مع CORS غير HTTPS، قاعدة loopback، storage مؤقت، delivery test mode أو أسرار ناقصة/مكررة/placeholder.
+- Web fail-closed يفرض API HTTPS عند `/api/v1` وSite origin عام وCSRF secret قوي وغير placeholder.
+- `Production Configuration Check` مستقل على Ubuntu.
+- قوالب Production بلا أسرار ووثيقة `deploy/PRODUCTION_READINESS.md`.
+- سياسة `deploy/MAIN_BRANCH_PROTECTION.md` لتفعيل حماية `main` بصورة لا تتعارض مع path filters.
 
 ---
 
@@ -70,41 +82,30 @@ Al-Saad Platform
 
 لا يُعلن الإصدار 1.0 ولا تُرفع أرقام Web/iOS إلى `1.0.0` قبل إغلاق ما يلي:
 
-1. عودة GitHub Actions إلى التنفيذ الطبيعي ونجاح جميع الفحوص على أحدث commit/مرشح، لا مجرد وجود workflow definitions.
-2. نجاح `iOS Application Check` على مرشح التكافؤ Native الجديد، بما فيه XcodeGen وXCTest على Simulator.
-3. توفير API إنتاجي عبر HTTPS ومراجعة TLS/reverse proxy.
-4. تجهيز قاعدة بيانات الإنتاج والنسخ الاحتياطي والأسرار خارج المستودع.
-5. تفعيل حماية `main` أو GitHub ruleset يمنع تجاوز الفحوص المطلوبة للإصدار.
-6. إذا كان iPhone ضمن الإطلاق المتزامن: Apple Developer signing وbundle/entitlements وTestFlight/App Store review settings.
-7. Remote APNs يبقى مؤجلًا حتى وجود production signing وpush credentials.
+1. نجاح أحدث Web/Backend/Database/Staging/Production/iOS/Release gates على مرشح الدمج.
+2. تحديد Web origin وAPI origin فعليين وربط DNS وTLS/HTTPS.
+3. تجهيز PostgreSQL إنتاجي، migrations، backup دوري وrestore drill.
+4. تركيب تخزين دائم للصور والملفات خارج `/tmp`.
+5. توليد JWT/2FA/notification-worker/CSRF secrets مستقلة وحفظها خارج المستودع.
+6. تفعيل حماية `main` أو ruleset ومنع bypass العادي للفحوص.
+7. إذا كان iPhone ضمن الإطلاق المتزامن: Apple Developer signing وbundle/entitlements وTestFlight/App Store settings.
+8. Remote APNs يبقى مؤجلًا حتى production signing وpush credentials واختبار الاستلام الحقيقي.
 
 ---
 
 ## Progress and Security Rules
 
 - Every file is version controlled; historical migrations are immutable and database changes are incremental.
-- Documentation is updated before implementation is declared complete.
 - `main` must be green at the code-execution level before announcing a release.
 - Backup archives, credentials, signing keys and production secrets must never be committed to Git.
 - Protected API routes validate JWT and active persisted session; authorization remains server-side.
 - Web auth tokens remain in server-set HttpOnly cookies; refresh rotation is server-side only.
-- State-changing Web routes validate origin and use signed CSRF protection where migrated.
-- Contact information and hidden profile fields are not exposed through public member rendering/search.
-- Blocking disables new discovery/profile interaction/messaging/invitations server-side; UI hiding is not authorization.
-- Message bodies are never copied into security audit logs.
-- Moderation evidence, reviewer identity, reporter identity and reversal snapshots remain private from affected-member APIs.
-- Group and family invitations inherit server-side blocking/preferences/permission controls.
+- State-changing Web routes validate origin and signed CSRF protection where migrated.
+- Blocking, messaging, group/family invitation permissions, moderation and ownership remain server-side controls.
 - Family details are readable only by accepted members; family owner controls invitations, shared wird and reminder settings.
-- Memorial photos remain protected and are served only through privacy-aware routes.
-- Prayer calculations declare method, library version, coordinates and timezone; Iraq defaults are not presented as a religious ruling.
-- The same user/date/prayer/alert-kind combination is never delivered twice.
-- Browser pages do not claim guaranteed closed-app alerts.
+- Memorial photos remain `PROTECTED` and use authenticated privacy-aware routes.
 - iOS access/refresh tokens live only in Keychain; device identity is random and Keychain-backed.
-- iOS location permission is requested only after explicit member action; manual city mode remains available.
-- Native prayer notifications use stable identifiers and respect the operating-system pending-notification boundary.
-- Native notification routing allows only reviewed internal Al-Saad destinations.
-- Native memorial photos use authenticated requests and must never be persisted as public URLs by the client.
-- iOS v0.5 does not claim real-time socket messaging. Future WebSocket auth must not put tokens in query URLs and must handle revocation, bounded reconnect/resume and deduplication.
+- Native memorial photos must never be persisted as public URLs by the client.
 - APNs, TestFlight and production builds require reviewed Apple signing plus production HTTPS API settings.
 - A supervision account cannot disable its own access through the quick account-status endpoint.
 
@@ -120,7 +121,7 @@ Reference: `docs/requirements/FIRST_RELEASE_PRAYER_TIMES.md`.
 
 ## Quran Data Boundary
 
-مرجع القرآن الحالي ليس placeholder. `backend/prisma/quran-reference-seed.ts` يقرأ مصادر Uthmani/metadata مضغوطة ومحددة الإصدار، يتحقق من SHA-256 ثابت، ويتحقق من 114 سورة و6236 آية و30 جزءًا و604 صفحات وحدود المرجع قبل اعتماد البيانات المخزنة. أي استبدال للمصدر مستقبلًا يجب أن يمر بنفس عقد التحقق ولا يتم بصمت.
+مرجع القرآن الحالي ليس placeholder. `backend/prisma/quran-reference-seed.ts` يتحقق من SHA-256 ثابت ومن 114 سورة و6236 آية و30 جزءًا و604 صفحات وحدود المرجع قبل اعتماد البيانات المخزنة.
 
 ---
 
@@ -132,4 +133,4 @@ Reference: `docs/requirements/FIRST_RELEASE_PRAYER_TIMES.md`.
 
 ## Last Updated
 
-2026-08-28
+2026-08-29

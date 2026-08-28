@@ -28,6 +28,7 @@
     "test:moderation-rate-limits": "node scripts/moderation-rate-limit-smoke-test.mjs",
     "test:moderation-appeals-risk": "node scripts/moderation-appeals-risk-smoke-test.mjs",
     "test:prayer-times": "node scripts/prayer-times-smoke-test.mjs",
+    "test:production-env": "ts-node --transpile-only --project tsconfig.json scripts/production-env-contract-test.ts",
     "verify:adhan-runtime": "node scripts/patch-adhan-commonjs.mjs",
     "prisma:generate": "prisma generate --config ../prisma.config.ts",
     "prisma:validate": "prisma validate --config ../prisma.config.ts",

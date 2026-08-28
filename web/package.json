@@ -12,7 +12,8 @@
     "test:security-gate": "node scripts/security-gate.mjs",
     "test:live-experience": "node scripts/live-experience-gate.mjs",
     "test:release-readiness": "node scripts/release-readiness-gate.mjs",
-    "check": "npm run test:security-gate && npm run test:live-experience && npm run test:release-readiness && npm run lint && npm run typecheck && npm run build"
+    "test:production-env": "rm -rf .tmp/production-env && tsc lib/deployment-env.ts --target ES2022 --module commonjs --moduleResolution node --outDir .tmp/production-env --types node --skipLibCheck && node scripts/production-env-contract-test.cjs && rm -rf .tmp/production-env",
+    "check": "npm run test:security-gate && npm run test:live-experience && npm run test:release-readiness && npm run test:production-env && npm run lint && npm run typecheck && npm run build"
   },
   "dependencies": {
     "next": "16.2.0",
