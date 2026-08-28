@@ -9,7 +9,6 @@ export const dynamic = 'force-dynamic';
 type Context = { params: Promise<{ path: string[] }> };
 
 const MEMORIAL_ID = /^mem_[0-9a-f]{16}$/i;
-const FILE_ID = /^fil_[0-9a-f]{16}$/i;
 
 async function target(
   context: Context,
@@ -26,10 +25,10 @@ async function target(
   if (
     method === 'GET' &&
     path?.length === 2 &&
-    path[0] === 'media' &&
-    FILE_ID.test(path[1])
+    path[0] === 'photo' &&
+    MEMORIAL_ID.test(path[1])
   ) {
-    return '/media/' + encodeURIComponent(path[1]);
+    return '/memorials/' + encodeURIComponent(path[1]) + '/photo';
   }
   if (method === 'POST' && path?.length === 1 && path[0] === 'memorials') {
     return '/memorials';
@@ -66,7 +65,7 @@ export async function GET(
   if (!path) {
     return Response.json({ message: 'المسار غير متاح' }, { status: 404 });
   }
-  if (path.startsWith('/media/')) {
+  if (path.endsWith('/photo')) {
     return authenticatedRawRequest(path);
   }
   return authenticatedRequest(path);
