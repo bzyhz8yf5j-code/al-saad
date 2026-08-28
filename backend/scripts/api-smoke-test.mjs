@@ -404,10 +404,88 @@ assert(
   repeatedDailyWirdCompletion.body,
 );
 
+const createdKhatmah = await request('/quran/me/khatmahs', {
+  method: 'POST',
+  headers: bearer(finalTokens.accessToken),
+  body: JSON.stringify({
+    title: 'ختمة اختبار السعد',
+    targetEndDate: '2030-12-31T12:00:00.000Z',
+  }),
+});
+assert(createdKhatmah.response.status === 201, 'Member khatmah creation failed', createdKhatmah);
+assert(createdKhatmah.body?.data?.status === 'ACTIVE', 'Created khatmah is not active', createdKhatmah.body);
+const createdKhatmahId = createdKhatmah.body?.data?.id;
+assert(createdKhatmahId, 'Created khatmah id is missing', createdKhatmah.body);
+
+const memberKhatmahs = await request('/quran/me/khatmahs', {
+  headers: bearer(finalTokens.accessToken),
+});
+assert(memberKhatmahs.response.status === 200, 'Member khatmah list failed', memberKhatmahs);
+assert(
+  memberKhatmahs.body?.data?.filter((item) => item.status === 'ACTIVE').length === 1,
+  'More than one member khatmah is active',
+  memberKhatmahs.body,
+);
+assert(
+  memberKhatmahs.body?.data?.some(
+    (item) => item.id !== createdKhatmahId && item.status === 'PAUSED',
+  ),
+  'Previous daily-wird khatmah was not paused',
+  memberKhatmahs.body,
+);
+
+const pausedKhatmah = await request(`/quran/me/khatmahs/${createdKhatmahId}/status`, {
+  method: 'PUT',
+  headers: bearer(finalTokens.accessToken),
+  body: JSON.stringify({ status: 'PAUSED' }),
+});
+assert(pausedKhatmah.response.status === 200, 'Member khatmah pause failed', pausedKhatmah);
+assert(pausedKhatmah.body?.data?.status === 'PAUSED', 'Member khatmah stayed active after pause', pausedKhatmah.body);
+
+const resumedKhatmah = await request(`/quran/me/khatmahs/${createdKhatmahId}/status`, {
+  method: 'PUT',
+  headers: bearer(finalTokens.accessToken),
+  body: JSON.stringify({ status: 'ACTIVE' }),
+});
+assert(resumedKhatmah.response.status === 200, 'Member khatmah resume failed', resumedKhatmah);
+assert(resumedKhatmah.body?.data?.status === 'ACTIVE', 'Member khatmah was not resumed', resumedKhatmah.body);
+
+const completedKhatmah = await request(`/quran/me/khatmahs/${createdKhatmahId}/progress`, {
+  method: 'POST',
+  headers: bearer(finalTokens.accessToken),
+  body: JSON.stringify({
+    surahNumber: 114,
+    fromAyah: 1,
+    toAyah: 6,
+    fromPage: 604,
+    toPage: 604,
+    notes: 'API smoke completion',
+  }),
+});
+assert(completedKhatmah.response.status === 201, 'Member khatmah completion failed', completedKhatmah);
+assert(completedKhatmah.body?.data?.status === 'COMPLETED', 'Khatmah did not complete at page 604', completedKhatmah.body);
+assert(Number(completedKhatmah.body?.data?.progressRate) === 100, 'Completed khatmah progress is not 100%', completedKhatmah.body);
+
+const cancellableKhatmah = await request('/quran/me/khatmahs', {
+  method: 'POST',
+  headers: bearer(finalTokens.accessToken),
+  body: JSON.stringify({ title: 'ختمة قابلة للإلغاء' }),
+});
+const cancellableKhatmahId = cancellableKhatmah.body?.data?.id;
+assert(cancellableKhatmah.response.status === 201 && cancellableKhatmahId, 'Cancellable khatmah creation failed', cancellableKhatmah);
+
+const cancelledKhatmah = await request(`/quran/me/khatmahs/${cancellableKhatmahId}/status`, {
+  method: 'PUT',
+  headers: bearer(finalTokens.accessToken),
+  body: JSON.stringify({ status: 'CANCELLED' }),
+});
+assert(cancelledKhatmah.response.status === 200, 'Member khatmah cancellation failed', cancelledKhatmah);
+assert(cancelledKhatmah.body?.data?.status === 'CANCELLED', 'Member khatmah was not cancelled', cancelledKhatmah.body);
+
 const finalLogout = await request('/auth/logout', {
   method: 'POST',
   headers: bearer(finalTokens.accessToken),
 });
 assert(finalLogout.response.status === 204, 'Final logout failed', finalLogout);
 
-console.log('Al-Saad API, verified Quran, Saad Card, phone verification, lockout, and two-factor smoke test passed.');
+console.log('Al-Saad API, verified Quran, daily wird, member khatmah, Saad Card, and authentication smoke test passed.');
