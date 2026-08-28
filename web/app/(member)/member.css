@@ -2212,3 +2212,234 @@
     transition: none;
   }
 }
+
+
+/* Daily Quran wird */
+.wird-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(28px, 5vw, 54px);
+  border: 1px solid rgba(193, 151, 74, 0.24);
+  border-radius: 34px;
+  color: #fffdf5;
+  background:
+    radial-gradient(circle at 8% 12%, rgba(193, 151, 74, 0.22), transparent 34%),
+    linear-gradient(135deg, #063b33 0%, #032b2f 100%);
+  box-shadow: 0 24px 55px rgba(3, 43, 47, 0.16);
+}
+
+.wird-hero h1 {
+  margin: 10px 0 8px;
+  font-size: clamp(2.2rem, 6vw, 4.7rem);
+  line-height: 1.12;
+}
+
+.wird-hero p {
+  margin: 0;
+  color: rgba(255, 253, 245, 0.72);
+  font-size: 1.05rem;
+}
+
+.wird-completion-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  padding: 13px 18px;
+  border: 1px solid rgba(231, 198, 130, 0.34);
+  border-radius: 999px;
+  color: #f1d9a7;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.wird-completion-badge.is-complete {
+  color: #083c33;
+  background: #f0d69d;
+}
+
+.wird-card {
+  margin-top: 24px;
+  padding: clamp(24px, 5vw, 48px);
+  border: 1px solid rgba(13, 92, 76, 0.16);
+  border-radius: 34px;
+  background: rgba(255, 255, 255, 0.91);
+  box-shadow: 0 24px 60px rgba(3, 43, 47, 0.1);
+}
+
+.wird-card__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+.wird-card__heading h2 {
+  margin: 10px 0 8px;
+  color: #062f2a;
+  font-size: clamp(2rem, 5vw, 3.7rem);
+  line-height: 1.15;
+}
+
+.wird-card__heading p {
+  margin: 0;
+  color: #657974;
+  font-size: 1.05rem;
+}
+
+.wird-page-seal {
+  display: grid;
+  min-width: 134px;
+  min-height: 134px;
+  place-content: center;
+  text-align: center;
+  border: 1px solid rgba(193, 151, 74, 0.38);
+  border-radius: 30px;
+  color: #7a5720;
+  background: linear-gradient(145deg, #fffaf0, #f3e3bd);
+}
+
+.wird-page-seal span,
+.wird-page-seal small {
+  font-size: 0.82rem;
+}
+
+.wird-page-seal strong {
+  margin: 2px 0;
+  font-size: 2.25rem;
+  line-height: 1;
+}
+
+.wird-progress {
+  margin-top: 32px;
+  padding: 22px;
+  border-radius: 22px;
+  background: #f3f7f4;
+}
+
+.wird-progress__labels {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 13px;
+  color: #526b65;
+}
+
+.wird-progress__labels strong {
+  color: #0b584a;
+}
+
+.wird-progress__track {
+  height: 11px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #dce8e3;
+}
+
+.wird-progress__track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #0c6956, #c1974a);
+  transition: width 280ms ease;
+}
+
+.wird-card__primary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 26px;
+}
+
+.wird-card__primary-actions .button {
+  min-height: 54px;
+}
+
+.wird-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.wird-actions a,
+.wird-actions button {
+  display: grid;
+  min-height: 102px;
+  place-content: center;
+  gap: 7px;
+  text-align: center;
+  border: 1px solid rgba(13, 92, 76, 0.15);
+  border-radius: 22px;
+  color: #0b584a;
+  background: #fbfdfb;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.wird-actions a:hover,
+.wird-actions button:not(:disabled):hover {
+  border-color: rgba(193, 151, 74, 0.55);
+  transform: translateY(-2px);
+}
+
+.wird-actions button:disabled {
+  color: #83928e;
+  cursor: not-allowed;
+  background: #f3f5f3;
+}
+
+.wird-actions small {
+  color: #9b7838;
+  font-size: 0.72rem;
+}
+
+.wird-status {
+  min-height: 26px;
+  margin: 20px 0 0;
+  color: #61736f;
+}
+
+.wird-unavailable {
+  padding: clamp(28px, 6vw, 60px);
+  border: 1px solid rgba(13, 92, 76, 0.16);
+  border-radius: 34px;
+  background: #fff;
+  box-shadow: 0 24px 60px rgba(3, 43, 47, 0.1);
+}
+
+.wird-unavailable h1 {
+  margin: 12px 0;
+  font-size: clamp(2rem, 5vw, 3.6rem);
+}
+
+@media (max-width: 720px) {
+  .wird-hero,
+  .wird-card__heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .wird-completion-badge {
+    align-self: flex-start;
+  }
+
+  .wird-page-seal {
+    min-height: 106px;
+  }
+
+  .wird-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wird-card__primary-actions {
+    display: grid;
+  }
+
+  .wird-card__primary-actions .button {
+    width: 100%;
+  }
+}

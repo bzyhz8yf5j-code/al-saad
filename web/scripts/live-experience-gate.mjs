@@ -98,4 +98,37 @@ for (const required of ['requireCsrf', "path[0] === 'progress'", "path[0] === 'b
   }
 }
 
-console.log('Al-Saad live Quran, prayer, member card, reconnect refresh, and browser-device onboarding gate passed.');
+const dailyWirdPage = await readFile('app/(member)/wird/page.tsx', 'utf8');
+for (const required of [
+  "authenticatedJson<DailyWird>('/quran/me/wird/today')",
+  'DailyWirdCard',
+  'force-dynamic',
+]) {
+  if (!dailyWirdPage.includes(required)) {
+    throw new Error(`Live daily wird page is missing: ${required}`);
+  }
+}
+
+const dailyWirdCard = await readFile(
+  'components/quran/daily-wird-card.tsx',
+  'utf8',
+);
+for (const required of [
+  "csrfFetch('/api/quran/wird/today/complete'",
+  'ابدأ التلاوة',
+  'أكملت ورد اليوم',
+  'شارك إنجازك',
+  'Asia/Baghdad',
+]) {
+  if (!dailyWirdCard.includes(required)) {
+    throw new Error(`Daily wird interaction is missing: ${required}`);
+  }
+}
+
+for (const required of ["path[0] === 'wird'", "path[2] === 'complete'"]) {
+  if (!quranRoute.includes(required)) {
+    throw new Error(`Protected daily wird proxy is missing: ${required}`);
+  }
+}
+
+console.log('Al-Saad live daily wird, Quran, prayer, member card, reconnect refresh, and browser-device onboarding gate passed.');

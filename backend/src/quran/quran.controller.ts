@@ -50,6 +50,18 @@ export class QuranController {
   }
 
   @UseGuards(JwtAuthGuard)
+  @Get('me/wird/today')
+  todayWird(@Req() request: AuthenticatedRequest) {
+    return this.quran.getTodayWird(request.auth.sub);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('me/wird/today/complete')
+  completeTodayWird(@Req() request: AuthenticatedRequest) {
+    return this.quran.completeTodayWird(request.auth.sub);
+  }
+
+  @UseGuards(JwtAuthGuard)
   @Get('me/khatmahs')
   khatmahs(@Req() request: AuthenticatedRequest) { return this.quran.listKhatmahs(request.auth.sub); }
 
