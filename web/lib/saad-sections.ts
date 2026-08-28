@@ -38,7 +38,8 @@ export const saadSectionGroups: readonly SaadSectionGroup[] = [
         kicker: 'خطوتك اليومية',
         icon: '◌',
         description: 'ورد قرآني يومي بسيط يناسب وقت العضو وتقدمه.',
-        features: ['ورد مقترح', 'تذكير هادئ', 'سجل الاستمرار'],
+        features: ['ورد مقترح', 'تقدم محفوظ', 'مشاركة الإنجاز'],
+        status: 'متاح الآن',
       },
       {
         slug: 'khatma',
