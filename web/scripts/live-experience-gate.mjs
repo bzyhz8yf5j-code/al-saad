@@ -270,8 +270,8 @@ for (const required of [
   "'decline'",
   'إنشاء مجلس قرآن',
   'المجالس المتاحة',
-  "kind: 'QURAN_MEMORIZATION'",
-  "joinMode: 'INVITE_ONLY'",
+  "useState<GroupKind>('QURAN_MEMORIZATION')",
+  "useState<GroupJoinMode>('INVITE_ONLY')",
   "'/api/majalis/groups/' + group.publicId + '/join'",
 ]) {
   if (!majalisDashboard.includes(required)) {
