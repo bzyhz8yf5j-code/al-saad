@@ -4881,6 +4881,15 @@
   justify-content: flex-start;
 }
 
+.dua-card__self {
+  padding: 8px 12px;
+  border-radius: 12px;
+  color: #6e5828;
+  background: #f6edd8;
+  font-size: 0.8rem;
+  font-weight: 850;
+}
+
 .dua-card__actions > button,
 .my-duas-actions button,
 .dua-report button {
