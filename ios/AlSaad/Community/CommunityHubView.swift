@@ -8,8 +8,8 @@ struct CommunityHubView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 Picker("مجتمع السعد", selection: $section) {
-                    Text("الأعضاء").tag(0)
-                    Text("المجموعات").tag(1)
+                    Text("أعضاء").tag(0)
+                    Text("مجموعات").tag(1)
                     Text("الأسرة").tag(2)
                     Text("نور باقٍ").tag(3)
                 }
