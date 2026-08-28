@@ -27,6 +27,31 @@ Native SwiftUI application for the first iPhone release of Al-Saad.
 - Duplicate-report and appeal eligibility enforcement remain server-side; iOS never treats a displayed button as authorization.
 - Independent macOS GitHub Actions gate using XcodeGen, an available iPhone Simulator, `xcodebuild`, XCTest contract tests, and an iOS source security gate.
 
+## Release 1.0 native parity candidate
+
+`feat/ios-1-0-parity` extends the native app with the two remaining 0.5 product experiences required for first-release Web/iPhone parity. This source is a **candidate**, not a released iOS version; `MARKETING_VERSION` intentionally remains `0.5.0` until the complete gate can execute again.
+
+### سعد الأسرة
+
+- List private family spaces and incoming invitations.
+- Create a family space under the Backend owner/member limits.
+- Accept or decline invitations.
+- Show accepted members and each member's daily-wird completion state.
+- Let the owner use the existing privacy-filtered member search and send a family invitation; blocking and invitation preferences remain Backend-enforced.
+- Let the owner set/update today's shared wird and let each accepted member record completion idempotently.
+- Let the owner enable/disable the shared reminder using the Backend `HH:mm` contract.
+
+### نور باقٍ
+
+- Show the active memorial feed and the signed-in member's own memorial cards.
+- Create a memorial with the approved name/date/relationship/city/biography limits.
+- Select an optional image with `PhotosPicker`, convert it to JPEG, enforce the 5 MiB client boundary, and upload it as `PROTECTED` multipart media.
+- Load memorial images only through the authenticated Lasting Light photo endpoint, which permits an active memorial or the memorial owner.
+- Record Al-Fatiha reads through the idempotent Backend endpoint.
+- Let only the memorial owner hide or re-activate their card.
+
+Both experiences live inside `مجتمع السعد` rather than creating extra top-level tabs, preserving the five-tab iPhone navigation foundation.
+
 ## Generate the Xcode project
 
 Install XcodeGen, then run from the repository root:
@@ -62,7 +87,10 @@ Before TestFlight or App Store distribution:
 - Exact device coordinates are sent only when the member explicitly saves device-location prayer mode and are not copied into the offline prayer cache.
 - Profile images are loaded through the authenticated privacy-aware avatar route.
 - Member search consumes only privacy-filtered Backend results; hidden fields are not reconstructed by iOS.
-- Blocking, messaging permission, group invitation permission, rate limits, report duplicate prevention, and appeal eligibility are server-side controls. Client-side hiding is not treated as enforcement.
+- Blocking, messaging permission, group/family invitation permission, rate limits, report duplicate prevention, and appeal eligibility are server-side controls. Client-side hiding is not treated as enforcement.
+- Family details are loaded only through the accepted-member API; owner-only invitation/wird/reminder actions remain authorized by Backend.
+- Memorial images are uploaded as protected media and read through the Lasting Light privacy-aware endpoint; no public image URL is manufactured by iOS.
+- Fatiha and family-wird completion idempotency remain server-side and the native client refreshes persisted state after mutation.
 - A message report action is exposed only for a received, non-deleted message in the native chat UI; the Backend remains the final authorization boundary.
 - Group invitations are sent only through the existing owner/moderator endpoint and remain subject to blocking and invite preferences.
 - Report details warn members not to include unnecessary sensitive information.
@@ -86,8 +114,11 @@ The required authentication, reconnect, resume-cursor, deduplication, privacy, a
 
 ## Next iOS gate
 
-After both `iOS Application Check` for v0.5.0 and Backend v1.13.0 checks are green:
+The prior v0.5 iPhone gate passed on PR #27, including XcodeGen, Simulator selection and XCTest. The current parity candidate must now pass the same `iOS Application Check` after GitHub Actions resumes allocating runners; a run that fails before `Checkout` is not treated as a product test result.
 
+After the parity gate is green:
+
+- Keep `MARKETING_VERSION` at `0.5.0` until the formal 1.0 release decision is recorded.
 - Add owner/moderator outgoing group-invitation listing and cancellation once the Backend exposes a privacy-safe member endpoint for pending outgoing invitations.
 - Design and implement the authenticated Backend real-time messaging gateway only after the socket protocol, resume cursor, token expiry, session revocation, blocking, and rate-limit tests are approved.
 - Add native real-time message consumption only after that Backend gateway is green.
