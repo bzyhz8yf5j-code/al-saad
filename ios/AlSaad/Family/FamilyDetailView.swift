@@ -79,7 +79,7 @@ struct FamilyDetailView: View {
                             }
                             Spacer()
                             Image(systemName: member.completedToday ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(member.completedToday ? .green : .secondary)
+                                .foregroundStyle(member.completedToday ? Color.green : Color.gray)
                                 .accessibilityLabel(member.completedToday ? "أتم الورد" : "لم يتم الورد بعد")
                         }
                     }
