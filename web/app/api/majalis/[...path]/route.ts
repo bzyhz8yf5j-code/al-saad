@@ -133,6 +133,21 @@ async function target(
     path?.length === 4 &&
     path[0] === 'groups' &&
     GROUP_ID.test(path[1]) &&
+    path[2] === 'members' &&
+    MEMBER_ID.test(path[3])
+  ) {
+    return (
+      '/groups/' +
+      encodeURIComponent(path[1]) +
+      '/members/' +
+      encodeURIComponent(path[3])
+    );
+  }
+  if (
+    method === 'PATCH' &&
+    path?.length === 4 &&
+    path[0] === 'groups' &&
+    GROUP_ID.test(path[1]) &&
     path[2] === 'recitations' &&
     RECITATION_ID.test(path[3])
   ) {
