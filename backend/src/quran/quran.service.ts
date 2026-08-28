@@ -5,6 +5,7 @@ import { CreateBookmarkDto } from './dto/create-bookmark.dto';
 import { CreateKhatmahDto } from './dto/create-khatmah.dto';
 import { QuranAyahQueryDto } from './dto/quran-query.dto';
 import { SaveReadingProgressDto } from './dto/save-reading-progress.dto';
+import { UpdateBookmarkNoteDto } from './dto/update-bookmark-note.dto';
 import { UpdateKhatmahProgressDto } from './dto/update-khatmah-progress.dto';
 import { UpdateKhatmahStatusDto } from './dto/update-khatmah-status.dto';
 
@@ -55,12 +56,66 @@ export class QuranService {
     return this.prisma.quranBookmark.findMany({
       where: { userId, deletedAt: null },
       orderBy: { createdAt: 'desc' },
+      include: {
+        ayah: {
+          include: {
+            surah: true,
+          },
+        },
+      },
     });
   }
 
-  addBookmark(userId: string, dto: CreateBookmarkDto) {
+  async addBookmark(userId: string, dto: CreateBookmarkDto) {
+    const existing = await this.prisma.quranBookmark.findFirst({
+      where: {
+        userId,
+        surahNumber: dto.surahNumber,
+        ayahNumber: dto.ayahNumber,
+        deletedAt: null,
+      },
+      include: {
+        ayah: {
+          include: {
+            surah: true,
+          },
+        },
+      },
+    });
+    if (existing) return existing;
+
     return this.prisma.quranBookmark.create({
       data: { userId, publicId: this.publicId('qbm'), ...dto },
+      include: {
+        ayah: {
+          include: {
+            surah: true,
+          },
+        },
+      },
+    });
+  }
+
+  async updateBookmarkNote(
+    userId: string,
+    bookmarkId: string,
+    dto: UpdateBookmarkNoteDto,
+  ) {
+    const bookmark = await this.prisma.quranBookmark.findFirst({
+      where: { id: bookmarkId, userId, deletedAt: null },
+    });
+    if (!bookmark) throw new NotFoundException('Bookmark not found');
+
+    return this.prisma.quranBookmark.update({
+      where: { id: bookmark.id },
+      data: { note: dto.note.trim() || null },
+      include: {
+        ayah: {
+          include: {
+            surah: true,
+          },
+        },
+      },
     });
   }
 
