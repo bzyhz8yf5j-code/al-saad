@@ -1,0 +1,108 @@
+// ============================================================
+// Al-Saad Platform
+// Saad Family — private family circles, shared daily wird, reminders
+// Version: DB-2.5
+// ============================================================
+
+enum FamilySpaceStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum FamilyMemberRole {
+  OWNER
+  MEMBER
+}
+
+enum FamilyInvitationStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  CANCELLED
+  EXPIRED
+}
+
+model FamilySpace {
+  id              String            @id @default(uuid()) @db.Uuid
+  publicId        String            @unique @map("public_id") @db.VarChar(20)
+  ownerId         String            @map("owner_id") @db.Uuid
+  name            String            @db.VarChar(120)
+  description     String?           @db.VarChar(1000)
+  status          FamilySpaceStatus @default(ACTIVE)
+  reminderEnabled Boolean           @default(false) @map("reminder_enabled")
+  reminderTime    String?           @map("reminder_time") @db.VarChar(5)
+  createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  memberships FamilyMembership[]
+  invitations FamilyInvitation[]
+  wirds       FamilyWird[]
+
+  @@index([ownerId, status], map: "idx_family_spaces_owner_status")
+  @@index([status, createdAt], map: "idx_family_spaces_status_created")
+  @@map("family_spaces")
+}
+
+model FamilyMembership {
+  familyId String           @map("family_id") @db.Uuid
+  userId   String           @map("user_id") @db.Uuid
+  role     FamilyMemberRole @default(MEMBER)
+  joinedAt DateTime         @default(now()) @map("joined_at") @db.Timestamptz(6)
+
+  family FamilySpace @relation(fields: [familyId], references: [id], onDelete: Cascade)
+
+  @@id([familyId, userId])
+  @@index([userId, joinedAt], map: "idx_family_memberships_user_joined")
+  @@index([familyId, role], map: "idx_family_memberships_family_role")
+  @@map("family_memberships")
+}
+
+model FamilyInvitation {
+  id          String                 @id @default(uuid()) @db.Uuid
+  publicId    String                 @unique @map("public_id") @db.VarChar(20)
+  familyId    String                 @map("family_id") @db.Uuid
+  inviterId   String                 @map("inviter_id") @db.Uuid
+  inviteeId   String                 @map("invitee_id") @db.Uuid
+  status      FamilyInvitationStatus @default(PENDING)
+  expiresAt   DateTime               @map("expires_at") @db.Timestamptz(6)
+  respondedAt DateTime?              @map("responded_at") @db.Timestamptz(6)
+  createdAt   DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  family FamilySpace @relation(fields: [familyId], references: [id], onDelete: Cascade)
+
+  @@index([inviteeId, status, createdAt], map: "idx_family_invitations_invitee_status")
+  @@index([familyId, status, createdAt], map: "idx_family_invitations_family_status")
+  @@map("family_invitations")
+}
+
+model FamilyWird {
+  id        String   @id @default(uuid()) @db.Uuid
+  publicId  String   @unique @map("public_id") @db.VarChar(20)
+  familyId  String   @map("family_id") @db.Uuid
+  creatorId String   @map("creator_id") @db.Uuid
+  dateKey   DateTime @map("date_key") @db.Date
+  title     String   @db.VarChar(150)
+  body      String   @db.VarChar(1000)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  family      FamilySpace            @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  completions FamilyWirdCompletion[]
+
+  @@unique([familyId, dateKey], map: "uq_family_wirds_family_date")
+  @@index([familyId, dateKey], map: "idx_family_wirds_family_date")
+  @@map("family_wirds")
+}
+
+model FamilyWirdCompletion {
+  wirdId      String   @map("wird_id") @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  completedAt DateTime @default(now()) @map("completed_at") @db.Timestamptz(6)
+
+  wird FamilyWird @relation(fields: [wirdId], references: [id], onDelete: Cascade)
+
+  @@id([wirdId, userId])
+  @@index([userId, completedAt], map: "idx_family_wird_completions_user")
+  @@map("family_wird_completions")
+}
