@@ -22,17 +22,23 @@
 - [x] مرجع القرآن العثماني مع تحقق سلامة المصدر والمحتوى.
 - [x] بوابة Web مستقلة لجاهزية الإصدار تمنع فقدان الميزات الأساسية أو حماية CSRF.
 - [x] اختبار Backend للإشراف والصلاحيات ومنع التعطيل الذاتي.
+- [x] تنفيذ مرشح Native لميزتي سعد الأسرة ونور باقٍ على iPhone داخل `feat/ios-1-0-parity`.
+- [x] إضافة عقود source/security وXCTest decoding للميزات Native الجديدة.
 
 ### بوابات الجودة
-- [x] Web Application Check.
-- [x] Prisma and Backend Check.
-- [x] DB-1.0 Baseline and Recovery مع seed idempotency وbackup/restore.
-- [x] Post-Merge Staging Smoke.
-- [ ] إعادة اجتياز iOS Application Check ضمن مرشح 1.0 الحالي.
-- [ ] اجتياز Release 1.0 Readiness بعد دمج عقد الجاهزية الجديد.
+- [x] PR #27: Web Application Check.
+- [x] PR #27: Prisma and Backend Check.
+- [x] PR #27: DB-1.0 Baseline and Recovery مع seed idempotency وbackup/restore.
+- [x] PR #27: Post-Merge Staging Smoke.
+- [x] PR #27: iOS Application Check شمل XcodeGen وiPhone Simulator وXCTest.
+- [x] PR #27: Release 1.0 Readiness.
+- [ ] عودة GitHub Actions إلى تخصيص runners بدل الفشل قبل `Checkout` على runs الخاصة بـ`main`.
+- [ ] اجتياز iOS Application Check على مرشح التكافؤ Native الجديد.
+- [ ] اجتياز Release 1.0 Native Parity contract gate على المرشح نفسه.
 
 ### قبل الإعلان الرسمي
-- [ ] حسم شرط التكافؤ Native لميزتي نور باقٍ وسعد الأسرة على iPhone أو توثيق إطلاقهما المرحلي بقرار صريح.
+- [x] حسم اتجاه التكافؤ: نور باقٍ وسعد الأسرة مطلوبتان Native ضمن مرشح iPhone 1.0 وتم تنفيذ المصدر الخاص بهما.
+- [ ] إثبات التكافؤ Native ببناء/XCTest فعلي بعد عودة GitHub Actions.
 - [ ] API إنتاجي HTTPS وبيئة نشر فعلية وأسرار خارج المستودع.
 - [ ] تفعيل حماية `main` / ruleset والفحوص المطلوبة للإصدار.
 - [ ] Apple signing وTestFlight/App Store إذا كان تطبيق iPhone ضمن إطلاق 1.0 في نفس اليوم.

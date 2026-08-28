@@ -7,9 +7,9 @@ Al-Saad Platform
 
 ## Current Milestone
 
-**Release 1.0 Readiness Candidate**
+**Release 1.0 Native Parity Candidate**
 
-الحزمة الوظيفية الأساسية حتى 0.5 موجودة في `main`. المرحلة الحالية ليست إضافة اسمية لرقم 1.0، بل إغلاق بوابات الإشراف والجودة والتكافؤ والنشر قبل إعلان الإطلاق الرسمي.
+حزمة الإشراف وجاهزية الإصدار دُمجت في `main`. العمل النشط الآن يغلق التكافؤ Native على iPhone لميزتي **سعد الأسرة** و**نور باقٍ** مع إبقاء الإطلاق الرسمي محكومًا ببوابات الاختبار والنشر.
 
 ---
 
@@ -17,14 +17,14 @@ Al-Saad Platform
 
 | Module | Status |
 |---------|--------|
-| Database | ✅ DB-1.0 through DB-2.5 active; migrations, seed idempotency, backup and restore green |
+| Database | ✅ DB-1.0 through DB-2.5 active; migrations, seed idempotency, backup and restore passed on PR #27 |
 | Quran Reference | ✅ Versioned Uthmani source + metadata with fixed SHA-256 checks, 114 surahs / 6236 ayahs and coordinate integrity |
-| Backend API | ✅ v1.13.0 foundation green with auth, privacy, prayer, messaging, Majalis, Dua Box, Lasting Light, Saad Family, moderation and RBAC |
-| Web | 🟢 v0.5.0 feature baseline; release-readiness and supervision console work active for 1.0 candidate |
-| iOS | 🟡 Native v0.5.0 security/moderation/community foundation exists; current 1.0 candidate must re-run native gate and decide Lasting Light/Saad Family parity |
-| Supervision | 🟢 Backend RBAC exists; Arabic Web «لوحة الإشراف» active in the 1.0 readiness candidate |
-| Testing | 🟢 Independent Web, Backend/Prisma, Database recovery, staging, iOS and release-contract gates |
-| Deployment | ⏳ Production HTTPS/API environment, deployment credentials and final operational setup pending |
+| Backend API | ✅ v1.13.0 foundation with auth, privacy, prayer, messaging, Majalis, Dua Box, Lasting Light, Saad Family, moderation and RBAC |
+| Web | ✅ v0.5.0 feature baseline + Arabic supervision console + release-readiness gate merged to `main` |
+| iOS | 🟡 v0.5.0 foundation + Native سعد الأسرة/نور باقٍ parity source implemented on `feat/ios-1-0-parity`; macOS CI re-verification pending runner availability |
+| Supervision | ✅ Arabic «لوحة الإشراف» merged with Backend RBAC, account status safety and audit trail |
+| Testing | 🟡 PR #27 passed all six gates including iPhone Simulator XCTest; current post-merge Actions jobs are failing before runner/Checkout and must resume normal execution |
+| Deployment | ⏳ Production HTTPS/API environment, deployment credentials, branch protection and final operational setup pending |
 
 ---
 
@@ -35,34 +35,43 @@ Al-Saad Platform
 - مجالس السعد مع فئات الرجال/النساء، الدعوات، التسميع الصوتي والإشراف.
 - معالجة إنشاء المجلس للحسابات القديمة ذات `UNSPECIFIED` مع منع تبديل الفئة بعد تثبيتها.
 - صندوق الدعاء وسحابة الدعاء والخصوصية والإشراف.
-- نور باقٍ مع صفحات الذكرى، الصورة المحمية وقراءة الفاتحة غير المكررة.
-- سعد الأسرة مع المساحات الخاصة، الدعوات، الورد العائلي، الإنجاز والتذكير.
+- نور باقٍ على Web/Backend مع صفحات الذكرى، الصورة المحمية وقراءة الفاتحة غير المكررة.
+- سعد الأسرة على Web/Backend مع المساحات الخاصة، الدعوات، الورد العائلي، الإنجاز والتذكير.
 - الحسابات والخصوصية والحظر والجلسات والأجهزة والمراسلات والإشعارات.
 - البلاغات والاعتراضات وقرارات الإشراف الآمنة للمستخدم المتأثر.
 - مرجع القرآن العثماني المضمّن مع تحقق المصدر والمحتوى والحدود.
+- لوحة الإشراف العربية مع صلاحيات Backend، البحث بالحسابات، التعليق المؤقت، إعادة التفعيل وسجل العمليات.
 
 ---
 
-## 1.0 Candidate Work in This Gate
+## Native 1.0 Parity Work
 
-- إضافة واجهة عربية باسم **لوحة الإشراف** بدل واجهة منفصلة باسم Admin.
-- إظهار رابط لوحة الإشراف فقط عندما يحتوي `/auth/me` على دور `PLATFORM_ADMIN`.
-- إبقاء التفويض النهائي في Backend عبر `JwtAuthGuard` و`PermissionsGuard`.
-- إضافة بحث الحسابات، مؤشرات النظام، التعليق المؤقت، إعادة التفعيل وسجل العمليات.
-- منع صاحب صلاحية الإشراف من تعطيل حسابه بنفسه من endpoint تغيير الحالة.
-- عدم توفير زر سريع لحالات `BLOCKED` و`DEACTIVATED`؛ تبقى لمسار مراجعة متخصص.
-- إضافة smoke test مستقل يثبت رفض العضو العادي، نجاح صاحب الصلاحية، منع self-lockout وحفظ audit trail.
-- إضافة Web release-readiness gate يثبت وجود الميزات الأساسية وCSRF والـallowlisted proxy وصلاحية رابط الإشراف.
-- تحديث خارطة الطريق وREADME وعقد إصدار مستقل في `release/1.0-readiness.md`.
+الفرع `feat/ios-1-0-parity` يضيف على iPhone:
+
+- `سعد الأسرة`: المساحات، الدعوات قبول/رفض، تفاصيل الأعضاء، البحث الآمن ودعوة عضو، الورد اليومي، تسجيل الإنجاز، وإعداد التنبيه.
+- `نور باقٍ`: سحابة الذكر، بطاقات العضو، إضافة ذكرى، صورة اختيارية عبر PhotosPicker/JPEG ≤ 5MB، قراءة الفاتحة، وإخفاء/إعادة نشر بطاقة المالك.
+- صور نور باقٍ تُرفع `PROTECTED` وتُقرأ عبر endpoint يثبت أن الذكرى ظاهرة أو أن طالب الصورة هو المالك.
+- صلاحيات الدعوات والحظر وملكية التعديل وidempotency تبقى Backend-authoritative؛ الواجهة لا تُعامل كحد أمني.
+- عقود decoding جديدة في `ReleaseParityModelsTests.swift` وعقد source/security جديد داخل `ios/scripts/foundation-gate.sh`.
+- ميزتا الأسرة ونور باقٍ مدمجتان داخل `مجتمع السعد` للحفاظ على خمسة تبويبات رئيسية واضحة في iPhone.
+
+---
+
+## CI State After PR #27 Merge
+
+- PR #27 مرّ قبل الدمج عبر `Release 1.0 Readiness`, `Web Application Check`, `Prisma and Backend Check`, `Post-Merge Staging Smoke`, `DB-1.0 Baseline and Recovery`, و`iOS Application Check` بنجاح.
+- `iOS Application Check` على PR شمل source security gate، XcodeGen، اختيار iPhone Simulator، وبناء/XCTest ناجح.
+- بعد merge commit `5f7c20db4ec0ca6f250a70bad813939ce480ca41` بدأت runs الخاصة بـ`main` تفشل قبل `Checkout` ومن دون steps للrunner؛ أُعيد تشغيلها وحدث النمط نفسه.
+- لا يُصنّف هذا كفشل تطبيق، لكنه يمنع وصف `main` بأنه post-merge green حتى تعود GitHub Actions إلى تخصيص runners وتنفيذ الخطوات فعليًا.
 
 ---
 
 ## Release 1.0 Blocking Conditions
 
-لا يُعلن الإصدار 1.0 ولا يُرفع Web إلى `1.0.0` قبل إغلاق ما يلي:
+لا يُعلن الإصدار 1.0 ولا تُرفع أرقام Web/iOS إلى `1.0.0` قبل إغلاق ما يلي:
 
-1. نجاح جميع فحوص المرشح الحالي، ومنها `iOS Application Check` و`Release 1.0 Readiness`.
-2. تحديد قرار التكافؤ Native لميزتي **نور باقٍ** و**سعد الأسرة**؛ تطبيق iOS v0.5.0 الحالي لا يوثق هاتين الواجهتين كميزات Native بعد.
+1. عودة GitHub Actions إلى التنفيذ الطبيعي ونجاح جميع الفحوص على أحدث commit/مرشح، لا مجرد وجود workflow definitions.
+2. نجاح `iOS Application Check` على مرشح التكافؤ Native الجديد، بما فيه XcodeGen وXCTest على Simulator.
 3. توفير API إنتاجي عبر HTTPS ومراجعة TLS/reverse proxy.
 4. تجهيز قاعدة بيانات الإنتاج والنسخ الاحتياطي والأسرار خارج المستودع.
 5. تفعيل حماية `main` أو GitHub ruleset يمنع تجاوز الفحوص المطلوبة للإصدار.
@@ -75,7 +84,7 @@ Al-Saad Platform
 
 - Every file is version controlled; historical migrations are immutable and database changes are incremental.
 - Documentation is updated before implementation is declared complete.
-- `main` must remain green before advancing milestones.
+- `main` must be green at the code-execution level before announcing a release.
 - Backup archives, credentials, signing keys and production secrets must never be committed to Git.
 - Protected API routes validate JWT and active persisted session; authorization remains server-side.
 - Web auth tokens remain in server-set HttpOnly cookies; refresh rotation is server-side only.
@@ -94,6 +103,7 @@ Al-Saad Platform
 - iOS location permission is requested only after explicit member action; manual city mode remains available.
 - Native prayer notifications use stable identifiers and respect the operating-system pending-notification boundary.
 - Native notification routing allows only reviewed internal Al-Saad destinations.
+- Native memorial photos use authenticated requests and must never be persisted as public URLs by the client.
 - iOS v0.5 does not claim real-time socket messaging. Future WebSocket auth must not put tokens in query URLs and must handle revocation, bounded reconnect/resume and deduplication.
 - APNs, TestFlight and production builds require reviewed Apple signing plus production HTTPS API settings.
 - A supervision account cannot disable its own access through the quick account-status endpoint.

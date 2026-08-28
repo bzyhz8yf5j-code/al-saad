@@ -6,16 +6,10 @@ on:
       - main
     paths:
       - "ios/**"
-      - "release/**"
-      - "roadmap.md"
-      - "PROJECT_STATUS.md"
       - ".github/workflows/ios-check.yml"
   pull_request:
     paths:
       - "ios/**"
-      - "release/**"
-      - "roadmap.md"
-      - "PROJECT_STATUS.md"
       - ".github/workflows/ios-check.yml"
   workflow_dispatch:
 

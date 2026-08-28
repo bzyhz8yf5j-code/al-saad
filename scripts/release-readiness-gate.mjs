@@ -25,6 +25,12 @@ for (const path of [
   'release/1.0-readiness.md',
   'web/scripts/release-readiness-gate.mjs',
   'backend/scripts/supervision-console-smoke-test.mjs',
+  'ios/AlSaad/Networking/APIClient+ReleaseParity.swift',
+  'ios/AlSaad/Networking/APIModels+ReleaseParity.swift',
+  'ios/AlSaad/Family/FamilyView.swift',
+  'ios/AlSaad/Family/FamilyDetailView.swift',
+  'ios/AlSaad/LastingLight/LastingLightView.swift',
+  'ios/AlSaadTests/ReleaseParityModelsTests.swift',
 ]) {
   await requireFile(path);
 }
@@ -59,9 +65,10 @@ const status = await text('PROJECT_STATUS.md');
 requireAll(
   status,
   [
-    'Release 1.0 Readiness Candidate',
+    'Release 1.0 Native Parity Candidate',
     'DB-2.5',
     'لوحة الإشراف',
+    'feat/ios-1-0-parity',
     '2026-08-28',
     '114 سورة و6236 آية',
   ],
@@ -81,6 +88,7 @@ requireAll(
     'Release 1.0 Readiness',
     'نور باقٍ',
     'سعد الأسرة',
+    'feat/ios-1-0-parity',
     'عنوان API إنتاجي',
     'HTTPS',
   ],
@@ -109,6 +117,40 @@ requireAll(
 );
 
 const iosReadme = await text('ios/README.md');
-requireAll(iosReadme, ['Delivered through iOS v0.5.0'], 'iOS documented baseline');
+requireAll(
+  iosReadme,
+  [
+    'Delivered through iOS v0.5.0',
+    'Release 1.0 native parity candidate',
+    'سعد الأسرة',
+    'نور باقٍ',
+    'PROTECTED',
+  ],
+  'iOS documented parity candidate',
+);
 
-console.log('Al-Saad repository Release 1.0 Readiness contract gate passed.');
+const iosParityClient = await text('ios/AlSaad/Networking/APIClient+ReleaseParity.swift');
+requireAll(
+  iosParityClient,
+  ['families/invitations', 'wird/today', 'memorials/feed', 'memorials/photos', 'PROTECTED'],
+  'iOS parity API contract',
+);
+if (iosParityClient.includes('.urlPathAllowed')) {
+  throw new Error('Release parity identifiers must not use the broad URL path character set');
+}
+
+const communityHub = await text('ios/AlSaad/Community/CommunityHubView.swift');
+requireAll(communityHub, ['FamilyView()', 'LastingLightView()'], 'iOS parity navigation');
+
+const parityTests = await text('ios/AlSaadTests/ReleaseParityModelsTests.swift');
+requireAll(
+  parityTests,
+  [
+    'testFamilyDetailDecodesPrivateMembersAndDailyWird',
+    'testMemorialProfileDecodesPrivacySafeFeedContract',
+    'testFatihaResponseTracksIdempotency',
+  ],
+  'iOS parity model tests',
+);
+
+console.log('Al-Saad repository Release 1.0 Native Parity contract gate passed.');
