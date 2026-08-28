@@ -268,11 +268,17 @@ export class QuranService {
       orderBy: { createdAt: 'desc' },
     });
     if (!khatmah) {
+      const savedProgress = await this.prisma.quranReadingProgress.findUnique({
+        where: { userId },
+      });
       khatmah = await this.prisma.quranKhatmah.create({
         data: {
           userId,
           publicId: this.publicId('qkh'),
           title: 'ورد القرآن اليومي',
+          currentSurah: savedProgress?.surahNumber ?? 1,
+          currentAyah: savedProgress?.ayahNumber ?? 1,
+          currentPage: savedProgress?.pageNumber ?? 1,
         },
       });
     }
