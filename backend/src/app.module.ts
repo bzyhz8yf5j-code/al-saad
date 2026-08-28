@@ -6,6 +6,7 @@ import { AuthModule } from './auth/auth.module';
 import { validateEnvironment } from './common/env.validation';
 import { DuaBoxModule } from './dua-box/dua-box.module';
 import { HealthModule } from './health/health.module';
+import { LastingLightModule } from './lasting-light/lasting-light.module';
 import { MediaModule } from './media/media.module';
 import { MemorizationModule } from './memorization/memorization.module';
 import { MessagingModule } from './messaging/messaging.module';
@@ -33,6 +34,7 @@ import { UsersModule } from './users/users.module';
     PrismaModule,
     SecurityModule,
     DuaBoxModule,
+    LastingLightModule,
     HealthModule,
     SystemModule,
     UsersModule,
