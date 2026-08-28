@@ -4,7 +4,9 @@
 
 ## الحالة التي تم التحقق منها
 
-في 2026-08-29 أعاد GitHub metadata للفرع `main` القيمة `protected: false` مع required status checks غير مفعلة. كما كانت قائمة repository rulesets فارغة. لذلك يبقى تفعيل الحماية حاجزًا تشغيليًا قبل إعلان 1.0.
+في 2026-08-29 أعاد GitHub metadata للفرع `main` القيمة `protected: false` مع required status checks غير مفعلة، كما كانت قائمة repository rulesets فارغة. لذلك يبقى تفعيل الحماية حاجزًا تشغيليًا قبل إعلان 1.0.
+
+مشكلة Issue #29 الخاصة بتوقف GitHub-hosted runners قبل `Checkout` تم تشخيصها على أنها استنفاد 3,000 دقيقة Actions المشمولة مع budget بقيمة صفر. بعد تعديل ميزانية Actions عادت runners إلى التنفيذ الفعلي ونجحت بوابات PR #28 بما فيها macOS/XCTest.
 
 ## السياسة المطلوبة
 
@@ -43,9 +45,7 @@
 
 ### Production configuration
 - Workflow: `Production Configuration Check`
-- Jobs:
-  - `Verify Backend production environment contract`
-  - `Verify Web production environment contract`
+- Job: `Verify Backend and Web production environment contracts`
 
 ### iPhone
 - Workflow: `iOS Application Check`
@@ -69,10 +69,10 @@
 
 ## قبل التفعيل النهائي
 
-- أصلح Issue #29 أولًا بحيث GitHub-hosted runners تصل فعلًا إلى `Checkout`.
+- تأكد أن GitHub-hosted runners ما زالت تصل إلى `Checkout` وأن Budget Actions لا يوقفها عند حد الصرف.
 - نفّذ كل workflows على PR فعلي وسجل أسماء status contexts التي تظهر في GitHub كما هي.
 - فعّل الحماية باستخدام الأسماء الفعلية، ثم افتح PR تجريبيًا للتأكد أن الدمج يُمنع عند فشل check ويُسمح به فقط عند النجاح.
-- لا تعتبر مجرد ظهور check باللون الأحمر بسبب `steps: null` تحققًا من التطبيق؛ يجب أن تنفذ الخطوات فعليًا.
+- لا تعتبر مجرد ظهور check باللون الأحمر تحققًا من التطبيق؛ يجب أن تنفذ الخطوات فعليًا.
 
 ## قرار الإصدار
 
