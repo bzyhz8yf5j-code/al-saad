@@ -73,6 +73,19 @@ const after = await request('/users/me/profile', { headers: authHeader(sessionVa
 assert(after.response.status === 200, 'Recovered profile read failed', after);
 assert(after.body?.data?.profile?.gender === 'MALE', 'Council selection did not persist inferred gender', after.body);
 
+const mismatched = await request('/groups', {
+  method: 'POST',
+  headers: authHeader(sessionValue),
+  body: JSON.stringify({
+    name: `مجلس غير مطابق ${suffix}`,
+    kind: 'QURAN_MEMORIZATION',
+    audience: 'WOMEN',
+    joinMode: 'INVITE_ONLY',
+    capacity: 20,
+  }),
+});
+assert(mismatched.response.status === 403, 'Defined council audience was unexpectedly changed', mismatched);
+
 const groups = await request('/groups', { headers: authHeader(sessionValue) });
 assert(groups.response.status === 200, 'Recovered council listing failed', groups);
 assert(groups.body?.data?.some((group) => group.publicId === create.body?.data?.publicId), 'New council missing from member list', groups.body);
