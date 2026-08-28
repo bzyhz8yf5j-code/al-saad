@@ -14,6 +14,7 @@ import type { MemberDuaRequestStatus } from './dto/update-dua-request-status.dto
 type DuaRow = {
   id: string;
   publicId: string;
+  authorId: string;
   category: string;
   visibility: string;
   body: string;
@@ -68,7 +69,7 @@ export class DuaBoxService {
       },
     });
 
-    return this.safeRow(request, true);
+    return this.safeRow(request, authorId, true);
   }
 
   async listFeed(viewerId: string) {
@@ -85,7 +86,7 @@ export class DuaBoxService {
       take: 50,
       select: this.rowSelect(viewerId),
     });
-    return requests.map((request) => this.safeRow(request, false));
+    return requests.map((request) => this.safeRow(request, viewerId, false));
   }
 
   async listMine(authorId: string) {
@@ -95,7 +96,7 @@ export class DuaBoxService {
       take: 100,
       select: this.rowSelect(authorId),
     });
-    return requests.map((request) => this.safeRow(request, true));
+    return requests.map((request) => this.safeRow(request, authorId, true));
   }
 
   async pray(userId: string, requestPublicId: string) {
@@ -182,13 +183,14 @@ export class DuaBoxService {
       newValues: { status },
       metadata: { requestPublicId: request.publicId },
     });
-    return this.safeRow(updated, true);
+    return this.safeRow(updated, authorId, true);
   }
 
   private rowSelect(viewerId: string) {
     return {
       id: true,
       publicId: true,
+      authorId: true,
       category: true,
       visibility: true,
       body: true,
@@ -212,9 +214,14 @@ export class DuaBoxService {
     } as const;
   }
 
-  private safeRow(request: DuaRow, ownerView: boolean) {
+  private safeRow(
+    request: DuaRow,
+    viewerId: string,
+    ownerView: boolean,
+  ) {
     return {
       publicId: request.publicId,
+      ownedByViewer: request.authorId === viewerId,
       category: request.category,
       visibility: request.visibility,
       body: request.body,
