@@ -50,6 +50,7 @@ export class ModerationService {
 
     return this.createReport({
       reporterId,
+      subjectUserId: target.id,
       targetType: 'USER',
       reason: dto.reason,
       details: dto.details,
@@ -95,6 +96,7 @@ export class ModerationService {
 
     return this.createReport({
       reporterId,
+      subjectUserId: message.senderId,
       targetType: 'DIRECT_MESSAGE',
       reason: dto.reason,
       details: dto.details,
@@ -139,6 +141,7 @@ export class ModerationService {
 
     return this.createReport({
       reporterId,
+      subjectUserId: group.ownerId,
       targetType: 'MEMBER_GROUP',
       reason: dto.reason,
       details: dto.details,
@@ -148,6 +151,50 @@ export class ModerationService {
         name: group.name,
         descriptionSnapshot: group.description?.slice(0, 1000) ?? null,
         statusAtReport: group.status,
+      },
+    });
+  }
+
+  async reportDuaRequest(
+    reporterId: string,
+    requestPublicId: string,
+    dto: CreateAbuseReportDto,
+  ) {
+    await this.rateLimits.assertReportAllowed(reporterId);
+    const request = await this.prisma.duaRequest.findFirst({
+      where: {
+        publicId: requestPublicId,
+        visibility: 'MEMBERS',
+        status: { not: 'REMOVED' },
+      },
+      select: {
+        id: true,
+        publicId: true,
+        authorId: true,
+        body: true,
+        category: true,
+        status: true,
+        createdAt: true,
+      },
+    });
+    if (!request) throw new NotFoundException('Prayer request not found');
+    if (request.authorId === reporterId) {
+      throw new BadRequestException('A member cannot report their own prayer request');
+    }
+
+    return this.createReport({
+      reporterId,
+      subjectUserId: request.authorId,
+      targetType: 'DUA_REQUEST',
+      reason: dto.reason,
+      details: dto.details,
+      duaRequestId: request.id,
+      evidence: {
+        publicId: request.publicId,
+        category: request.category,
+        statusAtReport: request.status,
+        bodySnapshot: request.body.slice(0, 1000),
+        requestCreatedAt: request.createdAt.toISOString(),
       },
     });
   }
@@ -171,6 +218,7 @@ export class ModerationService {
         reportedUser: { select: { publicId: true } },
         directMessage: { select: { publicId: true } },
         memberGroup: { select: { publicId: true, name: true } },
+        duaRequest: { select: { publicId: true, category: true } },
       },
     });
 
@@ -186,7 +234,12 @@ export class ModerationService {
                 publicId: report.memberGroup.publicId,
                 name: report.memberGroup.name,
               }
-            : null,
+            : report.duaRequest
+              ? {
+                  publicId: report.duaRequest.publicId,
+                  category: report.duaRequest.category,
+                }
+              : null,
       reason: report.reason,
       details: report.details,
       status: report.status,
@@ -227,6 +280,7 @@ export class ModerationService {
           reportedUser: { select: { publicId: true } },
           directMessage: { select: { publicId: true } },
           memberGroup: { select: { publicId: true, name: true } },
+          duaRequest: { select: { publicId: true, category: true } },
           reviewer: { select: { publicId: true } },
         },
       }),
@@ -273,6 +327,9 @@ export class ModerationService {
         memberGroup: {
           select: { publicId: true, name: true, status: true },
         },
+        duaRequest: {
+          select: { publicId: true, category: true, status: true },
+        },
         reviewer: {
           select: {
             publicId: true,
@@ -304,8 +361,10 @@ export class ModerationService {
         reportedUserId: true,
         directMessageId: true,
         memberGroupId: true,
+        duaRequestId: true,
         directMessage: { select: { senderId: true } },
         memberGroup: { select: { ownerId: true } },
+        duaRequest: { select: { authorId: true } },
       },
     });
     if (!report) throw new NotFoundException('Report not found');
@@ -376,19 +435,23 @@ export class ModerationService {
 
   private async createReport(input: {
     reporterId: string;
-    targetType: 'USER' | 'DIRECT_MESSAGE' | 'MEMBER_GROUP';
+    subjectUserId: string;
+    targetType: 'USER' | 'DIRECT_MESSAGE' | 'MEMBER_GROUP' | 'DUA_REQUEST';
     reason: AbuseReportReason;
     details?: string;
     reportedUserId?: string;
     directMessageId?: string;
     memberGroupId?: string;
+    duaRequestId?: string;
     evidence: Record<string, unknown>;
   }) {
     const targetWhere: Prisma.AbuseReportWhereInput = input.reportedUserId
       ? { reportedUserId: input.reportedUserId }
       : input.directMessageId
         ? { directMessageId: input.directMessageId }
-        : { memberGroupId: input.memberGroupId };
+        : input.memberGroupId
+          ? { memberGroupId: input.memberGroupId }
+          : { duaRequestId: input.duaRequestId };
     const existing = await this.prisma.abuseReport.findFirst({
       where: {
         reporterId: input.reporterId,
@@ -404,6 +467,7 @@ export class ModerationService {
       data: {
         publicId: this.publicId(),
         reporterId: input.reporterId,
+        subjectUserId: input.subjectUserId,
         targetType: input.targetType,
         reason: input.reason,
         details: this.nullableTrim(input.details),
@@ -411,6 +475,7 @@ export class ModerationService {
         reportedUserId: input.reportedUserId,
         directMessageId: input.directMessageId,
         memberGroupId: input.memberGroupId,
+        duaRequestId: input.duaRequestId,
         evidence: input.evidence as Prisma.InputJsonValue,
       },
     });
@@ -436,16 +501,27 @@ export class ModerationService {
       reportedUserId: string | null;
       directMessageId: string | null;
       memberGroupId: string | null;
+      duaRequestId: string | null;
       directMessage: { senderId: string } | null;
       memberGroup: { ownerId: string } | null;
+      duaRequest: { authorId: string } | null;
     },
     action: ModerationResolutionAction,
   ) {
     if (action === 'NONE' || action === 'WARNING') return;
 
     if (action === 'CONTENT_REMOVED') {
+      if (report.duaRequestId) {
+        await this.prisma.duaRequest.update({
+          where: { id: report.duaRequestId },
+          data: { status: 'REMOVED' },
+        });
+        return;
+      }
       if (!report.directMessageId) {
-        throw new BadRequestException('Content removal requires a message report');
+        throw new BadRequestException(
+          'Content removal requires a message or prayer request report',
+        );
       }
       await this.prisma.directMessage.update({
         where: { id: report.directMessageId },
@@ -472,7 +548,8 @@ export class ModerationService {
       const userId =
         report.reportedUserId ??
         report.directMessage?.senderId ??
-        report.memberGroup?.ownerId;
+        report.memberGroup?.ownerId ??
+        report.duaRequest?.authorId;
       if (!userId) {
         throw new BadRequestException('No user is associated with this report');
       }

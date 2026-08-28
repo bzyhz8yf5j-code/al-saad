@@ -4590,3 +4590,513 @@
     width: 100%;
   }
 }
+
+
+/* Dua Box */
+.dua-box-dashboard {
+  display: grid;
+  gap: 20px;
+}
+
+.dua-box-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(28px, 6vw, 70px);
+  padding: clamp(30px, 6vw, 62px);
+  overflow: hidden;
+  border: 1px solid rgba(218, 184, 109, 0.28);
+  border-radius: 38px;
+  color: #fffdf6;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(226, 193, 119, 0.24), transparent 26rem),
+    radial-gradient(circle at 88% 80%, rgba(53, 139, 113, 0.22), transparent 23rem),
+    linear-gradient(135deg, #075245 0%, #032d34 76%);
+  box-shadow: 0 28px 68px rgba(2, 38, 40, 0.2);
+}
+
+.dua-box-hero h1 {
+  margin: 10px 0 12px;
+  font-size: clamp(2.8rem, 7vw, 5.8rem);
+  line-height: 1;
+}
+
+.dua-box-hero p {
+  max-width: 680px;
+  margin: 0 0 28px;
+  color: rgba(255, 253, 246, 0.75);
+  font-size: clamp(1rem, 2vw, 1.18rem);
+  line-height: 1.9;
+}
+
+.dua-box-hero__seal {
+  display: grid;
+  width: clamp(165px, 22vw, 225px);
+  aspect-ratio: 1;
+  place-content: center;
+  gap: 12px;
+  text-align: center;
+  border: 1px solid rgba(231, 201, 137, 0.38);
+  border-radius: 50%;
+  color: #f3dca9;
+  background: rgba(255, 255, 255, 0.075);
+  box-shadow: inset 0 0 0 12px rgba(255, 255, 255, 0.035);
+}
+
+.dua-box-hero__seal span {
+  font-weight: 900;
+}
+
+.dua-box-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.dua-box-stats div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px;
+  border: 1px solid rgba(9, 91, 75, 0.13);
+  border-radius: 22px;
+  color: #647872;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 13px 30px rgba(3, 43, 47, 0.06);
+}
+
+.dua-box-stats strong {
+  color: #0a594b;
+  font-size: 1.65rem;
+}
+
+.dua-box-create {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.72fr) minmax(0, 1.28fr);
+  gap: clamp(24px, 5vw, 58px);
+  padding: clamp(24px, 5vw, 46px);
+  border: 1px solid rgba(193, 151, 74, 0.25);
+  border-radius: 32px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(247, 243, 232, 0.93));
+  box-shadow: 0 20px 48px rgba(3, 43, 47, 0.08);
+}
+
+.dua-box-create h2,
+.dua-box-heading h2 {
+  margin: 8px 0;
+  color: #073c34;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+}
+
+.dua-box-create > div > p {
+  color: #667a74;
+  line-height: 1.9;
+}
+
+.dua-box-create form,
+.dua-report {
+  display: grid;
+  gap: 13px;
+}
+
+.dua-box-create label,
+.dua-report label {
+  display: grid;
+  gap: 7px;
+  color: #173e37;
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.dua-box-create textarea,
+.dua-box-create select,
+.dua-report textarea,
+.dua-report select {
+  width: 100%;
+  border: 1px solid rgba(9, 91, 75, 0.18);
+  border-radius: 16px;
+  outline: none;
+  color: #102f2a;
+  background: rgba(255, 255, 255, 0.92);
+  font: inherit;
+}
+
+.dua-box-create textarea,
+.dua-report textarea {
+  resize: vertical;
+  padding: 15px 17px;
+  line-height: 1.75;
+}
+
+.dua-box-create select,
+.dua-report select {
+  min-height: 48px;
+  padding: 0 14px;
+}
+
+.dua-box-create textarea:focus,
+.dua-box-create select:focus,
+.dua-report textarea:focus,
+.dua-report select:focus {
+  border-color: #0b6b58;
+  box-shadow: 0 0 0 4px rgba(11, 107, 88, 0.08);
+}
+
+.dua-box-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.dua-box-check {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 12px !important;
+  padding: 14px;
+  border: 1px solid rgba(9, 91, 75, 0.13);
+  border-radius: 16px;
+  background: rgba(222, 236, 230, 0.35);
+}
+
+.dua-box-check input {
+  width: 19px;
+  height: 19px;
+  margin-top: 2px;
+  accent-color: #0b6b58;
+}
+
+.dua-box-check span,
+.dua-box-check small {
+  display: block;
+}
+
+.dua-box-check small {
+  margin-top: 3px;
+  color: #6b7f79;
+  font-weight: 500;
+}
+
+.dua-box-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.dua-box-heading > span {
+  padding: 7px 12px;
+  border-radius: 999px;
+  color: #6d5627;
+  background: #f4e7c9;
+  font-size: 0.8rem;
+  font-weight: 850;
+}
+
+.dua-feed,
+.my-duas {
+  display: grid;
+  gap: 16px;
+  padding: clamp(22px, 4vw, 36px);
+  border: 1px solid rgba(9, 91, 75, 0.13);
+  border-radius: 32px;
+  background: rgba(255, 255, 255, 0.76);
+}
+
+.dua-feed-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.dua-card {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-height: 270px;
+  padding: 23px;
+  border: 1px solid rgba(9, 91, 75, 0.14);
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 88% 8%, rgba(206, 174, 100, 0.12), transparent 9rem),
+    #fff;
+  box-shadow: 0 15px 35px rgba(3, 43, 47, 0.065);
+}
+
+.dua-card.is-answered {
+  border-color: rgba(193, 151, 74, 0.42);
+  background:
+    radial-gradient(circle at 88% 8%, rgba(206, 174, 100, 0.2), transparent 10rem),
+    #fffdf7;
+}
+
+.dua-card__meta,
+.dua-card__author,
+.dua-card__actions,
+.my-duas-list article > div:first-child,
+.my-duas-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dua-card__meta span,
+.my-duas-list article > div:first-child span {
+  padding: 6px 10px;
+  border-radius: 999px;
+  color: #0b6755;
+  background: #e7f1ed;
+  font-size: 0.76rem;
+  font-weight: 850;
+}
+
+.dua-card__meta small,
+.my-duas-list article small {
+  color: #7a8b86;
+}
+
+.dua-card blockquote {
+  margin: 0;
+  color: #173d36;
+  font-family: var(--font-heading), serif;
+  font-size: clamp(1.2rem, 2.5vw, 1.7rem);
+  line-height: 1.9;
+}
+
+.dua-card__author {
+  margin-top: auto;
+  padding-top: 13px;
+  border-top: 1px solid rgba(9, 91, 75, 0.1);
+}
+
+.dua-card__author span {
+  color: #8a6b2d;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.dua-card__actions {
+  justify-content: flex-start;
+}
+
+.dua-card__self {
+  padding: 8px 12px;
+  border-radius: 12px;
+  color: #6e5828;
+  background: #f6edd8;
+  font-size: 0.8rem;
+  font-weight: 850;
+}
+
+.dua-card__actions > button,
+.my-duas-actions button,
+.dua-report button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid rgba(9, 91, 75, 0.19);
+  border-radius: 12px;
+  color: #0a604f;
+  background: #edf6f2;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 850;
+}
+
+.dua-card__actions > button small {
+  margin-inline-start: 7px;
+}
+
+.dua-card__actions > button.is-prayed {
+  color: #72551f;
+  background: #f5e8c8;
+}
+
+.dua-card__actions > button.is-report {
+  color: #8b4a43;
+  background: #fff7f5;
+}
+
+.dua-card__actions button:disabled,
+.my-duas-actions button:disabled,
+.dua-report button:disabled {
+  cursor: wait;
+  opacity: 0.62;
+}
+
+.dua-report {
+  margin-top: 2px;
+  padding: 14px;
+  border: 1px solid rgba(148, 75, 66, 0.16);
+  border-radius: 16px;
+  background: #fff9f7;
+}
+
+.dua-report button {
+  color: #8b423a;
+  background: #fff;
+}
+
+.my-duas-list {
+  display: grid;
+  gap: 11px;
+}
+
+.my-duas-list article {
+  display: grid;
+  gap: 13px;
+  padding: 20px 22px;
+  border: 1px solid rgba(9, 91, 75, 0.13);
+  border-radius: 20px;
+  background: #fff;
+}
+
+.my-duas-list p {
+  margin: 0;
+  color: #264b44;
+  line-height: 1.8;
+}
+
+.my-duas-actions {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+.my-duas-actions button.is-quiet {
+  color: #6b7773;
+  background: #f3f5f4;
+}
+
+.my-duas-actions > span {
+  margin-inline-start: auto;
+  color: #8b6b2c;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.dua-box-empty {
+  display: grid;
+  min-height: 210px;
+  place-content: center;
+  gap: 7px;
+  padding: 30px;
+  text-align: center;
+  border: 1px dashed rgba(9, 91, 75, 0.2);
+  border-radius: 22px;
+  color: #6b7d78;
+}
+
+.dua-box-empty h3,
+.dua-box-empty p {
+  margin: 0;
+}
+
+.dua-box-empty--compact {
+  min-height: 140px;
+}
+
+.dua-box-safety {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px 22px;
+  border: 1px solid rgba(9, 91, 75, 0.15);
+  border-radius: 20px;
+  color: #0b5f50;
+  background: rgba(223, 237, 231, 0.54);
+}
+
+.dua-box-safety p {
+  margin: 5px 0 0;
+  color: #637772;
+  line-height: 1.7;
+}
+
+.dua-box-message {
+  min-height: 24px;
+  margin: 0;
+  color: #0a604f;
+  font-weight: 800;
+}
+
+.dua-box-unavailable {
+  padding: clamp(28px, 6vw, 60px);
+  border: 1px solid rgba(9, 91, 75, 0.15);
+  border-radius: 34px;
+  background: #fff;
+  box-shadow: 0 24px 60px rgba(3, 43, 47, 0.1);
+}
+
+.dua-box-unavailable h1 {
+  margin: 12px 0;
+  font-size: clamp(2rem, 5vw, 3.6rem);
+}
+
+@media (max-width: 900px) {
+  .dua-box-create {
+    grid-template-columns: 1fr;
+  }
+
+  .dua-feed-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .dua-box-hero {
+    grid-template-columns: 1fr;
+    padding: 30px 22px;
+    border-radius: 28px;
+  }
+
+  .dua-box-hero__seal {
+    width: 145px;
+  }
+
+  .dua-box-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .dua-box-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dua-box-create,
+  .dua-feed,
+  .my-duas {
+    padding: 21px 17px;
+    border-radius: 25px;
+  }
+
+  .dua-box-heading {
+    align-items: flex-start;
+  }
+
+  .dua-card {
+    min-height: 0;
+    padding: 19px;
+  }
+
+  .dua-card__actions,
+  .my-duas-actions {
+    align-items: stretch;
+  }
+
+  .dua-card__actions > button {
+    flex: 1;
+  }
+
+  .my-duas-actions > span {
+    width: 100%;
+    margin-inline-start: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dua-card,
+  .dua-box-hero {
+    scroll-behavior: auto;
+  }
+}

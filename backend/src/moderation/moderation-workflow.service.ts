@@ -441,6 +441,7 @@ export class ModerationWorkflowService {
               select: { id: true, body: true, deletedAt: true },
             },
             memberGroup: { select: { id: true, status: true } },
+            duaRequest: { select: { id: true, status: true } },
           },
         },
       },
@@ -585,6 +586,7 @@ export class ModerationWorkflowService {
         reportedUserId: true,
         directMessageId: true,
         memberGroupId: true,
+        duaRequestId: true,
         subjectUser: {
           select: { id: true, status: true, lockedUntil: true },
         },
@@ -593,6 +595,9 @@ export class ModerationWorkflowService {
         },
         memberGroup: {
           select: { id: true, ownerId: true, status: true },
+        },
+        duaRequest: {
+          select: { id: true, authorId: true, status: true },
         },
       },
     });
@@ -613,9 +618,12 @@ export class ModerationWorkflowService {
     action: ModerationResolutionAction,
   ): Promise<Record<string, unknown>> {
     if (action === 'CONTENT_REMOVED') {
+      if (report.duaRequest) {
+        return { action, status: report.duaRequest.status };
+      }
       if (!report.directMessage) {
         throw new BadRequestException(
-          'Content removal requires a message report',
+          'Content removal requires a message or prayer request report',
         );
       }
       return {
@@ -650,9 +658,16 @@ export class ModerationWorkflowService {
   ) {
     if (action === 'NONE' || action === 'WARNING') return;
     if (action === 'CONTENT_REMOVED') {
+      if (report.duaRequestId) {
+        await this.prisma.duaRequest.update({
+          where: { id: report.duaRequestId },
+          data: { status: 'REMOVED' },
+        });
+        return;
+      }
       if (!report.directMessageId) {
         throw new BadRequestException(
-          'Content removal requires a message report',
+          'Content removal requires a message or prayer request report',
         );
       }
       await this.prisma.directMessage.update({
@@ -702,6 +717,7 @@ export class ModerationWorkflowService {
     resolutionSnapshot: Prisma.JsonValue | null;
     directMessageId: string | null;
     memberGroupId: string | null;
+    duaRequestId: string | null;
   }) {
     if (!report.subjectUserId || !report.resolutionAction) {
       throw new BadRequestException('Moderation decision is not reversible');
@@ -710,6 +726,20 @@ export class ModerationWorkflowService {
     const action = report.resolutionAction;
 
     if (action === 'CONTENT_REMOVED') {
+      if (report.duaRequestId) {
+        if (!['OPEN', 'ANSWERED', 'CLOSED'].includes(String(snapshot.status))) {
+          throw new BadRequestException(
+            'Prayer request restoration snapshot is unavailable',
+          );
+        }
+        await this.prisma.duaRequest.update({
+          where: { id: report.duaRequestId },
+          data: {
+            status: snapshot.status as 'OPEN' | 'ANSWERED' | 'CLOSED',
+          },
+        });
+        return;
+      }
       if (!report.directMessageId || typeof snapshot.body !== 'string') {
         throw new BadRequestException(
           'Message restoration snapshot is unavailable',

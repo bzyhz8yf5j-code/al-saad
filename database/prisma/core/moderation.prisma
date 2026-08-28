@@ -17,6 +17,7 @@ model AbuseReport {
   reportedUserId     String?                    @map("reported_user_id") @db.Uuid
   directMessageId    String?                    @map("direct_message_id") @db.Uuid
   memberGroupId      String?                    @map("member_group_id") @db.Uuid
+  duaRequestId       String?                    @map("dua_request_id") @db.Uuid
   evidence           Json?                      @db.JsonB
   reviewerId         String?                    @map("reviewer_id") @db.Uuid
   assignedAt         DateTime?                  @map("assigned_at") @db.Timestamptz(6)
@@ -37,6 +38,7 @@ model AbuseReport {
   reportedUser  User?          @relation("AbuseReportTargetUser", fields: [reportedUserId], references: [id], onDelete: Cascade)
   directMessage DirectMessage? @relation(fields: [directMessageId], references: [id], onDelete: Cascade)
   memberGroup   MemberGroup?   @relation(fields: [memberGroupId], references: [id], onDelete: Cascade)
+  duaRequest    DuaRequest?    @relation(fields: [duaRequestId], references: [id], onDelete: Cascade)
   reviewer      User?          @relation("AbuseReportReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
   overturnedBy  User?          @relation("AbuseReportOverturnedBy", fields: [overturnedById], references: [id], onDelete: SetNull)
   appeal        ModerationAppeal?
@@ -47,6 +49,7 @@ model AbuseReport {
   @@index([reportedUserId, status], map: "idx_abuse_reports_target_user")
   @@index([directMessageId, status], map: "idx_abuse_reports_target_message")
   @@index([memberGroupId, status], map: "idx_abuse_reports_target_group")
+  @@index([duaRequestId, status], map: "idx_abuse_reports_target_dua")
   @@index([reviewerId, status, assignmentDueAt], map: "idx_abuse_reports_reviewer_status")
   @@index([assignmentDueAt, status], map: "idx_abuse_reports_assignment_due")
   @@map("abuse_reports")

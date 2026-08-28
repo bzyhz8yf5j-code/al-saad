@@ -58,6 +58,21 @@ export class ModerationController {
     );
   }
 
+  @Post('dua-requests/:publicId')
+  async reportDuaRequest(
+    @Req() request: AuthenticatedRequest,
+    @Param('publicId') publicId: string,
+    @Body() dto: CreateAbuseReportDto,
+  ) {
+    return this.safeReport(
+      await this.moderation.reportDuaRequest(
+        request.auth.sub,
+        publicId,
+        dto,
+      ),
+    );
+  }
+
   @Get('me')
   async listOwn(@Req() request: AuthenticatedRequest) {
     const reports = await this.moderation.listOwn(request.auth.sub);

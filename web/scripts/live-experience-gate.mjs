@@ -334,4 +334,56 @@ for (const required of [
   }
 }
 
-console.log('Al-Saad supervised Quran Majalis, Noor Al-Youm, saved verses, khatmah, daily wird, Quran, prayer, member card, reconnect refresh, and browser-device onboarding gate passed.');
+const duaBoxPage = await readFile('app/(member)/dua-box/page.tsx', 'utf8');
+for (const required of [
+  "authenticatedJson<DuaRequest[]>('/dua-requests/feed')",
+  "authenticatedJson<DuaRequest[]>('/dua-requests/me')",
+  'DuaBoxDashboard',
+  'force-dynamic',
+]) {
+  if (!duaBoxPage.includes(required)) {
+    throw new Error(`Live Dua Box page is missing: ${required}`);
+  }
+}
+
+const duaBoxDashboard = await readFile(
+  'components/dua/dua-box-dashboard.tsx',
+  'utf8',
+);
+for (const required of [
+  "csrfFetch('/api/dua-box/requests'",
+  "'/prayers'",
+  "'/status'",
+  "'/report'",
+  'فاعل خير',
+  'دعوت له',
+  'استُجيب بحمد الله',
+  'PRIVATE',
+]) {
+  if (!duaBoxDashboard.includes(required)) {
+    throw new Error(`Dua Box interaction is missing: ${required}`);
+  }
+}
+
+const duaBoxRoute = await readFile('app/api/dua-box/[...path]/route.ts', 'utf8');
+for (const required of [
+  'requireCsrf',
+  'REQUEST_ID.test',
+  "path[2] === 'prayers'",
+  "path[2] === 'status'",
+  "path[2] === 'report'",
+  'encodeURIComponent',
+]) {
+  if (!duaBoxRoute.includes(required)) {
+    throw new Error(`Protected Dua Box proxy is missing: ${required}`);
+  }
+}
+
+if (
+  !saadSections.includes("slug: 'dua-box'") ||
+  !saadSections.includes("description: 'نشر طلب دعاء أو الاحتفاظ به بصورة خاصة وآمنة.'")
+) {
+  throw new Error('Dua Box must remain part of the approved Al-Saad structure');
+}
+
+console.log('Al-Saad Dua Box, supervised Quran Majalis, Noor Al-Youm, saved verses, khatmah, daily wird, Quran, prayer, member card, reconnect refresh, and browser-device onboarding gate passed.');
