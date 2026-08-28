@@ -6,8 +6,10 @@ import {
   Patch,
   Post,
   Req,
+  Res,
   UseGuards,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import type { AuthenticatedRequest } from '../auth/jwt-auth.guard';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CreateMemorialDto } from './dto/create-memorial.dto';
@@ -35,6 +37,25 @@ export class LastingLightController {
   @Get('me')
   mine(@Req() request: AuthenticatedRequest) {
     return this.lastingLight.listMine(request.auth.sub);
+  }
+
+  @Get(':memorialPublicId/photo')
+  async photo(
+    @Req() request: AuthenticatedRequest,
+    @Param('memorialPublicId') memorialPublicId: string,
+    @Res() response: Response,
+  ) {
+    const { file, buffer } = await this.lastingLight.readPhoto(
+      request.auth.sub,
+      memorialPublicId,
+    );
+    response.setHeader('Content-Type', file.mimeType);
+    response.setHeader('Content-Length', buffer.length);
+    response.setHeader(
+      'Content-Disposition',
+      `inline; filename*=UTF-8''${encodeURIComponent(file.originalName)}`,
+    );
+    response.send(buffer);
   }
 
   @Post(':memorialPublicId/fatiha')
