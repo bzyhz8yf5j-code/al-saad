@@ -6,6 +6,7 @@ import { CreateKhatmahDto } from './dto/create-khatmah.dto';
 import { QuranAyahQueryDto } from './dto/quran-query.dto';
 import { SaveReadingProgressDto } from './dto/save-reading-progress.dto';
 import { UpdateKhatmahProgressDto } from './dto/update-khatmah-progress.dto';
+import { UpdateKhatmahStatusDto } from './dto/update-khatmah-status.dto';
 
 @Injectable()
 export class QuranService {
@@ -157,7 +158,7 @@ export class QuranService {
           currentAyah: lastAyah.ayahNumber,
           currentPage: lastAyah.pageNumber,
           progressRate,
-          status: khatmahCompleted ? 'COMPLETED' : 'ACTIVE',
+          status: khatmahCompleted ? 'COMPLETED' : khatmah.status,
           completedAt: khatmahCompleted ? completedAt : null,
         },
       });
@@ -170,13 +171,63 @@ export class QuranService {
     return this.prisma.quranKhatmah.findMany({
       where: { userId },
       orderBy: { createdAt: 'desc' },
-      include: { wirdPlans: true },
+      include: {
+        wirdPlans: {
+          orderBy: { targetDate: 'desc' },
+          take: 30,
+        },
+      },
     });
   }
 
-  createKhatmah(userId: string, dto: CreateKhatmahDto) {
-    return this.prisma.quranKhatmah.create({
-      data: { userId, publicId: this.publicId('qkh'), ...dto },
+  async createKhatmah(userId: string, dto: CreateKhatmahDto) {
+    const targetDate = this.baghdadDate();
+    return this.prisma.$transaction(async (tx) => {
+      await tx.quranKhatmah.updateMany({
+        where: { userId, status: 'ACTIVE' },
+        data: { status: 'PAUSED' },
+      });
+      const khatmah = await tx.quranKhatmah.create({
+        data: { userId, publicId: this.publicId('qkh'), ...dto },
+      });
+      await tx.quranDailyWird.updateMany({
+        where: { userId, targetDate, isCompleted: false },
+        data: { khatmahId: khatmah.id },
+      });
+      return khatmah;
+    });
+  }
+
+  async updateKhatmahStatus(
+    userId: string,
+    khatmahId: string,
+    dto: UpdateKhatmahStatusDto,
+  ) {
+    const khatmah = await this.prisma.quranKhatmah.findFirst({
+      where: { id: khatmahId, userId },
+    });
+    if (!khatmah) throw new NotFoundException('Khatmah not found');
+    if (khatmah.status === 'COMPLETED' || khatmah.status === 'CANCELLED') {
+      return khatmah;
+    }
+
+    const targetDate = this.baghdadDate();
+    return this.prisma.$transaction(async (tx) => {
+      if (dto.status === 'ACTIVE') {
+        await tx.quranKhatmah.updateMany({
+          where: { userId, status: 'ACTIVE', id: { not: khatmahId } },
+          data: { status: 'PAUSED' },
+        });
+        await tx.quranDailyWird.updateMany({
+          where: { userId, targetDate, isCompleted: false },
+          data: { khatmahId },
+        });
+      }
+
+      return tx.quranKhatmah.update({
+        where: { id: khatmahId },
+        data: { status: dto.status },
+      });
     });
   }
 

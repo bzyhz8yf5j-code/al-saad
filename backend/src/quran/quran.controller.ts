@@ -6,6 +6,7 @@ import { CreateKhatmahDto } from './dto/create-khatmah.dto';
 import { QuranAyahQueryDto } from './dto/quran-query.dto';
 import { SaveReadingProgressDto } from './dto/save-reading-progress.dto';
 import { UpdateKhatmahProgressDto } from './dto/update-khatmah-progress.dto';
+import { UpdateKhatmahStatusDto } from './dto/update-khatmah-status.dto';
 import { QuranService } from './quran.service';
 
 @Controller('quran')
@@ -69,6 +70,16 @@ export class QuranController {
   @Post('me/khatmahs')
   createKhatmah(@Req() request: AuthenticatedRequest, @Body() dto: CreateKhatmahDto) {
     return this.quran.createKhatmah(request.auth.sub, dto);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Put('me/khatmahs/:khatmahId/status')
+  updateKhatmahStatus(
+    @Req() request: AuthenticatedRequest,
+    @Param('khatmahId') khatmahId: string,
+    @Body() dto: UpdateKhatmahStatusDto,
+  ) {
+    return this.quran.updateKhatmahStatus(request.auth.sub, khatmahId, dto);
   }
 
   @UseGuards(JwtAuthGuard)
