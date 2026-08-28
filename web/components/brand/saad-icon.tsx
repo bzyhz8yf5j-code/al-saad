@@ -179,6 +179,13 @@ const iconPaths: Record<string, ReactNode> = {
       <path d="m9 12 2 2 4-4" />
     </>
   ),
+  supervision: (
+    <>
+      <path d="M12 3.5 19 6v5.2c0 4.6-2.8 7.8-7 9.3-4.2-1.5-7-4.7-7-9.3V6l7-2.5Z" />
+      <circle cx="12" cy="10" r="2.3" />
+      <path d="M8.8 16c.7-2.1 1.8-3.2 3.2-3.2s2.5 1.1 3.2 3.2" />
+    </>
+  ),
 };
 
 export function SaadIcon({
