@@ -126,6 +126,7 @@ export const saadSectionGroups: readonly SaadSectionGroup[] = [
         icon: '✧',
         description: 'صفحات ذكرى للمتوفين تشجّع على الدعاء وقراءة الفاتحة.',
         features: ['إضافة ذكرى', 'قراءة الفاتحة', 'مشاركة الصفحة'],
+        status: 'متاح الآن',
       },
       {
         slug: 'rahmat',

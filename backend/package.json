@@ -21,6 +21,7 @@
     "test:messaging-groups": "node scripts/messaging-groups-smoke-test.mjs",
     "test:quran-majalis-recitations": "node scripts/quran-majalis-recitation-smoke-test.mjs",
     "test:dua-box": "node scripts/dua-box-smoke-test.mjs",
+    "test:lasting-light": "node scripts/lasting-light-smoke-test.mjs",
     "test:moderation-rate-limits": "node scripts/moderation-rate-limit-smoke-test.mjs",
     "test:moderation-appeals-risk": "node scripts/moderation-appeals-risk-smoke-test.mjs",
     "test:prayer-times": "node scripts/prayer-times-smoke-test.mjs",
