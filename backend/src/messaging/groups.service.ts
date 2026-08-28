@@ -13,6 +13,7 @@ import { CreateMemberGroupDto } from './dto/create-member-group.dto';
 import { InviteMemberToGroupDto } from './dto/invite-member-to-group.dto';
 import { ReviewGroupRecitationDto } from './dto/review-group-recitation.dto';
 import { SubmitGroupRecitationDto } from './dto/submit-group-recitation.dto';
+import { UpdateGroupMemberRoleDto } from './dto/update-group-member-role.dto';
 
 @Injectable()
 export class GroupsService {
@@ -333,6 +334,61 @@ export class GroupsService {
         role: entry.role,
         joinedAt: entry.joinedAt,
       })),
+    };
+  }
+
+  async updateMemberRole(
+    ownerId: string,
+    groupPublicId: string,
+    memberPublicId: string,
+    dto: UpdateGroupMemberRoleDto,
+  ) {
+    const owner = await this.prisma.memberGroupMembership.findFirst({
+      where: {
+        userId: ownerId,
+        role: 'OWNER',
+        group: { publicId: groupPublicId, status: 'ACTIVE' },
+      },
+      select: { group: { select: { id: true } } },
+    });
+    if (!owner) {
+      throw new ForbiddenException('Only the council owner can manage supervisors');
+    }
+
+    const target = await this.activeUser(memberPublicId);
+    const membership = await this.prisma.memberGroupMembership.findUnique({
+      where: {
+        groupId_userId: { groupId: owner.group.id, userId: target.id },
+      },
+      select: { role: true },
+    });
+    if (!membership) throw new NotFoundException('Group member not found');
+    if (membership.role === 'OWNER') {
+      throw new BadRequestException('The council owner role cannot be changed');
+    }
+
+    const updated = await this.prisma.memberGroupMembership.update({
+      where: {
+        groupId_userId: { groupId: owner.group.id, userId: target.id },
+      },
+      data: { role: dto.role },
+      select: { role: true, joinedAt: true },
+    });
+
+    await this.audit.write({
+      actorId: ownerId,
+      module: 'GROUPS',
+      action: 'QURAN_COUNCIL_MEMBER_ROLE_CHANGED',
+      entityType: 'MemberGroup',
+      entityId: owner.group.id,
+      metadata: { groupPublicId, memberPublicId, role: updated.role },
+    });
+
+    return {
+      groupPublicId,
+      memberPublicId,
+      role: updated.role,
+      joinedAt: updated.joinedAt,
     };
   }
 
