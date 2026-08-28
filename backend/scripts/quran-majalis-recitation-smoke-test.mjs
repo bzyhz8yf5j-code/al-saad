@@ -215,19 +215,30 @@ const memberReview = await request(
 );
 assert(memberReview.response.status === 403, 'Ordinary member reviewed recitation', memberReview);
 
-const ownerReview = await request(
-  `/groups/${groupPublicId}/recitations/${recitationPublicId}`,
+const promote = await request(
+  `/groups/${groupPublicId}/members/${member.publicId}`,
   {
     method: 'PATCH',
     headers: bearer(owner.accessToken),
+    body: JSON.stringify({ role: 'MODERATOR' }),
+  },
+);
+assert(promote.response.status === 200, 'Council supervisor appointment failed', promote);
+assert(promote.body?.data?.role === 'MODERATOR', 'Supervisor role was not persisted', promote.body);
+
+const supervisorReview = await request(
+  `/groups/${groupPublicId}/recitations/${recitationPublicId}`,
+  {
+    method: 'PATCH',
+    headers: bearer(member.accessToken),
     body: JSON.stringify({
       status: 'APPROVED',
       reviewNote: 'تلاوة طيبة، بارك الله فيك.',
     }),
   },
 );
-assert(ownerReview.response.status === 200, 'Supervisor review failed', ownerReview);
-assert(ownerReview.body?.data?.status === 'APPROVED', 'Review status not persisted', ownerReview.body);
+assert(supervisorReview.response.status === 200, 'Appointed supervisor review failed', supervisorReview);
+assert(supervisorReview.body?.data?.status === 'APPROVED', 'Review status not persisted', supervisorReview.body);
 
 const recitations = await request(`/groups/${groupPublicId}/recitations`, {
   headers: bearer(member.accessToken),
@@ -238,7 +249,7 @@ assert(
     (item) =>
       item.publicId === recitationPublicId &&
       item.status === 'APPROVED' &&
-      item.supervisor?.publicId === owner.publicId,
+      item.supervisor?.publicId === member.publicId,
   ),
   'Reviewed recitation is missing from council history',
   recitations.body,
