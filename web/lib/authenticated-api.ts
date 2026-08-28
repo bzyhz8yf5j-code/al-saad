@@ -8,7 +8,9 @@ import {
 
 function safeMessage(value: unknown): string {
   if (!value || typeof value !== 'object') return 'تعذر إكمال الطلب حالياً';
-  const message = (value as { message?: unknown }).message;
+  const direct = (value as { message?: unknown }).message;
+  const nested = (value as { error?: { message?: unknown } }).error?.message;
+  const message = direct ?? nested;
   if (Array.isArray(message)) {
     return message.filter((item): item is string => typeof item === 'string').join('، ');
   }
