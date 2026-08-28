@@ -25,7 +25,7 @@ targets:
         LSRequiresIPhoneOS: true
         UIApplicationSupportsIndirectInputEvents: true
         UILaunchScreen: {}
-        ALSaadAPIBaseURL: "http://127.0.0.1:3000/api/v1"
+        ALSaadAPIBaseURL: "$(AL_SAAD_API_BASE_URL_VALUE)"
         NSLocationWhenInUseUsageDescription: "يستخدم السعد موقعك بعد موافقتك لحساب مواقيت الصلاة في محراب السعد، ويمكنك استخدام المدينة اليدوية بدلاً منه."
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
@@ -35,6 +35,20 @@ targets:
         CODE_SIGN_STYLE: Automatic
         CURRENT_PROJECT_VERSION: "5"
         MARKETING_VERSION: "0.5.0"
+      configs:
+        Debug:
+          AL_SAAD_API_BASE_URL_VALUE: "http://127.0.0.1:3000/api/v1"
+        Release:
+          AL_SAAD_API_BASE_URL_VALUE: "AL_SAAD_RELEASE_API_REQUIRED"
+    preBuildScripts:
+      - name: Validate Release API and signing inputs
+        basedOnDependencyAnalysis: false
+        script: |
+          if [ "${CONFIGURATION:-}" = "Release" ]; then
+            AL_SAAD_IOS_API_URL="${AL_SAAD_API_BASE_URL_VALUE:-}" \
+            AL_SAAD_APPLE_TEAM_ID="${DEVELOPMENT_TEAM:-}" \
+              bash "$SRCROOT/scripts/release-signing-gate.sh"
+          fi
     scheme:
       testTargets:
         - AlSaadTests

@@ -1,0 +1,39 @@
+name: Production Live Smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: "Public production API base URL ending in /api/v1"
+        required: true
+        type: string
+      web_url:
+        description: "Public production Web origin"
+        required: true
+        type: string
+
+concurrency:
+  group: production-live-smoke
+  cancel-in-progress: false
+
+jobs:
+  live-smoke:
+    name: Verify deployed production over public HTTPS
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Run read-only production smoke
+        env:
+          AL_SAAD_LIVE_API_URL: ${{ inputs.api_url }}
+          AL_SAAD_LIVE_WEB_URL: ${{ inputs.web_url }}
+        run: node deploy/production-smoke.mjs
