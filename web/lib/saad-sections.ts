@@ -108,6 +108,7 @@ export const saadSectionGroups: readonly SaadSectionGroup[] = [
         icon: '♡',
         description: 'نشر طلب دعاء أو الاحتفاظ به بصورة خاصة وآمنة.',
         features: ['إضافة دعاء', 'دعاء عام', 'دعاء خاص'],
+        status: 'متاح الآن',
       },
       {
         slug: 'dua-cloud',
