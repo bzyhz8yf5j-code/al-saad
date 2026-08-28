@@ -5,6 +5,7 @@ import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { validateEnvironment } from './common/env.validation';
 import { DuaBoxModule } from './dua-box/dua-box.module';
+import { FamilyModule } from './family/family.module';
 import { HealthModule } from './health/health.module';
 import { LastingLightModule } from './lasting-light/lasting-light.module';
 import { MediaModule } from './media/media.module';
@@ -35,6 +36,7 @@ import { UsersModule } from './users/users.module';
     SecurityModule,
     DuaBoxModule,
     LastingLightModule,
+    FamilyModule,
     HealthModule,
     SystemModule,
     UsersModule,
