@@ -1,0 +1,44 @@
+// ============================================================
+// Al-Saad Platform
+// Lasting Light — memorial profiles and Fatiha interactions
+// Version: DB-2.4
+// ============================================================
+
+enum MemorialStatus {
+  ACTIVE
+  HIDDEN
+}
+
+model MemorialProfile {
+  id           String         @id @default(uuid()) @db.Uuid
+  publicId     String         @unique @map("public_id") @db.VarChar(20)
+  ownerId      String         @map("owner_id") @db.Uuid
+  fullName     String         @map("full_name") @db.VarChar(200)
+  deathDate    DateTime?      @map("death_date") @db.Date
+  relationship String?        @db.VarChar(100)
+  city         String?        @db.VarChar(100)
+  biography    String?        @db.VarChar(1500)
+  photoFileId  String?        @map("photo_file_id") @db.Uuid
+  status       MemorialStatus @default(ACTIVE)
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  fatihaReads MemorialFatiha[]
+
+  @@index([status, createdAt], map: "idx_memorial_profiles_feed")
+  @@index([ownerId, createdAt], map: "idx_memorial_profiles_owner")
+  @@index([photoFileId], map: "idx_memorial_profiles_photo")
+  @@map("memorial_profiles")
+}
+
+model MemorialFatiha {
+  memorialId String   @map("memorial_id") @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  memorial MemorialProfile @relation(fields: [memorialId], references: [id], onDelete: Cascade)
+
+  @@id([memorialId, userId])
+  @@index([userId, createdAt], map: "idx_memorial_fatiha_user_created")
+  @@map("memorial_fatiha")
+}
