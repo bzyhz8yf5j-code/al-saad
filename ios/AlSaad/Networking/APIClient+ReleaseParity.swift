@@ -74,7 +74,11 @@ extension APIClient {
 
     func updateFamilyReminder(familyPublicId: String, enabled: Bool, time: String?) async throws -> FamilyReminderResult {
         var payload: [String: Any] = ["enabled": enabled]
-        payload["time"] = enabled ? (time as Any? ?? NSNull()) : NSNull()
+        if enabled, let time {
+            payload["time"] = time
+        } else {
+            payload["time"] = NSNull()
+        }
         return try await request(
             path: "families/\(releasePath(familyPublicId))/reminder",
             method: "PATCH",
