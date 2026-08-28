@@ -2,7 +2,7 @@
 
 import type { Route } from 'next';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties, type FormEvent } from 'react';
 import { SaadIcon } from '@/components/brand/saad-icon';
 import { csrfFetch } from '@/lib/csrf-fetch';
 
@@ -84,7 +84,7 @@ export function KhatmahDashboard({
     ? `/quran/${activeKhatmah.currentSurah}?ayah=${activeKhatmah.currentAyah}#ayah-${activeKhatmah.currentAyah}`
     : '/quran') as Route;
 
-  async function createKhatmah(event: React.FormEvent<HTMLFormElement>) {
+  async function createKhatmah(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy('create');
     setMessage('');
@@ -178,7 +178,7 @@ export function KhatmahDashboard({
           </div>
         </div>
 
-        <div className="khatmah-ring" style={{ '--khatmah-progress': `${activeProgress * 3.6}deg` } as React.CSSProperties}>
+        <div className="khatmah-ring" style={{ '--khatmah-progress': `${activeProgress * 3.6}deg` } as CSSProperties}>
           <div>
             <strong>{arabicNumber(Math.round(activeProgress))}%</strong>
             <span>{activeKhatmah ? 'الختمة النشطة' : 'ابدأ رحلتك'}</span>
