@@ -32,6 +32,7 @@ const PROFILE_AVATAR_MIME_TYPES = new Set([
 const GROUP_RECITATION_MIME_TYPES = new Set([
   'audio/mpeg',
   'audio/mp4',
+  'audio/x-m4a',
   'audio/ogg',
 ]);
 
