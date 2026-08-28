@@ -5,6 +5,7 @@ import { CreateBookmarkDto } from './dto/create-bookmark.dto';
 import { CreateKhatmahDto } from './dto/create-khatmah.dto';
 import { QuranAyahQueryDto } from './dto/quran-query.dto';
 import { SaveReadingProgressDto } from './dto/save-reading-progress.dto';
+import { UpdateBookmarkNoteDto } from './dto/update-bookmark-note.dto';
 import { UpdateKhatmahProgressDto } from './dto/update-khatmah-progress.dto';
 import { UpdateKhatmahStatusDto } from './dto/update-khatmah-status.dto';
 import { QuranService } from './quran.service';
@@ -42,6 +43,16 @@ export class QuranController {
   @Post('me/bookmarks')
   addBookmark(@Req() request: AuthenticatedRequest, @Body() dto: CreateBookmarkDto) {
     return this.quran.addBookmark(request.auth.sub, dto);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Put('me/bookmarks/:bookmarkId')
+  updateBookmarkNote(
+    @Req() request: AuthenticatedRequest,
+    @Param('bookmarkId') bookmarkId: string,
+    @Body() dto: UpdateBookmarkNoteDto,
+  ) {
+    return this.quran.updateBookmarkNote(request.auth.sub, bookmarkId, dto);
   }
 
   @UseGuards(JwtAuthGuard)
