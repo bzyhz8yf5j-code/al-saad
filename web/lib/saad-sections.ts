@@ -117,6 +117,7 @@ export const saadSectionGroups: readonly SaadSectionGroup[] = [
         icon: '☁',
         description: 'عرض طلبات الدعاء الخفيفة والتفاعل معها دون تعقيد.',
         features: ['ادعُ له', 'حفظ', 'إبلاغ'],
+        status: 'متاح الآن',
       },
       {
         slug: 'lasting-light',

@@ -19,6 +19,9 @@ async function target(
   if (method === 'GET' && path?.length === 1 && path[0] === 'mine') {
     return '/dua-requests/me';
   }
+  if (method === 'GET' && path?.length === 1 && path[0] === 'saved') {
+    return '/dua-requests/saved';
+  }
   if (method === 'POST' && path?.length === 1 && path[0] === 'requests') {
     return '/dua-requests';
   }
@@ -29,11 +32,16 @@ async function target(
     REQUEST_ID.test(path[1]) &&
     path[2] === 'prayers'
   ) {
-    return (
-      '/dua-requests/' +
-      encodeURIComponent(path[1]) +
-      '/prayers'
-    );
+    return '/dua-requests/' + encodeURIComponent(path[1]) + '/prayers';
+  }
+  if (
+    (method === 'POST' || method === 'DELETE') &&
+    path?.length === 3 &&
+    path[0] === 'requests' &&
+    REQUEST_ID.test(path[1]) &&
+    path[2] === 'saves'
+  ) {
+    return '/dua-requests/' + encodeURIComponent(path[1]) + '/saves';
   }
   if (
     method === 'PATCH' &&
@@ -42,11 +50,7 @@ async function target(
     REQUEST_ID.test(path[1]) &&
     path[2] === 'status'
   ) {
-    return (
-      '/dua-requests/' +
-      encodeURIComponent(path[1]) +
-      '/status'
-    );
+    return '/dua-requests/' + encodeURIComponent(path[1]) + '/status';
   }
   if (
     method === 'POST' &&
@@ -55,10 +59,7 @@ async function target(
     REQUEST_ID.test(path[1]) &&
     path[2] === 'report'
   ) {
-    return (
-      '/reports/dua-requests/' +
-      encodeURIComponent(path[1])
-    );
+    return '/reports/dua-requests/' + encodeURIComponent(path[1]);
   }
   return null;
 }
@@ -77,7 +78,7 @@ export async function GET(
 async function mutation(
   request: Request,
   context: Context,
-  method: 'POST' | 'PATCH',
+  method: 'POST' | 'PATCH' | 'DELETE',
 ): Promise<Response> {
   const rejected = await requireCsrf(request);
   if (rejected) return rejected;
@@ -103,4 +104,8 @@ export function POST(request: Request, context: Context): Promise<Response> {
 
 export function PATCH(request: Request, context: Context): Promise<Response> {
   return mutation(request, context, 'PATCH');
+}
+
+export function DELETE(request: Request, context: Context): Promise<Response> {
+  return mutation(request, context, 'DELETE');
 }

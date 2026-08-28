@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Patch,
@@ -37,12 +38,33 @@ export class DuaBoxController {
     return this.duaBox.listMine(request.auth.sub);
   }
 
+  @Get('saved')
+  saved(@Req() request: AuthenticatedRequest) {
+    return this.duaBox.listSaved(request.auth.sub);
+  }
+
   @Post(':requestPublicId/prayers')
   pray(
     @Req() request: AuthenticatedRequest,
     @Param('requestPublicId') requestPublicId: string,
   ) {
     return this.duaBox.pray(request.auth.sub, requestPublicId);
+  }
+
+  @Post(':requestPublicId/saves')
+  save(
+    @Req() request: AuthenticatedRequest,
+    @Param('requestPublicId') requestPublicId: string,
+  ) {
+    return this.duaBox.save(request.auth.sub, requestPublicId);
+  }
+
+  @Delete(':requestPublicId/saves')
+  unsave(
+    @Req() request: AuthenticatedRequest,
+    @Param('requestPublicId') requestPublicId: string,
+  ) {
+    return this.duaBox.unsave(request.auth.sub, requestPublicId);
   }
 
   @Patch(':requestPublicId/status')

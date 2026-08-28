@@ -30,6 +30,7 @@ type DuaRow = {
     } | null;
   };
   prayers: Array<{ userId: string }>;
+  saves: Array<{ userId: string }>;
   _count: { prayers: number };
 };
 
@@ -99,21 +100,27 @@ export class DuaBoxService {
     return requests.map((request) => this.safeRow(request, authorId, true));
   }
 
-  async pray(userId: string, requestPublicId: string) {
-    await this.assertPrayerAllowed(userId);
-    const request = await this.prisma.duaRequest.findFirst({
+  async listSaved(viewerId: string) {
+    const requests = await this.prisma.duaRequest.findMany({
       where: {
-        publicId: requestPublicId,
         visibility: 'MEMBERS',
         status: { in: ['OPEN', 'ANSWERED'] },
+        saves: { some: { userId: viewerId } },
         author: {
-          blocksReceived: { none: { blockerId: userId } },
-          blocksInitiated: { none: { blockedId: userId } },
+          blocksReceived: { none: { blockerId: viewerId } },
+          blocksInitiated: { none: { blockedId: viewerId } },
         },
       },
-      select: { id: true, publicId: true, authorId: true },
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+      select: this.rowSelect(viewerId),
     });
-    if (!request) throw new NotFoundException('Prayer request not found');
+    return requests.map((request) => this.safeRow(request, viewerId, false));
+  }
+
+  async pray(userId: string, requestPublicId: string) {
+    await this.assertPrayerAllowed(userId);
+    const request = await this.visibleRequest(userId, requestPublicId);
     if (request.authorId === userId) {
       throw new BadRequestException('You cannot pray on your own request');
     }
@@ -146,6 +153,58 @@ export class DuaBoxService {
       where: { requestId: request.id },
     });
     return { prayed: true, duplicate: Boolean(existing), prayerCount };
+  }
+
+  async save(userId: string, requestPublicId: string) {
+    const request = await this.visibleRequest(userId, requestPublicId);
+    const existing = await this.prisma.duaSave.findUnique({
+      where: {
+        requestId_userId: {
+          requestId: request.id,
+          userId,
+        },
+      },
+      select: { requestId: true },
+    });
+
+    if (!existing) {
+      await this.prisma.duaSave.create({
+        data: { requestId: request.id, userId },
+      });
+      await this.audit.write({
+        actorId: userId,
+        module: 'DUA_CLOUD',
+        action: 'DUA_REQUEST_SAVED',
+        entityType: 'DuaRequest',
+        entityId: request.id,
+        metadata: { requestPublicId: request.publicId },
+      });
+    }
+
+    return { saved: true, duplicate: Boolean(existing) };
+  }
+
+  async unsave(userId: string, requestPublicId: string) {
+    const request = await this.prisma.duaRequest.findUnique({
+      where: { publicId: requestPublicId },
+      select: { id: true, publicId: true },
+    });
+    if (!request) throw new NotFoundException('Prayer request not found');
+
+    const result = await this.prisma.duaSave.deleteMany({
+      where: { requestId: request.id, userId },
+    });
+    if (result.count > 0) {
+      await this.audit.write({
+        actorId: userId,
+        module: 'DUA_CLOUD',
+        action: 'DUA_REQUEST_UNSAVED',
+        entityType: 'DuaRequest',
+        entityId: request.id,
+        metadata: { requestPublicId: request.publicId },
+      });
+    }
+    return { saved: false, removed: result.count > 0 };
   }
 
   async updateStatus(
@@ -186,6 +245,23 @@ export class DuaBoxService {
     return this.safeRow(updated, authorId, true);
   }
 
+  private async visibleRequest(userId: string, requestPublicId: string) {
+    const request = await this.prisma.duaRequest.findFirst({
+      where: {
+        publicId: requestPublicId,
+        visibility: 'MEMBERS',
+        status: { in: ['OPEN', 'ANSWERED'] },
+        author: {
+          blocksReceived: { none: { blockerId: userId } },
+          blocksInitiated: { none: { blockedId: userId } },
+        },
+      },
+      select: { id: true, publicId: true, authorId: true },
+    });
+    if (!request) throw new NotFoundException('Prayer request not found');
+    return request;
+  }
+
   private rowSelect(viewerId: string) {
     return {
       id: true,
@@ -206,6 +282,11 @@ export class DuaBoxService {
         },
       },
       prayers: {
+        where: { userId: viewerId },
+        select: { userId: true },
+        take: 1,
+      },
+      saves: {
         where: { userId: viewerId },
         select: { userId: true },
         take: 1,
@@ -236,6 +317,7 @@ export class DuaBoxService {
               anonymous: request.isAnonymous,
             },
       prayed: request.prayers.length > 0,
+      saved: request.saves.length > 0,
       prayerCount: request._count.prayers,
       answeredAt: request.answeredAt,
       closedAt: request.closedAt,
