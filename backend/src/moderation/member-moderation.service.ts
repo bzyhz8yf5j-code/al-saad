@@ -26,6 +26,7 @@ export class MemberModerationService {
         reportedUser: { select: { publicId: true } },
         directMessage: { select: { publicId: true } },
         memberGroup: { select: { publicId: true, name: true } },
+        duaRequest: { select: { publicId: true, category: true } },
         appeal: { select: { publicId: true, status: true } },
       },
     });
@@ -62,7 +63,12 @@ export class MemberModerationService {
                     publicId: report.memberGroup.publicId,
                     name: report.memberGroup.name,
                   }
-                : null,
+                : report.duaRequest
+                  ? {
+                      publicId: report.duaRequest.publicId,
+                      category: report.duaRequest.category,
+                    }
+                  : null,
           reason: report.reason,
           status: report.status,
           resolutionAction: report.resolutionAction,
