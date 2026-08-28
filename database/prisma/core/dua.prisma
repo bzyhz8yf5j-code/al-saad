@@ -1,7 +1,7 @@
 // ============================================================
 // Al-Saad Platform
-// Dua Box — private and member-visible prayer requests
-// Version: DB-2.2
+// Dua Box + Dua Cloud — prayer requests, prayers, and saved items
+// Version: DB-2.3
 // ============================================================
 
 enum DuaRequestCategory {
@@ -42,6 +42,7 @@ model DuaRequest {
 
   author       User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
   prayers      DuaPrayer[]
+  saves        DuaSave[]
   abuseReports AbuseReport[]
 
   @@index([visibility, status, createdAt], map: "idx_dua_requests_feed")
@@ -60,4 +61,17 @@ model DuaPrayer {
   @@id([requestId, userId])
   @@index([userId, createdAt], map: "idx_dua_prayers_user_created")
   @@map("dua_prayers")
+}
+
+model DuaSave {
+  requestId String   @map("request_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  request DuaRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  user    User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([requestId, userId])
+  @@index([userId, createdAt], map: "idx_dua_saves_user_created")
+  @@map("dua_saves")
 }
