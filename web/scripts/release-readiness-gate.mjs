@@ -1,0 +1,100 @@
+import { readFile } from 'node:fs/promises';
+
+async function text(path) {
+  return readFile(path, 'utf8');
+}
+
+function requireAll(source, required, label) {
+  for (const value of required) {
+    if (!source.includes(value)) {
+      throw new Error(`${label} is missing required release marker: ${value}`);
+    }
+  }
+}
+
+const memberLayout = await text('app/(member)/layout.tsx');
+requireAll(
+  memberLayout,
+  [
+    "role.code === 'PLATFORM_ADMIN'",
+    '<MemberNavigation showSupervision={showSupervision} />',
+  ],
+  'Permission-aware member shell',
+);
+
+const navigation = await text('components/member/member-navigation.tsx');
+requireAll(
+  navigation,
+  [
+    "href: '/lasting-light'",
+    "href: '/majalis'",
+    "href: '/family'",
+    "href: '/supervision'",
+    'showSupervision',
+    'لوحة الإشراف',
+  ],
+  'Release navigation',
+);
+
+const supervisionPage = await text('app/(member)/supervision/page.tsx');
+requireAll(
+  supervisionPage,
+  [
+    "authenticatedJson<SupervisionSummary>('/admin/dashboard')",
+    "authenticatedJson<SupervisionUsersPage>('/admin/users?page=1&limit=20')",
+    "authenticatedJson<SupervisionAudit[]>('/admin/audit-logs?limit=40')",
+    "redirect('/dashboard')",
+  ],
+  'Supervision server page',
+);
+
+const supervisionProxy = await text('app/api/supervision/[...path]/route.ts');
+requireAll(
+  supervisionProxy,
+  [
+    'requireCsrf',
+    'USER_ID.test',
+    "path[0] === 'dashboard'",
+    "path[0] === 'users'",
+    "path[0] === 'audit-logs'",
+    "method === 'PATCH'",
+    "path[2] === 'status'",
+    'authenticatedRequest',
+  ],
+  'Protected supervision proxy',
+);
+
+const supervisionDashboard = await text('components/supervision/supervision-dashboard.tsx');
+requireAll(
+  supervisionDashboard,
+  [
+    "csrfFetch(`/api/supervision/users/${user.id}/status`",
+    "user.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE'",
+    'سبب التعليق المؤقت',
+    'هذه الحالة تتطلب مسار مراجعة متخصص',
+    '/api/supervision/audit-logs?limit=40',
+  ],
+  'Supervision interaction',
+);
+
+const familyPage = await text('app/(member)/family/page.tsx');
+requireAll(familyPage, ['FamilyDashboard', 'force-dynamic'], 'Saad Family live page');
+const familyProxy = await text('app/api/family/[...path]/route.ts');
+requireAll(familyProxy, ['requireCsrf', 'authenticatedRequest'], 'Saad Family protected proxy');
+
+const lastingLightPage = await text('app/(member)/lasting-light/page.tsx');
+requireAll(lastingLightPage, ['LastingLightDashboard', 'force-dynamic'], 'Lasting Light live page');
+const lastingLightProxy = await text('app/api/lasting-light/[...path]/route.ts');
+requireAll(lastingLightProxy, ['requireCsrf', 'authenticatedRequest'], 'Lasting Light protected proxy');
+
+const sections = await text('lib/saad-sections.ts');
+for (const slug of ['majalis', 'dua-box', 'lasting-light', 'family']) {
+  if (!sections.includes(`slug: '${slug}'`)) {
+    throw new Error(`Approved 0.5 release section is missing: ${slug}`);
+  }
+}
+
+const authProxy = await text('lib/auth-proxy.ts');
+requireAll(authProxy, ['roles?: Array<{', 'code: string;'], 'Safe current-member role contract');
+
+console.log('Al-Saad Web 1.0 release-readiness gate passed.');
