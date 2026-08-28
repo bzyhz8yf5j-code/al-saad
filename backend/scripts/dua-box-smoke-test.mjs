@@ -93,6 +93,7 @@ assert(feed.response.status === 200, 'Dua feed failed', feed);
 const visible = feed.body?.data?.find((item) => item.publicId === requestPublicId);
 assert(visible, 'Member-visible request is missing from feed', feed.body);
 assert(visible.author?.anonymous === true && visible.author?.displayName === 'فاعل خير', 'Anonymous author leaked', visible);
+assert(visible.saved === false, 'Unsaved request was marked saved', visible);
 assert(
   !feed.body?.data?.some((item) => item.publicId === privatePublicId),
   'Private dua request leaked into member feed',
@@ -128,6 +129,61 @@ assert(
     repeatedPrayer.body?.data?.prayerCount === 1,
   'Repeated prayer was not idempotent',
   repeatedPrayer.body,
+);
+
+const firstSave = await request(`/dua-requests/${requestPublicId}/saves`, {
+  method: 'POST',
+  headers: bearer(memberToken),
+});
+assert(firstSave.response.status === 201, 'Dua Cloud save failed', firstSave);
+assert(
+  firstSave.body?.data?.saved === true && firstSave.body?.data?.duplicate === false,
+  'First Dua Cloud save result is incorrect',
+  firstSave.body,
+);
+
+const repeatedSave = await request(`/dua-requests/${requestPublicId}/saves`, {
+  method: 'POST',
+  headers: bearer(memberToken),
+});
+assert(repeatedSave.response.status === 201, 'Repeated Dua Cloud save failed', repeatedSave);
+assert(
+  repeatedSave.body?.data?.saved === true && repeatedSave.body?.data?.duplicate === true,
+  'Repeated Dua Cloud save was not idempotent',
+  repeatedSave.body,
+);
+
+const savedRequests = await request('/dua-requests/saved', {
+  headers: bearer(memberToken),
+});
+assert(savedRequests.response.status === 200, 'Saved Dua Cloud list failed', savedRequests);
+const savedVisible = savedRequests.body?.data?.find((item) => item.publicId === requestPublicId);
+assert(savedVisible?.saved === true, 'Saved request is missing from Dua Cloud saved list', savedRequests.body);
+assert(
+  savedVisible?.author?.anonymous === true && savedVisible?.author?.displayName === 'فاعل خير',
+  'Saved list leaked anonymous author',
+  savedVisible,
+);
+
+const removedSave = await request(`/dua-requests/${requestPublicId}/saves`, {
+  method: 'DELETE',
+  headers: bearer(memberToken),
+});
+assert(removedSave.response.status === 200, 'Dua Cloud unsave failed', removedSave);
+assert(
+  removedSave.body?.data?.saved === false && removedSave.body?.data?.removed === true,
+  'Dua Cloud unsave result is incorrect',
+  removedSave.body,
+);
+
+const savedAfterRemoval = await request('/dua-requests/saved', {
+  headers: bearer(memberToken),
+});
+assert(savedAfterRemoval.response.status === 200, 'Saved Dua Cloud list after removal failed', savedAfterRemoval);
+assert(
+  !savedAfterRemoval.body?.data?.some((item) => item.publicId === requestPublicId),
+  'Unsaved request remained in saved Dua Cloud list',
+  savedAfterRemoval.body,
 );
 
 const selfPrayer = await request(`/dua-requests/${requestPublicId}/prayers`, {
@@ -171,4 +227,4 @@ const duplicateReport = await request(`/reports/dua-requests/${requestPublicId}`
 assert(duplicateReport.response.status === 201, 'Duplicate dua report request failed', duplicateReport);
 assert(duplicateReport.body?.data?.duplicate === true, 'Duplicate dua report was not coalesced', duplicateReport.body);
 
-console.log('Al-Saad Dua Box privacy, prayer, ownership, and moderation smoke test passed.');
+console.log('Al-Saad Dua Box and Dua Cloud privacy, prayer, save, ownership, and moderation smoke test passed.');
