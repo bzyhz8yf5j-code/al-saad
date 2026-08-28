@@ -25,7 +25,13 @@ export class GroupsService {
 
   async createGroup(ownerId: string, dto: CreateMemberGroupDto) {
     const owner = await this.memberAccount(ownerId);
-    this.assertAudience(owner.profile?.gender, dto.audience);
+    const audience = dto.audience ?? this.audienceFor(owner.profile?.gender);
+    if (!audience) {
+      throw new BadRequestException(
+        'Set the account gender before creating a Quran council',
+      );
+    }
+    this.assertAudience(owner.profile?.gender, audience);
 
     const name = dto.name.trim();
     if (name.length < 2) {
@@ -39,10 +45,10 @@ export class GroupsService {
           ownerId,
           name,
           description: this.nullableTrim(dto.description),
-          kind: dto.kind,
-          audience: dto.audience,
-          joinMode: dto.joinMode,
-          capacity: dto.capacity,
+          kind: dto.kind ?? 'QURAN_MEMORIZATION',
+          audience,
+          joinMode: dto.joinMode ?? 'INVITE_ONLY',
+          capacity: dto.capacity ?? 30,
           scheduleLabel: this.nullableTrim(dto.scheduleLabel),
         },
         select: {
