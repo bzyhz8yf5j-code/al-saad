@@ -19,6 +19,7 @@ const ALLOWED_MIME_TYPES = new Set([
   'application/pdf',
   'audio/mpeg',
   'audio/mp4',
+  'audio/x-m4a',
   'audio/ogg',
 ]);
 
@@ -288,7 +289,7 @@ export class MediaService {
     if (mimeType === 'audio/ogg') {
       return buffer.length >= 4 && buffer.subarray(0, 4).toString('ascii') === 'OggS';
     }
-    if (mimeType === 'audio/mp4') {
+    if (mimeType === 'audio/mp4' || mimeType === 'audio/x-m4a') {
       return buffer.length >= 12 && buffer.subarray(4, 8).toString('ascii') === 'ftyp';
     }
     if (mimeType === 'audio/mpeg') {
