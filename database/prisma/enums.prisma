@@ -217,6 +217,7 @@ enum AbuseReportTargetType {
   USER
   DIRECT_MESSAGE
   MEMBER_GROUP
+  DUA_REQUEST
 }
 
 enum AbuseReportReason {
