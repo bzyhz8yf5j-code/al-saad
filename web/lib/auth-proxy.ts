@@ -22,6 +22,11 @@ export interface PublicMember {
     displayName?: string | null;
     avatarUrl?: string | null;
   } | null;
+  roles?: Array<{
+    code: string;
+    nameAr?: string | null;
+    nameEn?: string | null;
+  }>;
 }
 
 export function backendApiUrl(path: string): string {
