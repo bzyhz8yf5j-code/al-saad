@@ -53,8 +53,11 @@ export function useAuthServiceStatus() {
   }, [checkWithRetries]);
 
   useEffect(() => {
-    void checkWithRetries(AUTOMATIC_RETRY_DELAYS_MS);
+    const timer = window.setTimeout(() => {
+      void checkWithRetries(AUTOMATIC_RETRY_DELAYS_MS);
+    }, 0);
     return () => {
+      window.clearTimeout(timer);
       runId.current += 1;
     };
   }, [checkWithRetries]);
