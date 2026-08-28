@@ -169,4 +169,40 @@ for (const required of [
   }
 }
 
-console.log('Al-Saad live khatmah, daily wird, Quran, prayer, member card, reconnect refresh, and browser-device onboarding gate passed.');
+const savedVersesPage = await readFile('app/(member)/verse/page.tsx', 'utf8');
+for (const required of [
+  "authenticatedJson<SavedVerse[]>('/quran/me/bookmarks')",
+  'SavedVersesLibrary',
+  'force-dynamic',
+]) {
+  if (!savedVersesPage.includes(required)) {
+    throw new Error(`Live Ayah Rafiqatni page is missing: ${required}`);
+  }
+}
+
+const savedVersesLibrary = await readFile(
+  'components/quran/saved-verses-library.tsx',
+  'utf8',
+);
+for (const required of [
+  "/api/quran/bookmarks/${verse.id}",
+  "method: 'PUT'",
+  "method: 'DELETE'",
+  'ملاحظتي الخاصة',
+  'فتح في المصحف',
+  'navigator.share',
+]) {
+  if (!savedVersesLibrary.includes(required)) {
+    throw new Error(`Ayah Rafiqatni interaction is missing: ${required}`);
+  }
+}
+
+if (
+  !quranRoute.includes("path[0] === 'bookmarks'") ||
+  !quranRoute.includes("method === 'PUT'") ||
+  !quranRoute.includes('UUID.test(path[1])')
+) {
+  throw new Error('Protected saved-verse note proxy is missing');
+}
+
+console.log('Al-Saad live saved verses, khatmah, daily wird, Quran, prayer, member card, reconnect refresh, and browser-device onboarding gate passed.');

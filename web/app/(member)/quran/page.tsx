@@ -63,6 +63,7 @@ export default async function QuranPage() {
               {progress ? 'متابعة القراءة' : 'ابدأ بسورة الفاتحة'}
             </Link>
             <a className="button button--secondary" href="#quran-surahs">فهرس السور</a>
+            <Link className="button button--secondary" href="/verse">آية رافقتني</Link>
           </div>
         </div>
         <aside className="quran-resume" aria-label="موضع القراءة المحفوظ">

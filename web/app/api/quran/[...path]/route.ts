@@ -20,6 +20,14 @@ async function target(context: Context, method: string): Promise<string | null> 
   if (method === 'PUT' && path?.length === 1 && path[0] === 'progress') return '/quran/me/progress';
   if (
     method === 'PUT' &&
+    path?.length === 2 &&
+    path[0] === 'bookmarks' &&
+    UUID.test(path[1])
+  ) {
+    return `/quran/me/bookmarks/${encodeURIComponent(path[1])}`;
+  }
+  if (
+    method === 'PUT' &&
     path?.length === 3 &&
     path[0] === 'khatmahs' &&
     UUID.test(path[1]) &&
