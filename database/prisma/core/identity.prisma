@@ -76,6 +76,8 @@ model User {
   memberGroupMemberships      MemberGroupMembership[]
   sentMemberGroupInvitations  MemberGroupInvitation[] @relation("MemberGroupInvitationInviter")
   receivedMemberGroupInvitations MemberGroupInvitation[] @relation("MemberGroupInvitationInvitee")
+  submittedGroupRecitations      MemberGroupRecitation[] @relation("GroupRecitationSubmitter")
+  reviewedGroupRecitations       MemberGroupRecitation[] @relation("GroupRecitationSupervisor")
 
   abuseReportsSubmitted  AbuseReport[] @relation("AbuseReportReporter")
   abuseReportsReceived   AbuseReport[] @relation("AbuseReportTargetUser")
