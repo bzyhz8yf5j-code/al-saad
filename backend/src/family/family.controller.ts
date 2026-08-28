@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -42,7 +43,7 @@ export class FamilyController {
     @Param('action') action: string,
   ) {
     if (action !== 'accept' && action !== 'decline') {
-      throw new Error('Unsupported family invitation action');
+      throw new BadRequestException('Unsupported family invitation action');
     }
     return this.families.respond(request.auth.sub, invitationPublicId, action);
   }
