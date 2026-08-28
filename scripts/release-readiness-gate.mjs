@@ -81,7 +81,8 @@ requireAll(
     'Release 1.0 Readiness',
     'نور باقٍ',
     'سعد الأسرة',
-    'production',
+    'عنوان API إنتاجي',
+    'HTTPS',
   ],
   'Release contract',
 );
