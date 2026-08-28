@@ -30,6 +30,7 @@ export const saadSectionGroups: readonly SaadSectionGroup[] = [
         icon: '۞',
         description: 'قراءة ومتابعة وحفظ واستماع من مصدر قرآني موثّق.',
         features: ['متابعة القراءة', 'التفسير', 'الحفظ', 'الاستماع'],
+        status: 'متاح الآن',
       },
       {
         slug: 'wird',
