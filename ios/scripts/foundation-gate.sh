@@ -79,7 +79,24 @@ if grep -q 'https://' ios/AlSaad/Notifications/NotificationActionRouter.swift; t
   exit 1
 fi
 
+# Release 1.0 native parity contract: سعد الأسرة + نور باقٍ.
+grep -q 'families/invitations' ios/AlSaad/Networking/APIClient+ReleaseParity.swift
+grep -q 'wird/today' ios/AlSaad/Networking/APIClient+ReleaseParity.swift
+grep -q 'memorials/feed' ios/AlSaad/Networking/APIClient+ReleaseParity.swift
+grep -q 'memorials/photos' ios/AlSaad/Networking/APIClient+ReleaseParity.swift
+grep -q 'name=\\"visibility\\"' ios/AlSaad/Networking/APIClient+ReleaseParity.swift
+grep -q 'PROTECTED' ios/AlSaad/Networking/APIClient+ReleaseParity.swift
+grep -q 'PhotosPicker' ios/AlSaad/LastingLight/LastingLightView.swift
+grep -q 'FamilyView' ios/AlSaad/Community/CommunityHubView.swift
+grep -q 'LastingLightView' ios/AlSaad/Community/CommunityHubView.swift
+grep -q 'testFamilyDetailDecodesPrivateMembersAndDailyWird' ios/AlSaadTests/ReleaseParityModelsTests.swift
+grep -q 'testMemorialProfileDecodesPrivacySafeFeedContract' ios/AlSaadTests/ReleaseParityModelsTests.swift
+if grep -q '\.urlPathAllowed' ios/AlSaad/Networking/APIClient+ReleaseParity.swift; then
+  echo "Release parity identifiers must stay inside one encoded path component" >&2
+  exit 1
+fi
+
 grep -q 'ALSaadAPIBaseURL' ios/project.yml
 grep -q 'MARKETING_VERSION: "0.5.0"' ios/project.yml
 
-echo "Al-Saad iOS v0.5 moderation history, safe notification routing, atomic refresh rotation, session expiry, safe parallel moderation, community, messaging, prayer, and security gate passed."
+echo "Al-Saad iOS v0.5 + Release 1.0 native parity source, security, routing, refresh rotation, community, family, lasting-light, messaging, prayer, and moderation gate passed."

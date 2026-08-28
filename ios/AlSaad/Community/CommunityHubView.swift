@@ -10,15 +10,22 @@ struct CommunityHubView: View {
                 Picker("مجتمع السعد", selection: $section) {
                     Text("الأعضاء").tag(0)
                     Text("المجموعات").tag(1)
+                    Text("الأسرة").tag(2)
+                    Text("نور باقٍ").tag(3)
                 }
                 .pickerStyle(.segmented)
-                .padding(.horizontal, 16)
+                .padding(.horizontal, 12)
                 .padding(.vertical, 10)
 
-                if section == 0 {
+                switch section {
+                case 0:
                     MemberDirectoryView()
-                } else {
+                case 1:
                     GroupsView()
+                case 2:
+                    FamilyView()
+                default:
+                    LastingLightView()
                 }
             }
             .navigationTitle("مجتمع السعد")
