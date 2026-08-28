@@ -76,14 +76,19 @@ export function NoorTodayExperience({
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    const key = 'al_saad_noor_today_v1:' + baghdadDayKey();
-    setStorageKey(key);
-    setDailyState(readSavedState(key));
-    setNow(Date.now());
-    setHydrated(true);
+    const hydrateTimer = window.setTimeout(() => {
+      const key = 'al_saad_noor_today_v1:' + baghdadDayKey();
+      setStorageKey(key);
+      setDailyState(readSavedState(key));
+      setNow(Date.now());
+      setHydrated(true);
+    }, 0);
+    const clockTimer = window.setInterval(() => setNow(Date.now()), 30000);
 
-    const timer = window.setInterval(() => setNow(Date.now()), 30000);
-    return () => window.clearInterval(timer);
+    return () => {
+      window.clearTimeout(hydrateTimer);
+      window.clearInterval(clockTimer);
+    };
   }, []);
 
   const nextFajr = useMemo(() => {
