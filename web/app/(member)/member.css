@@ -3222,3 +3222,385 @@
     display: grid;
   }
 }
+
+
+/* Noor Al-Youm */
+.noor-today {
+  display: grid;
+  gap: 24px;
+}
+
+.noor-hero {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(30px, 5vw, 54px);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: 34px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 12% 12%, rgba(212, 175, 55, 0.23), transparent 32%),
+    linear-gradient(135deg, #0b5b43 0%, #07392f 54%, #081f2a 100%);
+  box-shadow: 0 25px 60px rgba(8, 31, 42, 0.16);
+}
+
+.noor-hero::after {
+  position: absolute;
+  width: 260px;
+  height: 260px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 50%;
+  content: "";
+  inset: auto -80px -130px auto;
+}
+
+.noor-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.noor-hero .eyebrow {
+  color: #f0d593;
+}
+
+.noor-hero h1 {
+  margin: 10px 0 12px;
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  line-height: 1;
+}
+
+.noor-hero p {
+  max-width: 650px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 1.05rem;
+  line-height: 2;
+}
+
+.noor-progress-seal {
+  display: grid;
+  width: 126px;
+  min-width: 126px;
+  height: 126px;
+  place-content: center;
+  text-align: center;
+  border: 1px solid rgba(240, 213, 147, 0.35);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 8px rgba(255, 255, 255, 0.035);
+}
+
+.noor-progress-seal strong {
+  color: #f0d593;
+  font-size: 2rem;
+}
+
+.noor-progress-seal span {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.78rem;
+}
+
+.noor-progress {
+  display: grid;
+  gap: 11px;
+  padding: 19px 23px;
+  border: 1px solid rgba(11, 91, 67, 0.12);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.noor-progress > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--saad-ink);
+}
+
+.noor-progress__track {
+  overflow: hidden;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(11, 91, 67, 0.1);
+}
+
+.noor-progress__track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #d4af37, #0b5b43);
+  transition: width 280ms ease;
+}
+
+.fajr-experience {
+  display: grid;
+  gap: 22px;
+  padding: clamp(24px, 4vw, 40px);
+  scroll-margin-top: 28px;
+  border: 1px solid rgba(11, 91, 67, 0.13);
+  border-radius: 32px;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 18px 50px rgba(8, 31, 42, 0.09);
+}
+
+.fajr-experience__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.fajr-experience__heading h2 {
+  margin: 7px 0;
+  color: var(--saad-ink);
+  font-size: clamp(2rem, 5vw, 3.4rem);
+}
+
+.fajr-experience__heading p {
+  margin: 0;
+  color: var(--saad-muted);
+}
+
+.fajr-experience__heading > svg {
+  color: #b78d21;
+}
+
+.fajr-time-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 26px 28px;
+  border-radius: 26px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 85% 0%, rgba(240, 213, 147, 0.2), transparent 35%),
+    linear-gradient(135deg, #0b5b43, #082d34);
+}
+
+.fajr-time-card > div:first-child {
+  display: grid;
+  gap: 5px;
+}
+
+.fajr-time-card span {
+  color: #f0d593;
+}
+
+.fajr-time-card strong {
+  font-size: clamp(2.3rem, 7vw, 4.2rem);
+  line-height: 1.15;
+}
+
+.fajr-time-card p,
+.fajr-time-card small {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.fajr-time-card__meta {
+  display: grid;
+  justify-items: end;
+  gap: 7px;
+  text-align: end;
+}
+
+.fajr-time-card__meta a {
+  margin-top: 6px;
+  color: #f0d593;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.noor-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.noor-step {
+  display: flex;
+  min-height: 245px;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  border: 1px solid rgba(11, 91, 67, 0.12);
+  border-radius: 24px;
+  background: linear-gradient(145deg, #fff, rgba(237, 244, 240, 0.65));
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+
+.noor-step.is-complete {
+  border-color: rgba(11, 91, 67, 0.4);
+  background: linear-gradient(145deg, #fff, rgba(218, 237, 227, 0.82));
+}
+
+.noor-step__heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #0b5b43;
+  font-weight: 800;
+}
+
+.noor-step h3 {
+  margin: 2px 0 0;
+  color: var(--saad-ink);
+  font-size: 1.35rem;
+}
+
+.noor-step p {
+  margin: 0;
+  color: var(--saad-muted);
+  line-height: 1.8;
+}
+
+.noor-step button,
+.noor-step > a {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 10px 17px;
+  border: 1px solid rgba(11, 91, 67, 0.2);
+  border-radius: 14px;
+  color: #fff;
+  background: #0b5b43;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.noor-step button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.noor-step.is-complete button {
+  color: #0b5b43;
+  background: rgba(11, 91, 67, 0.08);
+}
+
+.noor-step textarea {
+  width: 100%;
+  resize: vertical;
+  padding: 14px;
+  border: 1px solid rgba(11, 91, 67, 0.18);
+  border-radius: 16px;
+  color: var(--saad-ink);
+  background: rgba(255, 255, 255, 0.85);
+  font: inherit;
+  line-height: 1.7;
+}
+
+.noor-step textarea:focus {
+  border-color: #0b5b43;
+  outline: 3px solid rgba(11, 91, 67, 0.08);
+}
+
+.noor-step small {
+  color: var(--saad-muted);
+}
+
+.morning-verse {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  padding: clamp(26px, 4vw, 42px);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 30px;
+  background:
+    radial-gradient(circle at 10% 10%, rgba(212, 175, 55, 0.1), transparent 30%),
+    #fff;
+}
+
+.morning-verse > div {
+  display: grid;
+  gap: 11px;
+}
+
+.morning-verse blockquote {
+  max-width: 760px;
+  margin: 0;
+  color: var(--saad-ink);
+  font-size: clamp(1.55rem, 4vw, 2.35rem);
+  font-weight: 800;
+  line-height: 2;
+}
+
+.morning-verse h2 {
+  margin: 0;
+  color: var(--saad-ink);
+  font-size: 1.8rem;
+}
+
+.morning-verse p {
+  max-width: 720px;
+  margin: 0;
+  color: var(--saad-muted);
+  line-height: 1.8;
+}
+
+.noor-calm-message {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 21px 24px;
+  border-radius: 22px;
+  color: #fff;
+  background: #082d34;
+}
+
+.noor-calm-message > svg {
+  flex: 0 0 auto;
+  color: #f0d593;
+}
+
+.noor-calm-message div {
+  display: grid;
+  gap: 4px;
+}
+
+.noor-calm-message span {
+  color: #f0d593;
+  font-size: 0.78rem;
+}
+
+.noor-calm-message strong {
+  line-height: 1.7;
+}
+
+@media (max-width: 760px) {
+  .noor-hero,
+  .fajr-time-card,
+  .morning-verse {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .noor-progress-seal {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    padding: 16px;
+    border-radius: 18px;
+  }
+
+  .noor-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .fajr-time-card__meta {
+    justify-items: start;
+    text-align: start;
+  }
+
+  .morning-verse .button {
+    width: 100%;
+  }
+}
