@@ -30,13 +30,20 @@ if (!authProxy.includes('envelope.error?.message')) {
 }
 
 const authStatusRoute = await readFile('app/api/auth/status/route.ts', 'utf8');
-if (!authStatusRoute.includes("backendApiUrl('/health')") || !authStatusRoute.includes("cache: 'no-store'")) {
+if (!authStatusRoute.includes("backendApiUrl('/health/ready')") || !authStatusRoute.includes("cache: 'no-store'")) {
   throw new Error('Authentication service readiness probe is missing or cacheable');
 }
 
 const authStatusHook = await readFile('lib/use-auth-service-status.ts', 'utf8');
-if (!authStatusHook.includes("fetch('/api/auth/status'")) {
-  throw new Error('Authentication forms do not wake the staging service');
+for (const required of [
+  "fetch('/api/auth/status'",
+  'AUTOMATIC_RETRY_DELAYS_MS',
+  'checkWithRetries',
+  'AbortSignal.timeout(25_000)',
+]) {
+  if (!authStatusHook.includes(required)) {
+    throw new Error(`Authentication cold-start retry is missing: ${required}`);
+  }
 }
 
 const routeProxy = await readFile('proxy.ts', 'utf8');
