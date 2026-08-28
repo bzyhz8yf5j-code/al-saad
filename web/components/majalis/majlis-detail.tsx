@@ -118,6 +118,7 @@ export function MajlisDetail({
   initialGroup: MemberGroupDetail;
   initialRecitations: GroupRecitation[];
 }>) {
+  const [members, setMembers] = useState(initialGroup.members);
   const [recitations, setRecitations] = useState(initialRecitations);
   const [title, setTitle] = useState('');
   const [surahNumber, setSurahNumber] = useState('');
@@ -133,9 +134,10 @@ export function MajlisDetail({
   const [message, setMessage] = useState('');
 
   const canManage = ['OWNER', 'MODERATOR'].includes(initialGroup.myRole);
+  const isOwner = initialGroup.myRole === 'OWNER';
   const memberIds = useMemo(
-    () => new Set(initialGroup.members.map((member) => member.publicId)),
-    [initialGroup.members],
+    () => new Set(members.map((member) => member.publicId)),
+    [members],
   );
 
   async function refreshRecitations() {
@@ -219,6 +221,43 @@ export function MajlisDetail({
     }
   }
 
+  async function updateMemberRole(
+    memberPublicId: string,
+    role: 'MODERATOR' | 'MEMBER',
+  ) {
+    setBusy('role-' + memberPublicId);
+    setMessage('');
+    try {
+      const response = await csrfFetch(
+        '/api/majalis/groups/' +
+          initialGroup.publicId +
+          '/members/' +
+          memberPublicId,
+        {
+          method: 'PATCH',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ role }),
+        },
+      );
+      const payload = (await response.json().catch(() => null)) as unknown;
+      if (!response.ok) throw new Error(safeMessage(payload));
+      setMembers((current) =>
+        current.map((member) =>
+          member.publicId === memberPublicId ? { ...member, role } : member,
+        ),
+      );
+      setMessage(
+        role === 'MODERATOR'
+          ? 'تم تعيين العضو مشرفاً على التسميع.'
+          : 'تمت إعادة العضو إلى عضوية المجلس.',
+      );
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'تعذر تحديث دور العضو');
+    } finally {
+      setBusy(null);
+    }
+  }
+
   async function searchMembers(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const clean = query.trim();
@@ -290,7 +329,7 @@ export function MajlisDetail({
           <p>{initialGroup.description || 'مجلس قرآن لأعضاء السعد.'}</p>
           <div className="majlis-detail__meta">
             <span>{roleLabel(initialGroup.myRole)}</span>
-            <span>{arabicNumber(initialGroup.members.length)}/{arabicNumber(initialGroup.capacity)} عضو</span>
+            <span>{arabicNumber(members.length)}/{arabicNumber(initialGroup.capacity)} عضو</span>
             {initialGroup.scheduleLabel ? <span>{initialGroup.scheduleLabel}</span> : null}
           </div>
         </div>
@@ -416,14 +455,28 @@ export function MajlisDetail({
         <section className="majlis-members">
           <div className="majalis-section-heading">
             <div><span className="eyebrow">أهل المجلس</span><h2>الأعضاء</h2></div>
-            <span>{arabicNumber(initialGroup.members.length)} عضو</span>
+            <span>{arabicNumber(members.length)} عضو</span>
           </div>
           <div className="majlis-member-list">
-            {initialGroup.members.map((member) => (
+            {members.map((member) => (
               <article key={member.publicId}>
                 <span className="majalis-avatar" aria-hidden="true">{member.displayName.trim().charAt(0) || 'س'}</span>
                 <div><strong>{member.displayName}</strong><small>{roleLabel(member.role)}</small></div>
-                <span>انضم {dateLabel(member.joinedAt)}</span>
+                <div className="council-role-actions">
+                  <span>انضم {dateLabel(member.joinedAt)}</span>
+                  {isOwner && member.role !== 'OWNER' ? (
+                    <button
+                      type="button"
+                      disabled={busy === 'role-' + member.publicId}
+                      onClick={() => updateMemberRole(
+                        member.publicId,
+                        member.role === 'MODERATOR' ? 'MEMBER' : 'MODERATOR',
+                      )}
+                    >
+                      {member.role === 'MODERATOR' ? 'إلغاء الإشراف' : 'تعيين مشرف'}
+                    </button>
+                  ) : null}
+                </div>
               </article>
             ))}
           </div>
