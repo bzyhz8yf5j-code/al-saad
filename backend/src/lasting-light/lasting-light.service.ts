@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import { AuditService } from '../audit/audit.service';
+import { MediaService } from '../media/media.service';
 import { PrismaService } from '../prisma/prisma.service';
 import type { CreateMemorialDto } from './dto/create-memorial.dto';
 
@@ -32,10 +33,15 @@ export class LastingLightService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly media: MediaService,
   ) {}
 
   async create(ownerId: string, dto: CreateMemorialDto) {
     await this.assertCreateAllowed(ownerId);
+    const deathDate = dto.deathDate ? new Date(dto.deathDate) : null;
+    if (deathDate && deathDate.getTime() > Date.now()) {
+      throw new BadRequestException('Death date cannot be in the future');
+    }
     const photo = dto.photoPublicId
       ? await this.resolveOwnedPhoto(ownerId, dto.photoPublicId)
       : null;
@@ -45,7 +51,7 @@ export class LastingLightService {
         publicId: this.publicId(),
         ownerId,
         fullName: dto.fullName.trim(),
-        deathDate: dto.deathDate ? new Date(dto.deathDate) : null,
+        deathDate,
         relationship: this.nullableTrim(dto.relationship),
         city: this.nullableTrim(dto.city),
         biography: this.nullableTrim(dto.biography),
@@ -87,6 +93,32 @@ export class LastingLightService {
       select: this.rowSelect(ownerId),
     });
     return this.safeRows(memorials, ownerId);
+  }
+
+  async readPhoto(viewerId: string, memorialPublicId: string) {
+    const memorial = await this.prisma.memorialProfile.findFirst({
+      where: {
+        publicId: memorialPublicId,
+        OR: [{ status: 'ACTIVE' }, { ownerId: viewerId }],
+      },
+      select: { photoFileId: true },
+    });
+    if (!memorial?.photoFileId) {
+      throw new NotFoundException('Memorial photo not found');
+    }
+
+    const photo = await this.prisma.storedFile.findFirst({
+      where: {
+        id: memorial.photoFileId,
+        status: 'READY',
+        deletedAt: null,
+        visibility: 'PROTECTED',
+        mimeType: { in: ['image/jpeg', 'image/png', 'image/webp'] },
+      },
+      select: { id: true },
+    });
+    if (!photo) throw new NotFoundException('Memorial photo not found');
+    return this.media.readStoredFile(photo.id);
   }
 
   async readFatiha(userId: string, memorialPublicId: string) {
@@ -175,7 +207,7 @@ export class LastingLightService {
             id: { in: photoIds },
             status: 'READY',
             deletedAt: null,
-            visibility: 'PUBLIC',
+            visibility: 'PROTECTED',
           },
           select: { id: true, publicId: true },
         })
@@ -242,14 +274,14 @@ export class LastingLightService {
         ownerId,
         status: 'READY',
         deletedAt: null,
-        visibility: 'PUBLIC',
+        visibility: 'PROTECTED',
         mimeType: { in: ['image/jpeg', 'image/png', 'image/webp'] },
         sizeBytes: { lte: BigInt(5 * 1024 * 1024) },
       },
       select: { id: true, publicId: true },
     });
     if (!photo) {
-      throw new BadRequestException('Memorial photo must be your public JPEG, PNG, or WebP image under 5 MB');
+      throw new BadRequestException('Memorial photo must be your protected JPEG, PNG, or WebP image under 5 MB');
     }
     return photo;
   }
