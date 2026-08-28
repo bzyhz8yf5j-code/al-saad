@@ -21,6 +21,7 @@ import { CreateMemberGroupDto } from './dto/create-member-group.dto';
 import { InviteMemberToGroupDto } from './dto/invite-member-to-group.dto';
 import { ReviewGroupRecitationDto } from './dto/review-group-recitation.dto';
 import { SubmitGroupRecitationDto } from './dto/submit-group-recitation.dto';
+import { UpdateGroupMemberRoleDto } from './dto/update-group-member-role.dto';
 import { GroupsService } from './groups.service';
 
 @UseGuards(JwtAuthGuard)
@@ -126,6 +127,21 @@ export class GroupsController {
     @Param('groupPublicId') groupPublicId: string,
   ) {
     return this.groups.groupDetail(request.auth.sub, groupPublicId);
+  }
+
+  @Patch(':groupPublicId/members/:memberPublicId')
+  updateMemberRole(
+    @Req() request: AuthenticatedRequest,
+    @Param('groupPublicId') groupPublicId: string,
+    @Param('memberPublicId') memberPublicId: string,
+    @Body() dto: UpdateGroupMemberRoleDto,
+  ) {
+    return this.groups.updateMemberRole(
+      request.auth.sub,
+      groupPublicId,
+      memberPublicId,
+      dto,
+    );
   }
 
   @Post(':groupPublicId/invitations/:memberPublicId')
