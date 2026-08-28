@@ -167,6 +167,7 @@ export const saadSectionGroups: readonly SaadSectionGroup[] = [
         icon: '♧',
         description: 'مسارات أسرية خفيفة تعين العائلة على العبادة والتواصل.',
         features: ['مجلس الأسرة', 'ورد مشترك', 'تنبيهات العائلة'],
+        status: 'متاح الآن',
       },
       {
         slug: 'community',

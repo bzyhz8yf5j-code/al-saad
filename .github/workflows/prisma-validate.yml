@@ -191,6 +191,10 @@ jobs:
         working-directory: backend
         run: npm run test:lasting-light
 
+      - name: Run Saad Family privacy and shared-wird smoke test
+        working-directory: backend
+        run: npm run test:saad-family
+
       - name: Run moderation queue and abuse rate-limit smoke test
         working-directory: backend
         run: npm run test:moderation-rate-limits
