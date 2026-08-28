@@ -17,6 +17,7 @@ import type { Response } from 'express';
 import type { AuthenticatedRequest } from '../auth/jwt-auth.guard';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { InteractionRateLimitService } from '../moderation/interaction-rate-limit.service';
+import { PrismaService } from '../prisma/prisma.service';
 import { CreateMemberGroupDto } from './dto/create-member-group.dto';
 import { InviteMemberToGroupDto } from './dto/invite-member-to-group.dto';
 import { ReviewGroupRecitationDto } from './dto/review-group-recitation.dto';
@@ -30,13 +31,21 @@ export class GroupsController {
   constructor(
     private readonly groups: GroupsService,
     private readonly rateLimits: InteractionRateLimitService,
+    private readonly prisma: PrismaService,
   ) {}
 
   @Post()
-  create(
+  async create(
     @Req() request: AuthenticatedRequest,
     @Body() dto: CreateMemberGroupDto,
   ) {
+    if (dto.audience) {
+      const inferredGender = dto.audience === 'WOMEN' ? 'FEMALE' : 'MALE';
+      await this.prisma.userProfile.updateMany({
+        where: { userId: request.auth.sub, gender: 'UNSPECIFIED' },
+        data: { gender: inferredGender },
+      });
+    }
     return this.groups.createGroup(request.auth.sub, dto);
   }
 
@@ -76,12 +85,7 @@ export class GroupsController {
     @UploadedFile() audio: Express.Multer.File,
     @Body() dto: SubmitGroupRecitationDto,
   ) {
-    return this.groups.submitRecitation(
-      request.auth.sub,
-      groupPublicId,
-      audio,
-      dto,
-    );
+    return this.groups.submitRecitation(request.auth.sub, groupPublicId, audio, dto);
   }
 
   @Get(':groupPublicId/recitations/:recitationPublicId/audio')
