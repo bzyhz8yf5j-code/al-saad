@@ -1,7 +1,7 @@
 // ============================================================
 // Al-Saad Platform
 // Foundation — Messaging and Group Invitation Models
-// Version: DB-1.5
+// Version: DB-2.1
 // ============================================================
 
 enum DirectConversationStatus {
@@ -12,6 +12,28 @@ enum DirectConversationStatus {
 enum MemberGroupStatus {
   ACTIVE
   ARCHIVED
+}
+
+enum MemberGroupKind {
+  QURAN_MEMORIZATION
+  QURAN_RECITATION
+  QURAN_TAFSIR
+}
+
+enum MemberGroupAudience {
+  MEN
+  WOMEN
+}
+
+enum MemberGroupJoinMode {
+  INVITE_ONLY
+  OPEN
+}
+
+enum MemberGroupRecitationStatus {
+  SUBMITTED
+  APPROVED
+  NEEDS_RETRY
 }
 
 enum MemberGroupRole {
@@ -76,18 +98,25 @@ model MemberGroup {
   publicId    String            @unique @map("public_id") @db.VarChar(20)
   ownerId     String            @map("owner_id") @db.Uuid
   name        String            @db.VarChar(150)
-  description String?           @db.Text
-  status      MemberGroupStatus @default(ACTIVE)
+  description   String?                 @db.Text
+  kind          MemberGroupKind         @default(QURAN_MEMORIZATION)
+  audience      MemberGroupAudience
+  joinMode      MemberGroupJoinMode     @default(INVITE_ONLY) @map("join_mode")
+  capacity      Int                     @default(30)
+  scheduleLabel String?                 @map("schedule_label") @db.VarChar(150)
+  status        MemberGroupStatus       @default(ACTIVE)
   createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   owner       User                    @relation("MemberGroupOwner", fields: [ownerId], references: [id], onDelete: Cascade)
   memberships MemberGroupMembership[]
   invitations MemberGroupInvitation[]
+  recitations MemberGroupRecitation[]
   abuseReports AbuseReport[]
 
   @@index([ownerId, status], map: "idx_member_groups_owner_status")
   @@index([status, createdAt], map: "idx_member_groups_status_created")
+  @@index([status, joinMode, audience, createdAt], map: "idx_member_groups_discovery")
   @@map("member_groups")
 }
 
@@ -127,4 +156,34 @@ model MemberGroupInvitation {
   @@index([groupId, status, createdAt], map: "idx_member_group_invitations_group_status")
   @@index([inviterId, createdAt], map: "idx_member_group_invitations_inviter_created")
   @@map("member_group_invitations")
+}
+
+
+model MemberGroupRecitation {
+  id           String                      @id @default(uuid()) @db.Uuid
+  publicId     String                      @unique @map("public_id") @db.VarChar(20)
+  groupId      String                      @map("group_id") @db.Uuid
+  submitterId  String                      @map("submitter_id") @db.Uuid
+  audioFileId  String                      @unique @map("audio_file_id") @db.Uuid
+  title        String                      @db.VarChar(150)
+  surahNumber  Int?                        @map("surah_number") @db.SmallInt
+  fromAyah     Int?                        @map("from_ayah") @db.SmallInt
+  toAyah       Int?                        @map("to_ayah") @db.SmallInt
+  status       MemberGroupRecitationStatus @default(SUBMITTED)
+  supervisorId String?                     @map("supervisor_id") @db.Uuid
+  reviewNote   String?                     @map("review_note") @db.VarChar(1000)
+  reviewedAt   DateTime?                   @map("reviewed_at") @db.Timestamptz(6)
+  createdAt    DateTime                    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime                    @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  group      MemberGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  submitter  User        @relation("GroupRecitationSubmitter", fields: [submitterId], references: [id], onDelete: Cascade)
+  audioFile  StoredFile  @relation("GroupRecitationAudio", fields: [audioFileId], references: [id], onDelete: Restrict)
+  supervisor User?       @relation("GroupRecitationSupervisor", fields: [supervisorId], references: [id], onDelete: SetNull)
+
+  @@index([groupId, createdAt], map: "idx_group_recitations_group_created")
+  @@index([submitterId, createdAt], map: "idx_group_recitations_submitter_created")
+  @@index([groupId, status, createdAt], map: "idx_group_recitations_status")
+  @@index([supervisorId, reviewedAt], map: "idx_group_recitations_supervisor")
+  @@map("member_group_recitations")
 }
