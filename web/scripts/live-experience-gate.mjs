@@ -299,6 +299,8 @@ for (const required of [
   'إرسال التسميع',
   "status: 'APPROVED'",
   "status: 'NEEDS_RETRY'",
+  'تعيين مشرف',
+  "'/members/'",
   "'/audio'",
 ]) {
   if (!majlisDetail.includes(required)) {
@@ -314,6 +316,7 @@ for (const required of [
   'MEMBER_ID.test',
   'RECITATION_ID.test',
   "path[2] === 'recitations'",
+  "path[2] === 'members'",
   "path[2] === 'join'",
   "method === 'PATCH'",
   'multipart/form-data',
