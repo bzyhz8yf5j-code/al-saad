@@ -22,9 +22,16 @@ for (const path of [
   '.github/workflows/db-baseline.yml',
   '.github/workflows/post-merge-smoke.yml',
   '.github/workflows/ios-check.yml',
+  '.github/workflows/production-config-check.yml',
   'release/1.0-readiness.md',
+  'deploy/PRODUCTION_READINESS.md',
+  'deploy/MAIN_BRANCH_PROTECTION.md',
+  'deploy/production-backend.env.example',
+  'deploy/production-web.env.example',
   'web/scripts/release-readiness-gate.mjs',
+  'web/scripts/production-env-contract-test.cjs',
   'backend/scripts/supervision-console-smoke-test.mjs',
+  'backend/scripts/production-env-contract-test.ts',
   'ios/AlSaad/Networking/APIClient+ReleaseParity.swift',
   'ios/AlSaad/Networking/APIModels+ReleaseParity.swift',
   'ios/AlSaad/Family/FamilyView.swift',
@@ -65,11 +72,12 @@ const status = await text('PROJECT_STATUS.md');
 requireAll(
   status,
   [
-    'Release 1.0 Native Parity Candidate',
+    'Release 1.0 Production Readiness Candidate',
     'DB-2.5',
     'لوحة الإشراف',
-    'feat/ios-1-0-parity',
-    '2026-08-28',
+    'Native iPhone parity',
+    'Actions runners restored',
+    '2026-08-29',
     '114 سورة و6236 آية',
   ],
   'PROJECT_STATUS freshness',
@@ -84,29 +92,107 @@ requireAll(
     'Prisma and Backend Check',
     'DB-1.0 Baseline and Recovery',
     'Post-Merge Staging Smoke',
+    'Production Configuration Check',
     'iOS Application Check',
     'Release 1.0 Readiness',
     'نور باقٍ',
     'سعد الأسرة',
-    'feat/ios-1-0-parity',
     'عنوان API إنتاجي',
     'HTTPS',
+    'deploy/PRODUCTION_READINESS.md',
+    'deploy/MAIN_BRANCH_PROTECTION.md',
   ],
   'Release contract',
+);
+
+const productionDoc = await text('deploy/PRODUCTION_READINESS.md');
+requireAll(
+  productionDoc,
+  [
+    'DEPLOYMENT_ENV=production',
+    'AL_SAAD_DEPLOYMENT_ENV=production',
+    'restore drill',
+    'Production Configuration Check',
+    'deploy/MAIN_BRANCH_PROTECTION.md',
+    'protected: false',
+    'No-Go',
+  ],
+  'Production deployment contract',
+);
+
+const branchProtection = await text('deploy/MAIN_BRANCH_PROTECTION.md');
+requireAll(
+  branchProtection,
+  [
+    'protected: false',
+    'Prevent force-push',
+    'Web Application Check',
+    'Prisma and Backend Check',
+    'DB-1.0 Baseline and Recovery',
+    'Post-Merge Staging Smoke',
+    'Production Configuration Check',
+    'iOS Application Check',
+    'Release 1.0 Readiness',
+    'path filters',
+    'No-Go',
+  ],
+  'Main branch protection policy',
+);
+
+const backendEnv = await text('backend/src/common/env.validation.ts');
+requireAll(
+  backendEnv,
+  [
+    "DEPLOYMENT_ENV = 'local'",
+    "config.DEPLOYMENT_ENV !== 'production'",
+    'DELIVERY_TEST_MODE must be false in production',
+    'must not use a documented placeholder value',
+    'CORS origin must be a public HTTPS origin without a path',
+    'DATABASE_URL must not point to a loopback host in production',
+    'LOCAL_STORAGE_PATH must be an absolute persistent-disk path',
+  ],
+  'Backend production fail-closed validation',
+);
+
+const webDeploymentEnv = await text('web/lib/deployment-env.ts');
+requireAll(
+  webDeploymentEnv,
+  [
+    'AL_SAAD_DEPLOYMENT_ENV',
+    "deployment !== 'production'",
+    'AL_SAAD_API_URL must point to the production /api/v1 endpoint',
+    'NEXT_PUBLIC_SITE_URL must be a public HTTPS origin without a path',
+    'AL_SAAD_CSRF_SECRET must contain at least 32 characters',
+    'AL_SAAD_CSRF_SECRET must not use a documented placeholder value',
+  ],
+  'Web production fail-closed validation',
+);
+
+const stagingBlueprint = await text('render.yaml');
+requireAll(
+  stagingBlueprint,
+  ['DEPLOYMENT_ENV', 'value: staging', 'AL_SAAD_DEPLOYMENT_ENV'],
+  'Staging deployment identity',
 );
 
 const webPackage = await text('web/package.json');
 requireAll(
   webPackage,
-  ['"version": "0.5.0"', '"test:release-readiness"', 'npm run test:release-readiness'],
+  [
+    '"version": "0.5.0"',
+    '"test:release-readiness"',
+    'npm run test:release-readiness',
+    '"test:production-env"',
+    'npm run test:production-env',
+  ],
   'Web release gate wiring',
 );
 
 const backendPackage = await text('backend/package.json');
 requireAll(
   backendPackage,
-  ['"test:supervision-console"'],
-  'Backend supervision gate wiring',
+  ['"test:supervision-console"', '"test:production-env"'],
+  'Backend release gate wiring',
 );
 
 const backendWorkflow = await text('.github/workflows/prisma-validate.yml');
@@ -114,6 +200,19 @@ requireAll(
   backendWorkflow,
   ['Run supervision permission and audit smoke test', 'npm run test:supervision-console'],
   'Backend CI supervision gate',
+);
+
+const productionWorkflow = await text('.github/workflows/production-config-check.yml');
+requireAll(
+  productionWorkflow,
+  [
+    'Production Configuration Check',
+    'Verify Backend and Web production environment contracts',
+    'Run Backend production environment contract',
+    'Run Web production environment contract',
+    'npm run test:production-env',
+  ],
+  'Production configuration CI gate',
 );
 
 const iosReadme = await text('ios/README.md');
@@ -153,4 +252,4 @@ requireAll(
   'iOS parity model tests',
 );
 
-console.log('Al-Saad repository Release 1.0 Native Parity contract gate passed.');
+console.log('Al-Saad repository Release 1.0 Production Readiness contract gate passed.');

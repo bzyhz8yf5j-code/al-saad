@@ -1,0 +1,69 @@
+name: Production Configuration Check
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "backend/src/common/env.validation.ts"
+      - "backend/scripts/production-env-contract-test.ts"
+      - "backend/package.json"
+      - "web/lib/deployment-env.ts"
+      - "web/scripts/production-env-contract-test.cjs"
+      - "web/next.config.ts"
+      - "web/package.json"
+      - "render.yaml"
+      - "deploy/**"
+      - ".env.example"
+      - "backend/.env.example"
+      - "web/.env.example"
+      - ".github/workflows/production-config-check.yml"
+  pull_request:
+    paths:
+      - "backend/src/common/env.validation.ts"
+      - "backend/scripts/production-env-contract-test.ts"
+      - "backend/package.json"
+      - "web/lib/deployment-env.ts"
+      - "web/scripts/production-env-contract-test.cjs"
+      - "web/next.config.ts"
+      - "web/package.json"
+      - "render.yaml"
+      - "deploy/**"
+      - ".env.example"
+      - "backend/.env.example"
+      - "web/.env.example"
+      - ".github/workflows/production-config-check.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: production-configuration-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  production-contract:
+    name: Verify Backend and Web production environment contracts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Install Backend dependencies
+        working-directory: backend
+        run: npm install --no-package-lock
+
+      - name: Run Backend production environment contract
+        working-directory: backend
+        run: npm run test:production-env
+
+      - name: Install Web dependencies
+        working-directory: web
+        run: npm install --no-package-lock
+
+      - name: Run Web production environment contract
+        working-directory: web
+        run: npm run test:production-env

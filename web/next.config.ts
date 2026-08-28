@@ -1,4 +1,7 @@
 import type { NextConfig } from 'next';
+import { validateWebDeploymentEnvironment } from './lib/deployment-env';
+
+validateWebDeploymentEnvironment();
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,

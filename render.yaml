@@ -26,6 +26,10 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22.22.0"
+      - key: NODE_ENV
+        value: production
+      - key: DEPLOYMENT_ENV
+        value: staging
       - key: DATABASE_URL
         fromDatabase:
           name: al-saad-postgres-staging-bzyhz8yf5j
@@ -67,6 +71,8 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22.22.0"
+      - key: AL_SAAD_DEPLOYMENT_ENV
+        value: staging
       - key: AL_SAAD_API_URL
         value: https://al-saad-api-staging-bzyhz8yf5j.onrender.com/api/v1
       - key: NEXT_PUBLIC_SITE_URL
