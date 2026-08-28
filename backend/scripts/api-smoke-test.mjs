@@ -358,11 +358,19 @@ const lockedCorrectLogin = await request('/auth/login', {
 });
 assert(lockedCorrectLogin.response.status === 401, 'Temporary account lock was not enforced', lockedCorrectLogin);
 
+const savedQuranProgress = await request('/quran/me/progress', {
+  method: 'PUT',
+  headers: bearer(finalTokens.accessToken),
+  body: JSON.stringify({ surahNumber: 2, ayahNumber: 1, pageNumber: 2 }),
+});
+assert(savedQuranProgress.response.status === 200, 'Quran progress for daily wird start failed', savedQuranProgress);
+
 const dailyWird = await request('/quran/me/wird/today', {
   headers: bearer(finalTokens.accessToken),
 });
 assert(dailyWird.response.status === 200, 'Daily Quran wird was not created', dailyWird);
 assert(dailyWird.body?.data?.unit === 'PAGE', 'Daily wird unit is not one page', dailyWird.body);
+assert(dailyWird.body?.data?.pageNumber === 2, 'Daily wird ignored saved Quran progress', dailyWird.body);
 assert(
   Number.isInteger(dailyWird.body?.data?.pageNumber) &&
     dailyWird.body.data.pageNumber >= 1 &&
