@@ -27,19 +27,23 @@ export class CreateMemberGroupDto {
   @MaxLength(2000)
   description?: string | null;
 
+  @IsOptional()
   @IsIn(GROUP_KINDS)
-  kind!: (typeof GROUP_KINDS)[number];
+  kind?: (typeof GROUP_KINDS)[number];
 
+  @IsOptional()
   @IsIn(GROUP_AUDIENCES)
-  audience!: (typeof GROUP_AUDIENCES)[number];
+  audience?: (typeof GROUP_AUDIENCES)[number];
 
+  @IsOptional()
   @IsIn(GROUP_JOIN_MODES)
-  joinMode!: (typeof GROUP_JOIN_MODES)[number];
+  joinMode?: (typeof GROUP_JOIN_MODES)[number];
 
+  @IsOptional()
   @IsInt()
   @Min(2)
   @Max(100)
-  capacity!: number;
+  capacity?: number;
 
   @IsOptional()
   @IsString()
