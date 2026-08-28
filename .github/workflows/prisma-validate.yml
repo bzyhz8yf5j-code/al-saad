@@ -183,6 +183,10 @@ jobs:
         working-directory: backend
         run: npm run test:dua-box
 
+      - name: Run Lasting Light memorial and Fatiha smoke test
+        working-directory: backend
+        run: npm run test:lasting-light
+
       - name: Run moderation queue and abuse rate-limit smoke test
         working-directory: backend
         run: npm run test:moderation-rate-limits
