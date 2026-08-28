@@ -75,7 +75,7 @@ const png = Buffer.from(
 );
 const form = new FormData();
 form.append('file', new Blob([png], { type: 'image/png' }), 'memorial.png');
-form.append('visibility', 'PUBLIC');
+form.append('visibility', 'PROTECTED');
 const upload = await requestForm('/media', form, bearer(ownerToken));
 assert(upload.response.status === 201, 'Memorial photo upload failed', upload);
 const photoPublicId = upload.body?.data?.publicId;
@@ -99,11 +99,24 @@ assert(/^mem_[0-9a-f]{16}$/i.test(memorialPublicId), 'Memorial public id is inva
 assert(memorial.body?.data?.photoPublicId === photoPublicId, 'Memorial photo was not linked', memorial.body);
 assert(memorial.body?.data?.fatihaCount === 0, 'New memorial has an unexpected Fatiha count', memorial.body);
 
-const photoRead = await fetch(`${baseUrl}/media/${photoPublicId}`, {
+const genericPhotoRead = await fetch(`${baseUrl}/media/${photoPublicId}`, {
   headers: bearer(readerToken),
 });
-assert(photoRead.status === 200, 'Public memorial photo is not readable by another member', photoRead.status);
-assert(photoRead.headers.get('content-type') === 'image/png', 'Memorial photo content type is wrong', photoRead.headers.get('content-type'));
+assert(
+  genericPhotoRead.status === 404,
+  'Protected memorial photo leaked through the generic media endpoint',
+  genericPhotoRead.status,
+);
+
+const activePhotoRead = await fetch(`${baseUrl}/memorials/photos/${photoPublicId}`, {
+  headers: bearer(readerToken),
+});
+assert(activePhotoRead.status === 200, 'Active memorial photo is not readable by another member', activePhotoRead.status);
+assert(
+  activePhotoRead.headers.get('content-type') === 'image/png',
+  'Memorial photo content type is wrong',
+  activePhotoRead.headers.get('content-type'),
+);
 
 const feed = await request('/memorials/feed', {
   headers: bearer(readerToken),
@@ -166,6 +179,24 @@ assert(
   feedAfterHide.body,
 );
 
+const hiddenPhotoForReader = await fetch(`${baseUrl}/memorials/photos/${photoPublicId}`, {
+  headers: bearer(readerToken),
+});
+assert(
+  hiddenPhotoForReader.status === 404,
+  'Hidden memorial photo remained readable by another member',
+  hiddenPhotoForReader.status,
+);
+
+const hiddenPhotoForOwner = await fetch(`${baseUrl}/memorials/photos/${photoPublicId}`, {
+  headers: bearer(ownerToken),
+});
+assert(
+  hiddenPhotoForOwner.status === 200,
+  'Owner lost access to their hidden memorial photo',
+  hiddenPhotoForOwner.status,
+);
+
 const mine = await request('/memorials/me', {
   headers: bearer(ownerToken),
 });
@@ -182,4 +213,9 @@ const restored = await request(`/memorials/${memorialPublicId}/status`, {
 assert(restored.response.status === 200, 'Owner could not restore memorial', restored);
 assert(restored.body?.data?.status === 'ACTIVE', 'Restored memorial did not become active', restored.body);
 
-console.log('Al-Saad Lasting Light photo, feed, Fatiha, ownership, and visibility smoke test passed.');
+const restoredPhoto = await fetch(`${baseUrl}/memorials/photos/${photoPublicId}`, {
+  headers: bearer(readerToken),
+});
+assert(restoredPhoto.status === 200, 'Restored memorial photo did not become readable again', restoredPhoto.status);
+
+console.log('Al-Saad Lasting Light protected photo, feed, Fatiha, ownership, and visibility smoke test passed.');
