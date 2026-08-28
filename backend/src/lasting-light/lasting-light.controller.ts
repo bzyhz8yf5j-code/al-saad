@@ -14,12 +14,16 @@ import type { AuthenticatedRequest } from '../auth/jwt-auth.guard';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CreateMemorialDto } from './dto/create-memorial.dto';
 import { UpdateMemorialStatusDto } from './dto/update-memorial-status.dto';
+import { LastingLightPhotoService } from './lasting-light-photo.service';
 import { LastingLightService } from './lasting-light.service';
 
 @UseGuards(JwtAuthGuard)
 @Controller('memorials')
 export class LastingLightController {
-  constructor(private readonly lastingLight: LastingLightService) {}
+  constructor(
+    private readonly lastingLight: LastingLightService,
+    private readonly photos: LastingLightPhotoService,
+  ) {}
 
   @Post()
   create(
@@ -37,6 +41,25 @@ export class LastingLightController {
   @Get('me')
   mine(@Req() request: AuthenticatedRequest) {
     return this.lastingLight.listMine(request.auth.sub);
+  }
+
+  @Get('photos/:photoPublicId')
+  async photoByFileId(
+    @Req() request: AuthenticatedRequest,
+    @Param('photoPublicId') photoPublicId: string,
+    @Res() response: Response,
+  ) {
+    const { file, buffer } = await this.photos.readByPublicFileId(
+      request.auth.sub,
+      photoPublicId,
+    );
+    response.setHeader('Content-Type', file.mimeType);
+    response.setHeader('Content-Length', buffer.length);
+    response.setHeader(
+      'Content-Disposition',
+      `inline; filename*=UTF-8''${encodeURIComponent(file.originalName)}`,
+    );
+    response.send(buffer);
   }
 
   @Get(':memorialPublicId/photo')
