@@ -1,0 +1,60 @@
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
+import type { AuthenticatedRequest } from '../auth/jwt-auth.guard';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { CreateMemorialDto } from './dto/create-memorial.dto';
+import { UpdateMemorialStatusDto } from './dto/update-memorial-status.dto';
+import { LastingLightService } from './lasting-light.service';
+
+@UseGuards(JwtAuthGuard)
+@Controller('memorials')
+export class LastingLightController {
+  constructor(private readonly lastingLight: LastingLightService) {}
+
+  @Post()
+  create(
+    @Req() request: AuthenticatedRequest,
+    @Body() dto: CreateMemorialDto,
+  ) {
+    return this.lastingLight.create(request.auth.sub, dto);
+  }
+
+  @Get('feed')
+  feed(@Req() request: AuthenticatedRequest) {
+    return this.lastingLight.listFeed(request.auth.sub);
+  }
+
+  @Get('me')
+  mine(@Req() request: AuthenticatedRequest) {
+    return this.lastingLight.listMine(request.auth.sub);
+  }
+
+  @Post(':memorialPublicId/fatiha')
+  fatiha(
+    @Req() request: AuthenticatedRequest,
+    @Param('memorialPublicId') memorialPublicId: string,
+  ) {
+    return this.lastingLight.readFatiha(request.auth.sub, memorialPublicId);
+  }
+
+  @Patch(':memorialPublicId/status')
+  updateStatus(
+    @Req() request: AuthenticatedRequest,
+    @Param('memorialPublicId') memorialPublicId: string,
+    @Body() dto: UpdateMemorialStatusDto,
+  ) {
+    return this.lastingLight.updateStatus(
+      request.auth.sub,
+      memorialPublicId,
+      dto.status,
+    );
+  }
+}
