@@ -205,4 +205,45 @@ if (
   throw new Error('Protected saved-verse note proxy is missing');
 }
 
-console.log('Al-Saad live saved verses, khatmah, daily wird, Quran, prayer, member card, reconnect refresh, and browser-device onboarding gate passed.');
+const noorTodayPage = await readFile('app/(member)/today/page.tsx', 'utf8');
+for (const required of [
+  "authenticatedJson<PrayerSchedule>('/prayer-times/schedule?days=2')",
+  "authenticatedJson<DailyWird>('/quran/me/wird/today')",
+  "authenticatedJson<SavedVerse[]>('/quran/me/bookmarks')",
+  'NoorTodayExperience',
+  'force-dynamic',
+]) {
+  if (!noorTodayPage.includes(required)) {
+    throw new Error(`Live Noor Al-Youm page is missing: ${required}`);
+  }
+}
+
+const noorTodayExperience = await readFile(
+  'components/today/noor-today-experience.tsx',
+  'utf8',
+);
+for (const required of [
+  'fajr-al-saad',
+  'al_saad_noor_today_v1:',
+  'Asia/Baghdad',
+  'موعد الفجر القادم',
+  'نية اليوم',
+  'عمل خير بسيط',
+  'morningVerse.ayah.uthmaniText',
+  'تبقى محفوظة على هذا الجهاز فقط',
+]) {
+  if (!noorTodayExperience.includes(required)) {
+    throw new Error(`Noor Al-Youm interaction is missing: ${required}`);
+  }
+}
+
+const saadSections = await readFile('lib/saad-sections.ts', 'utf8');
+if (
+  !saadSections.includes("section.slug === 'fajr'") ||
+  !saadSections.includes("'/today#fajr-al-saad'") ||
+  !saadSections.includes("title: 'نور اليوم'")
+) {
+  throw new Error('Fajr Al-Saad must stay inside the live Noor Al-Youm route');
+}
+
+console.log('Al-Saad live Noor Al-Youm, saved verses, khatmah, daily wird, Quran, prayer, member card, reconnect refresh, and browser-device onboarding gate passed.');
