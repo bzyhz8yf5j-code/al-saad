@@ -73,8 +73,9 @@ export const saadSectionGroups: readonly SaadSectionGroup[] = [
         title: 'فجر السعد',
         kicker: 'بداية مباركة',
         icon: '☼',
-        description: 'مساحة الصباح التي تجمع الفجر والذكر والورد الأول.',
-        features: ['أذكار الصباح', 'ورد الفجر', 'تذكير يومي'],
+        description: 'تجربة صباحية داخل نور اليوم تجمع موعد الفجر والذكر والورد.',
+        features: ['موعد الفجر', 'ذكر الصباح', 'ورد القرآن'],
+        status: 'متاح الآن',
       },
       {
         slug: 'pause',
@@ -86,11 +87,12 @@ export const saadSectionGroups: readonly SaadSectionGroup[] = [
       },
       {
         slug: 'today',
-        title: 'نافذة اليوم',
-        kicker: 'ملخص يومك',
+        title: 'نور اليوم',
+        kicker: 'نافذة يومك',
         icon: '▣',
-        description: 'نافذة تجمع الصلاة والورد والذكر والتنبيهات في مكان واحد.',
-        features: ['مهام اليوم', 'التقدم', 'التنبيهات'],
+        description: 'نافذة خاصة تجمع فجر السعد والذكر والنية وورد القرآن.',
+        features: ['فجر السعد', 'نية اليوم', 'خطوات هادئة'],
+        status: 'متاح الآن',
       },
     ],
   },
@@ -245,5 +247,6 @@ export function getSaadSection(slug: string) {
 }
 
 export function getSaadSectionHref(section: SaadSection): Route {
+  if (section.slug === 'fajr') return '/today#fajr-al-saad' as Route;
   return `/${section.slug}` as Route;
 }
