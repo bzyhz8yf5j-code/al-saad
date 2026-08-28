@@ -11,6 +11,7 @@ export type GroupKind =
   | 'QURAN_RECITATION'
   | 'QURAN_TAFSIR';
 export type GroupAudience = 'MEN' | 'WOMEN';
+export type ProfileGender = 'MALE' | 'FEMALE';
 export type GroupJoinMode = 'INVITE_ONLY' | 'OPEN';
 
 type CouncilFields = {
@@ -57,6 +58,7 @@ type Props = {
   initialGroups: MemberGroupSummary[];
   initialInvitations: GroupInvitation[];
   initialDiscoverable: DiscoverableGroup[];
+  initialGender: ProfileGender | null;
 };
 
 function unwrapData<T>(value: unknown): T | null {
@@ -69,9 +71,17 @@ function unwrapData<T>(value: unknown): T | null {
 
 function safeMessage(value: unknown): string {
   if (!value || typeof value !== 'object') return 'تعذر إكمال الطلب حالياً';
-  const message = (value as { message?: unknown }).message;
+  const direct = (value as { message?: unknown }).message;
+  const nested = (value as { error?: { message?: unknown } }).error?.message;
+  const message = direct ?? nested;
   if (Array.isArray(message)) {
     return message.filter((item): item is string => typeof item === 'string').join('، ');
+  }
+  if (message === 'Set the account gender before creating a Quran council') {
+    return 'اختر فئة المجلس لتثبيت بيانات الحساب ثم أعد المحاولة.';
+  }
+  if (message === 'This council is not available to this account') {
+    return 'فئة المجلس لا تطابق بيانات الحساب.';
   }
   return typeof message === 'string' ? message : 'تعذر إكمال الطلب حالياً';
 }
@@ -90,6 +100,14 @@ export function kindLabel(kind: GroupKind): string {
 
 export function audienceLabel(audience: GroupAudience): string {
   return audience === 'WOMEN' ? 'للنساء' : 'للرجال';
+}
+
+function audienceForGender(gender: ProfileGender): GroupAudience {
+  return gender === 'FEMALE' ? 'WOMEN' : 'MEN';
+}
+
+function genderForAudience(audience: GroupAudience): ProfileGender {
+  return audience === 'WOMEN' ? 'FEMALE' : 'MALE';
 }
 
 function joinLabel(mode: GroupJoinMode): string {
@@ -112,6 +130,7 @@ export function MajalisDashboard({
   initialGroups,
   initialInvitations,
   initialDiscoverable,
+  initialGender,
 }: Readonly<Props>) {
   const [groups, setGroups] = useState(initialGroups);
   const [invitations, setInvitations] = useState(initialInvitations);
@@ -120,7 +139,10 @@ export function MajalisDashboard({
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [kind, setKind] = useState<GroupKind>('QURAN_MEMORIZATION');
-  const [audience, setAudience] = useState<GroupAudience>('MEN');
+  const [accountGender, setAccountGender] = useState<ProfileGender | null>(initialGender);
+  const [audience, setAudience] = useState<GroupAudience>(
+    initialGender === 'FEMALE' ? 'WOMEN' : 'MEN',
+  );
   const [joinMode, setJoinMode] = useState<GroupJoinMode>('INVITE_ONLY');
   const [capacity, setCapacity] = useState(20);
   const [scheduleLabel, setScheduleLabel] = useState('');
@@ -165,9 +187,26 @@ export function MajalisDashboard({
       return;
     }
 
+    if (accountGender && audience !== audienceForGender(accountGender)) {
+      setMessage('فئة المجلس لا تطابق بيانات الحساب.');
+      return;
+    }
+
     setBusy('create');
     setMessage('');
     try {
+      if (!accountGender) {
+        const selectedGender = genderForAudience(audience);
+        const profileResponse = await csrfFetch('/api/settings/profile', {
+          method: 'PATCH',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ gender: selectedGender }),
+        });
+        const profilePayload = (await profileResponse.json().catch(() => null)) as unknown;
+        if (!profileResponse.ok) throw new Error(safeMessage(profilePayload));
+        setAccountGender(selectedGender);
+      }
+
       const response = await csrfFetch('/api/majalis/groups', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -319,10 +358,19 @@ export function MajalisDashboard({
               </label>
               <label>
                 الفئة
-                <select value={audience} onChange={(event) => setAudience(event.target.value as GroupAudience)}>
+                <select
+                  value={audience}
+                  disabled={accountGender !== null}
+                  onChange={(event) => setAudience(event.target.value as GroupAudience)}
+                >
                   <option value="MEN">رجال</option>
                   <option value="WOMEN">نساء</option>
                 </select>
+                <small>
+                  {accountGender
+                    ? 'الفئة مثبتة حسب بيانات الحساب حفاظاً على خصوصية المجالس.'
+                    : 'سيتم تثبيت الفئة المختارة في حسابك عند إنشاء أول مجلس.'}
+                </small>
               </label>
               <label>
                 الانضمام

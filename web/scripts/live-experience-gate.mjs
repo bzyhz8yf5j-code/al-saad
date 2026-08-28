@@ -251,6 +251,8 @@ for (const required of [
   "authenticatedJson<MemberGroupSummary[]>('/groups')",
   "authenticatedJson<GroupInvitation[]>('/group-invitations')",
   "authenticatedJson<DiscoverableGroup[]>('/groups/discover')",
+  "authenticatedJson<MajalisProfile>('/users/me/profile')",
+  'initialGender=',
   'MajalisDashboard',
   'force-dynamic',
 ]) {
@@ -265,6 +267,8 @@ const majalisDashboard = await readFile(
 );
 for (const required of [
   "csrfFetch('/api/majalis/groups'",
+  "csrfFetch('/api/settings/profile'",
+  'genderForAudience',
   "'/api/majalis/invitations/'",
   "'accept'",
   "'decline'",
