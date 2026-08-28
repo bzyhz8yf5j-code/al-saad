@@ -4554,3 +4554,39 @@
     width: 100%;
   }
 }
+
+
+.council-role-actions {
+  display: grid;
+  justify-items: end;
+  gap: 7px;
+  color: var(--saad-muted);
+  font-size: 0.76rem;
+}
+
+.council-role-actions button {
+  padding: 6px 10px;
+  border: 1px solid rgba(11, 91, 67, 0.25);
+  border-radius: 10px;
+  color: #0b5b43;
+  background: rgba(11, 91, 67, 0.07);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.council-role-actions button:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
+@media (max-width: 620px) {
+  .council-role-actions {
+    grid-column: 1 / -1;
+    justify-items: stretch;
+  }
+
+  .council-role-actions button {
+    width: 100%;
+  }
+}
