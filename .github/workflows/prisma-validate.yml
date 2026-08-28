@@ -179,6 +179,10 @@ jobs:
         working-directory: backend
         run: npm run test:quran-majalis-recitations
 
+      - name: Run Majalis council creation recovery smoke test
+        working-directory: backend
+        run: npm run test:majalis-create-recovery
+
       - name: Run Dua Box privacy prayer and moderation smoke test
         working-directory: backend
         run: npm run test:dua-box
