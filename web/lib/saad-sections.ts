@@ -56,7 +56,8 @@ export const saadSectionGroups: readonly SaadSectionGroup[] = [
         kicker: 'أثر آية',
         icon: '❖',
         description: 'حفظ الآيات القريبة من القلب والعودة إليها ومشاركتها.',
-        features: ['حفظ آية', 'ملاحظة خاصة', 'مشاركة'],
+        features: ['حفظ آية', 'ملاحظة خاصة', 'بحث ومشاركة'],
+        status: 'متاح الآن',
       },
       {
         slug: 'mihrab',
