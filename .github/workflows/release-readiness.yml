@@ -28,5 +28,8 @@ jobs:
       - name: Verify repository-wide 1.0 readiness contract
         run: node scripts/release-readiness-gate.mjs
 
+      - name: Verify operational release hardening contract
+        run: node scripts/operational-release-gate.mjs
+
       - name: Verify native security boundary for release candidate
         run: bash ios/scripts/foundation-gate.sh

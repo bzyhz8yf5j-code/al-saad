@@ -96,7 +96,15 @@ if grep -q '\.urlPathAllowed' ios/AlSaad/Networking/APIClient+ReleaseParity.swif
   exit 1
 fi
 
-grep -q 'ALSaadAPIBaseURL' ios/project.yml
+# Release configuration preserves Debug local development and fails closed for archives.
+grep -Fq 'ALSaadAPIBaseURL: "$(AL_SAAD_API_BASE_URL_VALUE)"' ios/project.yml
+grep -Fq 'AL_SAAD_API_BASE_URL_VALUE: "http://127.0.0.1:3000/api/v1"' ios/project.yml
+grep -Fq 'AL_SAAD_API_BASE_URL_VALUE: "AL_SAAD_RELEASE_API_REQUIRED"' ios/project.yml
 grep -q 'MARKETING_VERSION: "0.5.0"' ios/project.yml
+grep -q 'validatedAPIURL' ios/AlSaad/Infrastructure/AppConfig.swift
+grep -q 'components.path == "/api/v1"' ios/AlSaad/Infrastructure/AppConfig.swift
+grep -q 'release-signing-gate.sh' ios/project.yml
+bash -n ios/scripts/release-signing-gate.sh
+bash -n ios/scripts/archive-release.sh
 
-echo "Al-Saad iOS v0.5 + Release 1.0 native parity source, security, routing, refresh rotation, community, family, lasting-light, messaging, prayer, and moderation gate passed."
+echo "Al-Saad iOS v0.5 + Release 1.0 native parity source, security, routing, refresh rotation, community, family, lasting-light, messaging, prayer, moderation, and release-configuration gate passed."
