@@ -57,12 +57,12 @@ export default async function MemberLayout({
               </div>
               <div className="member-topbar__actions">
                 <Link
-                  aria-label="نافذة اليوم"
+                  aria-label="نور اليوم"
                   className="topbar-action"
                   href="/today"
                 >
                   <SaadIcon name="today" size={20} />
-                  <span>نافذة اليوم</span>
+                  <span>نور اليوم</span>
                 </Link>
                 <Link
                   aria-label="إعدادات الحساب"
