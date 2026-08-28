@@ -31,7 +31,6 @@ export function useAuthServiceStatus() {
 
   const checkWithRetries = useCallback(async (delays: readonly number[]) => {
     const currentRun = ++runId.current;
-    setState('checking');
 
     for (const delay of delays) {
       if (delay > 0) await wait(delay);
@@ -48,10 +47,10 @@ export function useAuthServiceStatus() {
     if (runId.current === currentRun) setState('unavailable');
   }, []);
 
-  const retry = useCallback(
-    () => checkWithRetries(MANUAL_RETRY_DELAYS_MS),
-    [checkWithRetries],
-  );
+  const retry = useCallback(async () => {
+    setState('checking');
+    await checkWithRetries(MANUAL_RETRY_DELAYS_MS);
+  }, [checkWithRetries]);
 
   useEffect(() => {
     void checkWithRetries(AUTOMATIC_RETRY_DELAYS_MS);
