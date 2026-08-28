@@ -139,7 +139,7 @@ final class FamilyDetailStore: ObservableObject {
 
     func updateReminder(enabled: Bool, time: String) async -> Bool {
         let cleanTime = time.trimmingCharacters(in: .whitespacesAndNewlines)
-        if enabled && cleanTime.range(of: #"^(?:[01]\d|2[0-3]):[0-5]\d$"#, options: .regularExpression) == nil {
+        if enabled && cleanTime.range(of: #"^(?:[01]\d|2[0-3]):[0-5]\d$"#.replacingOccurrences(of: "\\\\d", with: "\\d"), options: .regularExpression) == nil {
             message = "وقت التنبيه يجب أن يكون بصيغة HH:mm مثل 20:30."
             return false
         }
