@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '../../generated/prisma/client';
 import { AuditService } from '../audit/audit.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -139,6 +139,12 @@ export class AdminService {
 
     if (!user) {
       throw new NotFoundException('User not found');
+    }
+
+    if (user.id === actorId && dto.status !== 'ACTIVE') {
+      throw new BadRequestException(
+        'A supervision account cannot disable its own access',
+      );
     }
 
     const updated = await this.prisma.user.update({
