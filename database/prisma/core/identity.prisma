@@ -79,6 +79,9 @@ model User {
   submittedGroupRecitations      MemberGroupRecitation[] @relation("GroupRecitationSubmitter")
   reviewedGroupRecitations       MemberGroupRecitation[] @relation("GroupRecitationSupervisor")
 
+  duaRequests                    DuaRequest[]
+  duaPrayers                     DuaPrayer[]
+
   abuseReportsSubmitted  AbuseReport[] @relation("AbuseReportReporter")
   abuseReportsReceived   AbuseReport[] @relation("AbuseReportTargetUser")
   abuseReportsAsSubject  AbuseReport[] @relation("AbuseReportSubject")
