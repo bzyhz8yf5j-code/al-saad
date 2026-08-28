@@ -17,6 +17,7 @@ export type DuaStatus = 'OPEN' | 'ANSWERED' | 'CLOSED' | 'REMOVED';
 
 export type DuaRequest = {
   publicId: string;
+  ownedByViewer: boolean;
   category: DuaCategory;
   visibility: DuaVisibility;
   body: string;
@@ -435,33 +436,42 @@ export function DuaBoxDashboard({
                   <span>{statusLabel(request.status)}</span>
                 </div>
                 <div className="dua-card__actions">
-                  <button
-                    className={request.prayed ? 'is-prayed' : ''}
-                    disabled={
-                      request.prayed ||
-                      busy === 'pray-' + request.publicId
-                    }
-                    onClick={() => pray(request)}
-                    type="button"
-                  >
-                    {request.prayed ? 'دعوت له ✓' : 'دعوت له'}
-                    <small>{numberLabel(request.prayerCount)}</small>
-                  </button>
-                  <button
-                    className="is-report"
-                    onClick={() =>
-                      setReportTarget((current) =>
-                        current === request.publicId
-                          ? null
-                          : request.publicId,
-                      )
-                    }
-                    type="button"
-                  >
-                    إبلاغ
-                  </button>
+                  {request.ownedByViewer ? (
+                    <span className="dua-card__self">
+                      هذا طلبك · {numberLabel(request.prayerCount)} دعوة
+                    </span>
+                  ) : (
+                    <>
+                      <button
+                        className={request.prayed ? 'is-prayed' : ''}
+                        disabled={
+                          request.prayed ||
+                          busy === 'pray-' + request.publicId
+                        }
+                        onClick={() => pray(request)}
+                        type="button"
+                      >
+                        {request.prayed ? 'دعوت له ✓' : 'دعوت له'}
+                        <small>{numberLabel(request.prayerCount)}</small>
+                      </button>
+                      <button
+                        className="is-report"
+                        onClick={() =>
+                          setReportTarget((current) =>
+                            current === request.publicId
+                              ? null
+                              : request.publicId,
+                          )
+                        }
+                        type="button"
+                      >
+                        إبلاغ
+                      </button>
+                    </>
+                  )}
                 </div>
-                {reportTarget === request.publicId ? (
+                {!request.ownedByViewer &&
+                reportTarget === request.publicId ? (
                   <div className="dua-report">
                     <label>
                       سبب البلاغ
