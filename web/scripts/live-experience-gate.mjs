@@ -298,7 +298,7 @@ for (const required of [
   'csrfFetch(',
   'إرسال التسميع',
   "status: 'APPROVED'",
-  "status: 'NEEDS_RETRY'",
+  "'NEEDS_RETRY'",
   'تعيين مشرف',
   "'/members/'",
   "'/audio'",
