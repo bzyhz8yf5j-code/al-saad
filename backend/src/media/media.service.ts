@@ -196,6 +196,17 @@ export class MediaService {
     });
     if (!file) throw new NotFoundException('File not found');
 
+    const groupRecitation =
+      await this.prisma.memberGroupRecitation.findUnique({
+        where: { audioFileId: file.id },
+        select: { id: true },
+      });
+    if (groupRecitation) {
+      throw new BadRequestException(
+        'Council recitation audio is managed from its council',
+      );
+    }
+
     await this.prisma.$transaction(async (tx) => {
       await tx.userProfile.updateMany({
         where: { userId: ownerId, avatarFileId: file.id },
