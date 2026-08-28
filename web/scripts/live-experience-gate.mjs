@@ -131,4 +131,42 @@ for (const required of ["path[0] === 'wird'", "path[2] === 'complete'"]) {
   }
 }
 
-console.log('Al-Saad live daily wird, Quran, prayer, member card, reconnect refresh, and browser-device onboarding gate passed.');
+const khatmahPage = await readFile('app/(member)/khatma/page.tsx', 'utf8');
+for (const required of [
+  "authenticatedJson<MemberKhatmah[]>('/quran/me/khatmahs')",
+  'KhatmahDashboard',
+  'force-dynamic',
+]) {
+  if (!khatmahPage.includes(required)) {
+    throw new Error(`Live Khatmah Al-Saad page is missing: ${required}`);
+  }
+}
+
+const khatmahDashboard = await readFile(
+  'components/quran/khatmah-dashboard.tsx',
+  'utf8',
+);
+for (const required of [
+  "csrfFetch('/api/quran/khatmahs'",
+  "/api/quran/khatmahs/${khatmah.id}/status",
+  'إنشاء الختمة',
+  'إيقاف مؤقت',
+  'استئناف',
+  "href={activeKhatmah ? '/wird'",
+]) {
+  if (!khatmahDashboard.includes(required)) {
+    throw new Error(`Khatmah Al-Saad interaction is missing: ${required}`);
+  }
+}
+
+for (const required of [
+  "path[0] === 'khatmahs'",
+  "path[2] === 'status'",
+  "path[2] === 'progress'",
+]) {
+  if (!quranRoute.includes(required)) {
+    throw new Error(`Protected khatmah proxy is missing: ${required}`);
+  }
+}
+
+console.log('Al-Saad live khatmah, daily wird, Quran, prayer, member card, reconnect refresh, and browser-device onboarding gate passed.');
