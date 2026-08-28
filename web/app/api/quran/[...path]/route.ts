@@ -14,8 +14,32 @@ async function target(context: Context, method: string): Promise<string | null> 
   if (method === 'GET' && path?.length === 2 && path[0] === 'wird' && path[1] === 'today') {
     return '/quran/me/wird/today';
   }
+  if (method === 'GET' && path?.length === 1 && path[0] === 'khatmahs') {
+    return '/quran/me/khatmahs';
+  }
   if (method === 'PUT' && path?.length === 1 && path[0] === 'progress') return '/quran/me/progress';
+  if (
+    method === 'PUT' &&
+    path?.length === 3 &&
+    path[0] === 'khatmahs' &&
+    UUID.test(path[1]) &&
+    path[2] === 'status'
+  ) {
+    return `/quran/me/khatmahs/${encodeURIComponent(path[1])}/status`;
+  }
   if (method === 'POST' && path?.length === 1 && path[0] === 'bookmarks') return '/quran/me/bookmarks';
+  if (method === 'POST' && path?.length === 1 && path[0] === 'khatmahs') {
+    return '/quran/me/khatmahs';
+  }
+  if (
+    method === 'POST' &&
+    path?.length === 3 &&
+    path[0] === 'khatmahs' &&
+    UUID.test(path[1]) &&
+    path[2] === 'progress'
+  ) {
+    return `/quran/me/khatmahs/${encodeURIComponent(path[1])}/progress`;
+  }
   if (
     method === 'POST' &&
     path?.length === 3 &&
