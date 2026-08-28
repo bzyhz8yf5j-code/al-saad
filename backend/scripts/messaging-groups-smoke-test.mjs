@@ -166,6 +166,10 @@ const createGroup = await request('/groups', {
   body: JSON.stringify({
     name: `مجموعة السعد ${suffix}`,
     description: 'مجموعة اختبار لدورة الدعوات.',
+    kind: 'QURAN_MEMORIZATION',
+    audience: 'MEN',
+    joinMode: 'INVITE_ONLY',
+    capacity: 30,
   }),
 });
 assert(createGroup.response.status === 201, 'Member group creation failed', createGroup);
