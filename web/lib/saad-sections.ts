@@ -46,8 +46,9 @@ export const saadSectionGroups: readonly SaadSectionGroup[] = [
         title: 'ختمة السعد',
         kicker: 'رحلة جماعية',
         icon: '◎',
-        description: 'ختمات فردية وجماعية مع متابعة الأجزاء ونسبة الإنجاز.',
-        features: ['إنشاء ختمة', 'الانضمام لختمة', 'توزيع الأجزاء'],
+        description: 'ختمة فردية مرتبطة بورد اليوم مع حفظ الموضع ونسبة الإنجاز.',
+        features: ['إنشاء ختمة', 'متابعة التقدم', 'إيقاف واستئناف'],
+        status: 'متاح الآن',
       },
       {
         slug: 'verse',
