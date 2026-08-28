@@ -153,8 +153,9 @@ export const saadSectionGroups: readonly SaadSectionGroup[] = [
         title: 'مجالس السعد',
         kicker: 'حلقات ومجالس',
         icon: '◉',
-        description: 'مجالس القرآن والعلم والذكر بإشراف واضح وآمن.',
-        features: ['استكشف المجالس', 'الانضمام', 'متابعة الحلقة'],
+        description: 'مجالس خاصة للقرآن والعلم والذكر بعضوية ودعوات آمنة.',
+        features: ['إنشاء مجلس', 'دعوات آمنة', 'قائمة الأعضاء'],
+        status: 'متاح الآن',
       },
       {
         slug: 'family',
