@@ -70,3 +70,48 @@ ALTER TABLE "abuse_reports"
   ADD CONSTRAINT "abuse_reports_dua_request_id_fkey"
   FOREIGN KEY ("dua_request_id") REFERENCES "dua_requests"("id")
   ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- Extend the DB-enforced subject derivation to the new first-class moderation target.
+CREATE OR REPLACE FUNCTION "set_abuse_report_subject_user"()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  NEW."subject_user_id" := CASE
+    WHEN NEW."reported_user_id" IS NOT NULL THEN NEW."reported_user_id"
+    WHEN NEW."direct_message_id" IS NOT NULL THEN (
+      SELECT message."sender_id"
+      FROM "direct_messages" AS message
+      WHERE message."id" = NEW."direct_message_id"
+    )
+    WHEN NEW."member_group_id" IS NOT NULL THEN (
+      SELECT member_group."owner_id"
+      FROM "member_groups" AS member_group
+      WHERE member_group."id" = NEW."member_group_id"
+    )
+    WHEN NEW."dua_request_id" IS NOT NULL THEN (
+      SELECT dua_request."author_id"
+      FROM "dua_requests" AS dua_request
+      WHERE dua_request."id" = NEW."dua_request_id"
+    )
+    ELSE NULL
+  END;
+
+  IF NEW."subject_user_id" IS NULL THEN
+    RAISE EXCEPTION 'Unable to derive moderation subject user';
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER "trg_abuse_reports_subject_user" ON "abuse_reports";
+CREATE TRIGGER "trg_abuse_reports_subject_user"
+BEFORE INSERT OR UPDATE OF
+  "reported_user_id",
+  "direct_message_id",
+  "member_group_id",
+  "dua_request_id"
+ON "abuse_reports"
+FOR EACH ROW
+EXECUTE FUNCTION "set_abuse_report_subject_user"();
