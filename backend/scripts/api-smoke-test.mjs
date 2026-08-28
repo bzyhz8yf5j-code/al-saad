@@ -358,6 +358,44 @@ const lockedCorrectLogin = await request('/auth/login', {
 });
 assert(lockedCorrectLogin.response.status === 401, 'Temporary account lock was not enforced', lockedCorrectLogin);
 
+const dailyWird = await request('/quran/me/wird/today', {
+  headers: bearer(finalTokens.accessToken),
+});
+assert(dailyWird.response.status === 200, 'Daily Quran wird was not created', dailyWird);
+assert(dailyWird.body?.data?.unit === 'PAGE', 'Daily wird unit is not one page', dailyWird.body);
+assert(
+  Number.isInteger(dailyWird.body?.data?.pageNumber) &&
+    dailyWird.body.data.pageNumber >= 1 &&
+    dailyWird.body.data.pageNumber <= 604,
+  'Daily wird page is outside the Mushaf',
+  dailyWird.body,
+);
+
+const completedDailyWird = await request('/quran/me/wird/today/complete', {
+  method: 'POST',
+  headers: bearer(finalTokens.accessToken),
+  body: JSON.stringify({}),
+});
+assert(completedDailyWird.response.status === 201, 'Daily Quran wird completion failed', completedDailyWird);
+assert(completedDailyWird.body?.data?.isCompleted === true, 'Daily wird was not marked complete', completedDailyWird.body);
+assert(
+  completedDailyWird.body?.data?.completedAmount === completedDailyWird.body?.data?.targetAmount,
+  'Daily wird completion amount is inconsistent',
+  completedDailyWird.body,
+);
+
+const repeatedDailyWirdCompletion = await request('/quran/me/wird/today/complete', {
+  method: 'POST',
+  headers: bearer(finalTokens.accessToken),
+  body: JSON.stringify({}),
+});
+assert(repeatedDailyWirdCompletion.response.status === 201, 'Repeated daily wird completion failed', repeatedDailyWirdCompletion);
+assert(
+  repeatedDailyWirdCompletion.body?.data?.publicId === dailyWird.body?.data?.publicId,
+  'Repeated completion created a second daily wird',
+  repeatedDailyWirdCompletion.body,
+);
+
 const finalLogout = await request('/auth/logout', {
   method: 'POST',
   headers: bearer(finalTokens.accessToken),
