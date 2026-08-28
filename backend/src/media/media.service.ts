@@ -19,6 +19,7 @@ const ALLOWED_MIME_TYPES = new Set([
   'application/pdf',
   'audio/mpeg',
   'audio/mp4',
+  'audio/x-m4a',
   'audio/ogg',
 ]);
 
@@ -26,6 +27,13 @@ const PROFILE_AVATAR_MIME_TYPES = new Set([
   'image/jpeg',
   'image/png',
   'image/webp',
+]);
+
+const GROUP_RECITATION_MIME_TYPES = new Set([
+  'audio/mpeg',
+  'audio/mp4',
+  'audio/x-m4a',
+  'audio/ogg',
 ]);
 
 @Injectable()
@@ -87,6 +95,38 @@ export class MediaService {
     });
 
     return record;
+  }
+
+  async uploadGroupRecitation(ownerId: string, file: Express.Multer.File) {
+    this.assertGroupRecitation(file);
+
+    const record = await this.persist(ownerId, file, 'PROTECTED', {
+      purpose: 'GROUP_RECITATION',
+    });
+
+    await this.audit.write({
+      actorId: ownerId,
+      module: 'GROUPS',
+      action: 'GROUP_RECITATION_AUDIO_STORED',
+      entityType: 'StoredFile',
+      entityId: record.id,
+      metadata: {
+        mimeType: record.mimeType,
+        sizeBytes: record.sizeBytes.toString(),
+      },
+    });
+
+    return record;
+  }
+
+  async readStoredFile(fileId: string) {
+    const file = await this.prisma.storedFile.findFirst({
+      where: { id: fileId, deletedAt: null, status: 'READY' },
+    });
+    if (!file) throw new NotFoundException('File not found');
+
+    const buffer = await readFile(join(this.storageRoot(), file.objectKey));
+    return { file, buffer };
   }
 
   async readProfileAvatar(fileId: string, ownerId: string) {
@@ -158,6 +198,17 @@ export class MediaService {
     });
     if (!file) throw new NotFoundException('File not found');
 
+    const groupRecitation =
+      await this.prisma.memberGroupRecitation.findUnique({
+        where: { audioFileId: file.id },
+        select: { id: true },
+      });
+    if (groupRecitation) {
+      throw new BadRequestException(
+        'Council recitation audio is managed from its council',
+      );
+    }
+
     await this.prisma.$transaction(async (tx) => {
       await tx.userProfile.updateMany({
         where: { userId: ownerId, avatarFileId: file.id },
@@ -214,6 +265,41 @@ export class MediaService {
       await this.deletePhysicalObject(objectKey);
       throw error;
     }
+  }
+
+  private assertGroupRecitation(
+    file: Express.Multer.File | undefined,
+  ): void {
+    if (!file) throw new BadRequestException('An audio recitation is required');
+    if (!GROUP_RECITATION_MIME_TYPES.has(file.mimetype)) {
+      throw new UnsupportedMediaTypeException(
+        'Recitation must be MP3, M4A/MP4, or OGG audio',
+      );
+    }
+    if (file.size <= 0 || file.size > 15 * 1024 * 1024) {
+      throw new BadRequestException('Recitation audio must not exceed 15 MB');
+    }
+    if (!this.matchesDeclaredAudioType(file.buffer, file.mimetype)) {
+      throw new UnsupportedMediaTypeException(
+        'File content does not match its declared audio type',
+      );
+    }
+  }
+
+  private matchesDeclaredAudioType(buffer: Buffer, mimeType: string): boolean {
+    if (mimeType === 'audio/ogg') {
+      return buffer.length >= 4 && buffer.subarray(0, 4).toString('ascii') === 'OggS';
+    }
+    if (mimeType === 'audio/mp4' || mimeType === 'audio/x-m4a') {
+      return buffer.length >= 12 && buffer.subarray(4, 8).toString('ascii') === 'ftyp';
+    }
+    if (mimeType === 'audio/mpeg') {
+      return (
+        (buffer.length >= 3 && buffer.subarray(0, 3).toString('ascii') === 'ID3') ||
+        (buffer.length >= 2 && buffer[0] === 0xff && (buffer[1] & 0xe0) === 0xe0)
+      );
+    }
+    return false;
   }
 
   private assertProfileAvatar(file: Express.Multer.File | undefined): void {

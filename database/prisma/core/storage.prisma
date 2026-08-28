@@ -70,7 +70,8 @@ model StoredFile {
   updatedAt     DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   owner         User?        @relation(fields: [ownerId], references: [id], onDelete: SetNull)
-  profileAvatar UserProfile? @relation("ProfileAvatar")
+  profileAvatar     UserProfile?             @relation("ProfileAvatar")
+  groupRecitations  MemberGroupRecitation[]   @relation("GroupRecitationAudio")
 
   @@index([ownerId], map: "idx_stored_files_owner")
 

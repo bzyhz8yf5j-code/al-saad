@@ -250,6 +250,7 @@ const majalisPage = await readFile('app/(member)/majalis/page.tsx', 'utf8');
 for (const required of [
   "authenticatedJson<MemberGroupSummary[]>('/groups')",
   "authenticatedJson<GroupInvitation[]>('/group-invitations')",
+  "authenticatedJson<DiscoverableGroup[]>('/groups/discover')",
   'MajalisDashboard',
   'force-dynamic',
 ]) {
@@ -267,8 +268,11 @@ for (const required of [
   "'/api/majalis/invitations/'",
   "'accept'",
   "'decline'",
-  'إنشاء مجلس خاص',
-  'الخصوصية قبل التوسّع',
+  'إنشاء مجلس قرآن',
+  'المجالس المتاحة',
+  "useState<GroupKind>('QURAN_MEMORIZATION')",
+  "useState<GroupJoinMode>('INVITE_ONLY')",
+  "'/api/majalis/groups/' + group.publicId + '/join'",
 ]) {
   if (!majalisDashboard.includes(required)) {
     throw new Error(`Majalis dashboard interaction is missing: ${required}`);
@@ -292,7 +296,12 @@ for (const required of [
   "'/invitations/'",
   'canInviteToGroup',
   'csrfFetch(',
-  'ميثاق المجلس',
+  'إرسال التسميع',
+  "status: 'APPROVED'",
+  "'NEEDS_RETRY'",
+  'تعيين مشرف',
+  "'/members/'",
+  "'/audio'",
 ]) {
   if (!majlisDetail.includes(required)) {
     throw new Error(`Majlis membership interaction is missing: ${required}`);
@@ -305,6 +314,13 @@ for (const required of [
   'GROUP_ID.test',
   'INVITATION_ID.test',
   'MEMBER_ID.test',
+  'RECITATION_ID.test',
+  "path[2] === 'recitations'",
+  "path[2] === 'members'",
+  "path[2] === 'join'",
+  "method === 'PATCH'",
+  'multipart/form-data',
+  'authenticatedRawRequest',
   'encodeURIComponent',
   "'/group-invitations'",
   "'/members/search?q='",
@@ -314,4 +330,4 @@ for (const required of [
   }
 }
 
-console.log('Al-Saad live Majalis, Noor Al-Youm, saved verses, khatmah, daily wird, Quran, prayer, member card, reconnect refresh, and browser-device onboarding gate passed.');
+console.log('Al-Saad supervised Quran Majalis, Noor Al-Youm, saved verses, khatmah, daily wird, Quran, prayer, member card, reconnect refresh, and browser-device onboarding gate passed.');

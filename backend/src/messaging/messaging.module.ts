@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AuditModule } from '../audit/audit.module';
+import { MediaModule } from '../media/media.module';
 import { ModerationModule } from '../moderation/moderation.module';
 import { SecurityModule } from '../security/security.module';
 import { UsersModule } from '../users/users.module';
@@ -13,7 +14,13 @@ import { PushService } from './push.service';
 import { SmsService } from './sms.service';
 
 @Module({
-  imports: [SecurityModule, AuditModule, UsersModule, ModerationModule],
+  imports: [
+    SecurityModule,
+    AuditModule,
+    UsersModule,
+    ModerationModule,
+    MediaModule,
+  ],
   controllers: [
     ConversationsController,
     GroupsController,

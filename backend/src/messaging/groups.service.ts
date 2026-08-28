@@ -6,10 +6,14 @@ import {
 } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import { AuditService } from '../audit/audit.service';
+import { MediaService } from '../media/media.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { MemberInteractionsService } from '../users/member-interactions.service';
 import { CreateMemberGroupDto } from './dto/create-member-group.dto';
 import { InviteMemberToGroupDto } from './dto/invite-member-to-group.dto';
+import { ReviewGroupRecitationDto } from './dto/review-group-recitation.dto';
+import { SubmitGroupRecitationDto } from './dto/submit-group-recitation.dto';
+import { UpdateGroupMemberRoleDto } from './dto/update-group-member-role.dto';
 
 @Injectable()
 export class GroupsService {
@@ -17,14 +21,23 @@ export class GroupsService {
     private readonly prisma: PrismaService,
     private readonly interactions: MemberInteractionsService,
     private readonly audit: AuditService,
+    private readonly media: MediaService,
   ) {}
 
   async createGroup(ownerId: string, dto: CreateMemberGroupDto) {
+    const owner = await this.memberAccount(ownerId);
+    const audience = dto.audience ?? this.audienceFor(owner.profile?.gender);
+    if (!audience) {
+      throw new BadRequestException(
+        'Set the account gender before creating a Quran council',
+      );
+    }
+    this.assertAudience(owner.profile?.gender, audience);
+
     const name = dto.name.trim();
     if (name.length < 2) {
       throw new BadRequestException('Group name is too short');
     }
-    const description = this.nullableTrim(dto.description);
 
     const group = await this.prisma.$transaction(async (tx) => {
       const created = await tx.memberGroup.create({
@@ -32,13 +45,23 @@ export class GroupsService {
           publicId: this.publicId('grp'),
           ownerId,
           name,
-          description,
+          description: this.nullableTrim(dto.description),
+          kind: dto.kind ?? 'QURAN_MEMORIZATION',
+          audience,
+          joinMode: dto.joinMode ?? 'INVITE_ONLY',
+          capacity: dto.capacity ?? 30,
+          scheduleLabel: this.nullableTrim(dto.scheduleLabel),
         },
         select: {
           id: true,
           publicId: true,
           name: true,
           description: true,
+          kind: true,
+          audience: true,
+          joinMode: true,
+          capacity: true,
+          scheduleLabel: true,
           status: true,
           createdAt: true,
         },
@@ -52,16 +75,26 @@ export class GroupsService {
     await this.audit.write({
       actorId: ownerId,
       module: 'GROUPS',
-      action: 'MEMBER_GROUP_CREATED',
+      action: 'QURAN_COUNCIL_CREATED',
       entityType: 'MemberGroup',
       entityId: group.id,
-      metadata: { groupPublicId: group.publicId },
+      metadata: {
+        groupPublicId: group.publicId,
+        kind: group.kind,
+        audience: group.audience,
+        joinMode: group.joinMode,
+      },
     });
 
     return {
       publicId: group.publicId,
       name: group.name,
       description: group.description,
+      kind: group.kind,
+      audience: group.audience,
+      joinMode: group.joinMode,
+      capacity: group.capacity,
+      scheduleLabel: group.scheduleLabel,
       status: group.status,
       myRole: 'OWNER',
       memberCount: 1,
@@ -81,6 +114,11 @@ export class GroupsService {
             publicId: true,
             name: true,
             description: true,
+            kind: true,
+            audience: true,
+            joinMode: true,
+            capacity: true,
+            scheduleLabel: true,
             status: true,
             owner: {
               select: {
@@ -89,7 +127,7 @@ export class GroupsService {
                 profile: { select: { displayName: true, fullName: true } },
               },
             },
-            _count: { select: { memberships: true } },
+            _count: { select: { memberships: true, recitations: true } },
             createdAt: true,
           },
         },
@@ -100,9 +138,15 @@ export class GroupsService {
       publicId: membership.group.publicId,
       name: membership.group.name,
       description: membership.group.description,
+      kind: membership.group.kind,
+      audience: membership.group.audience,
+      joinMode: membership.group.joinMode,
+      capacity: membership.group.capacity,
+      scheduleLabel: membership.group.scheduleLabel,
       status: membership.group.status,
       myRole: membership.role,
       memberCount: membership.group._count.memberships,
+      recitationCount: membership.group._count.recitations,
       owner: {
         publicId: membership.group.owner.publicId,
         displayName: this.displayName(membership.group.owner),
@@ -110,6 +154,118 @@ export class GroupsService {
       joinedAt: membership.joinedAt,
       createdAt: membership.group.createdAt,
     }));
+  }
+
+  async discoverGroups(userId: string) {
+    const account = await this.memberAccount(userId);
+    const audience = this.audienceFor(account.profile?.gender);
+    if (!audience) return [];
+
+    const groups = await this.prisma.memberGroup.findMany({
+      where: {
+        status: 'ACTIVE',
+        joinMode: 'OPEN',
+        audience,
+        memberships: { none: { userId } },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+      select: {
+        publicId: true,
+        name: true,
+        description: true,
+        kind: true,
+        audience: true,
+        joinMode: true,
+        capacity: true,
+        scheduleLabel: true,
+        owner: {
+          select: {
+            publicId: true,
+            showFullName: true,
+            profile: { select: { displayName: true, fullName: true } },
+          },
+        },
+        _count: { select: { memberships: true, recitations: true } },
+        createdAt: true,
+      },
+    });
+
+    return groups
+      .filter((group) => group._count.memberships < group.capacity)
+      .map((group) => ({
+        publicId: group.publicId,
+        name: group.name,
+        description: group.description,
+        kind: group.kind,
+        audience: group.audience,
+        joinMode: group.joinMode,
+        capacity: group.capacity,
+        scheduleLabel: group.scheduleLabel,
+        memberCount: group._count.memberships,
+        recitationCount: group._count.recitations,
+        owner: {
+          publicId: group.owner.publicId,
+          displayName: this.displayName(group.owner),
+        },
+        createdAt: group.createdAt,
+      }));
+  }
+
+  async joinOpenGroup(userId: string, groupPublicId: string) {
+    const account = await this.memberAccount(userId);
+    const group = await this.prisma.memberGroup.findUnique({
+      where: { publicId: groupPublicId },
+      select: {
+        id: true,
+        publicId: true,
+        status: true,
+        joinMode: true,
+        audience: true,
+        capacity: true,
+      },
+    });
+    if (!group || group.status !== 'ACTIVE') {
+      throw new NotFoundException('Group not found');
+    }
+    if (group.joinMode !== 'OPEN') {
+      throw new ForbiddenException('This council requires an invitation');
+    }
+    this.assertAudience(account.profile?.gender, group.audience);
+
+    await this.prisma.$transaction(async (tx) => {
+      const existing = await tx.memberGroupMembership.findUnique({
+        where: { groupId_userId: { groupId: group.id, userId } },
+        select: { userId: true },
+      });
+      if (existing) return;
+
+      const memberCount = await tx.memberGroupMembership.count({
+        where: { groupId: group.id },
+      });
+      if (memberCount >= group.capacity) {
+        throw new BadRequestException('Council capacity has been reached');
+      }
+
+      await tx.memberGroupMembership.create({
+        data: { groupId: group.id, userId, role: 'MEMBER' },
+      });
+      await tx.memberGroupInvitation.updateMany({
+        where: { groupId: group.id, inviteeId: userId, status: 'PENDING' },
+        data: { status: 'ACCEPTED', respondedAt: new Date() },
+      });
+    });
+
+    await this.audit.write({
+      actorId: userId,
+      module: 'GROUPS',
+      action: 'OPEN_QURAN_COUNCIL_JOINED',
+      entityType: 'MemberGroup',
+      entityId: group.id,
+      metadata: { groupPublicId },
+    });
+
+    return { joined: true, groupPublicId };
   }
 
   async groupDetail(userId: string, groupPublicId: string) {
@@ -123,6 +279,11 @@ export class GroupsService {
             publicId: true,
             name: true,
             description: true,
+            kind: true,
+            audience: true,
+            joinMode: true,
+            capacity: true,
+            scheduleLabel: true,
             status: true,
             createdAt: true,
             memberships: {
@@ -155,6 +316,11 @@ export class GroupsService {
       publicId: membership.group.publicId,
       name: membership.group.name,
       description: membership.group.description,
+      kind: membership.group.kind,
+      audience: membership.group.audience,
+      joinMode: membership.group.joinMode,
+      capacity: membership.group.capacity,
+      scheduleLabel: membership.group.scheduleLabel,
       status: membership.group.status,
       myRole: membership.role,
       joinedAt: membership.joinedAt,
@@ -171,6 +337,61 @@ export class GroupsService {
     };
   }
 
+  async updateMemberRole(
+    ownerId: string,
+    groupPublicId: string,
+    memberPublicId: string,
+    dto: UpdateGroupMemberRoleDto,
+  ) {
+    const owner = await this.prisma.memberGroupMembership.findFirst({
+      where: {
+        userId: ownerId,
+        role: 'OWNER',
+        group: { publicId: groupPublicId, status: 'ACTIVE' },
+      },
+      select: { group: { select: { id: true } } },
+    });
+    if (!owner) {
+      throw new ForbiddenException('Only the council owner can manage supervisors');
+    }
+
+    const target = await this.activeUser(memberPublicId);
+    const membership = await this.prisma.memberGroupMembership.findUnique({
+      where: {
+        groupId_userId: { groupId: owner.group.id, userId: target.id },
+      },
+      select: { role: true },
+    });
+    if (!membership) throw new NotFoundException('Group member not found');
+    if (membership.role === 'OWNER') {
+      throw new BadRequestException('The council owner role cannot be changed');
+    }
+
+    const updated = await this.prisma.memberGroupMembership.update({
+      where: {
+        groupId_userId: { groupId: owner.group.id, userId: target.id },
+      },
+      data: { role: dto.role },
+      select: { role: true, joinedAt: true },
+    });
+
+    await this.audit.write({
+      actorId: ownerId,
+      module: 'GROUPS',
+      action: 'QURAN_COUNCIL_MEMBER_ROLE_CHANGED',
+      entityType: 'MemberGroup',
+      entityId: owner.group.id,
+      metadata: { groupPublicId, memberPublicId, role: updated.role },
+    });
+
+    return {
+      groupPublicId,
+      memberPublicId,
+      role: updated.role,
+      joinedAt: updated.joinedAt,
+    };
+  }
+
   async inviteMember(
     inviterId: string,
     groupPublicId: string,
@@ -182,6 +403,11 @@ export class GroupsService {
     if (invitee.id === inviterId) {
       throw new BadRequestException('A user cannot invite their own account');
     }
+    this.assertAudience(invitee.profile?.gender, manager.group.audience);
+    if (manager.group._count.memberships >= manager.group.capacity) {
+      throw new BadRequestException('Council capacity has been reached');
+    }
+
     await this.interactions.assertInteractionAllowed(
       inviterId,
       memberPublicId,
@@ -261,10 +487,7 @@ export class GroupsService {
       action: 'GROUP_INVITATION_SENT',
       entityType: 'MemberGroupInvitation',
       entityId: invitation.id,
-      metadata: {
-        groupPublicId,
-        inviteePublicId: memberPublicId,
-      },
+      metadata: { groupPublicId, inviteePublicId: memberPublicId },
     });
 
     return {
@@ -299,6 +522,11 @@ export class GroupsService {
             publicId: true,
             name: true,
             description: true,
+            kind: true,
+            audience: true,
+            joinMode: true,
+            capacity: true,
+            scheduleLabel: true,
             _count: { select: { memberships: true } },
           },
         },
@@ -328,6 +556,11 @@ export class GroupsService {
         publicId: invitation.group.publicId,
         name: invitation.group.name,
         description: invitation.group.description,
+        kind: invitation.group.kind,
+        audience: invitation.group.audience,
+        joinMode: invitation.group.joinMode,
+        capacity: invitation.group.capacity,
+        scheduleLabel: invitation.group.scheduleLabel,
         memberCount: invitation.group._count.memberships,
       },
       inviter: {
@@ -341,11 +574,10 @@ export class GroupsService {
   }
 
   async acceptInvitation(inviteeId: string, invitationPublicId: string) {
-    const invitation = await this.pendingInvitation(
-      inviteeId,
-      invitationPublicId,
-    );
+    const invitation = await this.pendingInvitation(inviteeId, invitationPublicId);
+    const account = await this.memberAccount(inviteeId);
     const now = new Date();
+
     if (invitation.expiresAt <= now) {
       await this.prisma.memberGroupInvitation.update({
         where: { id: invitation.id },
@@ -356,6 +588,7 @@ export class GroupsService {
     if (invitation.group.status !== 'ACTIVE') {
       throw new BadRequestException('Group is not active');
     }
+    this.assertAudience(account.profile?.gender, invitation.group.audience);
 
     const capability = await this.interactions.capabilities(
       inviteeId,
@@ -366,20 +599,27 @@ export class GroupsService {
     }
 
     await this.prisma.$transaction(async (tx) => {
-      await tx.memberGroupMembership.upsert({
+      const existing = await tx.memberGroupMembership.findUnique({
         where: {
-          groupId_userId: {
+          groupId_userId: { groupId: invitation.groupId, userId: inviteeId },
+        },
+        select: { userId: true },
+      });
+      if (!existing) {
+        const count = await tx.memberGroupMembership.count({
+          where: { groupId: invitation.groupId },
+        });
+        if (count >= invitation.group.capacity) {
+          throw new BadRequestException('Council capacity has been reached');
+        }
+        await tx.memberGroupMembership.create({
+          data: {
             groupId: invitation.groupId,
             userId: inviteeId,
+            role: 'MEMBER',
           },
-        },
-        create: {
-          groupId: invitation.groupId,
-          userId: inviteeId,
-          role: 'MEMBER',
-        },
-        update: {},
-      });
+        });
+      }
       await tx.memberGroupInvitation.update({
         where: { id: invitation.id },
         data: { status: 'ACCEPTED', respondedAt: now },
@@ -403,10 +643,7 @@ export class GroupsService {
   }
 
   async declineInvitation(inviteeId: string, invitationPublicId: string) {
-    const invitation = await this.pendingInvitation(
-      inviteeId,
-      invitationPublicId,
-    );
+    const invitation = await this.pendingInvitation(inviteeId, invitationPublicId);
     await this.prisma.memberGroupInvitation.update({
       where: { id: invitation.id },
       data: { status: 'DECLINED', respondedAt: new Date() },
@@ -460,6 +697,218 @@ export class GroupsService {
     return { cancelled: true, invitationPublicId };
   }
 
+  async listRecitations(userId: string, groupPublicId: string) {
+    const membership = await this.groupMembership(userId, groupPublicId);
+    const recitations = await this.prisma.memberGroupRecitation.findMany({
+      where: { groupId: membership.group.id },
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+      select: {
+        publicId: true,
+        title: true,
+        surahNumber: true,
+        fromAyah: true,
+        toAyah: true,
+        status: true,
+        reviewNote: true,
+        reviewedAt: true,
+        createdAt: true,
+        submitter: {
+          select: {
+            publicId: true,
+            showFullName: true,
+            profile: { select: { displayName: true, fullName: true } },
+          },
+        },
+        supervisor: {
+          select: {
+            publicId: true,
+            showFullName: true,
+            profile: { select: { displayName: true, fullName: true } },
+          },
+        },
+      },
+    });
+
+    return recitations.map((recitation) => ({
+      publicId: recitation.publicId,
+      title: recitation.title,
+      surahNumber: recitation.surahNumber,
+      fromAyah: recitation.fromAyah,
+      toAyah: recitation.toAyah,
+      status: recitation.status,
+      reviewNote: recitation.reviewNote,
+      reviewedAt: recitation.reviewedAt,
+      createdAt: recitation.createdAt,
+      audioUrl:
+        `/api/v1/groups/${groupPublicId}/recitations/${recitation.publicId}/audio`,
+      submitter: {
+        publicId: recitation.submitter.publicId,
+        displayName: this.displayName(recitation.submitter),
+      },
+      supervisor: recitation.supervisor
+        ? {
+            publicId: recitation.supervisor.publicId,
+            displayName: this.displayName(recitation.supervisor),
+          }
+        : null,
+    }));
+  }
+
+  async submitRecitation(
+    userId: string,
+    groupPublicId: string,
+    audio: Express.Multer.File,
+    dto: SubmitGroupRecitationDto,
+  ) {
+    const membership = await this.groupMembership(userId, groupPublicId);
+    if (
+      (dto.fromAyah === undefined) !== (dto.toAyah === undefined) ||
+      (dto.fromAyah !== undefined &&
+        dto.toAyah !== undefined &&
+        dto.toAyah < dto.fromAyah)
+    ) {
+      throw new BadRequestException('Ayah range is invalid');
+    }
+
+    const stored = await this.media.uploadGroupRecitation(userId, audio);
+    try {
+      const recitation = await this.prisma.memberGroupRecitation.create({
+        data: {
+          publicId: this.publicId('rec'),
+          groupId: membership.group.id,
+          submitterId: userId,
+          audioFileId: stored.id,
+          title: dto.title.trim(),
+          surahNumber: dto.surahNumber,
+          fromAyah: dto.fromAyah,
+          toAyah: dto.toAyah,
+        },
+        select: {
+          id: true,
+          publicId: true,
+          title: true,
+          surahNumber: true,
+          fromAyah: true,
+          toAyah: true,
+          status: true,
+          createdAt: true,
+        },
+      });
+
+      await this.audit.write({
+        actorId: userId,
+        module: 'GROUPS',
+        action: 'GROUP_RECITATION_SUBMITTED',
+        entityType: 'MemberGroupRecitation',
+        entityId: recitation.id,
+        metadata: { groupPublicId, recitationPublicId: recitation.publicId },
+      });
+
+      return {
+        publicId: recitation.publicId,
+        title: recitation.title,
+        surahNumber: recitation.surahNumber,
+        fromAyah: recitation.fromAyah,
+        toAyah: recitation.toAyah,
+        status: recitation.status,
+        reviewNote: null,
+        reviewedAt: null,
+        createdAt: recitation.createdAt,
+        audioUrl:
+          `/api/v1/groups/${groupPublicId}/recitations/${recitation.publicId}/audio`,
+      };
+    } catch (error) {
+      await this.media.rollbackUpload(stored.id, stored.objectKey);
+      throw error;
+    }
+  }
+
+  async reviewRecitation(
+    supervisorId: string,
+    groupPublicId: string,
+    recitationPublicId: string,
+    dto: ReviewGroupRecitationDto,
+  ) {
+    const manager = await this.groupManager(supervisorId, groupPublicId);
+    const existing = await this.prisma.memberGroupRecitation.findFirst({
+      where: { publicId: recitationPublicId, groupId: manager.group.id },
+      select: { id: true },
+    });
+    if (!existing) throw new NotFoundException('Recitation not found');
+
+    const recitation = await this.prisma.memberGroupRecitation.update({
+      where: { id: existing.id },
+      data: {
+        status: dto.status,
+        supervisorId,
+        reviewNote: this.nullableTrim(dto.reviewNote),
+        reviewedAt: new Date(),
+      },
+      select: {
+        id: true,
+        publicId: true,
+        status: true,
+        reviewNote: true,
+        reviewedAt: true,
+      },
+    });
+
+    await this.audit.write({
+      actorId: supervisorId,
+      module: 'GROUPS',
+      action: 'GROUP_RECITATION_REVIEWED',
+      entityType: 'MemberGroupRecitation',
+      entityId: recitation.id,
+      metadata: {
+        groupPublicId,
+        recitationPublicId,
+        status: recitation.status,
+      },
+    });
+
+    return {
+      publicId: recitation.publicId,
+      status: recitation.status,
+      reviewNote: recitation.reviewNote,
+      reviewedAt: recitation.reviewedAt,
+    };
+  }
+
+  async readRecitationAudio(
+    userId: string,
+    groupPublicId: string,
+    recitationPublicId: string,
+  ) {
+    const membership = await this.groupMembership(userId, groupPublicId);
+    const recitation = await this.prisma.memberGroupRecitation.findFirst({
+      where: { publicId: recitationPublicId, groupId: membership.group.id },
+      select: { audioFileId: true },
+    });
+    if (!recitation) throw new NotFoundException('Recitation not found');
+    return this.media.readStoredFile(recitation.audioFileId);
+  }
+
+  private async groupMembership(userId: string, groupPublicId: string) {
+    const membership = await this.prisma.memberGroupMembership.findFirst({
+      where: { userId, group: { publicId: groupPublicId, status: 'ACTIVE' } },
+      select: {
+        role: true,
+        group: {
+          select: {
+            id: true,
+            publicId: true,
+            kind: true,
+            audience: true,
+            capacity: true,
+          },
+        },
+      },
+    });
+    if (!membership) throw new NotFoundException('Group not found');
+    return membership;
+  }
+
   private async groupManager(userId: string, groupPublicId: string) {
     const membership = await this.prisma.memberGroupMembership.findFirst({
       where: {
@@ -469,7 +918,15 @@ export class GroupsService {
       },
       select: {
         role: true,
-        group: { select: { id: true, publicId: true } },
+        group: {
+          select: {
+            id: true,
+            publicId: true,
+            audience: true,
+            capacity: true,
+            _count: { select: { memberships: true } },
+          },
+        },
       },
     });
     if (!membership) {
@@ -483,17 +940,18 @@ export class GroupsService {
     invitationPublicId: string,
   ) {
     const invitation = await this.prisma.memberGroupInvitation.findFirst({
-      where: {
-        publicId: invitationPublicId,
-        inviteeId,
-        status: 'PENDING',
-      },
+      where: { publicId: invitationPublicId, inviteeId, status: 'PENDING' },
       select: {
         id: true,
         groupId: true,
         expiresAt: true,
         group: {
-          select: { publicId: true, status: true },
+          select: {
+            publicId: true,
+            status: true,
+            audience: true,
+            capacity: true,
+          },
         },
         inviter: { select: { publicId: true } },
       },
@@ -505,12 +963,54 @@ export class GroupsService {
   private async activeUser(publicId: string) {
     const user = await this.prisma.user.findUnique({
       where: { publicId },
-      select: { id: true, publicId: true, status: true, deletedAt: true },
+      select: {
+        id: true,
+        publicId: true,
+        status: true,
+        deletedAt: true,
+        profile: { select: { gender: true } },
+      },
     });
     if (!user || user.status !== 'ACTIVE' || user.deletedAt) {
       throw new NotFoundException('Member not found');
     }
     return user;
+  }
+
+  private async memberAccount(userId: string) {
+    const user = await this.prisma.user.findFirst({
+      where: { id: userId, status: 'ACTIVE', deletedAt: null },
+      select: {
+        id: true,
+        publicId: true,
+        profile: { select: { gender: true } },
+      },
+    });
+    if (!user) throw new NotFoundException('Member not found');
+    return user;
+  }
+
+  private audienceFor(
+    gender: 'MALE' | 'FEMALE' | 'UNSPECIFIED' | null | undefined,
+  ): 'MEN' | 'WOMEN' | null {
+    if (gender === 'MALE') return 'MEN';
+    if (gender === 'FEMALE') return 'WOMEN';
+    return null;
+  }
+
+  private assertAudience(
+    gender: 'MALE' | 'FEMALE' | 'UNSPECIFIED' | null | undefined,
+    audience: 'MEN' | 'WOMEN',
+  ): void {
+    const memberAudience = this.audienceFor(gender);
+    if (!memberAudience) {
+      throw new BadRequestException(
+        'Set the account gender before joining a Quran council',
+      );
+    }
+    if (memberAudience !== audience) {
+      throw new ForbiddenException('This council is not available to this account');
+    }
   }
 
   private displayName(user: {
@@ -532,7 +1032,7 @@ export class GroupsService {
     return trimmed || null;
   }
 
-  private publicId(prefix: 'grp' | 'inv'): string {
+  private publicId(prefix: 'grp' | 'inv' | 'rec'): string {
     return `${prefix}_${randomBytes(10).toString('hex').slice(0, 16)}`;
   }
 }

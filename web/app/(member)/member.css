@@ -4268,3 +4268,325 @@
     align-items: start;
   }
 }
+
+
+/* Quran council specialization and supervised recitation */
+.majalis-form-grid,
+.recitation-range {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.majalis-form-grid label,
+.recitation-form label {
+  display: grid;
+  gap: 8px;
+  color: var(--saad-ink);
+  font-weight: 800;
+}
+
+.majalis-create select,
+.recitation-form input,
+.recitation-form textarea {
+  width: 100%;
+  min-height: 49px;
+  padding: 10px 14px;
+  border: 1px solid rgba(11, 91, 67, 0.18);
+  border-radius: 15px;
+  color: var(--saad-ink);
+  background: rgba(255, 255, 255, 0.94);
+  font: inherit;
+}
+
+.council-tags,
+.council-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.council-tags span,
+.council-card-meta span {
+  padding: 6px 10px;
+  border-radius: 999px;
+  color: #0b5b43;
+  background: rgba(11, 91, 67, 0.09);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.council-tags--hero {
+  margin: 6px 0 10px;
+}
+
+.council-tags--hero span {
+  border: 1px solid rgba(240, 213, 147, 0.25);
+  color: #f0d593;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.council-card-meta {
+  margin-top: 11px;
+}
+
+.available-majalis,
+.recitation-studio {
+  display: grid;
+  gap: 20px;
+  padding: clamp(24px, 4vw, 38px);
+  border: 1px solid rgba(11, 91, 67, 0.12);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.available-council-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.available-council-grid > article {
+  display: flex;
+  min-height: 250px;
+  flex-direction: column;
+  gap: 13px;
+  padding: 22px;
+  border: 1px solid rgba(212, 175, 55, 0.23);
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 0 0, rgba(212, 175, 55, 0.1), transparent 34%),
+    linear-gradient(145deg, #fff, rgba(237, 244, 240, 0.56));
+}
+
+.available-council-grid h3 {
+  margin: 0;
+  color: var(--saad-ink);
+  font-size: 1.25rem;
+}
+
+.available-council-grid p {
+  margin: 0;
+  color: var(--saad-muted);
+  line-height: 1.8;
+}
+
+.available-council-grid .button {
+  width: 100%;
+  margin-top: auto;
+}
+
+.majalis-empty--compact {
+  padding: 25px 18px;
+}
+
+.recitation-studio {
+  background:
+    radial-gradient(circle at 92% 8%, rgba(212, 175, 55, 0.09), transparent 28%),
+    rgba(255, 255, 255, 0.88);
+}
+
+.recitation-form {
+  display: grid;
+  gap: 13px;
+  padding: 20px;
+  border: 1px solid rgba(11, 91, 67, 0.11);
+  border-radius: 22px;
+  background: rgba(237, 244, 240, 0.46);
+}
+
+.recitation-range {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.recitation-file {
+  padding: 16px;
+  border: 1px dashed rgba(11, 91, 67, 0.32);
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.recitation-file input {
+  padding: 9px;
+  background: #fff;
+}
+
+.recitation-file small {
+  color: var(--saad-muted);
+  font-weight: 500;
+}
+
+.recitation-form > .button {
+  justify-self: start;
+}
+
+.recitation-list {
+  display: grid;
+  gap: 14px;
+}
+
+.recitation-card {
+  display: grid;
+  gap: 14px;
+  padding: 21px;
+  border: 1px solid rgba(11, 91, 67, 0.13);
+  border-right: 5px solid #d4af37;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(8, 31, 42, 0.05);
+}
+
+.recitation-card--approved {
+  border-right-color: #1f765f;
+}
+
+.recitation-card--needs_retry {
+  border-right-color: #a36a2d;
+}
+
+.recitation-card__heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.recitation-card__heading h3 {
+  margin: 7px 0 4px;
+  color: var(--saad-ink);
+}
+
+.recitation-card__heading p,
+.recitation-card__heading small {
+  margin: 0;
+  color: var(--saad-muted);
+  line-height: 1.7;
+}
+
+.recitation-status {
+  display: inline-flex;
+  padding: 5px 9px;
+  border-radius: 999px;
+  color: #0b5b43;
+  background: rgba(11, 91, 67, 0.09);
+  font-size: 0.74rem;
+  font-weight: 900;
+}
+
+.recitation-card audio {
+  width: 100%;
+  color-scheme: light;
+}
+
+.recitation-card blockquote {
+  margin: 0;
+  padding: 12px 15px;
+  border-right: 3px solid #d4af37;
+  border-radius: 11px;
+  color: var(--saad-muted);
+  background: rgba(212, 175, 55, 0.07);
+  line-height: 1.8;
+}
+
+.recitation-review {
+  display: grid;
+  gap: 9px;
+  padding-top: 4px;
+}
+
+.recitation-review textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid rgba(11, 91, 67, 0.17);
+  border-radius: 14px;
+  color: var(--saad-ink);
+  background: rgba(248, 250, 249, 0.9);
+  font: inherit;
+  resize: vertical;
+}
+
+.recitation-review > div {
+  display: flex;
+  gap: 9px;
+}
+
+.recitation-review button {
+  min-height: 42px;
+  padding: 8px 16px;
+  border: 1px solid #0b5b43;
+  border-radius: 12px;
+  color: #fff;
+  background: #0b5b43;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.recitation-review button.is-quiet {
+  color: #8a5525;
+  border-color: rgba(138, 85, 37, 0.45);
+  background: rgba(212, 175, 55, 0.08);
+}
+
+@media (max-width: 900px) {
+  .available-council-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .majalis-form-grid,
+  .recitation-range,
+  .available-council-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .recitation-card__heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .recitation-review > div {
+    flex-direction: column;
+  }
+
+  .recitation-review button {
+    width: 100%;
+  }
+}
+
+
+.council-role-actions {
+  display: grid;
+  justify-items: end;
+  gap: 7px;
+  color: var(--saad-muted);
+  font-size: 0.76rem;
+}
+
+.council-role-actions button {
+  padding: 6px 10px;
+  border: 1px solid rgba(11, 91, 67, 0.25);
+  border-radius: 10px;
+  color: #0b5b43;
+  background: rgba(11, 91, 67, 0.07);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.council-role-actions button:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
+@media (max-width: 620px) {
+  .council-role-actions {
+    grid-column: 1 / -1;
+    justify-items: stretch;
+  }
+
+  .council-role-actions button {
+    width: 100%;
+  }
+}

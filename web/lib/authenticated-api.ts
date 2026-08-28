@@ -1,4 +1,10 @@
-import { accessToken, backendApiUrl, readJson, refreshAccessToken, unwrapData } from '@/lib/auth-proxy';
+import {
+  accessToken,
+  backendApiUrl,
+  readJson,
+  refreshAccessToken,
+  unwrapData,
+} from '@/lib/auth-proxy';
 
 function safeMessage(value: unknown): string {
   if (!value || typeof value !== 'object') return 'تعذر إكمال الطلب حالياً';
@@ -30,7 +36,7 @@ async function upstreamRequest(
   });
 }
 
-export async function authenticatedRequest(
+export async function authenticatedRawRequest(
   path: string,
   init: RequestInit = {},
 ): Promise<Response> {
@@ -48,20 +54,30 @@ export async function authenticatedRequest(
       }
       response = await upstreamRequest(path, token, init);
     }
-
-    const data = await readJson(response);
-    if (!response.ok) {
-      return Response.json({ message: safeMessage(data) }, { status: response.status });
-    }
-    return data === null
-      ? new Response(null, { status: response.status })
-      : Response.json(data, { status: response.status });
+    return response;
   } catch {
     return Response.json(
       { message: 'خدمة الحساب غير متاحة مؤقتاً' },
       { status: 503 },
     );
   }
+}
+
+export async function authenticatedRequest(
+  path: string,
+  init: RequestInit = {},
+): Promise<Response> {
+  const response = await authenticatedRawRequest(path, init);
+  const data = await readJson(response);
+  if (!response.ok) {
+    return Response.json(
+      { message: safeMessage(data) },
+      { status: response.status },
+    );
+  }
+  return data === null
+    ? new Response(null, { status: response.status })
+    : Response.json(data, { status: response.status });
 }
 
 export async function authenticatedJson<T>(path: string): Promise<T | null> {

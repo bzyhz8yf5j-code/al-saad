@@ -6,20 +6,38 @@ import { useMemo, useState } from 'react';
 import { SaadIcon } from '@/components/brand/saad-icon';
 import { csrfFetch } from '@/lib/csrf-fetch';
 
-export type MemberGroupSummary = {
+export type GroupKind =
+  | 'QURAN_MEMORIZATION'
+  | 'QURAN_RECITATION'
+  | 'QURAN_TAFSIR';
+export type GroupAudience = 'MEN' | 'WOMEN';
+export type GroupJoinMode = 'INVITE_ONLY' | 'OPEN';
+
+type CouncilFields = {
   publicId: string;
   name: string;
   description: string | null;
-  status: 'ACTIVE' | 'ARCHIVED';
-  myRole: 'OWNER' | 'MODERATOR' | 'MEMBER';
+  kind: GroupKind;
+  audience: GroupAudience;
+  joinMode: GroupJoinMode;
+  capacity: number;
+  scheduleLabel: string | null;
   memberCount: number;
+  recitationCount?: number;
   owner?: {
     publicId: string;
     displayName: string;
   } | null;
-  joinedAt?: string | null;
   createdAt: string;
 };
+
+export type MemberGroupSummary = CouncilFields & {
+  status: 'ACTIVE' | 'ARCHIVED';
+  myRole: 'OWNER' | 'MODERATOR' | 'MEMBER';
+  joinedAt?: string | null;
+};
+
+export type DiscoverableGroup = CouncilFields;
 
 export type GroupInvitation = {
   publicId: string;
@@ -27,12 +45,7 @@ export type GroupInvitation = {
   message: string | null;
   expiresAt: string;
   createdAt: string;
-  group: {
-    publicId: string;
-    name: string;
-    description: string | null;
-    memberCount: number;
-  };
+  group: Omit<CouncilFields, 'owner' | 'createdAt' | 'recitationCount'>;
   inviter: {
     publicId: string;
     displayName: string;
@@ -43,6 +56,7 @@ export type GroupInvitation = {
 type Props = {
   initialGroups: MemberGroupSummary[];
   initialInvitations: GroupInvitation[];
+  initialDiscoverable: DiscoverableGroup[];
 };
 
 function unwrapData<T>(value: unknown): T | null {
@@ -68,6 +82,20 @@ function roleLabel(role: MemberGroupSummary['myRole']): string {
   return 'عضو';
 }
 
+export function kindLabel(kind: GroupKind): string {
+  if (kind === 'QURAN_RECITATION') return 'مجلس تسميع';
+  if (kind === 'QURAN_TAFSIR') return 'مجلس تفسير';
+  return 'مجلس حفظ';
+}
+
+export function audienceLabel(audience: GroupAudience): string {
+  return audience === 'WOMEN' ? 'للنساء' : 'للرجال';
+}
+
+function joinLabel(mode: GroupJoinMode): string {
+  return mode === 'OPEN' ? 'انضمام مفتوح' : 'بالدعوة';
+}
+
 function arabicNumber(value: number): string {
   return new Intl.NumberFormat('ar-IQ', { useGrouping: false }).format(value);
 }
@@ -83,12 +111,19 @@ function expiryLabel(value: string): string {
 export function MajalisDashboard({
   initialGroups,
   initialInvitations,
+  initialDiscoverable,
 }: Readonly<Props>) {
   const [groups, setGroups] = useState(initialGroups);
   const [invitations, setInvitations] = useState(initialInvitations);
+  const [discoverable, setDiscoverable] = useState(initialDiscoverable);
   const [showCreate, setShowCreate] = useState(false);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [kind, setKind] = useState<GroupKind>('QURAN_MEMORIZATION');
+  const [audience, setAudience] = useState<GroupAudience>('MEN');
+  const [joinMode, setJoinMode] = useState<GroupJoinMode>('INVITE_ONLY');
+  const [capacity, setCapacity] = useState(20);
+  const [scheduleLabel, setScheduleLabel] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState('');
 
@@ -96,8 +131,8 @@ export function MajalisDashboard({
     () => groups.filter((group) => ['OWNER', 'MODERATOR'].includes(group.myRole)).length,
     [groups],
   );
-  const memberTotal = useMemo(
-    () => groups.reduce((total, group) => total + group.memberCount, 0),
+  const recitationTotal = useMemo(
+    () => groups.reduce((total, group) => total + (group.recitationCount ?? 0), 0),
     [groups],
   );
 
@@ -110,6 +145,16 @@ export function MajalisDashboard({
     if (!response.ok) throw new Error(safeMessage(payload));
     const next = unwrapData<MemberGroupSummary[]>(payload);
     if (next) setGroups(next);
+  }
+
+  async function refreshDiscoverable() {
+    const response = await fetch('/api/majalis/groups/discover', {
+      cache: 'no-store',
+      credentials: 'same-origin',
+    });
+    const payload = (await response.json().catch(() => null)) as unknown;
+    if (!response.ok) throw new Error(safeMessage(payload));
+    setDiscoverable(unwrapData<DiscoverableGroup[]>(payload) ?? []);
   }
 
   async function createMajlis(event: React.FormEvent<HTMLFormElement>) {
@@ -129,17 +174,46 @@ export function MajalisDashboard({
         body: JSON.stringify({
           name: cleanName,
           description: description.trim() || null,
+          kind,
+          audience,
+          joinMode,
+          capacity,
+          scheduleLabel: scheduleLabel.trim() || null,
         }),
       });
       const payload = (await response.json().catch(() => null)) as unknown;
       if (!response.ok) throw new Error(safeMessage(payload));
-      await refreshGroups();
+      await Promise.all([refreshGroups(), refreshDiscoverable()]);
       setName('');
       setDescription('');
+      setScheduleLabel('');
       setShowCreate(false);
-      setMessage('تم إنشاء المجلس الخاص. يمكنك فتحه ودعوة الأعضاء.');
+      setMessage('تم إنشاء مجلس القرآن ويمكنك الآن فتحه وإدارته.');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'تعذر إنشاء المجلس');
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function joinCouncil(group: DiscoverableGroup) {
+    setBusy('join-' + group.publicId);
+    setMessage('');
+    try {
+      const response = await csrfFetch(
+        '/api/majalis/groups/' + group.publicId + '/join',
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({}),
+        },
+      );
+      const payload = (await response.json().catch(() => null)) as unknown;
+      if (!response.ok) throw new Error(safeMessage(payload));
+      await Promise.all([refreshGroups(), refreshDiscoverable()]);
+      setMessage('تم الانضمام إلى ' + group.name + '.');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'تعذر الانضمام');
     } finally {
       setBusy(null);
     }
@@ -169,7 +243,7 @@ export function MajalisDashboard({
         await refreshGroups();
         setMessage('تم قبول الدعوة وإضافة المجلس إلى قائمتك.');
       } else {
-        setMessage('تم رفض الدعوة بهدوء.');
+        setMessage('تم رفض الدعوة.');
       }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'تعذر تحديث الدعوة');
@@ -182,11 +256,11 @@ export function MajalisDashboard({
     <div className="majalis-dashboard">
       <section className="majalis-hero">
         <div>
-          <span className="eyebrow">صحبة نافعة بإشراف واضح</span>
-          <h1>مجالس السعد</h1>
+          <span className="eyebrow">حفظ وتسميع بإشراف واضح</span>
+          <h1>مجالس القرآن</h1>
           <p>
-            مجالس خاصة للقرآن والعلم والذكر. العضوية بالدعوة فقط، وإعدادات
-            الخصوصية والحظر تبقى نافذة على كل تفاعل.
+            حلقات للحفظ والتسميع والتفسير، منفصلة للرجال والنساء. المجلس قد
+            يكون مفتوحاً أو خاصاً بالدعوة، والتسجيلات لا يسمعها إلا أهله.
           </p>
           <div className="majalis-hero__actions">
             <button
@@ -195,46 +269,34 @@ export function MajalisDashboard({
               onClick={() => setShowCreate((current) => !current)}
             >
               <SaadIcon name="majalis" size={20} />
-              {showCreate ? 'إغلاق النموذج' : 'إنشاء مجلس خاص'}
+              {showCreate ? 'إغلاق النموذج' : 'إنشاء مجلس قرآن'}
             </button>
-            <a className="button button--glass" href="#my-majalis">
-              عرض مجالسي
+            <a className="button button--glass" href="#available-majalis">
+              المجالس المتاحة
             </a>
           </div>
         </div>
         <div className="majalis-hero__seal" aria-hidden="true">
-          <SaadIcon name="majalis" size={48} />
-          <span>مجالس خاصة</span>
+          <SaadIcon name="quran" size={48} />
+          <span>صحبة القرآن</span>
         </div>
       </section>
 
-      <section className="majalis-stats" aria-label="ملخص مجالس السعد">
-        <div>
-          <span>مجالسك</span>
-          <strong>{arabicNumber(groups.length)}</strong>
-        </div>
-        <div>
-          <span>تدير أو تشرف</span>
-          <strong>{arabicNumber(managedCount)}</strong>
-        </div>
-        <div>
-          <span>إجمالي الأعضاء</span>
-          <strong>{arabicNumber(memberTotal)}</strong>
-        </div>
-        <div>
-          <span>دعوات بانتظارك</span>
-          <strong>{arabicNumber(invitations.length)}</strong>
-        </div>
+      <section className="majalis-stats" aria-label="ملخص مجالس القرآن">
+        <div><span>مجالسك</span><strong>{arabicNumber(groups.length)}</strong></div>
+        <div><span>تدير أو تشرف</span><strong>{arabicNumber(managedCount)}</strong></div>
+        <div><span>تسميعات محفوظة</span><strong>{arabicNumber(recitationTotal)}</strong></div>
+        <div><span>دعوات بانتظارك</span><strong>{arabicNumber(invitations.length)}</strong></div>
       </section>
 
       {showCreate ? (
-        <section className="majalis-create">
+        <section className="majalis-create majalis-create--council">
           <div>
-            <span className="eyebrow">مجلس جديد</span>
-            <h2>ابدأ دائرة صغيرة وواضحة</h2>
+            <span className="eyebrow">حلقة جديدة</span>
+            <h2>اضبط المجلس من البداية</h2>
             <p>
-              اذكر نوع المجلس وهدفه في الوصف. يبقى مغلقاً ولا ينضم إليه أحد
-              إلا بعد دعوة وقبول.
+              اختر نوع المجلس وفئته وطريقة الانضمام. لا يمكن إنشاء مجلس لفئة
+              لا تطابق بيانات حسابك.
             </p>
           </div>
           <form onSubmit={createMajlis}>
@@ -242,15 +304,57 @@ export function MajalisDashboard({
             <input
               id="majlis-name"
               maxLength={150}
-              placeholder="مثال: مجلس مراجعة سورة البقرة"
+              placeholder="مثال: حلقة مراجعة سورة البقرة"
               value={name}
               onChange={(event) => setName(event.target.value)}
+            />
+            <div className="majalis-form-grid">
+              <label>
+                نوع المجلس
+                <select value={kind} onChange={(event) => setKind(event.target.value as GroupKind)}>
+                  <option value="QURAN_MEMORIZATION">حفظ ومراجعة</option>
+                  <option value="QURAN_RECITATION">تسميع وتجويد</option>
+                  <option value="QURAN_TAFSIR">تفسير وتدبر</option>
+                </select>
+              </label>
+              <label>
+                الفئة
+                <select value={audience} onChange={(event) => setAudience(event.target.value as GroupAudience)}>
+                  <option value="MEN">رجال</option>
+                  <option value="WOMEN">نساء</option>
+                </select>
+              </label>
+              <label>
+                الانضمام
+                <select value={joinMode} onChange={(event) => setJoinMode(event.target.value as GroupJoinMode)}>
+                  <option value="INVITE_ONLY">خاص بالدعوة</option>
+                  <option value="OPEN">مفتوح للفئة المطابقة</option>
+                </select>
+              </label>
+              <label>
+                السعة
+                <input
+                  type="number"
+                  min={2}
+                  max={100}
+                  value={capacity}
+                  onChange={(event) => setCapacity(Number(event.target.value))}
+                />
+              </label>
+            </div>
+            <label htmlFor="majlis-schedule">موعد الحلقة</label>
+            <input
+              id="majlis-schedule"
+              maxLength={150}
+              placeholder="مثال: الجمعة بعد صلاة المغرب"
+              value={scheduleLabel}
+              onChange={(event) => setScheduleLabel(event.target.value)}
             />
             <label htmlFor="majlis-description">وصف المجلس</label>
             <textarea
               id="majlis-description"
               maxLength={2000}
-              placeholder="الهدف، الموعد المقترح، وطريقة المتابعة"
+              placeholder="الهدف وطريقة الحفظ والمتابعة"
               rows={4}
               value={description}
               onChange={(event) => setDescription(event.target.value)}
@@ -269,10 +373,7 @@ export function MajalisDashboard({
       {invitations.length ? (
         <section className="majalis-invitations">
           <div className="majalis-section-heading">
-            <div>
-              <span className="eyebrow">دعوات خاصة</span>
-              <h2>مجالس دُعيت إليها</h2>
-            </div>
+            <div><span className="eyebrow">دعوات خاصة</span><h2>مجالس دُعيت إليها</h2></div>
             <span>{arabicNumber(invitations.length)} دعوة</span>
           </div>
           <div className="majalis-invitation-grid">
@@ -289,30 +390,20 @@ export function MajalisDashboard({
                       <p>دعوة من {invitation.inviter.displayName}</p>
                     </div>
                   </div>
-                  {invitation.group.description ? (
-                    <p>{invitation.group.description}</p>
-                  ) : null}
-                  {invitation.message ? (
-                    <blockquote>{invitation.message}</blockquote>
-                  ) : null}
+                  <div className="council-tags">
+                    <span>{kindLabel(invitation.group.kind)}</span>
+                    <span>{audienceLabel(invitation.group.audience)}</span>
+                  </div>
+                  {invitation.message ? <blockquote>{invitation.message}</blockquote> : null}
                   <div className="majalis-invitation__meta">
                     <span>{arabicNumber(invitation.group.memberCount)} عضو</span>
                     <span>تنتهي {expiryLabel(invitation.expiresAt)}</span>
                   </div>
                   <div className="majalis-invitation__actions">
-                    <button
-                      type="button"
-                      disabled={itemBusy}
-                      onClick={() => respondToInvitation(invitation, 'accept')}
-                    >
+                    <button type="button" disabled={itemBusy} onClick={() => respondToInvitation(invitation, 'accept')}>
                       قبول والانضمام
                     </button>
-                    <button
-                      className="is-quiet"
-                      type="button"
-                      disabled={itemBusy}
-                      onClick={() => respondToInvitation(invitation, 'decline')}
-                    >
+                    <button className="is-quiet" type="button" disabled={itemBusy} onClick={() => respondToInvitation(invitation, 'decline')}>
                       رفض
                     </button>
                   </div>
@@ -325,31 +416,26 @@ export function MajalisDashboard({
 
       <section className="my-majalis" id="my-majalis">
         <div className="majalis-section-heading">
-          <div>
-            <span className="eyebrow">مساحتك الخاصة</span>
-            <h2>مجالسي</h2>
-          </div>
+          <div><span className="eyebrow">حلقاتك</span><h2>مجالسي</h2></div>
           <span>{arabicNumber(groups.length)} مجلس</span>
         </div>
-
         {groups.length ? (
           <div className="majalis-list">
             {groups.map((group) => (
-              <Link
-                className="majlis-card"
-                href={('/majalis/' + group.publicId) as Route}
-                key={group.publicId}
-              >
-                <div className="majlis-card__icon">
-                  <SaadIcon name="majalis" size={28} />
-                </div>
+              <Link className="majlis-card" href={('/majalis/' + group.publicId) as Route} key={group.publicId}>
+                <div className="majlis-card__icon"><SaadIcon name="quran" size={28} /></div>
                 <div className="majlis-card__copy">
                   <div>
-                    <span>{roleLabel(group.myRole)}</span>
-                    <small>{arabicNumber(group.memberCount)} عضو</small>
+                    <span>{kindLabel(group.kind)}</span>
+                    <small>{audienceLabel(group.audience)} · {roleLabel(group.myRole)}</small>
                   </div>
                   <h3>{group.name}</h3>
-                  <p>{group.description || 'مجلس خاص بأعضاء السعد.'}</p>
+                  <p>{group.description || 'مجلس قرآن لأعضاء السعد.'}</p>
+                  <div className="council-card-meta">
+                    <span>{arabicNumber(group.memberCount)}/{arabicNumber(group.capacity)} عضو</span>
+                    <span>{joinLabel(group.joinMode)}</span>
+                    {group.scheduleLabel ? <span>{group.scheduleLabel}</span> : null}
+                  </div>
                 </div>
                 <span className="majlis-card__arrow" aria-hidden="true">←</span>
               </Link>
@@ -357,16 +443,47 @@ export function MajalisDashboard({
           </div>
         ) : (
           <div className="majalis-empty">
-            <SaadIcon name="majalis" size={42} />
-            <h3>لم تنضم إلى مجلس بعد</h3>
-            <p>أنشئ مجلساً خاصاً أو انتظر دعوة من مشرف مجلس تثق به.</p>
-            <button
-              className="button button--primary"
-              type="button"
-              onClick={() => setShowCreate(true)}
-            >
-              إنشاء أول مجلس
-            </button>
+            <SaadIcon name="quran" size={42} />
+            <h3>لم تنضم إلى مجلس قرآن بعد</h3>
+            <p>اختر مجلساً مفتوحاً مناسباً أو أنشئ حلقتك الخاصة.</p>
+          </div>
+        )}
+      </section>
+
+      <section className="available-majalis" id="available-majalis">
+        <div className="majalis-section-heading">
+          <div><span className="eyebrow">للفئة المطابقة</span><h2>مجالس متاحة</h2></div>
+          <span>{arabicNumber(discoverable.length)} مجلس</span>
+        </div>
+        {discoverable.length ? (
+          <div className="available-council-grid">
+            {discoverable.map((group) => (
+              <article key={group.publicId}>
+                <div className="council-tags">
+                  <span>{kindLabel(group.kind)}</span>
+                  <span>{audienceLabel(group.audience)}</span>
+                </div>
+                <h3>{group.name}</h3>
+                <p>{group.description || 'مجلس قرآن مفتوح للفئة المطابقة.'}</p>
+                <div className="council-card-meta">
+                  <span>{arabicNumber(group.memberCount)}/{arabicNumber(group.capacity)} عضو</span>
+                  {group.scheduleLabel ? <span>{group.scheduleLabel}</span> : null}
+                </div>
+                <button
+                  className="button button--primary"
+                  type="button"
+                  disabled={busy === 'join-' + group.publicId}
+                  onClick={() => joinCouncil(group)}
+                >
+                  {busy === 'join-' + group.publicId ? 'جارٍ الانضمام…' : 'انضم إلى المجلس'}
+                </button>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="majalis-empty majalis-empty--compact">
+            <strong>لا توجد مجالس مفتوحة مناسبة حالياً</strong>
+            <p>المجالس الخاصة تظهر لك عند وصول دعوة، والمفتوحة تظهر حسب فئة الحساب.</p>
           </div>
         )}
       </section>
@@ -374,11 +491,8 @@ export function MajalisDashboard({
       <section className="majalis-safety">
         <SaadIcon name="security" size={25} />
         <div>
-          <strong>الخصوصية قبل التوسّع</strong>
-          <p>
-            المجالس في هذه المرحلة خاصة بالدعوات. البحث يحترم إظهار الملف،
-            والحظر، والسماح بدعوات المجموعات.
-          </p>
+          <strong>التسميع محمي داخل المجلس</strong>
+          <p>فصل الرجال والنساء والانضمام والصلاحيات تُفرض من الخادم، والتسجيل الصوتي لا يُتاح لغير الأعضاء.</p>
         </div>
       </section>
 

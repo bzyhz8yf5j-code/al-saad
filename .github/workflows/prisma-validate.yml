@@ -175,6 +175,10 @@ jobs:
         working-directory: backend
         run: npm run test:messaging-groups
 
+      - name: Run Quran council audience and supervised recitation smoke test
+        working-directory: backend
+        run: npm run test:quran-majalis-recitations
+
       - name: Run moderation queue and abuse rate-limit smoke test
         working-directory: backend
         run: npm run test:moderation-rate-limits
