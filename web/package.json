@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test:security-gate": "node scripts/security-gate.mjs",
     "test:live-experience": "node scripts/live-experience-gate.mjs",
-    "check": "npm run test:security-gate && npm run test:live-experience && npm run lint && npm run typecheck && npm run build"
+    "test:release-readiness": "node scripts/release-readiness-gate.mjs",
+    "check": "npm run test:security-gate && npm run test:live-experience && npm run test:release-readiness && npm run lint && npm run typecheck && npm run build"
   },
   "dependencies": {
     "next": "16.2.0",

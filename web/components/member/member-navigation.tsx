@@ -19,6 +19,7 @@ const primaryItems: readonly NavigationItem[] = [
   { href: '/dua-box', label: 'صندوق الدعاء', icon: 'dua-box' },
   { href: '/lasting-light', label: 'نور باقٍ', icon: 'lasting-light' },
   { href: '/majalis', label: 'مجالس السعد', icon: 'majalis' },
+  { href: '/family', label: 'سعد الأسرة', icon: 'family' },
   { href: '/community', label: 'مجتمع السعد', icon: 'community' },
   { href: '/nearby', label: 'قريب منك', icon: 'nearby' },
   { href: '/noor', label: 'قاعة النور', icon: 'noor' },
@@ -62,13 +63,15 @@ function NavigationLink({
   );
 }
 
-export function MemberNavigation() {
+export function MemberNavigation({
+  showSupervision = false,
+}: Readonly<{ showSupervision?: boolean }>) {
   const pathname = usePathname();
 
   return (
     <>
       <nav className="member-nav" aria-label="أقسام السعد">
-        <span className="member-nav__label">السعد 1.0 — البذرة</span>
+        <span className="member-nav__label">السعد — النسخة الحالية</span>
         {primaryItems.map((item) => (
           <NavigationLink item={item} key={item.href} pathname={pathname} />
         ))}
@@ -77,6 +80,16 @@ export function MemberNavigation() {
         {accountItems.map((item) => (
           <NavigationLink item={item} key={item.href} pathname={pathname} />
         ))}
+
+        {showSupervision ? (
+          <>
+            <span className="member-nav__label">الإشراف</span>
+            <NavigationLink
+              item={{ href: '/supervision', label: 'لوحة الإشراف', icon: 'supervision' }}
+              pathname={pathname}
+            />
+          </>
+        ) : null}
       </nav>
 
       <nav className="member-bottom-nav" aria-label="التنقل السريع">

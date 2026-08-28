@@ -1,0 +1,32 @@
+name: Release 1.0 Readiness
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: release-1-0-readiness-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract:
+    name: Verify release contract and required gates
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Verify repository-wide 1.0 readiness contract
+        run: node scripts/release-readiness-gate.mjs
+
+      - name: Verify native security boundary for release candidate
+        run: bash ios/scripts/foundation-gate.sh

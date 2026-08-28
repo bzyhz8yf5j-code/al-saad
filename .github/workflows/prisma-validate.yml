@@ -195,6 +195,10 @@ jobs:
         working-directory: backend
         run: npm run test:saad-family
 
+      - name: Run supervision permission and audit smoke test
+        working-directory: backend
+        run: npm run test:supervision-console
+
       - name: Run moderation queue and abuse rate-limit smoke test
         working-directory: backend
         run: npm run test:moderation-rate-limits

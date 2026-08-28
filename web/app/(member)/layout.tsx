@@ -21,6 +21,8 @@ export default async function MemberLayout({
     member.email?.split('@')[0] ??
     'عضو السعد';
   const initial = name.trim().charAt(0) || 'س';
+  const showSupervision =
+    member.roles?.some((role) => role.code === 'PLATFORM_ADMIN') ?? false;
 
   return (
     <div className="member-body">
@@ -31,7 +33,7 @@ export default async function MemberLayout({
             <span>وقف رقمي وأثرٌ باقٍ</span>
           </div>
 
-          <MemberNavigation />
+          <MemberNavigation showSupervision={showSupervision} />
 
           <div className="member-sidebar__footer">
             <div className="member-profile">
