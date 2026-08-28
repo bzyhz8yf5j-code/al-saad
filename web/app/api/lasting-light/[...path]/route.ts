@@ -9,6 +9,7 @@ export const dynamic = 'force-dynamic';
 type Context = { params: Promise<{ path: string[] }> };
 
 const MEMORIAL_ID = /^mem_[0-9a-f]{16}$/i;
+const FILE_ID = /^fil_[0-9a-f]{16}$/i;
 
 async function target(
   context: Context,
@@ -21,6 +22,14 @@ async function target(
   }
   if (method === 'GET' && path?.length === 1 && path[0] === 'mine') {
     return '/memorials/me';
+  }
+  if (
+    method === 'GET' &&
+    path?.length === 2 &&
+    path[0] === 'media' &&
+    FILE_ID.test(path[1])
+  ) {
+    return '/memorials/photos/' + encodeURIComponent(path[1]);
   }
   if (
     method === 'GET' &&
@@ -65,7 +74,7 @@ export async function GET(
   if (!path) {
     return Response.json({ message: 'المسار غير متاح' }, { status: 404 });
   }
-  if (path.endsWith('/photo')) {
+  if (path.includes('/photos/') || path.endsWith('/photo')) {
     return authenticatedRawRequest(path);
   }
   return authenticatedRequest(path);
@@ -86,6 +95,9 @@ export async function POST(
   const contentType = request.headers.get('content-type') ?? '';
   if (contentType.includes('multipart/form-data')) {
     const form = await request.formData();
+    if (path === '/media') {
+      form.set('visibility', 'PROTECTED');
+    }
     return authenticatedRequest(path, { method: 'POST', body: form });
   }
 
