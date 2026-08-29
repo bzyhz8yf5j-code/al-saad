@@ -1,0 +1,63 @@
+services:
+  - type: web
+    name: al-saad-api-production
+    runtime: node
+    plan: 0.5c-512mb
+    region: frankfurt
+    branch: main
+    autoDeployTrigger: checksPass
+
+    buildCommand: >-
+      npm install --include=dev --no-save --no-package-lock prisma@7.9.0 @prisma/client@7.9.0 dotenv &&
+      npm --prefix backend install --include=dev --no-package-lock &&
+      npm --prefix backend run prisma:generate &&
+      npm --prefix backend run typecheck &&
+      npm --prefix backend run build
+
+    preDeployCommand: >-
+      npx prisma migrate deploy --config ./prisma.config.ts &&
+      npm --prefix backend run prisma:seed
+
+    startCommand: npm --prefix backend run start
+    healthCheckPath: /api/v1/health/ready
+
+    buildFilter:
+      paths:
+        - backend/**
+        - database/prisma/**
+        - deploy/**
+        - prisma.config.ts
+        - render-production.yaml
+
+    disk:
+      name: al-saad-media
+      mountPath: /var/data/al-saad-media
+      sizeGB: 1
+
+    envVars:
+      - key: NODE_VERSION
+        value: "22.22.0"
+      - key: NODE_ENV
+        value: production
+      - key: DEPLOYMENT_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: JWT_ACCESS_TTL
+        value: 15m
+      - key: JWT_REFRESH_TTL_DAYS
+        value: "30"
+      - key: TWO_FACTOR_ENCRYPTION_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false
+      - key: LOCAL_STORAGE_PATH
+        value: /var/data/al-saad-media
+      - key: DELIVERY_TEST_MODE
+        value: "false"
+      - key: NOTIFICATION_WORKER_SECRET
+        generateValue: true
