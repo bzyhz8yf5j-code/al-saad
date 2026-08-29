@@ -20,6 +20,8 @@ for (const path of [
   'deploy/MAIN_BRANCH_PROTECTION.md',
   'deploy/production-smoke.mjs',
   '.github/workflows/production-live-smoke.yml',
+  'render-production.yaml',
+  'deploy/RENDER_PRODUCTION.md',
   'ios/scripts/release-signing-gate.sh',
   'ios/scripts/archive-release.sh',
   'ios/project.yml',
@@ -57,6 +59,52 @@ requireAll(
 if (/method:\s*['"](?:POST|PUT|PATCH|DELETE)['"]/i.test(smoke)) {
   throw new Error('Production live smoke must not contain mutating HTTP methods');
 }
+
+const renderProduction = await text('render-production.yaml');
+requireAll(
+  renderProduction,
+  [
+    'name: al-saad-api-production',
+    'plan: 0.5c-512mb',
+    'region: frankfurt',
+    'autoDeployTrigger: checksPass',
+    'preDeployCommand:',
+    'npx prisma migrate deploy --config ./prisma.config.ts',
+    'npm --prefix backend run prisma:seed',
+    'healthCheckPath: /api/v1/health/ready',
+    'mountPath: /var/data/al-saad-media',
+    'sizeGB: 1',
+    'key: DATABASE_URL',
+    'sync: false',
+    'key: CORS_ORIGINS',
+    'key: DEPLOYMENT_ENV',
+    'value: production',
+    'key: DELIVERY_TEST_MODE',
+    'value: "false"',
+  ],
+  'Render production Blueprint',
+);
+if (/DATABASE_URL\s*[:=]\s*postgres/i.test(renderProduction)) {
+  throw new Error('Render production Blueprint must never embed a database connection string');
+}
+if (/PASSWORD\s*[:=]/i.test(renderProduction)) {
+  throw new Error('Render production Blueprint must never embed plaintext password fields');
+}
+
+const renderDoc = await text('deploy/RENDER_PRODUCTION.md');
+requireAll(
+  renderDoc,
+  [
+    'render-production.yaml',
+    'Supabase',
+    'al_saad_app',
+    'prisma migrate deploy',
+    'persistent disk',
+    'Production Live Smoke',
+    'No-Go',
+  ],
+  'Render production handoff',
+);
 
 const iosProject = await text('ios/project.yml');
 requireAll(
