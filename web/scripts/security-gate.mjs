@@ -12,6 +12,7 @@ const requiredCsrfRoutes = [
   'app/api/settings/avatar/route.ts',
   'app/api/prayer/settings/route.ts',
   'app/api/security/[...path]/route.ts',
+  'app/api/nearby/[...path]/route.ts',
 ];
 
 for (const path of requiredCsrfRoutes) {
@@ -74,4 +75,4 @@ for (const path of sensitiveFiles) {
   }
 }
 
-console.log('Al-Saad Web session refresh, CSRF, avatar, and device-management gate passed.');
+console.log('Al-Saad Web session refresh, CSRF, avatar, nearby mosque, and device-management gate passed.');
