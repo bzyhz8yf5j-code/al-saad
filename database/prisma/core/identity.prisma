@@ -1,7 +1,7 @@
 // ============================================================
 // Al-Saad Platform
 // Foundation — Identity Models
-// Version: DB-1.6
+// Version: DB-2.9
 // ============================================================
 
 model User {
@@ -10,6 +10,8 @@ model User {
 
   email                 String?      @unique @db.VarChar(255)
   normalizedEmail       String?      @unique @map("normalized_email") @db.VarChar(255)
+  username              String?      @db.VarChar(30)
+  normalizedUsername    String?      @unique @map("normalized_username") @db.VarChar(30)
 
   phone                 String?      @unique @db.VarChar(30)
   normalizedPhone       String?      @unique @map("normalized_phone") @db.VarChar(30)
@@ -167,7 +169,7 @@ model UserDevice {
   isTrusted         Boolean        @default(false) @map("is_trusted")
   isActive          Boolean        @default(true) @map("is_active")
 
-  lastIpAddress     String?        @map("last_ip_address") @db.VarChar(45)
+  lastIpAddress     String?        @map("ip_address") @db.VarChar(45)
   lastSeenAt        DateTime?      @map("last_seen_at") @db.Timestamptz(6)
 
   createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
