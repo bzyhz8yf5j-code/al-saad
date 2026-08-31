@@ -1,0 +1,118 @@
+import SwiftUI
+
+/// الهوية البصرية المعتمدة للسعد.
+/// أي تغيير في هذه القيم أو الشعار يحتاج اعتماداً صريحاً جديداً.
+enum AlSaadBrand {
+    static let emerald = Color(red: 15 / 255, green: 104 / 255, blue: 79 / 255)
+    static let emeraldDeep = Color(red: 11 / 255, green: 61 / 255, blue: 46 / 255)
+    static let gold = Color(red: 212 / 255, green: 175 / 255, blue: 55 / 255)
+    static let ivory = Color(red: 247 / 255, green: 241 / 255, blue: 230 / 255)
+    static let ink = Color(red: 11 / 255, green: 29 / 255, blue: 42 / 255)
+    static let danger = Color(red: 158 / 255, green: 43 / 255, blue: 42 / 255)
+}
+
+struct AlSaadApprovedLogo: View {
+    var width: CGFloat = 176
+
+    var body: some View {
+        Image("AlSaadApprovedLogo")
+            .resizable()
+            .interpolation(.high)
+            .antialiased(true)
+            .scaledToFit()
+            .frame(width: width)
+            .accessibilityLabel("شعار السعد")
+    }
+}
+
+struct AlSaadPrimaryButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.headline.weight(.semibold))
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 13)
+            .padding(.horizontal, 18)
+            .background(
+                LinearGradient(
+                    colors: [AlSaadBrand.emerald, AlSaadBrand.emeraldDeep],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                ),
+                in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+            )
+            .overlay {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(AlSaadBrand.gold.opacity(0.8), lineWidth: 1)
+            }
+            .shadow(
+                color: AlSaadBrand.emeraldDeep.opacity(isEnabled ? 0.18 : 0),
+                radius: 10,
+                y: 5
+            )
+            .opacity(isEnabled ? (configuration.isPressed ? 0.86 : 1) : 0.42)
+            .scaleEffect(configuration.isPressed ? 0.985 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
+struct AlSaadSecondaryButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.headline.weight(.semibold))
+            .foregroundStyle(AlSaadBrand.emeraldDeep)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 12)
+            .padding(.horizontal, 18)
+            .background(AlSaadBrand.ivory, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(AlSaadBrand.gold.opacity(0.72), lineWidth: 1)
+            }
+            .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.42)
+            .scaleEffect(configuration.isPressed ? 0.985 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
+struct AlSaadDangerButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.headline.weight(.semibold))
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 12)
+            .padding(.horizontal, 18)
+            .background(AlSaadBrand.danger, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(AlSaadBrand.gold.opacity(0.58), lineWidth: 1)
+            }
+            .opacity(isEnabled ? (configuration.isPressed ? 0.82 : 1) : 0.42)
+    }
+}
+
+struct AlSaadCardModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding(20)
+            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .stroke(AlSaadBrand.gold.opacity(0.16), lineWidth: 1)
+            }
+            .shadow(color: AlSaadBrand.ink.opacity(0.05), radius: 16, y: 7)
+    }
+}
+
+extension View {
+    func alSaadCard() -> some View {
+        modifier(AlSaadCardModifier())
+    }
+}
