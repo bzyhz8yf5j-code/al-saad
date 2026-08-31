@@ -13,12 +13,12 @@ Al-Saad Platform
 
 | Module | Status |
 |---|---|
-| Database | ✅ DB-1.0 through DB-2.9; username transition, migrations, seed idempotency and recovery gates validated |
+| Database | ✅ DB-1.0 through DB-2.9 (DB-2.5 release marker preserved); username transition, migrations, seed idempotency and recovery gates validated |
 | Quran Reference | ✅ Versioned Uthmani source; 114 سورة و6236 آية with integrity checks |
 | Backend API | ✅ Production-ready foundation, username/email sign-in, security and member-service contracts |
 | Web | ✅ Arabic-first member experience, stories, Quran, Khatmah, account/privacy, active service spaces and Community groups |
-| iOS | ✅ Native parity for core member flows, سعد الأسرة، نور باقٍ، وحالات الأعضاء بالصور/الفيديو والمشاهدات |
-| Testing | ✅ Web/Backend/DB/Staging/Production/iOS/Release gates execute real runner steps |
+| iOS | ✅ Native iPhone parity for core member flows, سعد الأسرة، نور باقٍ، وحالات الأعضاء بالصور/الفيديو والمشاهدات |
+| Testing | ✅ Actions runners restored; Web/Backend/DB/Staging/Production/iOS/Release gates execute real runner steps |
 | Deployment | ✅ Render Web/API + Supabase production wiring; HTTPS readiness/database/Web security live smoke passed |
 | Persistent storage | ✅ Production verification completed without merging verification-only code |
 | Main protection | ✅ Active ruleset verified on `main`; PR requirement, deletion/force-push protection and release gate validated; Issue #31 closed |
