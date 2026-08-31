@@ -1,0 +1,24 @@
+// ============================================================
+// Al-Saad Platform
+// Member Status — 24 hour community stories
+// Version: DB-2.7
+// ============================================================
+
+enum MemberStatusKind {
+  POST
+  PRAYER
+}
+
+model MemberStatus {
+  id        String           @id @default(uuid()) @db.Uuid
+  publicId  String           @unique @map("public_id") @db.VarChar(20)
+  authorId  String           @map("author_id") @db.Uuid
+  kind      MemberStatusKind @default(POST)
+  body      String           @db.VarChar(600)
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt DateTime         @map("expires_at") @db.Timestamptz(6)
+
+  @@index([expiresAt, createdAt], map: "idx_member_statuses_active")
+  @@index([authorId, expiresAt, createdAt], map: "idx_member_statuses_author_active")
+  @@map("member_statuses")
+}
