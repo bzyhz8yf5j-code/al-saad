@@ -81,6 +81,10 @@ Al-Saad Platform
 
 المرجع التنفيذي: `release/1.0-readiness.md`.
 
+## Release Baseline Marker
+
+2026-08-29
+
 ## Last Updated
 
 2026-08-31
