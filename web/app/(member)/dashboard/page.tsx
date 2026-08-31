@@ -43,11 +43,11 @@ export default function DashboardPage() {
           ✦
         </div>
         <div className="dashboard-hero__content">
-          <span className="dashboard-hero__eyebrow">السعد 1.0 — البذرة</span>
+          <span className="dashboard-hero__eyebrow">بداية يومك في السعد</span>
           <h1>بيت السعد</h1>
           <p>
-            مساحة واحدة تجمع القرآن والصلاة والدعاء والصحبة النافعة، بهدوء
-            ووضوح ومن دون تشتيت.
+            من هنا تصل إلى القرآن والصلاة والدعاء والمجالس وبقية مساحات السعد،
+            بواجهة واحدة هادئة وواضحة على الآيفون والويب.
           </p>
           <div className="dashboard-hero__actions">
             <Link className="button button--gold" href="/noor">
@@ -61,12 +61,12 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <aside className="dashboard-hero__summary" aria-label="ملخص الهيكل">
-          <span className="dashboard-hero__summary-label">النسخة الأولى</span>
+        <aside className="dashboard-hero__summary" aria-label="ملخص أقسام السعد">
+          <span className="dashboard-hero__summary-label">الإطلاق الأول</span>
           <strong>{saadSections.length}</strong>
           <span>قسماً مترابطاً</span>
           <div className="dashboard-hero__summary-line" />
-          <small>الهيكل والتصميم قيد الاعتماد</small>
+          <small>نفس الهوية المعتمدة في كل مساحة</small>
         </aside>
       </section>
 

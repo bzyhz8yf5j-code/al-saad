@@ -6,6 +6,7 @@ import { SignOutButton } from '@/components/auth/sign-out-button';
 import { MemberNavigation } from '@/components/member/member-navigation';
 import { currentMember } from '@/lib/auth-proxy';
 import './member.css';
+import './member-final.css';
 
 export const dynamic = 'force-dynamic';
 
