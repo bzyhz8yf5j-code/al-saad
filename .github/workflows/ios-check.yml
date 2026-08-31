@@ -27,7 +27,9 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Run iOS security and notification gate
-        run: bash ios/scripts/foundation-gate.sh
+        run: |
+          bash ios/scripts/foundation-gate.sh
+          bash ios/scripts/member-status-gate.sh
 
   ios:
     name: Generate build and test native iPhone app

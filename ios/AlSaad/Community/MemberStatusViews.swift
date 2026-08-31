@@ -162,7 +162,7 @@ private struct AddMemberStatusView: View {
         NavigationStack {
             VStack(spacing: 18) {
                 Picker("نوع الحالة", selection: $kind) {
-                    Text("حالة").tag(MemberStatusKind.post)
+                    Text("نشر").tag(MemberStatusKind.post)
                     Text("دعاء").tag(MemberStatusKind.prayer)
                 }
                 .pickerStyle(.segmented)
@@ -206,7 +206,7 @@ private struct AddMemberStatusView: View {
                 HStack(spacing: 8) {
                     Image(systemName: "clock")
                         .foregroundStyle(AlSaadBrand.gold)
-                    Text("تظهر الحالة للأعضاء وتختفي تلقائياً بعد 24 ساعة.")
+                    Text("تظهر الحالة للأعضاء المسموح لهم وتختفي تلقائياً بعد 24 ساعة.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                     Spacer()
@@ -229,7 +229,13 @@ private struct AddMemberStatusView: View {
                     HStack(spacing: 8) {
                         if store.saving { ProgressView().tint(.white) }
                         Image(systemName: kind == .prayer ? "hands.sparkles.fill" : "paperplane.fill")
-                        Text(store.saving ? "جارٍ النشر…" : "نشر الحالة")
+                        Text(
+                            store.saving
+                                ? "جارٍ النشر…"
+                                : kind == .prayer
+                                    ? "نشر الدعاء"
+                                    : "نشر الحالة"
+                        )
                     }
                 }
                 .buttonStyle(AlSaadPrimaryButtonStyle())

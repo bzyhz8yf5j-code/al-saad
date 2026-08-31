@@ -18,6 +18,7 @@
     "test:notification-delivery": "node scripts/notification-delivery-smoke-test.mjs",
     "test:member-profile-avatar": "node scripts/member-profile-avatar-smoke-test.mjs",
     "test:member-search-blocking": "node scripts/member-search-blocking-smoke-test.mjs",
+    "test:member-status": "node scripts/member-status-smoke-test.mjs",
     "test:messaging-groups": "node scripts/messaging-groups-smoke-test.mjs",
     "test:quran-majalis-recitations": "node scripts/quran-majalis-recitation-smoke-test.mjs",
     "test:majalis-create-recovery": "node scripts/majalis-create-recovery-smoke-test.mjs",
