@@ -162,7 +162,7 @@ private struct AddMemberStatusView: View {
         NavigationStack {
             VStack(spacing: 18) {
                 Picker("نوع الحالة", selection: $kind) {
-                    Text("حالة").tag(MemberStatusKind.post)
+                    Text("نشر").tag(MemberStatusKind.post)
                     Text("دعاء").tag(MemberStatusKind.prayer)
                 }
                 .pickerStyle(.segmented)
