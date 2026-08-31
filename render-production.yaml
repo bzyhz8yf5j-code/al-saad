@@ -8,6 +8,7 @@ services:
     autoDeployTrigger: checksPass
 
     buildCommand: >-
+      export CORS_ORIGINS="https://${AL_SAAD_WEB_HOSTNAME}" &&
       npm install --include=dev --no-save --no-package-lock prisma@7.9.0 @prisma/client@7.9.0 dotenv &&
       npm --prefix backend install --include=dev --no-package-lock &&
       npm --prefix backend run prisma:generate &&
@@ -19,7 +20,9 @@ services:
       npx prisma migrate deploy --config ./prisma.config.ts &&
       npm --prefix backend run prisma:seed
 
-    startCommand: npm --prefix backend run start
+    startCommand: >-
+      export CORS_ORIGINS="https://${AL_SAAD_WEB_HOSTNAME}" &&
+      npm --prefix backend run start
     healthCheckPath: /api/v1/health/ready
 
     buildFilter:
@@ -54,8 +57,11 @@ services:
         value: "30"
       - key: TWO_FACTOR_ENCRYPTION_KEY
         generateValue: true
-      - key: CORS_ORIGINS
-        sync: false
+      - key: AL_SAAD_WEB_HOSTNAME
+        fromService:
+          type: web
+          name: al-saad-web-production
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
       - key: LOCAL_STORAGE_PATH
         value: /var/data/al-saad-media
       - key: DELIVERY_TEST_MODE
@@ -72,12 +78,17 @@ services:
     autoDeployTrigger: checksPass
 
     buildCommand: >-
+      export AL_SAAD_API_URL="https://${AL_SAAD_API_HOSTNAME}/api/v1" &&
+      export NEXT_PUBLIC_SITE_URL="https://${AL_SAAD_SITE_HOSTNAME}" &&
       npm --prefix web install --include=dev --no-package-lock &&
       npm --prefix web run test:production-env &&
       npm --prefix web run typecheck &&
       npm --prefix web run build
 
-    startCommand: npm --prefix web run start -- -H 0.0.0.0 -p $PORT
+    startCommand: >-
+      export AL_SAAD_API_URL="https://${AL_SAAD_API_HOSTNAME}/api/v1" &&
+      export NEXT_PUBLIC_SITE_URL="https://${AL_SAAD_SITE_HOSTNAME}" &&
+      npm --prefix web run start -- -H 0.0.0.0 -p $PORT
     healthCheckPath: /
 
     buildFilter:
@@ -93,10 +104,16 @@ services:
         value: production
       - key: AL_SAAD_DEPLOYMENT_ENV
         value: production
-      - key: AL_SAAD_API_URL
-        sync: false
-      - key: NEXT_PUBLIC_SITE_URL
-        sync: false
+      - key: AL_SAAD_API_HOSTNAME
+        fromService:
+          type: web
+          name: al-saad-api-production
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: AL_SAAD_SITE_HOSTNAME
+        fromService:
+          type: web
+          name: al-saad-web-production
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
       - key: AL_SAAD_CSRF_SECRET
         generateValue: true
       - key: NEXT_TELEMETRY_DISABLED
