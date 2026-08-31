@@ -85,7 +85,10 @@ export class MemberStatusService {
       orderBy: { createdAt: 'asc' },
       take: 30,
     });
-    return this.hydrate(rows, authorId);
+    if (rows.length === 0) return [];
+
+    const author = await this.author(authorId);
+    return rows.map((row) => this.safeRow(row, author, authorId));
   }
 
   async remove(authorId: string, publicId: string) {
