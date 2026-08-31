@@ -1,90 +1,120 @@
 services:
   - type: web
-    name: al-saad-api-staging-bzyhz8yf5j
+    name: al-saad-api-production
     runtime: node
-    plan: free
+    plan: 0.5c-512mb
     region: frankfurt
     branch: main
     autoDeployTrigger: checksPass
+
     buildCommand: >-
+      export CORS_ORIGINS="https://${AL_SAAD_WEB_HOSTNAME}" &&
       npm install --include=dev --no-save --no-package-lock prisma@7.9.0 @prisma/client@7.9.0 dotenv &&
       npm --prefix backend install --include=dev --no-package-lock &&
       npm --prefix backend run prisma:generate &&
+      npm --prefix backend run test:production-env &&
       npm --prefix backend run typecheck &&
       npm --prefix backend run build
-    startCommand: >-
+
+    preDeployCommand: >-
       npx prisma migrate deploy --config ./prisma.config.ts &&
-      npm --prefix backend run prisma:seed &&
+      npm --prefix backend run prisma:seed
+
+    startCommand: >-
+      export CORS_ORIGINS="https://${AL_SAAD_WEB_HOSTNAME}" &&
       npm --prefix backend run start
     healthCheckPath: /api/v1/health/ready
+
     buildFilter:
       paths:
         - backend/**
         - database/prisma/**
+        - deploy/**
         - prisma.config.ts
-        - render.yaml
+        - render-production.yaml
+
+    disk:
+      name: al-saad-media
+      mountPath: /var/data/al-saad-media
+      sizeGB: 1
+
     envVars:
       - key: NODE_VERSION
         value: "22.22.0"
       - key: NODE_ENV
         value: production
       - key: DEPLOYMENT_ENV
-        value: staging
+        value: production
       - key: DATABASE_URL
-        fromDatabase:
-          name: al-saad-postgres-staging-bzyhz8yf5j
-          property: connectionString
+        sync: false
       - key: JWT_ACCESS_SECRET
         generateValue: true
       - key: JWT_REFRESH_SECRET
-        generateValue: true
-      - key: TWO_FACTOR_ENCRYPTION_KEY
         generateValue: true
       - key: JWT_ACCESS_TTL
         value: 15m
       - key: JWT_REFRESH_TTL_DAYS
         value: "30"
-      - key: CORS_ORIGINS
-        value: https://al-saad-web-staging-bzyhz8yf5j.onrender.com
+      - key: TWO_FACTOR_ENCRYPTION_KEY
+        generateValue: true
+      - key: AL_SAAD_WEB_HOSTNAME
+        fromService:
+          type: web
+          name: al-saad-web-production
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
       - key: LOCAL_STORAGE_PATH
-        value: /tmp/al-saad-storage
+        value: /var/data/al-saad-media
       - key: DELIVERY_TEST_MODE
         value: "false"
       - key: NOTIFICATION_WORKER_SECRET
         generateValue: true
 
   - type: web
-    name: al-saad-web-staging-bzyhz8yf5j
+    name: al-saad-web-production
     runtime: node
-    plan: free
+    plan: 0.5c-512mb
     region: frankfurt
     branch: main
-    rootDir: web
     autoDeployTrigger: checksPass
-    buildCommand: npm install --include=dev --no-package-lock && npm run typecheck && npm run build
-    startCommand: npm start
+
+    buildCommand: >-
+      export AL_SAAD_API_URL="https://${AL_SAAD_API_HOSTNAME}/api/v1" &&
+      export NEXT_PUBLIC_SITE_URL="https://${AL_SAAD_SITE_HOSTNAME}" &&
+      npm --prefix web install --include=dev --no-package-lock &&
+      npm --prefix web run test:production-env &&
+      npm --prefix web run typecheck &&
+      npm --prefix web run build
+
+    startCommand: >-
+      export AL_SAAD_API_URL="https://${AL_SAAD_API_HOSTNAME}/api/v1" &&
+      export NEXT_PUBLIC_SITE_URL="https://${AL_SAAD_SITE_HOSTNAME}" &&
+      npm --prefix web run start -- -H 0.0.0.0 -p $PORT
     healthCheckPath: /
+
     buildFilter:
       paths:
         - web/**
-        - render.yaml
+        - deploy/**
+        - render-production.yaml
+
     envVars:
       - key: NODE_VERSION
         value: "22.22.0"
+      - key: NODE_ENV
+        value: production
       - key: AL_SAAD_DEPLOYMENT_ENV
-        value: staging
-      - key: AL_SAAD_API_URL
-        value: https://al-saad-api-staging-bzyhz8yf5j.onrender.com/api/v1
-      - key: NEXT_PUBLIC_SITE_URL
-        value: https://al-saad-web-staging-bzyhz8yf5j.onrender.com
+        value: production
+      - key: AL_SAAD_API_HOSTNAME
+        fromService:
+          type: web
+          name: al-saad-api-production
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: AL_SAAD_SITE_HOSTNAME
+        fromService:
+          type: web
+          name: al-saad-web-production
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
       - key: AL_SAAD_CSRF_SECRET
         generateValue: true
-
-databases:
-  - name: al-saad-postgres-staging-bzyhz8yf5j
-    plan: free
-    region: frankfurt
-    postgresMajorVersion: "16"
-    databaseName: al_saad_staging
-    user: al_saad_staging
-    ipAllowList: []
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
