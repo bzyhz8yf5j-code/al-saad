@@ -4,20 +4,30 @@ struct RootView: View {
     @EnvironmentObject private var session: SessionStore
 
     var body: some View {
-        Group {
-            switch session.state {
-            case .loading:
-                ProgressView("جارٍ تهيئة السعد…")
+        ZStack {
+            AlSaadScreenBackground()
+
+            Group {
+                switch session.state {
+                case .loading:
+                    VStack(spacing: 18) {
+                        AlSaadApprovedLogo(width: 138)
+                        ProgressView()
+                            .tint(AlSaadBrand.gold)
+                        Text("جارٍ تهيئة السعد…")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(AlSaadBrand.emeraldDeep.opacity(0.76))
+                    }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-            case .signedOut:
-                LoginView()
-            case .twoFactor:
-                TwoFactorView()
-            case .signedIn:
-                MemberTabView()
+                case .signedOut:
+                    LoginView()
+                case .twoFactor:
+                    TwoFactorView()
+                case .signedIn:
+                    MemberTabView()
+                }
             }
         }
-        .background(Color(.systemGroupedBackground))
     }
 }
 
@@ -39,5 +49,9 @@ private struct MemberTabView: View {
             AccountView()
                 .tabItem { Label("الحساب", systemImage: "person.crop.circle") }
         }
+        .tint(AlSaadBrand.gold)
+        .toolbarBackground(AlSaadBrand.emeraldDeep, for: .tabBar)
+        .toolbarBackground(.visible, for: .tabBar)
+        .toolbarColorScheme(.dark, for: .tabBar)
     }
 }
