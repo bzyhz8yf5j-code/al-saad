@@ -82,7 +82,8 @@ export class MemberStatusController {
     );
     response.setHeader('Content-Type', file.mimeType);
     response.setHeader('Content-Length', buffer.length);
-    response.setHeader('Cache-Control', 'private, max-age=300');
+    response.setHeader('Cache-Control', 'private, no-store, max-age=0');
+    response.setHeader('Pragma', 'no-cache');
     response.setHeader(
       'Content-Disposition',
       `inline; filename*=UTF-8''${encodeURIComponent(file.originalName)}`,
