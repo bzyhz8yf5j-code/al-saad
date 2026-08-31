@@ -36,13 +36,29 @@
 
 ## قاعدة البيانات والنسخ الاحتياطي
 
-قبل أول نشر فعلي:
+قبل إعلان 1.0:
 
 - طبّق migrations الملتزم بها فقط باستخدام `prisma migrate deploy`.
 - نفّذ seed الموثق بعد migration.
 - فعّل backup دوري لدى مزود PostgreSQL.
 - نفّذ restore drill إلى قاعدة منفصلة قبل إعلان 1.0.
 - احتفظ بسياسة retention واضحة ولا تخزن backup archives داخل المستودع.
+- اتبع `deploy/SUPABASE_BACKUP_RESTORE.md` واستخدم `deploy/verify-restored-database.sql` على قاعدة الاسترجاع فقط.
+
+وجود runbook لا يغلق حاجز backup/restore وحده؛ يجب تسجيل تنفيذ حقيقي منفصل عن Production.
+
+## إثبات التخزين الدائم
+
+`GET /api/v1/health/ready` يفحص قاعدة البيانات ومسار `LOCAL_STORAGE_PATH`. في Production ينشئ marker صغيراً غير حساس داخل القرص الدائم ويعيد بصمة مختصرة باسم `storageProbe`.
+
+لإغلاق حاجز persistence:
+
+1. بعد نشر النسخة التي تحتوي probe، سجّل قيمة `storageProbe` الأولى.
+2. نفّذ نشر/إعادة تشغيل مستقلة للخدمة.
+3. اقرأ `health/ready` مرة ثانية.
+4. يجب أن يبقى `storage=ok` وتبقى نفس `storageProbe` بعد restart.
+
+تغيّر البصمة بعد restart يعني أن المسار لم يبقَ محفوظاً ويظل القرار **No-Go** للملفات حتى إصلاح القرص.
 
 ## فحوص ما قبل Go-Live
 
@@ -75,7 +91,7 @@ curl --fail https://WEB_ORIGIN/
 - لا تستخدم bypass لإعلان الإصدار.
 - اتبع عقد `deploy/MAIN_BRANCH_PROTECTION.md`، مع الانتباه إلى أن path-filtered workflows لا يجوز جعلها required بطريقة تترك PR عالقًا عندما لا يُنشأ check أصلًا.
 
-تم التحقق في 2026-08-29 من أن metadata الحالية لـ`main` تعرض `protected: false`، لذلك الحماية الفعلية ما زالت حاجزًا تشغيليًا وليست منجزة بمجرد وجود هذه الوثائق.
+تم التحقق في 2026-08-31 من أن metadata الحالية لـ`main` ما زالت تعرض `protected: false`، لذلك الحماية الفعلية ما زالت حاجزًا تشغيليًا وليست منجزة بمجرد وجود هذه الوثائق.
 
 ## iPhone إذا كان ضمن الإطلاق المتزامن
 
