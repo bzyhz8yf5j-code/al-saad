@@ -18,6 +18,7 @@
     "test:notification-delivery": "node scripts/notification-delivery-smoke-test.mjs",
     "test:member-profile-avatar": "node scripts/member-profile-avatar-smoke-test.mjs",
     "test:member-search-blocking": "node scripts/member-search-blocking-smoke-test.mjs",
+    "test:member-status": "node scripts/member-status-smoke-test.mjs",
     "test:messaging-groups": "node scripts/messaging-groups-smoke-test.mjs",
     "test:quran-majalis-recitations": "node scripts/quran-majalis-recitation-smoke-test.mjs",
     "test:majalis-create-recovery": "node scripts/majalis-create-recovery-smoke-test.mjs",
@@ -53,8 +54,8 @@
     "multer": "^2.0.2",
     "nodemailer": "^7.0.6",
     "pg": "^8.16.3",
-    "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.2"
+    "reflect-metadata": "^0.2.0",
+    "rxjs": "^7.8.1"
   },
   "devDependencies": {
     "@nestjs/cli": "^11.0.10",
