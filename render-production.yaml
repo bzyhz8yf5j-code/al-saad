@@ -11,6 +11,7 @@ services:
       npm install --include=dev --no-save --no-package-lock prisma@7.9.0 @prisma/client@7.9.0 dotenv &&
       npm --prefix backend install --include=dev --no-package-lock &&
       npm --prefix backend run prisma:generate &&
+      npm --prefix backend run test:production-env &&
       npm --prefix backend run typecheck &&
       npm --prefix backend run build
 
@@ -61,3 +62,42 @@ services:
         value: "false"
       - key: NOTIFICATION_WORKER_SECRET
         generateValue: true
+
+  - type: web
+    name: al-saad-web-production
+    runtime: node
+    plan: 0.5c-512mb
+    region: frankfurt
+    branch: main
+    autoDeployTrigger: checksPass
+
+    buildCommand: >-
+      npm --prefix web install --include=dev --no-package-lock &&
+      npm --prefix web run test:production-env &&
+      npm --prefix web run typecheck &&
+      npm --prefix web run build
+
+    startCommand: npm --prefix web run start -- -H 0.0.0.0 -p $PORT
+    healthCheckPath: /
+
+    buildFilter:
+      paths:
+        - web/**
+        - deploy/**
+        - render-production.yaml
+
+    envVars:
+      - key: NODE_VERSION
+        value: "22.22.0"
+      - key: NODE_ENV
+        value: production
+      - key: AL_SAAD_DEPLOYMENT_ENV
+        value: production
+      - key: AL_SAAD_API_URL
+        sync: false
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false
+      - key: AL_SAAD_CSRF_SECRET
+        generateValue: true
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
