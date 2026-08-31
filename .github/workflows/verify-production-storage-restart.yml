@@ -1,0 +1,45 @@
+name: Verify Production Storage Restart
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/verify-production-storage-restart.yml'
+
+jobs:
+  verify:
+    name: Verify persistent marker survives second deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Wait for checkpoint two and compare storage probe
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://al-saad-api-production.onrender.com/api/v1/health/ready"
+          expected="2101686bab10938b"
+          for attempt in $(seq 1 40); do
+            echo "Restart verification attempt $attempt"
+            body="$(curl --silent --show-error --fail --max-time 20 "$url" || true)"
+            if [[ -n "$body" ]]; then
+              result="$(node -e '
+                const x=JSON.parse(process.argv[1]);
+                const d=x.data ?? x;
+                if (d.storageProbeCheckpoint === 2 && d.storage === "ok" && d.database === "ok") {
+                  process.stdout.write(String(d.storageProbe ?? ""));
+                }
+              ' "$body" 2>/dev/null || true)"
+              if [[ -n "$result" ]]; then
+                echo "SECOND_STORAGE_PROBE=$result"
+                if [[ "$result" != "$expected" ]]; then
+                  echo "Persistent storage probe changed across deploy: expected $expected got $result" >&2
+                  exit 1
+                fi
+                echo "Persistent storage marker survived the second independent production deployment."
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+          echo "Production did not reach storageProbeCheckpoint=2 within the wait window" >&2
+          exit 1
