@@ -1,0 +1,34 @@
+name: Production Live Smoke Now
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/production-live-smoke-now.yml'
+      - 'deploy/production-smoke.mjs'
+
+concurrency:
+  group: production-live-smoke-now
+  cancel-in-progress: true
+
+jobs:
+  live-smoke:
+    name: Verify current deployed production over public HTTPS
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Run read-only production smoke
+        env:
+          AL_SAAD_LIVE_API_URL: https://al-saad-api-production.onrender.com/api/v1
+          AL_SAAD_LIVE_WEB_URL: https://al-saad-web-production.onrender.com
+        run: node deploy/production-smoke.mjs
