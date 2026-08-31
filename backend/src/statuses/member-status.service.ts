@@ -42,6 +42,7 @@ export class MemberStatusService {
   ) {}
 
   async create(authorId: string, dto: CreateMemberStatusDto) {
+    await this.cleanupExpiredStatuses().catch(() => undefined);
     await this.assertCreateAllowed(authorId);
     const now = new Date();
     const status = await this.prisma.memberStatus.create({
@@ -72,6 +73,7 @@ export class MemberStatusService {
     dto: CreateMemberStatusMediaDto,
     file: Express.Multer.File,
   ) {
+    await this.cleanupExpiredStatuses().catch(() => undefined);
     await this.assertCreateAllowed(authorId);
     const { record, mediaKind } = await this.media.uploadMemberStatusMedia(
       authorId,
@@ -340,6 +342,49 @@ export class MemberStatusService {
       _count: { _all: true },
     });
     return new Map(rows.map((row) => [row.statusId, row._count._all]));
+  }
+
+  private async cleanupExpiredStatuses(limit = 50): Promise<void> {
+    const now = new Date();
+    const expired = await this.prisma.memberStatus.findMany({
+      where: { expiresAt: { lte: now } },
+      orderBy: { expiresAt: 'asc' },
+      take: Math.min(Math.max(limit, 1), 100),
+      select: {
+        id: true,
+        authorId: true,
+        mediaFileId: true,
+      },
+    });
+    if (expired.length === 0) return;
+
+    const mediaOwnerById = new Map(
+      expired.flatMap((status) =>
+        status.mediaFileId ? [[status.mediaFileId, status.authorId] as const] : [],
+      ),
+    );
+    const mediaIds = [...mediaOwnerById.keys()];
+    const files = mediaIds.length
+      ? await this.prisma.storedFile.findMany({
+          where: { id: { in: mediaIds }, deletedAt: null },
+          select: { id: true, publicId: true, ownerId: true },
+        })
+      : [];
+
+    await this.prisma.memberStatus.deleteMany({
+      where: {
+        id: { in: expired.map((status) => status.id) },
+        expiresAt: { lte: now },
+      },
+    });
+
+    await Promise.all(
+      files.map(async (file) => {
+        const ownerId = file.ownerId ?? mediaOwnerById.get(file.id);
+        if (!ownerId) return;
+        await this.media.remove(file.publicId, ownerId).catch(() => undefined);
+      }),
+    );
   }
 
   private async author(userId: string): Promise<AuthorRow> {
