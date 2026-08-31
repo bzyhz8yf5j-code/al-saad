@@ -1,4 +1,4 @@
-import { IsEmail, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 
 export class LoginDto {
   @IsOptional()
@@ -8,10 +8,11 @@ export class LoginDto {
   identifier?: string;
 
   // Transitional compatibility for already-deployed Web/iPhone clients.
-  // New clients send `identifier`; old clients may continue to send `email`
-  // until the rollout is complete.
+  // The legacy field accepts the same identifier shape so an older iPhone
+  // build can still sign in with a username during the rolling rollout.
   @IsOptional()
-  @IsEmail()
+  @IsString()
+  @MinLength(1)
   @MaxLength(255)
   email?: string;
 
