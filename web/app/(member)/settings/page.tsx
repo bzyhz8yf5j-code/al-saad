@@ -110,7 +110,7 @@ export default async function SettingsPage() {
         </div>
         <aside className="settings-heading__summary" aria-label="أقسام إعدادات الحساب">
           <article>
-            <SaadIcon name="profile" size={22} />
+            <SaadIcon name="saad-card" size={22} />
             <strong>الملف الشخصي</strong>
             <small>الاسم والصورة والمدينة</small>
           </article>
