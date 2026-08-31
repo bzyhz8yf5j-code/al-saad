@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 @MainActor
@@ -12,7 +13,7 @@ struct MemberStatusStripView: View {
             HStack {
                 Text("الحالات")
                     .font(.headline)
-                    .foregroundStyle(AlSaadBrand.ink)
+                    .foregroundStyle(.primary)
                 Spacer()
                 if store.loading {
                     ProgressView()
@@ -33,8 +34,7 @@ struct MemberStatusStripView: View {
                                 publicId: group.author.publicId,
                                 displayName: group.author.displayName,
                                 hasStatus: true,
-                                containsPrayer: group.containsPrayer,
-                                showPlus: false
+                                containsPrayer: group.containsPrayer
                             )
                         }
                         .buttonStyle(.plain)
@@ -80,8 +80,7 @@ struct MemberStatusStripView: View {
                         publicId: member.publicId,
                         displayName: "حالتي",
                         hasStatus: !store.activeMine.isEmpty,
-                        containsPrayer: store.activeMine.contains { $0.kind == .prayer },
-                        showPlus: false
+                        containsPrayer: store.activeMine.contains { $0.kind == .prayer }
                     )
                 }
                 .buttonStyle(.plain)
@@ -114,7 +113,6 @@ private struct StatusAvatarTile: View {
     let displayName: String
     let hasStatus: Bool
     let containsPrayer: Bool
-    let showPlus: Bool
 
     private var ringColor: Color {
         containsPrayer ? AlSaadBrand.gold : AlSaadBrand.emerald
@@ -141,18 +139,12 @@ private struct StatusAvatarTile: View {
                         .background(AlSaadBrand.gold, in: Circle())
                         .overlay { Circle().stroke(Color(.systemBackground), lineWidth: 2) }
                         .offset(x: 1, y: 1)
-                } else if showPlus {
-                    Image(systemName: "plus")
-                        .font(.caption2.bold())
-                        .foregroundStyle(AlSaadBrand.emeraldDeep)
-                        .frame(width: 20, height: 20)
-                        .background(AlSaadBrand.gold, in: Circle())
                 }
             }
 
             Text(displayName)
                 .font(.caption)
-                .foregroundStyle(AlSaadBrand.ink)
+                .foregroundStyle(.primary)
                 .lineLimit(1)
                 .frame(width: 74)
         }
@@ -246,7 +238,7 @@ private struct AddMemberStatusView: View {
                 Spacer()
             }
             .padding(20)
-            .background(AlSaadBrand.ivory.opacity(0.18).ignoresSafeArea())
+            .background(Color(.systemGroupedBackground).ignoresSafeArea())
             .navigationTitle("إضافة حالة")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -282,8 +274,8 @@ private struct MemberStatusViewer: View {
                 authorHeader
 
                 TabView(selection: $selection) {
-                    ForEach(Array(group.statuses.enumerated()), id: \.element.publicId) { index, item in
-                        statusPage(item)
+                    ForEach(group.statuses.indices, id: \.self) { index in
+                        statusPage(group.statuses[index])
                             .tag(index)
                     }
                 }
@@ -333,42 +325,45 @@ private struct MemberStatusViewer: View {
     }
 
     private func statusPage(_ item: MemberStatusItem) -> some View {
-        VStack(spacing: 24) {
-            Spacer()
-            Image(systemName: item.kind == .prayer ? "hands.sparkles.fill" : "quote.opening")
-                .font(.system(size: 34, weight: .medium))
-                .foregroundStyle(AlSaadBrand.gold)
-
-            Text(item.body)
-                .font(.system(size: item.body.count < 120 ? 26 : 21, weight: .semibold, design: .rounded))
-                .foregroundStyle(.white)
-                .multilineTextAlignment(.center)
-                .lineSpacing(7)
-                .padding(.horizontal, 28)
-
-            if item.kind == .prayer {
-                Text("آمين")
-                    .font(.headline)
+        ScrollView {
+            VStack(spacing: 24) {
+                Spacer(minLength: 100)
+                Image(systemName: item.kind == .prayer ? "hands.sparkles.fill" : "quote.opening")
+                    .font(.system(size: 34, weight: .medium))
                     .foregroundStyle(AlSaadBrand.gold)
-                    .padding(.horizontal, 22)
-                    .padding(.vertical, 9)
-                    .background(Color.white.opacity(0.08), in: Capsule())
-            }
-            Spacer()
 
-            if ownedByViewer {
-                Button(role: .destructive) {
-                    Task {
-                        await store.remove(item)
-                        dismiss()
-                    }
-                } label: {
-                    Label("حذف الحالة", systemImage: "trash")
-                        .foregroundStyle(.white.opacity(0.82))
+                Text(item.body)
+                    .font(.system(size: item.body.count < 120 ? 26 : 21, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                    .lineSpacing(7)
+                    .padding(.horizontal, 28)
+
+                if item.kind == .prayer {
+                    Text("آمين")
+                        .font(.headline)
+                        .foregroundStyle(AlSaadBrand.gold)
+                        .padding(.horizontal, 22)
+                        .padding(.vertical, 9)
+                        .background(Color.white.opacity(0.08), in: Capsule())
                 }
-                .buttonStyle(.plain)
-                .padding(.bottom, 28)
+
+                if ownedByViewer {
+                    Button(role: .destructive) {
+                        Task {
+                            await store.remove(item)
+                            dismiss()
+                        }
+                    } label: {
+                        Label("حذف الحالة", systemImage: "trash")
+                            .foregroundStyle(.white.opacity(0.82))
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, 40)
+                }
+                Spacer(minLength: 60)
             }
+            .frame(maxWidth: .infinity)
         }
     }
 
