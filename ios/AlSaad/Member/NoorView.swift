@@ -14,6 +14,9 @@ struct NoorView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
+                    MemberStatusStripView()
+                        .padding(.horizontal, -20)
+
                     VStack(alignment: .leading, spacing: 8) {
                         Text("السلام عليكم، \(name)")
                             .font(.title2.bold())
