@@ -156,7 +156,7 @@ private struct AddMemberStatusView: View {
     @ObservedObject var store: MemberStatusStore
     @Environment(\.dismiss) private var dismiss
     @State private var kind: MemberStatusKind = .post
-    @State private var body = ""
+    @State private var statusText = ""
 
     var body: some View {
         NavigationStack {
@@ -176,12 +176,12 @@ private struct AddMemberStatusView: View {
                         .font(.headline)
                         .foregroundStyle(kind == .prayer ? AlSaadBrand.gold : AlSaadBrand.emerald)
                         Spacer()
-                        Text("\(body.count)/600")
+                        Text("\(statusText.count)/600")
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(.secondary)
                     }
 
-                    TextEditor(text: $body)
+                    TextEditor(text: $statusText)
                         .frame(minHeight: 180)
                         .padding(10)
                         .scrollContentBackground(.hidden)
@@ -196,9 +196,9 @@ private struct AddMemberStatusView: View {
                                     lineWidth: 1
                                 )
                         }
-                        .onChange(of: body) { _, value in
+                        .onChange(of: statusText) { _, value in
                             if value.count > 600 {
-                                body = String(value.prefix(600))
+                                statusText = String(value.prefix(600))
                             }
                         }
                 }
@@ -221,7 +221,7 @@ private struct AddMemberStatusView: View {
 
                 Button {
                     Task {
-                        if await store.create(kind: kind, body: body) {
+                        if await store.create(kind: kind, body: statusText) {
                             dismiss()
                         }
                     }
@@ -233,7 +233,7 @@ private struct AddMemberStatusView: View {
                     }
                 }
                 .buttonStyle(AlSaadPrimaryButtonStyle())
-                .disabled(store.saving || body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                .disabled(store.saving || statusText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
                 Spacer()
             }
