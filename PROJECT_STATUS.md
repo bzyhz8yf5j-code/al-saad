@@ -5,7 +5,7 @@ Al-Saad Platform
 
 ## Current Milestone
 
-**Release 1.0 Final Operational Readiness**
+**Release 1.0 Production Readiness Candidate**
 
 الميزات الأساسية، الإشراف، تكافؤ iPhone Native، ربط Production، وحماية `main` مدمجة ومتحققة. العمل المتبقي قبل إعلان 1.0 أصبح محصورًا في قرارات وإجراءات الإطلاق النهائية بالدرجة الأولى.
 
