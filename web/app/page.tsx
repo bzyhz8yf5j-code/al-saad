@@ -7,37 +7,31 @@ const features = [
     icon: 'mihrab',
     title: 'محراب السعد',
     description: 'مواقيت الصلاة والتنبيهات اليومية في مساحة هادئة مصممة لتبقى أمامك من دون تشتيت.',
-    href: '/login',
   },
   {
     icon: 'quran',
     title: 'القرآن الكريم',
     description: 'قراءة وحفظ ومراجعة مع مرجع عثماني موثّق وتجربة خفيفة تصلح للمتابعة اليومية.',
-    href: '/login',
   },
   {
     icon: 'lasting-light',
     title: 'نور باقٍ',
     description: 'ذكر من نحب بالدعاء وقراءة الفاتحة وحفظ أثرهم في مساحة رحيمة تحفظ الخصوصية.',
-    href: '/login',
   },
   {
     icon: 'majalis',
     title: 'مجالس القرآن',
     description: 'مجالس حفظ وتسميع بإشراف صوتي وتنظيم واضح للمشاركين والمشرفين ضمن ضوابط السعد.',
-    href: '/login',
   },
   {
     icon: 'family',
     title: 'سعد الأسرة',
     description: 'مساحة عائلية للورد والأثر اليومي، مصممة لتقرب الأسرة من القرآن والذكر بهدوء.',
-    href: '/login',
   },
   {
     icon: 'nearby',
     title: 'قريب منك',
     description: 'المساجد والخدمات القريبة عند السماح بالموقع، مع احترام كامل لقرار المستخدم وخصوصيته.',
-    href: '/login',
   },
 ];
 
@@ -174,7 +168,7 @@ export default function HomePage() {
                   </div>
                   <h3>{feature.title}</h3>
                   <p>{feature.description}</p>
-                  <Link className="home-feature-card__link" href={feature.href}>
+                  <Link className="home-feature-card__link" href="/login">
                     دخول القسم
                     <span aria-hidden="true">←</span>
                   </Link>
