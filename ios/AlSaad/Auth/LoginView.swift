@@ -2,7 +2,7 @@ import SwiftUI
 
 struct LoginView: View {
     @EnvironmentObject private var session: SessionStore
-    @State private var email = ""
+    @State private var identifier = ""
     @State private var password = ""
 
     var body: some View {
@@ -20,9 +20,8 @@ struct LoginView: View {
                     .padding(.top, 46)
 
                     VStack(spacing: 16) {
-                        TextField("البريد الإلكتروني", text: $email)
-                            .textContentType(.emailAddress)
-                            .keyboardType(.emailAddress)
+                        TextField("اسم المستخدم أو البريد الإلكتروني", text: $identifier)
+                            .textContentType(.username)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                             .textFieldStyle(.roundedBorder)
@@ -39,7 +38,9 @@ struct LoginView: View {
                         }
 
                         Button {
-                            Task { await session.login(email: email, password: password) }
+                            // SessionStore keeps the legacy parameter label during the
+                            // rolling rollout; Backend treats its value as username/email.
+                            Task { await session.login(email: identifier, password: password) }
                         } label: {
                             HStack(spacing: 9) {
                                 if session.busy {
@@ -50,7 +51,7 @@ struct LoginView: View {
                             }
                         }
                         .buttonStyle(AlSaadPrimaryButtonStyle())
-                        .disabled(session.busy || email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || password.isEmpty)
+                        .disabled(session.busy || identifier.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || password.isEmpty)
                     }
                     .alSaadCard()
                 }

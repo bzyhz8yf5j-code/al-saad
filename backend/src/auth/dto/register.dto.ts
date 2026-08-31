@@ -1,11 +1,28 @@
 import { Type } from 'class-transformer';
-import { IsDate, IsEmail, IsEnum, IsOptional, IsString, Length, MaxLength, MinLength } from 'class-validator';
+import {
+  IsDate,
+  IsEmail,
+  IsEnum,
+  IsOptional,
+  IsString,
+  Length,
+  Matches,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 import { Gender } from '../../../generated/prisma/enums';
 
 export class RegisterDto {
   @IsEmail()
   @MaxLength(255)
   email!: string;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(3)
+  @MaxLength(30)
+  @Matches(/^[\p{L}\p{N}._-]+$/u)
+  username?: string;
 
   @IsString()
   @MinLength(10)

@@ -61,6 +61,7 @@ export function RegisterForm() {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           fullName: String(data.get('fullName') ?? '').trim(),
+          username: String(data.get('username') ?? '').trim(),
           email: String(data.get('email') ?? '').trim(),
           password,
           gender: String(data.get('gender') ?? ''),
@@ -93,8 +94,25 @@ export function RegisterForm() {
           <input id="fullName" name="fullName" autoComplete="name" minLength={2} maxLength={255} required placeholder="اكتب اسمك الكامل" />
         </div>
         <div className="field field--full">
+          <label htmlFor="username">اسم المستخدم</label>
+          <input
+            id="username"
+            name="username"
+            type="text"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            minLength={3}
+            maxLength={30}
+            required
+            placeholder="مثال: saad_iraq"
+          />
+          <span className="field__hint">من 3 إلى 30 حرفًا أو رقمًا، ويمكن استخدام النقطة والشرطة والشرطة السفلية.</span>
+        </div>
+        <div className="field field--full">
           <label htmlFor="email">البريد الإلكتروني</label>
           <input id="email" name="email" type="email" autoComplete="email" required placeholder="name@example.com" />
+          <span className="field__hint">يبقى البريد للاسترجاع والأمان، ويمكنك الدخول به أيضًا.</span>
         </div>
         <div className="field">
           <label htmlFor="gender">الجنس</label>

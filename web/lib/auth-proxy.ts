@@ -76,8 +76,9 @@ function errorMessage(value: unknown): string {
       : '';
 
   const localized: Record<string, string> = {
-    'Invalid credentials': 'البريد الإلكتروني أو كلمة المرور غير صحيحة',
+    'Invalid credentials': 'اسم المستخدم أو البريد الإلكتروني أو كلمة المرور غير صحيحة',
     'Email is already registered': 'هذا البريد مسجل مسبقاً؛ استخدم تسجيل الدخول',
+    'Email or username is unavailable': 'البريد الإلكتروني أو اسم المستخدم غير متاح',
     'Account is not available': 'الحساب غير متاح حالياً',
     'Internal server error': 'خدمة الدخول غير متاحة مؤقتاً، حاول مرة أخرى',
     'Too Many Requests': 'محاولات كثيرة؛ انتظر قليلاً ثم أعد المحاولة',

@@ -12,6 +12,7 @@ import type { AuthTokens, JwtPayload, LoginResult } from './auth.types';
 import { CompleteTwoFactorLoginDto } from './dto/complete-two-factor-login.dto';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+import { normalizeLoginIdentifier, normalizeUsername } from './login-identifier';
 
 const MAX_FAILED_LOGIN_ATTEMPTS = 5;
 const ACCOUNT_LOCK_MINUTES = 15;
@@ -34,8 +35,18 @@ export class AuthService {
 
   async register(dto: RegisterDto): Promise<AuthTokens> {
     const normalizedEmail = dto.email.trim().toLowerCase();
-    const existing = await this.users.findByEmail(normalizedEmail);
-    if (existing) throw new ConflictException('Email is already registered');
+    const normalizedUsername = dto.username
+      ? normalizeUsername(dto.username)
+      : undefined;
+    const [existingEmail, existingUsername] = await Promise.all([
+      this.users.findByEmail(normalizedEmail),
+      normalizedUsername
+        ? this.prisma.user.findUnique({ where: { normalizedUsername } })
+        : Promise.resolve(null),
+    ]);
+    if (existingEmail || existingUsername) {
+      throw new ConflictException('Email or username is unavailable');
+    }
 
     const passwordHash = await hash(dto.password, 12);
     const user = await this.prisma.user.create({
@@ -43,6 +54,8 @@ export class AuthService {
         publicId: this.publicId('usr'),
         email: dto.email.trim(),
         normalizedEmail,
+        username: dto.username?.normalize('NFKC').trim(),
+        normalizedUsername,
         passwordHash,
         status: 'ACTIVE',
         profile: {
@@ -63,9 +76,22 @@ export class AuthService {
   }
 
   async login(dto: LoginDto, context: LoginContext = {}): Promise<LoginResult> {
-    const normalizedEmail = dto.email.trim().toLowerCase();
-    const identifierHash = this.sha256(normalizedEmail);
-    const user = await this.users.findByEmail(normalizedEmail);
+    const rawIdentifier = dto.identifier?.trim() || dto.email?.trim();
+    if (!rawIdentifier) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+
+    const loginIdentifier = normalizeLoginIdentifier(rawIdentifier);
+    const identifierHash = this.sha256(
+      `${loginIdentifier.kind}:${loginIdentifier.normalized}`,
+    );
+    const user =
+      loginIdentifier.kind === 'email'
+        ? await this.users.findByEmail(loginIdentifier.normalized)
+        : await this.prisma.user.findUnique({
+            where: { normalizedUsername: loginIdentifier.normalized },
+            include: { profile: true },
+          });
     const now = new Date();
 
     if (user?.lockedUntil && user.lockedUntil > now) {
@@ -159,7 +185,7 @@ export class AuthService {
 
     await this.completeSuccessfulLogin(
       userId,
-      this.sha256(user.normalizedEmail),
+      this.sha256(`email:${user.normalizedEmail}`),
       context,
     );
     return this.createSession(userId);
