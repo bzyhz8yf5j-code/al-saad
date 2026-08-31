@@ -41,7 +41,7 @@ export class AuthService {
     const [existingEmail, existingUsername] = await Promise.all([
       this.users.findByEmail(normalizedEmail),
       normalizedUsername
-        ? this.users.findByUsername(normalizedUsername)
+        ? this.prisma.user.findUnique({ where: { normalizedUsername } })
         : Promise.resolve(null),
     ]);
     if (existingEmail || existingUsername) {
@@ -88,7 +88,10 @@ export class AuthService {
     const user =
       loginIdentifier.kind === 'email'
         ? await this.users.findByEmail(loginIdentifier.normalized)
-        : await this.users.findByUsername(loginIdentifier.normalized);
+        : await this.prisma.user.findUnique({
+            where: { normalizedUsername: loginIdentifier.normalized },
+            include: { profile: true },
+          });
     const now = new Date();
 
     if (user?.lockedUntil && user.lockedUntil > now) {
