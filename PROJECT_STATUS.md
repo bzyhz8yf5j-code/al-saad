@@ -13,11 +13,11 @@ Al-Saad Platform
 
 | Module | Status |
 |---|---|
-| Database | ✅ DB-1.0 through DB-2.5; migrations, seed idempotency, backup/restore validated |
+| Database | ✅ DB-1.0 through DB-2.7; migrations, seed idempotency, backup/restore validated |
 | Quran Reference | ✅ Versioned Uthmani source; 114 سورة و6236 آية with integrity checks |
 | Backend API | ✅ v1.13.0 foundation and production fail-closed environment contract |
-| Web | ✅ v0.5.0 baseline, Arabic supervision, release gates and security response headers |
-| iOS | ✅ Native parity for سعد الأسرة and نور باقٍ; Release API/signing/archive contract prepared |
+| Web | ✅ v0.5.0 baseline, Arabic supervision, member status stories, release gates and security response headers |
+| iOS | ✅ Native parity for سعد الأسرة ونور باقٍ وحالات الأعضاء; Release API/signing/archive contract prepared |
 | Testing | ✅ Actions runners restored; Web/Backend/DB/Staging/Production/iOS/Release gates execute real runner steps |
 | Deployment | 🟡 Source-side production hardening ready; real DNS/TLS/database/storage/secrets/live smoke remain external |
 | Main protection | 🔴 `protected: false`; tracked by Issue #31 and remains No-Go |
@@ -26,13 +26,23 @@ Al-Saad Platform
 
 - 0.1 و0.5 الأساسية، محراب السعد، الحسابات والخصوصية والحظر والجلسات والمراسلات.
 - مجالس السعد، صندوق الدعاء، نور باقٍ، سعد الأسرة.
-- Native iPhone parity لــسعد الأسرة ونور باقٍ بعد XcodeGen/Simulator/XCTest.
+- حالات الأعضاء/الستوري: «نشر | دعاء»، زر + على صورة الحساب، عرض 24 ساعة، حذف المالك، احترام PRIVATE والحظر، وتكافؤ Web + iPhone.
+- Native iPhone parity لــسعد الأسرة ونور باقٍ وحالات الأعضاء بعد XcodeGen/Simulator/XCTest.
 - لوحة الإشراف العربية وصلاحيات RBAC والتدقيق.
 - مرجع القرآن العثماني المتحقق منه.
 - Backend/Web Production fail-closed contracts.
 - `Production Configuration Check` وRelease/Web/Backend/DB/Staging/iOS gates.
 - Production live smoke يدوي GET-only يفحص HTTPS و`health/ready` وقاعدة البيانات وWeb security headers.
 - iOS Release configuration تفصل Debug localhost عن Release، وتطلب HTTPS Production + Apple Team ID قبل الأرشفة.
+
+## Member Status / Story Contract
+
+- «حالتي» هي أول عنصر، وزر `+` مستقل فوق صورة الحساب لإضافة حالة جديدة.
+- النوعان المعتمدان في الإصدار الحالي: `POST` = «نشر»، و`PRAYER` = «دعاء».
+- الحالة الفعالة تختفي من واجهات الأعضاء بعد 24 ساعة.
+- حساب `PRIVATE` لا يظهر في feed الآخرين، لكن صاحبه يبقى قادرًا على رؤية حالته في `/statuses/me`.
+- علاقات الحظر مستبعدة من feed، وحذف الحالة محصور بصاحبها.
+- لا توجد media أو view receipts ضمن العقد الحالي؛ إضافتها تحتاج قرار منتج مستقل.
 
 ## Release 1.0 Blocking Conditions
 
@@ -73,4 +83,4 @@ Al-Saad Platform
 
 ## Last Updated
 
-2026-08-29
+2026-08-31
