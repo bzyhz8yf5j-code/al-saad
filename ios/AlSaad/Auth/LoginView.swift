@@ -9,16 +9,15 @@ struct LoginView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 24) {
-                    VStack(spacing: 8) {
-                        Image(systemName: "moon.stars.fill")
-                            .font(.system(size: 48))
-                            .foregroundStyle(.tint)
-                        Text("السعد")
-                            .font(.largeTitle.bold())
-                        Text("وقف رقمي وأثر باقٍ")
-                            .foregroundStyle(.secondary)
+                    VStack(spacing: 12) {
+                        // الشعار المعتمد: كلمة «السعد» جزء من التكوين نفسه.
+                        AlSaadApprovedLogo(width: 156)
+
+                        Text("منصة إسلامية متكاملة")
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(AlSaadBrand.emeraldDeep.opacity(0.78))
                     }
-                    .padding(.top, 56)
+                    .padding(.top, 46)
 
                     VStack(spacing: 16) {
                         TextField("البريد الإلكتروني", text: $email)
@@ -35,30 +34,29 @@ struct LoginView: View {
                         if !session.message.isEmpty {
                             Text(session.message)
                                 .font(.footnote)
-                                .foregroundStyle(.red)
+                                .foregroundStyle(AlSaadBrand.danger)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
 
                         Button {
                             Task { await session.login(email: email, password: password) }
                         } label: {
-                            HStack {
-                                if session.busy { ProgressView().tint(.white) }
+                            HStack(spacing: 9) {
+                                if session.busy {
+                                    ProgressView()
+                                        .tint(.white)
+                                }
                                 Text(session.busy ? "جارٍ الدخول…" : "دخول إلى السعد")
-                                    .fontWeight(.semibold)
                             }
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 10)
                         }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(AlSaadPrimaryButtonStyle())
                         .disabled(session.busy || email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || password.isEmpty)
                     }
-                    .padding(20)
-                    .background(.background, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    .shadow(color: .black.opacity(0.05), radius: 20, y: 8)
+                    .alSaadCard()
                 }
                 .padding(20)
             }
+            .background(AlSaadBrand.ivory.opacity(0.42))
             .navigationBarHidden(true)
         }
     }
