@@ -1,0 +1,44 @@
+// ============================================================
+// Al-Saad Platform
+// Nearby Mosque Community Map — DB-3.0 candidate
+// ============================================================
+
+model MosqueLocation {
+  id             String   @id @default(uuid()) @db.Uuid
+  publicId       String   @unique @map("public_id") @db.VarChar(20)
+  submittedById  String   @map("submitted_by_id") @db.Uuid
+
+  name           String   @db.VarChar(180)
+  address        String?  @db.VarChar(255)
+  city           String?  @db.VarChar(100)
+  countryCode    String   @default("IQ") @map("country_code") @db.Char(2)
+  latitude       Float    @db.DoublePrecision
+  longitude      Float    @db.DoublePrecision
+  notes          String?  @db.VarChar(500)
+  status         String   @default("ACTIVE") @db.VarChar(20)
+
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  submittedBy    User     @relation("MosqueLocationSubmitter", fields: [submittedById], references: [id], onDelete: Cascade)
+  confirmations  MosqueLocationConfirmation[]
+
+  @@index([status, createdAt], map: "idx_mosque_locations_status_created")
+  @@index([countryCode, city], map: "idx_mosque_locations_country_city")
+  @@index([latitude, longitude], map: "idx_mosque_locations_coordinates")
+  @@index([submittedById, createdAt], map: "idx_mosque_locations_submitter_created")
+  @@map("mosque_locations")
+}
+
+model MosqueLocationConfirmation {
+  mosqueId   String   @map("mosque_id") @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  mosque     MosqueLocation @relation(fields: [mosqueId], references: [id], onDelete: Cascade)
+  user       User           @relation("MosqueLocationConfirmer", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([mosqueId, userId])
+  @@index([userId, createdAt], map: "idx_mosque_confirmations_user_created")
+  @@map("mosque_location_confirmations")
+}
