@@ -11,6 +11,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 
 const STORAGE_PROBE_FILE = '.al-saad-storage-probe-v1';
+const STORAGE_PROBE_CHECKPOINT = 2;
 
 @Controller('health')
 export class HealthController {
@@ -48,6 +49,7 @@ export class HealthController {
         database: 'ok',
         storage: 'ok',
         storageProbe,
+        storageProbeCheckpoint: STORAGE_PROBE_CHECKPOINT,
         version: BACKEND_VERSION,
         apiVersion: API_VERSION,
         responseTimeMs: Date.now() - startedAt,
@@ -58,6 +60,7 @@ export class HealthController {
         status: 'unavailable',
         database: 'error',
         storage: 'error',
+        storageProbeCheckpoint: STORAGE_PROBE_CHECKPOINT,
         version: BACKEND_VERSION,
         apiVersion: API_VERSION,
         timestamp: new Date().toISOString(),
