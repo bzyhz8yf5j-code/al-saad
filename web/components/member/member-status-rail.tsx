@@ -230,23 +230,25 @@ function Composer({ onClose, onCreated }: { onClose: () => void; onCreated: () =
   const [message, setMessage] = useState('');
 
   useEffect(() => {
-    if (!file) {
-      setPreviewUrl('');
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    setPreviewUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
+    if (!previewUrl) return;
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
 
   function chooseFile(value: File | null) {
     setMessage('');
-    if (!value) return setFile(null);
+    if (!value) {
+      setFile(null);
+      setPreviewUrl('');
+      return;
+    }
     if (value.size > 25 * 1024 * 1024) {
       setFile(null);
-      return setMessage('حجم الصورة أو الفيديو يجب ألا يتجاوز 25 ميغابايت.');
+      setPreviewUrl('');
+      setMessage('حجم الصورة أو الفيديو يجب ألا يتجاوز 25 ميغابايت.');
+      return;
     }
     setFile(value);
+    setPreviewUrl(URL.createObjectURL(value));
   }
 
   async function submit() {
@@ -303,7 +305,7 @@ function Composer({ onClose, onCreated }: { onClose: () => void; onCreated: () =
             ) : (
               <video controls playsInline preload="metadata" src={previewUrl} />
             )}
-            <button onClick={() => setFile(null)} type="button">إزالة</button>
+            <button onClick={() => chooseFile(null)} type="button">إزالة</button>
           </div>
         ) : null}
 
@@ -352,15 +354,20 @@ function StatusViewer({ group, onClose, onDeleted }: {
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
-      if (event.key === 'ArrowLeft') setSelection((value) => Math.min(value + 1, group.statuses.length - 1));
-      if (event.key === 'ArrowRight') setSelection((value) => Math.max(value - 1, 0));
+      if (event.key === 'ArrowLeft') {
+        setViewers(null);
+        setSelection((value) => Math.min(value + 1, group.statuses.length - 1));
+      }
+      if (event.key === 'ArrowRight') {
+        setViewers(null);
+        setSelection((value) => Math.max(value - 1, 0));
+      }
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   }, [group.statuses.length, onClose]);
 
   useEffect(() => {
-    setViewers(null);
     if (!item || item.ownedByViewer) return;
     void csrfFetch(`/api/statuses/${encodeURIComponent(item.publicId)}/view`, { method: 'POST' });
   }, [item]);
@@ -415,9 +422,25 @@ function StatusViewer({ group, onClose, onDeleted }: {
         </div>
         {group.statuses.length > 1 ? (
           <div className={styles.viewerNavigation}>
-            <button aria-label="الحالة السابقة" disabled={selection === 0} onClick={() => setSelection((value) => Math.max(0, value - 1))} type="button">→</button>
+            <button
+              aria-label="الحالة السابقة"
+              disabled={selection === 0}
+              onClick={() => {
+                setViewers(null);
+                setSelection((value) => Math.max(0, value - 1));
+              }}
+              type="button"
+            >→</button>
             <span>{selection + 1} / {group.statuses.length}</span>
-            <button aria-label="الحالة التالية" disabled={selection === group.statuses.length - 1} onClick={() => setSelection((value) => Math.min(group.statuses.length - 1, value + 1))} type="button">←</button>
+            <button
+              aria-label="الحالة التالية"
+              disabled={selection === group.statuses.length - 1}
+              onClick={() => {
+                setViewers(null);
+                setSelection((value) => Math.min(group.statuses.length - 1, value + 1));
+              }}
+              type="button"
+            >←</button>
           </div>
         ) : null}
 
