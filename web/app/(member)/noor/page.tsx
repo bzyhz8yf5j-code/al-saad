@@ -60,18 +60,42 @@ export default function NoorPage() {
         <div className="noor-hero__ornament" aria-hidden="true">
           ✦
         </div>
-        <div>
+        <div className="noor-hero__copy">
           <span className="eyebrow">قاعة النور</span>
           <h1>أربع خطوات لبداية هادئة</h1>
           <p>
             صممنا هذه البداية لتوصلك إلى أول فائدة في أقل من دقيقة، من دون
             ازدحام أو خيارات مربكة.
           </p>
+          <div className="noor-hero__chips" aria-label="خصائص البداية">
+            <span>أقل من دقيقة</span>
+            <span>بلا تعقيد</span>
+            <span>يمكنك العودة بأي وقت</span>
+          </div>
         </div>
-        <Link className="button button--gold" href="/dashboard">
-          <SaadIcon name="dashboard" size={20} />
-          استكشف كل الأقسام
-        </Link>
+        <aside className="noor-hero__aside" aria-label="بداية السعد">
+          <span className="noor-hero__aside-icon" aria-hidden="true">
+            <SaadIcon name="noor" size={26} />
+          </span>
+          <strong>بداية السعد</strong>
+          <p>ورد، ذكر، صلاة، وقريب منك — بترتيب واضح وخفيف.</p>
+          <Link className="button button--gold" href="/dashboard">
+            <SaadIcon name="dashboard" size={20} />
+            استكشف كل الأقسام
+          </Link>
+        </aside>
+      </section>
+
+      <section className="noor-progress" aria-label="تسلسل البداية">
+        {firstSteps.map((step, index) => (
+          <div className="noor-progress__item" key={step.title}>
+            <span>{String(index + 1).padStart(2, '0')}</span>
+            <div>
+              <small>{step.tag}</small>
+              <strong>{step.title}</strong>
+            </div>
+          </div>
+        ))}
       </section>
 
       <section className="noor-grid" aria-label="اقتراحات البداية">

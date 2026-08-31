@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { SaadIcon } from '@/components/brand/saad-icon';
 import { PrayerLiveCompanion } from '@/components/prayer/prayer-live-companion';
 import {
   PrayerSettingsForm,
@@ -42,26 +43,42 @@ export default async function MihrabPage() {
 
   return (
     <>
-      <section className="member-heading">
-        <span className="eyebrow">محراب السعد</span>
-        <h1>مواقيت ومنبّه الصلاة</h1>
-        <p>
-          مواقيت محسوبة بحسب مدينتك أو موقعك بعد الإذن، ومحفوظة لعدة أيام مع تنبيه
-          مستقل لكل صلاة ومنع إرسال التنبيه نفسه مرتين.
-        </p>
+      <section className="mihrab-hero">
+        <div className="mihrab-hero__copy">
+          <span className="eyebrow">محراب السعد</span>
+          <h1>صلاتك أمامك، بهدوء ووضوح</h1>
+          <p>
+            مواقيت محسوبة بحسب مدينتك أو موقعك بعد الإذن، ومحفوظة لعدة أيام مع
+            تنبيه مستقل لكل صلاة ومنع إرسال التنبيه نفسه مرتين.
+          </p>
+          <div className="mihrab-hero__chips" aria-label="خصائص محراب السعد">
+            <span>مواقيت العراق</span>
+            <span>تنبيه لكل صلاة</span>
+            <span>اختيار المدينة يدوياً</span>
+          </div>
+        </div>
+        <div className="mihrab-hero__mark" aria-hidden="true">
+          <span><SaadIcon name="mihrab" size={34} /></span>
+          <strong>محراب السعد</strong>
+          <small>الصلاة • اليوم • التنبيه</small>
+        </div>
       </section>
 
       <PrayerLiveCompanion initialSchedule={schedule} />
 
-      <section className="member-card member-card--wide">
+      <section className="member-card member-card--wide mihrab-settings-card">
         <div className="member-card__heading">
           <div>
+            <span className="eyebrow">إعدادك الشخصي</span>
             <h2>إعدادات المنبّه والمواقيت</h2>
             <p>
               يمكنك تغيير طريقة الحساب أو المدينة، ثم يعاد إنشاء الجدول والتنبيهات
               المستقبلية تلقائياً.
             </p>
           </div>
+          <span className="mihrab-settings-card__icon" aria-hidden="true">
+            <SaadIcon name="settings" size={23} />
+          </span>
         </div>
         <PrayerSettingsForm
           initialSettings={settings ?? defaults}
