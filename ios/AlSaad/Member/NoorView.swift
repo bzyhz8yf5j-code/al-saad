@@ -12,44 +12,74 @@ struct NoorView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    MemberStatusStripView()
-                        .padding(.horizontal, -20)
+            ZStack {
+                AlSaadScreenBackground()
 
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("السلام عليكم، \(name)")
-                            .font(.title2.bold())
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 18) {
+                        MemberStatusStripView()
+                            .padding(.horizontal, -18)
+
+                        VStack(alignment: .leading, spacing: 12) {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 5) {
+                                    Text("بداية السعد")
+                                        .font(.caption.weight(.bold))
+                                        .foregroundStyle(AlSaadBrand.gold)
+                                    Text("السلام عليكم، \(name)")
+                                        .font(.title.bold())
+                                        .foregroundStyle(.white)
+                                }
+
+                                Spacer(minLength: 12)
+
+                                Image(systemName: "sparkles")
+                                    .font(.title2.weight(.semibold))
+                                    .foregroundStyle(AlSaadBrand.gold)
+                                    .frame(width: 52, height: 52)
+                                    .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 17, style: .continuous))
+                            }
+
+                            Text("قاعة النور ترتب لك أول خطوة بهدوء: ورد من القرآن، ذكر لليوم، محراب الصلاة، وصحبة نافعة.")
+                                .font(.subheadline)
+                                .foregroundStyle(.white.opacity(0.74))
+                                .lineSpacing(4)
+                        }
+                        .alSaadHero()
+
+                        Text("خطواتك الأولى")
+                            .font(.title3.bold())
                             .foregroundStyle(AlSaadBrand.ink)
-                        Text("هذه قاعة النور؛ بداية هادئة تساعدك على أول ورد وذكر ومحراب الصلاة.")
-                            .foregroundStyle(.secondary)
-                    }
+                            .padding(.top, 2)
 
-                    NoorCard(
-                        icon: "book.closed.fill",
-                        title: "أول ورد",
-                        text: "ابدأ بما تيسّر لك اليوم، وسيُربط الورد القرآني بالنص المعتمد بعد اعتماد مصدر القرآن الرسمي."
-                    )
-                    NoorCard(
-                        icon: "hands.sparkles.fill",
-                        title: "ذكر اليوم",
-                        text: "سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر."
-                    )
-                    NoorCard(
-                        icon: "moon.stars.fill",
-                        title: "محراب السعد",
-                        text: "افتح تبويب محراب السعد لتنزيل مواقيت سبعة أيام وتفعيل منبّه الصلاة المحلي."
-                    )
-                    NoorCard(
-                        icon: "person.3.fill",
-                        title: "مجتمع السعد",
-                        text: "ابحث عن الأعضاء، تابع مجموعاتك، واستقبل الدعوات مع احترام الخصوصية والحظر."
-                    )
+                        NoorCard(
+                            icon: "book.closed.fill",
+                            title: "أول ورد",
+                            text: "ابدأ بما تيسّر لك من المصحف العثماني الموثّق، واحفظ موضعك لتكمل من حيث توقفت."
+                        )
+                        NoorCard(
+                            icon: "hands.sparkles.fill",
+                            title: "ذكر اليوم",
+                            text: "سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر."
+                        )
+                        NoorCard(
+                            icon: "moon.stars.fill",
+                            title: "محراب السعد",
+                            text: "مواقيت الصلاة ومنبّه محلي هادئ بحسب مدينتك أو موقعك بعد الإذن."
+                        )
+                        NoorCard(
+                            icon: "person.3.fill",
+                            title: "مجتمع السعد",
+                            text: "تواصل مع الأعضاء والمجالس ضمن إعدادات الخصوصية والحظر والإشراف المعتمدة."
+                        )
+                    }
+                    .padding(.horizontal, 18)
+                    .padding(.top, 14)
+                    .padding(.bottom, 28)
                 }
-                .padding(20)
             }
-            .background(AlSaadBrand.ivory.opacity(0.22))
             .navigationTitle("قاعة النور")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink {
@@ -73,18 +103,30 @@ private struct NoorCard: View {
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: icon)
-                .font(.title2)
+                .font(.title3.weight(.semibold))
                 .foregroundStyle(AlSaadBrand.gold)
-                .frame(width: 42, height: 42)
-                .background(AlSaadBrand.emeraldDeep, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .frame(width: 46, height: 46)
+                .background(
+                    LinearGradient(
+                        colors: [AlSaadBrand.emerald, AlSaadBrand.emeraldDeep],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    in: RoundedRectangle(cornerRadius: 15, style: .continuous)
+                )
+                .overlay {
+                    RoundedRectangle(cornerRadius: 15, style: .continuous)
+                        .stroke(AlSaadBrand.gold.opacity(0.28), lineWidth: 1)
+                }
 
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 7) {
                 Text(title)
                     .font(.headline)
                     .foregroundStyle(AlSaadBrand.ink)
                 Text(text)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                    .lineSpacing(3)
             }
             Spacer(minLength: 0)
         }
