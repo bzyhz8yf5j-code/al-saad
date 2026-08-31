@@ -13,7 +13,7 @@ Al-Saad Platform
 
 | Module | Status |
 |---|---|
-| Database | ✅ DB-1.0 through DB-2.7; migrations, seed idempotency, backup/restore validated |
+| Database | ✅ DB-1.0 through DB-2.7 (DB-2.5 release marker preserved); migrations, seed idempotency, backup/restore validated |
 | Quran Reference | ✅ Versioned Uthmani source; 114 سورة و6236 آية with integrity checks |
 | Backend API | ✅ v1.13.0 foundation and production fail-closed environment contract |
 | Web | ✅ v0.5.0 baseline, Arabic supervision, member status stories, release gates and security response headers |
