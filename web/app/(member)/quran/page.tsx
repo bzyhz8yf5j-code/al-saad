@@ -1,5 +1,6 @@
 import type { Metadata, Route } from 'next';
 import Link from 'next/link';
+import { SaadIcon } from '@/components/brand/saad-icon';
 import { QuranSurahDirectory } from '@/components/quran/quran-surah-directory';
 import { authenticatedJson } from '@/lib/authenticated-api';
 
@@ -48,30 +49,58 @@ export default async function QuranPage() {
 
   return (
     <>
-      <section className="quran-hero">
-        <div>
-          <span className="eyebrow">المصحف الهادئ</span>
+      <section className="quran-hero quran-hero--release">
+        <div className="quran-hero__copy">
+          <div className="quran-hero__identity">
+            <span className="quran-hero__seal" aria-hidden="true">
+              <SaadIcon name="quran" size={27} />
+            </span>
+            <div>
+              <span className="eyebrow">المصحف الهادئ</span>
+              <small>قراءة موثقة • موضع محفوظ • علاماتك معك</small>
+            </div>
+          </div>
           <h1>القرآن الكريم</h1>
           <p>
-            اقرأ النص العثماني الموثّق، واحفظ آخر موضع وعلاماتك لتعود إليها من أي جهاز.
+            اقرأ النص العثماني الموثّق بهدوء، واحفظ آخر موضع وعلاماتك لتعود إليها من أي جهاز.
           </p>
           <div className="quran-hero__actions">
-            <Link
-              className="button button--primary"
-              href={resumeHref}
-            >
+            <Link className="button button--gold" href={resumeHref}>
+              <SaadIcon name="quran" size={19} />
               {progress ? 'متابعة القراءة' : 'ابدأ بسورة الفاتحة'}
             </Link>
-            <a className="button button--secondary" href="#quran-surahs">فهرس السور</a>
-            <Link className="button button--secondary" href="/verse">آية رافقتني</Link>
+            <a className="button button--glass" href="#quran-surahs">فهرس السور</a>
+            <Link className="button button--glass" href="/verse">آية رافقتني</Link>
           </div>
         </div>
-        <aside className="quran-resume" aria-label="موضع القراءة المحفوظ">
-          <span>موضعك المحفوظ</span>
+
+        <aside className="quran-resume quran-resume--release" aria-label="موضع القراءة المحفوظ">
+          <span className="quran-resume__kicker">موضعك المحفوظ</span>
           <strong>{currentSurah ? `سورة ${currentSurah.nameAr}` : 'ابدأ رحلتك'}</strong>
           <p>{progress ? `الآية ${progress.ayahNumber} · الصفحة ${progress.pageNumber}` : 'لم تحفظ موضع قراءة بعد'}</p>
-          <small>{bookmarks?.length ?? 0} علامة محفوظة</small>
+          <div className="quran-resume__footer">
+            <small>{bookmarks?.length ?? 0} علامة محفوظة</small>
+            <Link href={resumeHref}>{progress ? 'العودة للموضع ←' : 'ابدأ الآن ←'}</Link>
+          </div>
         </aside>
+      </section>
+
+      <section className="quran-overview-strip" aria-label="ملخص المصحف">
+        <article>
+          <span>فهرس المصحف</span>
+          <strong>{availableSurahs.length || 114}</strong>
+          <small>سورة</small>
+        </article>
+        <article>
+          <span>علاماتك</span>
+          <strong>{bookmarks?.length ?? 0}</strong>
+          <small>موضع محفوظ</small>
+        </article>
+        <article>
+          <span>آخر قراءة</span>
+          <strong>{progress ? `ص ${progress.pageNumber}` : '—'}</strong>
+          <small>{currentSurah ? `سورة ${currentSurah.nameAr}` : 'ابدأ اليوم'}</small>
+        </article>
       </section>
 
       <section className="quran-source-note" aria-label="مصدر النص القرآني">
@@ -79,13 +108,19 @@ export default async function QuranPage() {
         <a href="https://tanzil.net" target="_blank" rel="noreferrer">المصدر والتحديثات</a>
       </section>
 
-      <section id="quran-surahs" className="quran-directory-section">
-        <div className="member-card__heading">
+      <section id="quran-surahs" className="quran-directory-section quran-directory-section--release">
+        <div className="member-card__heading quran-directory-heading">
           <div>
             <span className="eyebrow">114 سورة</span>
             <h2>فهرس السور</h2>
-            <p>ابحث باسم السورة أو رقمها، ثم افتح صفحة القراءة مباشرة.</p>
+            <p>ابحث باسم السورة أو رقمها، وصفِّ النتائج إلى مكية أو مدنية، ثم افتح القراءة مباشرة.</p>
           </div>
+          {progress ? (
+            <Link className="quran-current-shortcut" href={resumeHref}>
+              موضعك الحالي
+              <span aria-hidden="true">←</span>
+            </Link>
+          ) : null}
         </div>
         <QuranSurahDirectory surahs={availableSurahs} progress={progress} />
       </section>
