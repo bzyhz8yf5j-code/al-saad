@@ -1,20 +1,23 @@
 interface SaadMarkProps {
   compact?: boolean;
+  priority?: boolean;
 }
 
-export function SaadMark({ compact = false }: SaadMarkProps) {
+export function SaadMark({ compact = false, priority = false }: SaadMarkProps) {
   return (
-    <span className="brand-mark" aria-label="السعد">
-      <span className="brand-mark__symbol" aria-hidden="true">
-        <span>س</span>
-        <span className="brand-mark__star">✦</span>
-      </span>
-      {!compact && (
-        <span className="brand-mark__copy">
-          <strong>السعد</strong>
-          <small>وقف رقمي، وأثرٌ باقٍ</small>
-        </span>
-      )}
+    <span
+      className={`brand-mark brand-mark--approved${compact ? ' brand-mark--compact' : ''}`}
+      aria-label="السعد"
+    >
+      <img
+        alt=""
+        aria-hidden="true"
+        className="brand-mark__approved-logo"
+        decoding="async"
+        fetchPriority={priority ? 'high' : 'auto'}
+        src="/brand/al-saad-approved-logo.png"
+      />
+      <span className="sr-only">السعد</span>
     </span>
   );
 }
