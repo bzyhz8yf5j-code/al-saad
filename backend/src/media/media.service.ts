@@ -21,6 +21,9 @@ const ALLOWED_MIME_TYPES = new Set([
   'audio/mp4',
   'audio/x-m4a',
   'audio/ogg',
+  'video/mp4',
+  'video/quicktime',
+  'video/webm',
 ]);
 
 const PROFILE_AVATAR_MIME_TYPES = new Set([
@@ -34,6 +37,18 @@ const GROUP_RECITATION_MIME_TYPES = new Set([
   'audio/mp4',
   'audio/x-m4a',
   'audio/ogg',
+]);
+
+const MEMBER_STATUS_IMAGE_MIME_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+]);
+
+const MEMBER_STATUS_VIDEO_MIME_TYPES = new Set([
+  'video/mp4',
+  'video/quicktime',
+  'video/webm',
 ]);
 
 @Injectable()
@@ -117,6 +132,29 @@ export class MediaService {
     });
 
     return record;
+  }
+
+  async uploadMemberStatusMedia(ownerId: string, file: Express.Multer.File) {
+    const mediaKind = this.assertMemberStatusMedia(file);
+    const record = await this.persist(ownerId, file, 'PROTECTED', {
+      purpose: 'MEMBER_STATUS_MEDIA',
+      mediaKind,
+    });
+
+    await this.audit.write({
+      actorId: ownerId,
+      module: 'MEMBER_STATUS',
+      action: 'STATUS_MEDIA_STORED',
+      entityType: 'StoredFile',
+      entityId: record.id,
+      metadata: {
+        mediaKind,
+        mimeType: record.mimeType,
+        sizeBytes: record.sizeBytes.toString(),
+      },
+    });
+
+    return { record, mediaKind };
   }
 
   async readStoredFile(fileId: string) {
@@ -297,6 +335,53 @@ export class MediaService {
       return (
         (buffer.length >= 3 && buffer.subarray(0, 3).toString('ascii') === 'ID3') ||
         (buffer.length >= 2 && buffer[0] === 0xff && (buffer[1] & 0xe0) === 0xe0)
+      );
+    }
+    return false;
+  }
+
+  private assertMemberStatusMedia(
+    file: Express.Multer.File | undefined,
+  ): 'IMAGE' | 'VIDEO' {
+    if (!file) throw new BadRequestException('A story photo or video is required');
+    if (file.size <= 0 || file.size > 25 * 1024 * 1024) {
+      throw new BadRequestException('Story media must not exceed 25 MB');
+    }
+
+    if (MEMBER_STATUS_IMAGE_MIME_TYPES.has(file.mimetype)) {
+      if (!this.matchesDeclaredImageType(file.buffer, file.mimetype)) {
+        throw new UnsupportedMediaTypeException(
+          'File content does not match its declared image type',
+        );
+      }
+      return 'IMAGE';
+    }
+
+    if (MEMBER_STATUS_VIDEO_MIME_TYPES.has(file.mimetype)) {
+      if (!this.matchesDeclaredVideoType(file.buffer, file.mimetype)) {
+        throw new UnsupportedMediaTypeException(
+          'File content does not match its declared video type',
+        );
+      }
+      return 'VIDEO';
+    }
+
+    throw new UnsupportedMediaTypeException(
+      'Story media must be JPEG, PNG, WebP, MP4, MOV, or WebM',
+    );
+  }
+
+  private matchesDeclaredVideoType(buffer: Buffer, mimeType: string): boolean {
+    if (mimeType === 'video/mp4' || mimeType === 'video/quicktime') {
+      return buffer.length >= 12 && buffer.subarray(4, 8).toString('ascii') === 'ftyp';
+    }
+    if (mimeType === 'video/webm') {
+      return (
+        buffer.length >= 4 &&
+        buffer[0] === 0x1a &&
+        buffer[1] === 0x45 &&
+        buffer[2] === 0xdf &&
+        buffer[3] === 0xa3
       );
     }
     return false;

@@ -63,12 +63,70 @@ final class MemberStatusStore: ObservableObject {
         defer { saving = false }
         do {
             let created = try await api.createMemberStatus(kind: kind, body: trimmed)
-            mine = activeOnly((mine + [created]).sorted { ($0.createdDate ?? .distantPast) < ($1.createdDate ?? .distantPast) })
+            appendMine(created)
             return true
         } catch {
             message = error.localizedDescription
             return false
         }
+    }
+
+    @discardableResult
+    func createMedia(
+        kind: MemberStatusKind,
+        body: String,
+        mediaData: Data,
+        filename: String,
+        mimeType: String
+    ) async -> Bool {
+        let trimmed = body.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard
+            !mediaData.isEmpty,
+            mediaData.count <= 25 * 1024 * 1024,
+            trimmed.count <= 600,
+            !saving
+        else { return false }
+
+        saving = true
+        message = ""
+        defer { saving = false }
+        do {
+            let created = try await api.createMemberStatusMedia(
+                kind: kind,
+                body: trimmed,
+                mediaData: mediaData,
+                filename: filename,
+                mimeType: mimeType
+            )
+            appendMine(created)
+            return true
+        } catch {
+            message = error.localizedDescription
+            return false
+        }
+    }
+
+    func markViewed(_ item: MemberStatusItem) async {
+        guard !item.ownedByViewer else { return }
+        do {
+            try await api.markMemberStatusViewed(publicId: item.publicId)
+        } catch {
+            // A view receipt must never interrupt viewing the story itself.
+        }
+    }
+
+    func viewers(for item: MemberStatusItem) async -> MemberStatusViewersResponse? {
+        guard item.ownedByViewer else { return nil }
+        do {
+            return try await api.memberStatusViewers(publicId: item.publicId)
+        } catch {
+            message = error.localizedDescription
+            return nil
+        }
+    }
+
+    func mediaData(for item: MemberStatusItem) async throws -> Data {
+        try await api.memberStatusMediaData(publicId: item.publicId)
     }
 
     func remove(_ item: MemberStatusItem) async {
@@ -78,6 +136,14 @@ final class MemberStatusStore: ObservableObject {
         } catch {
             message = error.localizedDescription
         }
+    }
+
+    private func appendMine(_ created: MemberStatusItem) {
+        mine = activeOnly(
+            (mine + [created]).sorted {
+                ($0.createdDate ?? .distantPast) < ($1.createdDate ?? .distantPast)
+            }
+        )
     }
 
     private func activeOnly(_ values: [MemberStatusItem]) -> [MemberStatusItem] {

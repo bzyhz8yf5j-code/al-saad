@@ -7,16 +7,27 @@ import { csrfFetch } from '@/lib/csrf-fetch';
 import styles from './member-status-rail.module.css';
 
 type StatusKind = 'POST' | 'PRAYER';
+type StatusMediaKind = 'IMAGE' | 'VIDEO';
 type StatusAuthor = { publicId: string; displayName: string; avatarUrl: string | null };
 type MemberStatus = {
   publicId: string;
   ownedByViewer: boolean;
   kind: StatusKind;
   body: string;
+  mediaKind: StatusMediaKind | null;
+  mediaUrl: string | null;
+  viewCount?: number;
   author: StatusAuthor;
   createdAt: string;
   expiresAt: string;
 };
+type StatusViewerItem = {
+  publicId: string;
+  displayName: string;
+  avatarUrl: string | null;
+  viewedAt: string;
+};
+type ViewersResult = { count: number; viewers: StatusViewerItem[] };
 type StatusGroup = { author: StatusAuthor; statuses: MemberStatus[] };
 type Viewer = { publicId: string; displayName: string };
 type StatusData = { mine: MemberStatus[]; feed: MemberStatus[] };
@@ -42,16 +53,10 @@ async function fetchStatusData(): Promise<StatusData> {
     fetch('/api/statuses/mine', { cache: 'no-store' }),
     fetch('/api/statuses/feed', { cache: 'no-store' }),
   ]);
-  if (!mineResponse.ok || !feedResponse.ok) {
-    throw new Error('تعذر تحميل الحالات حالياً');
-  }
-  const [mineBody, feedBody] = await Promise.all([
-    mineResponse.json(),
-    feedResponse.json(),
-  ]);
+  if (!mineResponse.ok || !feedResponse.ok) throw new Error('تعذر تحميل الحالات حالياً');
+  const [mineBody, feedBody] = await Promise.all([mineResponse.json(), feedResponse.json()]);
   const now = Date.now();
-  const active = (items: MemberStatus[]) =>
-    items.filter((item) => Date.parse(item.expiresAt) > now);
+  const active = (items: MemberStatus[]) => items.filter((item) => Date.parse(item.expiresAt) > now);
   return {
     mine: active(unwrap<MemberStatus[]>(mineBody)),
     feed: active(unwrap<MemberStatus[]>(feedBody)),
@@ -219,20 +224,53 @@ function StatusTile({ publicId, displayName, hasStatus, containsPrayer }: {
 function Composer({ onClose, onCreated }: { onClose: () => void; onCreated: () => Promise<void> }) {
   const [kind, setKind] = useState<StatusKind>('POST');
   const [body, setBody] = useState('');
+  const [file, setFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState('');
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
 
+  useEffect(() => {
+    if (!previewUrl) return;
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
+
+  function chooseFile(value: File | null) {
+    setMessage('');
+    if (!value) {
+      setFile(null);
+      setPreviewUrl('');
+      return;
+    }
+    if (value.size > 25 * 1024 * 1024) {
+      setFile(null);
+      setPreviewUrl('');
+      setMessage('حجم الصورة أو الفيديو يجب ألا يتجاوز 25 ميغابايت.');
+      return;
+    }
+    setFile(value);
+    setPreviewUrl(URL.createObjectURL(value));
+  }
+
   async function submit() {
     const trimmed = body.trim();
-    if (!trimmed || saving) return;
+    if ((!trimmed && !file) || saving) return;
     setSaving(true);
     setMessage('');
     try {
-      const response = await csrfFetch('/api/statuses', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ kind, body: trimmed }),
-      });
+      let response: Response;
+      if (file) {
+        const form = new FormData();
+        form.set('kind', kind);
+        form.set('body', trimmed);
+        form.set('file', file);
+        response = await csrfFetch('/api/statuses/media', { method: 'POST', body: form });
+      } else {
+        response = await csrfFetch('/api/statuses', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ kind, body: trimmed }),
+        });
+      }
       if (!response.ok) return setMessage(await responseMessage(response));
       await onCreated();
     } catch {
@@ -249,25 +287,57 @@ function Composer({ onClose, onCreated }: { onClose: () => void; onCreated: () =
           <button aria-pressed={kind === 'POST'} className={kind === 'POST' ? styles.kindActive : undefined} onClick={() => setKind('POST')} type="button">نشر</button>
           <button aria-pressed={kind === 'PRAYER'} className={kind === 'PRAYER' ? styles.kindPrayerActive : undefined} onClick={() => setKind('PRAYER')} type="button">دعاء</button>
         </div>
+
+        <label className={styles.mediaPicker}>
+          <span>📷 صورة أو 🎥 فيديو</span>
+          <small>JPEG / PNG / WebP / MP4 / MOV / WebM — حتى 25MB</small>
+          <input
+            accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm"
+            onChange={(event) => chooseFile(event.target.files?.[0] ?? null)}
+            type="file"
+          />
+        </label>
+
+        {file && previewUrl ? (
+          <div className={styles.mediaPreview}>
+            {file.type.startsWith('image/') ? (
+              <Image alt="معاينة الصورة" height={420} src={previewUrl} unoptimized width={320} />
+            ) : (
+              <video controls playsInline preload="metadata" src={previewUrl} />
+            )}
+            <button onClick={() => chooseFile(null)} type="button">إزالة</button>
+          </div>
+        ) : null}
+
         <div className={`${styles.preview} ${kind === 'PRAYER' ? styles.previewPrayer : ''}`}>
           <span className={styles.previewIcon}>{kind === 'PRAYER' ? '✦' : '❝'}</span>
           <textarea
             aria-label={kind === 'PRAYER' ? 'اكتب الدعاء' : 'اكتب الحالة'}
-            autoFocus
+            autoFocus={!file}
             maxLength={600}
             onChange={(event) => setBody(event.target.value)}
-            placeholder={kind === 'PRAYER' ? 'اكتب الدعاء الذي تريد مشاركته…' : 'شنو تحب تشارك اليوم؟'}
+            placeholder={file ? 'أضف تعليقاً إن أحببت…' : kind === 'PRAYER' ? 'اكتب الدعاء الذي تريد مشاركته…' : 'شنو تحب تشارك اليوم؟'}
             value={body}
           />
           <span className={styles.counter}>{body.length}/600</span>
         </div>
         <p className={styles.expires}>تظهر للأعضاء المسموح لهم وتختفي تلقائياً بعد 24 ساعة.</p>
         {message ? <p className={styles.error}>{message}</p> : null}
-        <button className={styles.publish} disabled={saving || !body.trim()} onClick={() => void submit()} type="button">
+        <button className={styles.publish} disabled={saving || (!body.trim() && !file)} onClick={() => void submit()} type="button">
           {saving ? 'جارٍ النشر…' : kind === 'PRAYER' ? 'نشر الدعاء' : 'نشر الحالة'}
         </button>
       </div>
     </Modal>
+  );
+}
+
+function StoryMedia({ item }: { item: MemberStatus }) {
+  if (!item.mediaKind) return null;
+  const url = `/api/statuses/${encodeURIComponent(item.publicId)}/media`;
+  return item.mediaKind === 'IMAGE' ? (
+    <Image className={styles.storyMedia} alt="صورة الحالة" height={1080} src={url} unoptimized width={810} />
+  ) : (
+    <video className={styles.storyMedia} controls playsInline preload="metadata" src={url} />
   );
 }
 
@@ -277,17 +347,30 @@ function StatusViewer({ group, onClose, onDeleted }: {
   const [selection, setSelection] = useState(0);
   const [deleting, setDeleting] = useState(false);
   const [message, setMessage] = useState('');
+  const [viewers, setViewers] = useState<ViewersResult | null>(null);
+  const [viewersLoading, setViewersLoading] = useState(false);
   const item = group.statuses[Math.min(selection, group.statuses.length - 1)];
 
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
-      if (event.key === 'ArrowLeft') setSelection((value) => Math.min(value + 1, group.statuses.length - 1));
-      if (event.key === 'ArrowRight') setSelection((value) => Math.max(value - 1, 0));
+      if (event.key === 'ArrowLeft') {
+        setViewers(null);
+        setSelection((value) => Math.min(value + 1, group.statuses.length - 1));
+      }
+      if (event.key === 'ArrowRight') {
+        setViewers(null);
+        setSelection((value) => Math.max(value - 1, 0));
+      }
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   }, [group.statuses.length, onClose]);
+
+  useEffect(() => {
+    if (!item || item.ownedByViewer) return;
+    void csrfFetch(`/api/statuses/${encodeURIComponent(item.publicId)}/view`, { method: 'POST' });
+  }, [item]);
 
   if (!item) return null;
 
@@ -306,6 +389,21 @@ function StatusViewer({ group, onClose, onDeleted }: {
     }
   }
 
+  async function loadViewers() {
+    if (!item.ownedByViewer || viewersLoading) return;
+    setViewersLoading(true);
+    setMessage('');
+    try {
+      const response = await fetch(`/api/statuses/${encodeURIComponent(item.publicId)}/viewers`, { cache: 'no-store' });
+      if (!response.ok) return setMessage(await responseMessage(response));
+      setViewers(unwrap<ViewersResult>(await response.json()));
+    } catch {
+      setMessage('تعذر تحميل المشاهدات حالياً');
+    } finally {
+      setViewersLoading(false);
+    }
+  }
+
   return (
     <div className={styles.viewerBackdrop} role="dialog" aria-modal="true" aria-label="عرض الحالة">
       <div className={styles.viewer}>
@@ -317,20 +415,55 @@ function StatusViewer({ group, onClose, onDeleted }: {
           <div><strong>{group.author.displayName}</strong><span>{relativeTime(item.createdAt)}</span></div>
           <button aria-label="إغلاق" onClick={onClose} type="button">×</button>
         </header>
-        <div className={`${styles.story} ${item.kind === 'PRAYER' ? styles.storyPrayer : ''}`}>
-          <span className={styles.storyIcon}>{item.kind === 'PRAYER' ? '✦' : '❝'}</span>
-          <p>{item.body}</p>
+        <div className={`${styles.story} ${item.kind === 'PRAYER' ? styles.storyPrayer : ''} ${item.mediaKind ? styles.storyWithMedia : ''}`}>
+          <StoryMedia item={item} />
+          {item.body ? <p>{item.body}</p> : null}
           {item.kind === 'PRAYER' ? <span className={styles.ameen}>آمين</span> : null}
         </div>
         {group.statuses.length > 1 ? (
           <div className={styles.viewerNavigation}>
-            <button aria-label="الحالة السابقة" disabled={selection === 0} onClick={() => setSelection((v) => Math.max(0, v - 1))} type="button">→</button>
+            <button
+              aria-label="الحالة السابقة"
+              disabled={selection === 0}
+              onClick={() => {
+                setViewers(null);
+                setSelection((value) => Math.max(0, value - 1));
+              }}
+              type="button"
+            >→</button>
             <span>{selection + 1} / {group.statuses.length}</span>
-            <button aria-label="الحالة التالية" disabled={selection === group.statuses.length - 1} onClick={() => setSelection((v) => Math.min(group.statuses.length - 1, v + 1))} type="button">←</button>
+            <button
+              aria-label="الحالة التالية"
+              disabled={selection === group.statuses.length - 1}
+              onClick={() => {
+                setViewers(null);
+                setSelection((value) => Math.min(group.statuses.length - 1, value + 1));
+              }}
+              type="button"
+            >←</button>
           </div>
         ) : null}
+
         {item.ownedByViewer ? (
-          <button className={styles.delete} disabled={deleting} onClick={() => void remove()} type="button">{deleting ? 'جارٍ الحذف…' : 'حذف الحالة'}</button>
+          <div className={styles.ownerActions}>
+            <button className={styles.viewsButton} disabled={viewersLoading} onClick={() => void loadViewers()} type="button">
+              👁 {viewers?.count ?? item.viewCount ?? 0} مشاهدة
+            </button>
+            <button className={styles.delete} disabled={deleting} onClick={() => void remove()} type="button">{deleting ? 'جارٍ الحذف…' : 'حذف الحالة'}</button>
+          </div>
+        ) : null}
+
+        {viewers ? (
+          <div className={styles.viewersPanel}>
+            <strong>المشاهدون</strong>
+            {viewers.viewers.length === 0 ? <span>لا توجد مشاهدات بعد.</span> : viewers.viewers.map((value) => (
+              <div className={styles.viewerRow} key={value.publicId}>
+                <Avatar displayName={value.displayName} publicId={value.publicId} size={34} />
+                <span>{value.displayName}</span>
+                <small>{relativeTime(value.viewedAt)}</small>
+              </div>
+            ))}
+          </div>
         ) : null}
         {message ? <p className={styles.viewerError}>{message}</p> : null}
       </div>

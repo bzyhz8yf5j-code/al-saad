@@ -7,6 +7,7 @@ import {
   Post,
   Req,
   Res,
+  UnsupportedMediaTypeException,
   UploadedFile,
   UseGuards,
   UseInterceptors,
@@ -30,6 +31,11 @@ export class MediaController {
     @Body() dto: UploadFileDto,
     @Req() request: AuthenticatedRequest,
   ) {
+    if (file?.mimetype.startsWith('video/')) {
+      throw new UnsupportedMediaTypeException(
+        'Video uploads are only supported for member stories',
+      );
+    }
     return this.media.upload(request.auth.sub, file, dto.visibility);
   }
 
