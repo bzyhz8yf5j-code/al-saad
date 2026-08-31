@@ -110,6 +110,20 @@ const privateStatus = await request('/statuses', {
 });
 assert(privateStatus.response.status === 201, 'Private-author status creation failed', privateStatus);
 
+const privateMine = await request('/statuses/me', {
+  headers: bearer(privateAuthor.accessToken),
+});
+assert(privateMine.response.status === 200, 'Private owner status list failed', privateMine);
+const privateMineItem = (privateMine.body?.data ?? []).find(
+  (item) => item.publicId === privateStatus.body?.data?.publicId,
+);
+assert(privateMineItem, 'PRIVATE-profile owner lost their own status', privateMine.body);
+assert(
+  privateMineItem.ownedByViewer === true,
+  'PRIVATE-profile owner status was not marked as owned',
+  privateMineItem,
+);
+
 const invalidKind = await request('/statuses', {
   method: 'POST',
   headers: bearer(author.accessToken),
@@ -195,4 +209,4 @@ assert(
   mineAfterDelete.body,
 );
 
-console.log('Al-Saad 24-hour member status lifecycle, privacy, blocking, and deletion smoke test passed.');
+console.log('Al-Saad 24-hour member status lifecycle, privacy, owner visibility, blocking, and deletion smoke test passed.');
