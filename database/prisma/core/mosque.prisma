@@ -20,7 +20,6 @@ model MosqueLocation {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  submittedBy    User     @relation("MosqueLocationSubmitter", fields: [submittedById], references: [id], onDelete: Cascade)
   confirmations  MosqueLocationConfirmation[]
 
   @@index([status, createdAt], map: "idx_mosque_locations_status_created")
@@ -36,7 +35,6 @@ model MosqueLocationConfirmation {
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   mosque     MosqueLocation @relation(fields: [mosqueId], references: [id], onDelete: Cascade)
-  user       User           @relation("MosqueLocationConfirmer", fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([mosqueId, userId])
   @@index([userId, createdAt], map: "idx_mosque_confirmations_user_created")
