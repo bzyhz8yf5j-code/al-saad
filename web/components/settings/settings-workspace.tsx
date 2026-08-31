@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { csrfFetch } from '@/lib/csrf-fetch';
 
 export interface ProfileSettings {
   fullName: string;
@@ -82,7 +83,7 @@ export function SettingsWorkspace({
     setSaving(true);
     setMessage('');
     try {
-      const response = await fetch(path, {
+      const response = await csrfFetch(path, {
         method: 'PATCH',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(body),
