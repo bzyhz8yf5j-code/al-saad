@@ -3,6 +3,7 @@ import {
   IsOptional,
   IsString,
   Length,
+  Matches,
   Max,
   MaxLength,
   Min,
@@ -28,6 +29,7 @@ export class CreateMosqueLocationDto {
   @IsOptional()
   @IsString()
   @Length(2, 2)
+  @Matches(/^[A-Za-z]{2}$/)
   countryCode?: string;
 
   @IsNumber({ allowInfinity: false, allowNaN: false })
