@@ -25,6 +25,30 @@ struct AlSaadApprovedLogo: View {
     }
 }
 
+struct AlSaadScreenBackground: View {
+    var body: some View {
+        ZStack {
+            AlSaadBrand.ivory.opacity(0.72)
+
+            RadialGradient(
+                colors: [AlSaadBrand.gold.opacity(0.16), .clear],
+                center: .topTrailing,
+                startRadius: 8,
+                endRadius: 330
+            )
+
+            RadialGradient(
+                colors: [AlSaadBrand.emerald.opacity(0.11), .clear],
+                center: .bottomLeading,
+                startRadius: 18,
+                endRadius: 390
+            )
+        }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
+    }
+}
+
 struct AlSaadPrimaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
@@ -102,17 +126,42 @@ struct AlSaadCardModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .padding(20)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .stroke(AlSaadBrand.gold.opacity(0.16), lineWidth: 1)
+                    .stroke(AlSaadBrand.gold.opacity(0.2), lineWidth: 1)
             }
-            .shadow(color: AlSaadBrand.ink.opacity(0.05), radius: 16, y: 7)
+            .shadow(color: AlSaadBrand.ink.opacity(0.055), radius: 18, y: 8)
+    }
+}
+
+struct AlSaadHeroModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding(22)
+            .foregroundStyle(.white)
+            .background(
+                LinearGradient(
+                    colors: [AlSaadBrand.emerald, AlSaadBrand.emeraldDeep, AlSaadBrand.ink],
+                    startPoint: .topTrailing,
+                    endPoint: .bottomLeading
+                ),
+                in: RoundedRectangle(cornerRadius: 28, style: .continuous)
+            )
+            .overlay {
+                RoundedRectangle(cornerRadius: 28, style: .continuous)
+                    .stroke(AlSaadBrand.gold.opacity(0.34), lineWidth: 1)
+            }
+            .shadow(color: AlSaadBrand.ink.opacity(0.18), radius: 22, y: 11)
     }
 }
 
 extension View {
     func alSaadCard() -> some View {
         modifier(AlSaadCardModifier())
+    }
+
+    func alSaadHero() -> some View {
+        modifier(AlSaadHeroModifier())
     }
 }
