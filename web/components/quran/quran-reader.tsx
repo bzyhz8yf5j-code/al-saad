@@ -16,6 +16,8 @@ export type QuranAyah = {
   sajdahType: 'recommended' | 'obligatory' | null;
 };
 
+type ReaderSize = 'calm' | 'comfortable' | 'large';
+
 function arabicNumber(value: number): string {
   return new Intl.NumberFormat('ar-IQ', { useGrouping: false }).format(value);
 }
@@ -41,6 +43,7 @@ export function QuranReader({
   const [bookmarks, setBookmarks] = useState(initialBookmarks);
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState('');
+  const [readerSize, setReaderSize] = useState<ReaderSize>('comfortable');
   const bookmarkByAyah = useMemo(
     () => new Map(bookmarks.filter((bookmark) => bookmark.surahNumber === surah.surahNumber).map((bookmark) => [bookmark.ayahNumber, bookmark])),
     [bookmarks, surah.surahNumber],
@@ -101,7 +104,31 @@ export function QuranReader({
   }
 
   return (
-    <section className="quran-reader" aria-label={`آيات سورة ${surah.nameAr}`}>
+    <section className={`quran-reader quran-reader--${readerSize}`} aria-label={`آيات سورة ${surah.nameAr}`}>
+      <div className="quran-reader__toolbar">
+        <div>
+          <span>وضع القراءة</span>
+          <strong>اضبط حجم النص بما يناسبك</strong>
+        </div>
+        <div className="quran-reader__sizes" aria-label="حجم نص القرآن">
+          {([
+            ['calm', 'هادئ'],
+            ['comfortable', 'متوسط'],
+            ['large', 'كبير'],
+          ] as const).map(([value, label]) => (
+            <button
+              type="button"
+              key={value}
+              className={readerSize === value ? 'is-active' : undefined}
+              aria-pressed={readerSize === value}
+              onClick={() => setReaderSize(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div className="quran-reader__status" aria-live="polite">
         {message || (progress?.surahNumber === surah.surahNumber ? `موضعك الحالي: الآية ${progress.ayahNumber}` : 'اضغط حفظ الموضع عند الآية التي وصلت إليها')}
       </div>
@@ -110,7 +137,7 @@ export function QuranReader({
           const isProgress = progress?.surahNumber === ayah.surahNumber && progress.ayahNumber === ayah.ayahNumber;
           const isBookmarked = bookmarkByAyah.has(ayah.ayahNumber);
           return (
-            <article className={`quran-ayah${isProgress ? ' is-progress' : ''}`} id={`ayah-${ayah.ayahNumber}`} key={ayah.globalNumber}>
+            <article className={`quran-ayah${isProgress ? ' is-progress' : ''}${isBookmarked ? ' is-bookmarked' : ''}`} id={`ayah-${ayah.ayahNumber}`} key={ayah.globalNumber}>
               <div className="quran-ayah__meta">
                 <span>الآية {arabicNumber(ayah.ayahNumber)}</span>
                 <span>الجزء {arabicNumber(ayah.juzNumber)}</span>

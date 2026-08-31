@@ -8,6 +8,7 @@ import { currentMember } from '@/lib/auth-proxy';
 import './member.css';
 import './member-final.css';
 import './member-premium-batch.css';
+import './member-quran-sections-batch.css';
 
 export const dynamic = 'force-dynamic';
 
