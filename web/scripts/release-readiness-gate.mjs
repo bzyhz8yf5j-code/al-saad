@@ -18,8 +18,34 @@ requireAll(
   [
     "role.code === 'PLATFORM_ADMIN'",
     '<MemberNavigation showSupervision={showSupervision} />',
+    '<div className="member-topbar__actions">',
+    '<SignOutButton className="topbar-action" compact />',
   ],
   'Permission-aware member shell',
+);
+
+const signOutButton = await text('components/auth/sign-out-button.tsx');
+requireAll(
+  signOutButton,
+  [
+    "csrfFetch('/api/auth/logout', { method: 'POST' })",
+    "router.replace('/login')",
+    'finally {',
+    'compact ? \'خروج\' : \'تسجيل الخروج\'',
+  ],
+  'Mobile-visible sign-out control',
+);
+
+const signOutRoute = await text('app/api/auth/logout/route.ts');
+requireAll(
+  signOutRoute,
+  [
+    'requireCsrf(request)',
+    "backendApiUrl('/auth/logout')",
+    'await clearAuthCookies()',
+    'Local sign-out must still complete if the Backend is temporarily unavailable.',
+  ],
+  'Protected sign-out route',
 );
 
 const navigation = await text('components/member/member-navigation.tsx');
