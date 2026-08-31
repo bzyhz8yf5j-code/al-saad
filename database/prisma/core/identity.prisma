@@ -169,7 +169,7 @@ model UserDevice {
   isTrusted         Boolean        @default(false) @map("is_trusted")
   isActive          Boolean        @default(true) @map("is_active")
 
-  lastIpAddress     String?        @map("ip_address") @db.VarChar(45)
+  lastIpAddress     String?        @map("last_ip_address") @db.VarChar(45)
   lastSeenAt        DateTime?      @map("last_seen_at") @db.Timestamptz(6)
 
   createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
