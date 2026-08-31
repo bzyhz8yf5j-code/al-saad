@@ -55,7 +55,7 @@ export function LoginForm() {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
-          email: String(data.get('email') ?? '').trim(),
+          identifier: String(data.get('identifier') ?? '').trim(),
           password: String(data.get('password') ?? ''),
         }),
       });
@@ -142,7 +142,7 @@ export function LoginForm() {
               setError(null);
             }}
           >
-            العودة إلى البريد وكلمة المرور
+            العودة إلى اسم المستخدم أو البريد وكلمة المرور
           </button>
         </div>
       </form>
@@ -153,8 +153,18 @@ export function LoginForm() {
     <>
       <form className="form-grid" onSubmit={submitCredentials}>
         <div className="field field--full">
-          <label htmlFor="email">البريد الإلكتروني</label>
-          <input id="email" name="email" type="email" autoComplete="email" required placeholder="name@example.com" />
+          <label htmlFor="identifier">اسم المستخدم أو البريد الإلكتروني</label>
+          <input
+            id="identifier"
+            name="identifier"
+            type="text"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            required
+            maxLength={255}
+            placeholder="اسم المستخدم أو name@example.com"
+          />
         </div>
         <div className="field field--full">
           <label htmlFor="password">كلمة المرور</label>
