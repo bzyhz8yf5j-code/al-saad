@@ -173,7 +173,7 @@ export class MemberStatusService {
 
   async viewers(authorId: string, publicId: string) {
     const status = await this.prisma.memberStatus.findFirst({
-      where: { publicId, authorId },
+      where: { publicId, authorId, expiresAt: { gt: new Date() } },
       select: { id: true },
     });
     if (!status) throw new NotFoundException('Status not found');
