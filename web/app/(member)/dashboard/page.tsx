@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { SaadIcon } from '@/components/brand/saad-icon';
+import { MemberStatusRail } from '@/components/member/member-status-rail';
+import { currentMember } from '@/lib/auth-proxy';
 import {
   getSaadSectionHref,
   saadSectionGroups,
@@ -35,9 +37,22 @@ const quickLinks = [
   },
 ];
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const member = await currentMember();
+  const displayName =
+    member?.profile?.displayName ??
+    member?.profile?.fullName ??
+    member?.email?.split('@')[0] ??
+    'عضو السعد';
+
   return (
     <>
+      {member?.publicId ? (
+        <MemberStatusRail
+          viewer={{ publicId: member.publicId, displayName }}
+        />
+      ) : null}
+
       <section className="dashboard-hero">
         <div className="dashboard-hero__ornament" aria-hidden="true">
           ✦
