@@ -4,6 +4,7 @@ import './globals.css';
 import './prayer.css';
 import './premium-design.css';
 import './premium-auth.css';
+import './premium-web-batch.css';
 
 export const metadata: Metadata = {
   title: {

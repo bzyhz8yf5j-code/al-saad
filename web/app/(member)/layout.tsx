@@ -7,6 +7,7 @@ import { MemberNavigation } from '@/components/member/member-navigation';
 import { currentMember } from '@/lib/auth-proxy';
 import './member.css';
 import './member-final.css';
+import './member-premium-batch.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,6 +28,9 @@ export default async function MemberLayout({
 
   return (
     <div className="member-body">
+      <div className="member-ambient member-ambient--one" aria-hidden="true" />
+      <div className="member-ambient member-ambient--two" aria-hidden="true" />
+
       <div className="member-shell">
         <aside className="member-sidebar" aria-label="التنقل الداخلي">
           <div className="member-sidebar__brand">
@@ -54,7 +58,13 @@ export default async function MemberLayout({
           <div className="member-content">
             <header className="member-topbar">
               <div className="member-topbar__greeting">
-                <span>✦ وقف السعد الرقمي</span>
+                <div className="member-topbar__eyebrow-row">
+                  <span>✦ وقف السعد الرقمي</span>
+                  <span className="member-topbar__pulse">
+                    <SaadIcon name="noor" size={15} />
+                    يومك في السعد
+                  </span>
+                </div>
                 <strong>السلام عليكم، {name}</strong>
                 <p>هنا تبدأ خطواتك الهادئة نحو أثرٍ يبقى</p>
               </div>

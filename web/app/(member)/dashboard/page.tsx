@@ -37,6 +37,30 @@ const quickLinks = [
   },
 ];
 
+const dailyLinks = [
+  {
+    href: '/today' as const,
+    eyebrow: 'نافذة اليوم',
+    title: 'نور اليوم',
+    description: 'ذكر قصير ووقفة هادئة لبداية متوازنة.',
+    icon: 'today',
+  },
+  {
+    href: '/wird' as const,
+    eyebrow: 'وردك',
+    title: 'ورد القرآن',
+    description: 'تابع من موضعك المحفوظ بخطوة واحدة.',
+    icon: 'wird',
+  },
+  {
+    href: '/nearby' as const,
+    eyebrow: 'قريب منك',
+    title: 'مسجد أو مجلس',
+    description: 'اكتشف ما يناسبك عند السماح بالموقع.',
+    icon: 'nearby',
+  },
+];
+
 export default async function DashboardPage() {
   const member = await currentMember();
   const displayName =
@@ -83,6 +107,31 @@ export default async function DashboardPage() {
           <div className="dashboard-hero__summary-line" />
           <small>نفس الهوية المعتمدة في كل مساحة</small>
         </aside>
+      </section>
+
+      <section className="dashboard-daily" aria-label="مسارات اليوم المقترحة">
+        <div className="dashboard-daily__heading">
+          <div>
+            <span className="eyebrow">اليوم في السعد</span>
+            <h2>ثلاث خطوات سريعة تكفي لتبدأ</h2>
+          </div>
+          <Link href="/noor">فتح قاعة النور ←</Link>
+        </div>
+        <div className="dashboard-daily__grid">
+          {dailyLinks.map((item) => (
+            <Link className="dashboard-daily__card" href={item.href} key={item.href}>
+              <span className="dashboard-daily__icon" aria-hidden="true">
+                <SaadIcon name={item.icon} size={23} />
+              </span>
+              <span className="dashboard-daily__copy">
+                <small>{item.eyebrow}</small>
+                <strong>{item.title}</strong>
+                <span>{item.description}</span>
+              </span>
+              <span className="dashboard-daily__arrow" aria-hidden="true">←</span>
+            </Link>
+          ))}
+        </div>
       </section>
 
       <section className="dashboard-quick" aria-label="اختصارات اليوم">
