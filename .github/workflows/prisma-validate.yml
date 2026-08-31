@@ -171,6 +171,10 @@ jobs:
         working-directory: backend
         run: npm run test:member-search-blocking
 
+      - name: Run 24-hour member status privacy and lifecycle smoke test
+        working-directory: backend
+        run: npm run test:member-status
+
       - name: Run persisted messaging and group invitation smoke test
         working-directory: backend
         run: npm run test:messaging-groups
