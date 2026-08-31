@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import './globals.css';
 import './prayer.css';
+import './premium-design.css';
+import './premium-auth.css';
 
 export const metadata: Metadata = {
   title: {
