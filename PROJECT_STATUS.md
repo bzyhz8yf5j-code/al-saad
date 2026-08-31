@@ -7,33 +7,37 @@ Al-Saad Platform
 
 **Release 1.0 Production Readiness Candidate**
 
-الميزات الأساسية، الإشراف، تكافؤ iPhone Native، وعقود Production source-side مدمجة. العمل المتبقي للإطلاق أصبح تشغيليًا خارجيًا بالدرجة الأولى.
+الميزات الأساسية، الإشراف، تكافؤ iPhone Native، ربط Production، وحماية `main` مدمجة ومتحققة. العمل المتبقي قبل إعلان 1.0 أصبح محصورًا في قرارات وإجراءات الإطلاق النهائية بالدرجة الأولى.
 
 ## Development Status
 
 | Module | Status |
 |---|---|
-| Database | ✅ DB-1.0 through DB-2.8 (DB-2.5 release marker preserved); migrations, seed idempotency, backup/restore validated |
+| Database | ✅ DB-1.0 through DB-2.9 (DB-2.5 release marker preserved); username transition, migrations, seed idempotency and recovery gates validated |
 | Quran Reference | ✅ Versioned Uthmani source; 114 سورة و6236 آية with integrity checks |
-| Backend API | ✅ v1.13.0 foundation and production fail-closed environment contract |
-| Web | ✅ v0.5.0 baseline, Arabic supervision, member story text/media/viewers, release gates and security response headers |
-| iOS | ✅ Native parity for سعد الأسرة ونور باقٍ وحالات الأعضاء بما فيها الصور/الفيديو والمشاهدات; Release API/signing/archive contract prepared |
+| Backend API | ✅ Production-ready foundation, username/email sign-in, security and member-service contracts |
+| Web | ✅ Arabic-first member experience, stories, Quran, Khatmah, account/privacy, active service spaces and Community groups |
+| iOS | ✅ Native iPhone parity for core member flows, سعد الأسرة، نور باقٍ، وحالات الأعضاء بالصور/الفيديو والمشاهدات |
 | Testing | ✅ Actions runners restored; Web/Backend/DB/Staging/Production/iOS/Release gates execute real runner steps |
-| Deployment | 🟡 Source-side production hardening ready; real DNS/TLS/database/storage/secrets/live smoke remain external |
-| Main protection | 🔴 `protected: false`; tracked by Issue #31 and remains No-Go |
+| Deployment | ✅ Render Web/API + Supabase production wiring; HTTPS readiness/database/Web security live smoke passed |
+| Persistent storage | ✅ Production verification completed without merging verification-only code |
+| Main protection | ✅ Active ruleset verified on `main`; PR requirement, deletion/force-push protection and release gate validated; Issue #31 closed |
 
 ## Completed Product Gates
 
-- 0.1 و0.5 الأساسية، محراب السعد، الحسابات والخصوصية والحظر والجلسات والمراسلات.
+- الحسابات والخصوصية والأجهزة والجلسات والحظر والمراسلات.
+- تسجيل الدخول باسم المستخدم أو البريد الإلكتروني مع بقاء البريد للاسترداد والأمان.
+- القرآن الكريم، الورد، ختمة السعد، محراب السعد ومواقيت الصلاة.
 - مجالس السعد، صندوق الدعاء، نور باقٍ، سعد الأسرة.
-- حالات الأعضاء/الستوري: «نشر | دعاء»، زر + على صورة الحساب، نص وصورة وفيديو، عرض 24 ساعة، مشاهدات فريدة وقائمة مشاهدين للمالك، حذف المالك، احترام PRIVATE والحظر، وتكافؤ Web + iPhone.
+- مجتمع السعد: الحالات الفعالة ومجموعات القرآن والدعوات والانضمام المفتوح عبر واجهة Web حقيقية.
+- حالات الأعضاء/الستوري: «نشر | دعاء»، زر `+` على صورة الحساب، نص وصورة وفيديو، 24 ساعة، مشاهدات فريدة وقائمة مشاهدين للمالك، حذف المالك، احترام PRIVATE والحظر.
 - Native iPhone parity لــسعد الأسرة ونور باقٍ وحالات الأعضاء بعد XcodeGen/Simulator/XCTest.
 - لوحة الإشراف العربية وصلاحيات RBAC والتدقيق.
 - مرجع القرآن العثماني المتحقق منه.
-- Backend/Web Production fail-closed contracts.
-- `Production Configuration Check` وRelease/Web/Backend/DB/Staging/iOS gates.
-- Production live smoke يدوي GET-only يفحص HTTPS و`health/ready` وقاعدة البيانات وWeb security headers.
-- iOS Release configuration تفصل Debug localhost عن Release، وتطلب HTTPS Production + Apple Team ID قبل الأرشفة.
+- Backend/Web Production fail-closed contracts وProduction Configuration Check.
+- Production Live Smoke على Render/Supabase: HTTPS وAPI readiness/database وWeb HTML/security headers.
+- حماية `main` الفعلية والتحقق منها عبر PR اختبار مستقل.
+- iOS Release configuration تفصل Debug localhost عن Release وتطلب HTTPS Production + Apple Team ID قبل الأرشفة.
 
 ## Member Status / Story Contract
 
@@ -42,32 +46,27 @@ Al-Saad Platform
 - الحالة تدعم النص، أو صورة، أو فيديو مع تعليق اختياري؛ حد الوسائط 25MB.
 - أنواع الصور المعتمدة: JPEG وPNG وWebP؛ وأنواع الفيديو: MP4 وMOV وWebM.
 - وسائط الستوري تحفظ كملفات `PROTECTED` ولا تُقرأ إلا عبر مسار الحالة بعد تحقق الخصوصية والحظر.
-- كل عضو يُحسب كمشاهدة واحدة فقط لكل حالة، حتى لو فتحها أكثر من مرة.
+- كل عضو يُحسب كمشاهدة واحدة فقط لكل حالة.
 - عدد المشاهدات وقائمة المشاهدين متاحان لصاحب الحالة فقط.
-- الحالة الفعالة تختفي من واجهات الأعضاء بعد 24 ساعة.
-- حساب `PRIVATE` لا يظهر في feed الآخرين ولا يمكنهم قراءة وسائطه أو تسجيل مشاهدة، لكن صاحبه يبقى قادرًا على رؤية حالته في `/statuses/me`.
-- علاقات الحظر مستبعدة من feed وتمنع الوصول لوسائط الحالة، وحذف الحالة محصور بصاحبها.
+- الحالة الفعالة تختفي بعد 24 ساعة.
+- حساب `PRIVATE` لا يظهر في feed الآخرين، وعلاقات الحظر مستبعدة من feed وتمنع الوصول للوسائط.
 
-## Release 1.0 Blocking Conditions
+## Release 1.0 Remaining Decisions / Conditions
 
-لا يُعلن الإصدار 1.0 ولا تُرفع أرقام Web/iOS إلى `1.0.0` قبل:
+لا تُرفع أرقام Web/iOS إلى `1.0.0` ولا يُعلن الإصدار النهائي قبل إكمال ما ينطبق من الآتي:
 
-1. نشر Web/API فعليًا على DNS وTLS/HTTPS إنتاجي.
-2. تجهيز PostgreSQL إنتاجي وتطبيق migrations وسياسة backup وrestore drill.
-3. تركيب تخزين دائم للصور/الملفات.
-4. توليد وحفظ أسرار Production خارج Git.
-5. نجاح workflow `Production Live Smoke` على العناوين الحقيقية.
-6. تفعيل حماية `main` / ruleset وإغلاق Issue #31 بعد تحقق فعلي فقط.
-7. Apple signing وTestFlight/App Store إذا كان iPhone ضمن الإطلاق المتزامن.
-8. Push credentials/APNs إذا تقرر إدراج Remote Push في نفس الإطلاق.
-9. تسجيل قرار الإصدار الرسمي ثم فقط تغيير أرقام النسخ.
+1. تثبيت قرار الإطلاق الرسمي وتاريخ/وسم الإصدار.
+2. تسجيل دليل تشغيلي نهائي لسياسة Production backup/restore drill إذا لم يكن موثقًا خارج Git بعد.
+3. Apple signing وTestFlight/App Store إذا كان iPhone ضمن الإطلاق المتزامن.
+4. Push credentials/APNs إذا تقرر إدراج Remote Push في نفس الإطلاق.
+5. تنفيذ مراجعة إطلاق نهائية على العناوين الحقيقية ثم إنشاء tag/release فقط بعد بقاء البوابات خضراء.
 
 ## Security Rules
 
-- `main` يجب أن يبقى أخضر على مستوى التنفيذ الفعلي.
+- `main` محمي ويجب أن يبقى أخضر على مستوى التنفيذ الفعلي.
 - الأسرار ومفاتيح signing والنسخ الاحتياطية لا تُحفظ في Git.
 - التفويض والملكية والحظر وidempotency تبقى server-side.
-- Web auth في HttpOnly cookies مع CSRF للحالات المهاجرة.
+- Web auth في HttpOnly cookies مع CSRF لمسارات التعديل.
 - iOS tokens وdevice identity في Keychain.
 - Memorial media وMember Status media تبقى `PROTECTED`.
 - Release iPhone API يجب أن يكون public HTTPS عند `/api/v1`; HTTP مسموح فقط للloopback في Debug.
@@ -91,4 +90,4 @@ Al-Saad Platform
 
 ## Last Updated
 
-2026-08-31
+2026-09-01
