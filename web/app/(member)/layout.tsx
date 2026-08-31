@@ -9,6 +9,7 @@ import './member.css';
 import './member-final.css';
 import './member-premium-batch.css';
 import './member-quran-sections-batch.css';
+import './member-service-spaces-batch.css';
 
 export const dynamic = 'force-dynamic';
 
