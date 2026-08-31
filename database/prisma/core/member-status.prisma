@@ -1,7 +1,7 @@
 // ============================================================
 // Al-Saad Platform
 // Member Status — 24 hour community stories
-// Version: DB-2.7
+// Version: DB-2.8
 // ============================================================
 
 enum MemberStatusKind {
@@ -9,16 +9,36 @@ enum MemberStatusKind {
   PRAYER
 }
 
+enum MemberStatusMediaKind {
+  IMAGE
+  VIDEO
+}
+
 model MemberStatus {
-  id        String           @id @default(uuid()) @db.Uuid
-  publicId  String           @unique @map("public_id") @db.VarChar(20)
-  authorId  String           @map("author_id") @db.Uuid
-  kind      MemberStatusKind @default(POST)
-  body      String           @db.VarChar(600)
-  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
-  expiresAt DateTime         @map("expires_at") @db.Timestamptz(6)
+  id          String                 @id @default(uuid()) @db.Uuid
+  publicId    String                 @unique @map("public_id") @db.VarChar(20)
+  authorId    String                 @map("author_id") @db.Uuid
+  kind        MemberStatusKind       @default(POST)
+  body        String                 @db.VarChar(600)
+  mediaFileId String?                @map("media_file_id") @db.Uuid
+  mediaKind   MemberStatusMediaKind? @map("media_kind")
+  createdAt   DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt   DateTime               @map("expires_at") @db.Timestamptz(6)
 
   @@index([expiresAt, createdAt], map: "idx_member_statuses_active")
   @@index([authorId, expiresAt, createdAt], map: "idx_member_statuses_author_active")
+  @@index([mediaFileId], map: "idx_member_statuses_media_file")
   @@map("member_statuses")
+}
+
+model MemberStatusView {
+  id        String   @id @default(uuid()) @db.Uuid
+  statusId  String   @map("status_id") @db.Uuid
+  viewerId  String   @map("viewer_id") @db.Uuid
+  viewedAt  DateTime @default(now()) @map("viewed_at") @db.Timestamptz(6)
+
+  @@unique([statusId, viewerId], map: "uq_member_status_views_status_viewer")
+  @@index([statusId, viewedAt], map: "idx_member_status_views_status_time")
+  @@index([viewerId, viewedAt], map: "idx_member_status_views_viewer_time")
+  @@map("member_status_views")
 }
