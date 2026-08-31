@@ -7,12 +7,15 @@ struct TwoFactorView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 22) {
+                AlSaadApprovedLogo(width: 112)
+
                 Image(systemName: "lock.shield.fill")
-                    .font(.system(size: 46))
-                    .foregroundStyle(.tint)
+                    .font(.system(size: 42))
+                    .foregroundStyle(AlSaadBrand.emerald)
 
                 Text("التحقق بخطوتين")
                     .font(.title.bold())
+                    .foregroundStyle(AlSaadBrand.ink)
 
                 Text("أدخل الرمز من تطبيق المصادقة أو أحد رموز الاسترداد.")
                     .foregroundStyle(.secondary)
@@ -28,28 +31,27 @@ struct TwoFactorView: View {
                 if !session.message.isEmpty {
                     Text(session.message)
                         .font(.footnote)
-                        .foregroundStyle(.red)
+                        .foregroundStyle(AlSaadBrand.danger)
                 }
 
                 Button {
                     Task { await session.verifyTwoFactor(code: code) }
                 } label: {
                     Text(session.busy ? "جارٍ التحقق…" : "تأكيد الدخول")
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(AlSaadPrimaryButtonStyle())
                 .disabled(session.busy || code.trimmingCharacters(in: .whitespacesAndNewlines).count < 6)
 
                 Button("العودة إلى تسجيل الدخول") {
                     session.cancelTwoFactor()
                 }
-                .buttonStyle(.borderless)
+                .buttonStyle(AlSaadSecondaryButtonStyle())
                 .disabled(session.busy)
 
                 Spacer()
             }
             .padding(24)
+            .background(AlSaadBrand.ivory.opacity(0.42))
             .navigationBarHidden(true)
         }
     }
