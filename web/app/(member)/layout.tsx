@@ -66,6 +66,7 @@ export default async function MemberLayout({
                   <SaadIcon name="today" size={20} />
                   <span>نور اليوم</span>
                 </Link>
+                <SignOutButton className="topbar-action" compact />
                 <Link
                   aria-label="إعدادات الحساب"
                   className="topbar-action topbar-action--icon"
