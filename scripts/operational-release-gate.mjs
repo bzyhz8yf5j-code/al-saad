@@ -77,7 +77,9 @@ requireAll(
     'mountPath: /var/data/al-saad-media',
     'sizeGB: 1',
     'key: DATABASE_URL',
-    'key: CORS_ORIGINS',
+    'sync: false',
+    'key: AL_SAAD_WEB_HOSTNAME',
+    'export CORS_ORIGINS="https://${AL_SAAD_WEB_HOSTNAME}"',
     'key: DEPLOYMENT_ENV',
     'value: production',
     'key: DELIVERY_TEST_MODE',
@@ -85,13 +87,14 @@ requireAll(
     'npm --prefix web run test:production-env',
     'npm --prefix web run typecheck',
     'npm --prefix web run build',
-    'startCommand: npm --prefix web run start -- -H 0.0.0.0 -p $PORT',
+    'export AL_SAAD_API_URL="https://${AL_SAAD_API_HOSTNAME}/api/v1"',
+    'export NEXT_PUBLIC_SITE_URL="https://${AL_SAAD_SITE_HOSTNAME}"',
     'key: AL_SAAD_DEPLOYMENT_ENV',
-    'key: AL_SAAD_API_URL',
-    'key: NEXT_PUBLIC_SITE_URL',
+    'key: AL_SAAD_API_HOSTNAME',
+    'key: AL_SAAD_SITE_HOSTNAME',
+    'envVarKey: RENDER_EXTERNAL_HOSTNAME',
     'key: AL_SAAD_CSRF_SECRET',
     'generateValue: true',
-    'sync: false',
   ],
   'Render production Blueprint',
 );
@@ -100,6 +103,11 @@ if (/DATABASE_URL\s*[:=]\s*postgres/i.test(renderProduction)) {
 }
 if (/PASSWORD\s*[:=]/i.test(renderProduction)) {
   throw new Error('Render production Blueprint must never embed plaintext password fields');
+}
+
+const syncFalseCount = (renderProduction.match(/sync:\s*false/g) ?? []).length;
+if (syncFalseCount !== 1) {
+  throw new Error(`Render production Blueprint must prompt only for DATABASE_URL; found ${syncFalseCount} sync:false entries`);
 }
 
 const renderDoc = await text('deploy/RENDER_PRODUCTION.md');
@@ -113,6 +121,8 @@ requireAll(
     'al-saad-web-production',
     'prisma migrate deploy',
     'persistent disk',
+    'DATABASE_URL',
+    'RENDER_EXTERNAL_HOSTNAME',
     'AL_SAAD_API_URL',
     'NEXT_PUBLIC_SITE_URL',
     'AL_SAAD_CSRF_SECRET',
