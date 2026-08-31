@@ -13,7 +13,7 @@ struct AlSaadApp: App {
                 .environmentObject(session)
                 .environmentObject(prayer)
                 .environment(\.layoutDirection, .rightToLeft)
-                .tint(Color(red: 0.72, green: 0.54, blue: 0.26))
+                .tint(AlSaadBrand.emerald)
                 .task {
                     await session.restore()
                 }
