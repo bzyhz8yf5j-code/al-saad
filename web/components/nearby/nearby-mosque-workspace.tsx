@@ -23,9 +23,7 @@ export type NearbyMosque = {
 };
 
 type Coordinates = { latitude: number; longitude: number };
-
 type Props = { initialMosques: NearbyMosque[] };
-
 type Draft = {
   name: string;
   address: string;
@@ -36,14 +34,9 @@ type Draft = {
   notes: string;
 };
 
+const BAGHDAD = { latitude: 33.315241, longitude: 44.366067 };
 const initialDraft: Draft = {
-  name: '',
-  address: '',
-  city: '',
-  countryCode: 'IQ',
-  latitude: '',
-  longitude: '',
-  notes: '',
+  name: '', address: '', city: '', countryCode: 'IQ', latitude: '', longitude: '', notes: '',
 };
 
 function unwrap<T>(value: unknown): T {
@@ -67,7 +60,7 @@ async function responseMessage(response: Response) {
 
 function displayDistance(value?: number) {
   if (value === undefined) return null;
-  if (value < 1) return `${Math.max(10, Math.round(value * 1000 / 10) * 10)} م`;
+  if (value < 1) return `${Math.max(10, Math.round((value * 1000) / 10) * 10)} م`;
   return `${value.toFixed(value < 10 ? 1 : 0)} كم`;
 }
 
@@ -90,7 +83,6 @@ function mapLink(mosque: NearbyMosque) {
 
 export function NearbyMosqueWorkspace({ initialMosques }: Props) {
   const [mosques, setMosques] = useState(initialMosques);
-  const [userLocation, setUserLocation] = useState<Coordinates | null>(null);
   const [selectedId, setSelectedId] = useState(initialMosques[0]?.publicId ?? '');
   const [query, setQuery] = useState('');
   const [draft, setDraft] = useState(initialDraft);
@@ -99,9 +91,12 @@ export function NearbyMosqueWorkspace({ initialMosques }: Props) {
   const [message, setMessage] = useState('');
 
   const selected = mosques.find((mosque) => mosque.publicId === selectedId) ?? mosques[0];
+  // Important privacy boundary: OpenStreetMap only receives a mosque coordinate.
+  // When no mosque is selected, the iframe stays on the public Baghdad fallback;
+  // the member's device coordinate is sent only to our authenticated nearby query.
   const mapCenter: Coordinates = selected
     ? { latitude: selected.latitude, longitude: selected.longitude }
-    : userLocation ?? { latitude: 33.315241, longitude: 44.366067 };
+    : BAGHDAD;
 
   const filtered = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase('ar');
@@ -124,15 +119,13 @@ export function NearbyMosqueWorkspace({ initialMosques }: Props) {
         radiusKm: '20',
         limit: '60',
       });
-      const response = await fetch(`/api/nearby/mosques?${params.toString()}`, {
-        cache: 'no-store',
-      });
+      const response = await fetch(`/api/nearby/mosques?${params}`, { cache: 'no-store' });
       if (!response.ok) throw new Error(await responseMessage(response));
       const body = unwrap<NearbyMosque[]>(await response.json());
       setMosques(body);
       setSelectedId(body[0]?.publicId ?? '');
       setMessage(
-        body.length > 0
+        body.length
           ? `تم ترتيب ${body.length} مسجد حسب القرب من موقعك.`
           : 'لا توجد مواقع مساجد مضافة ضمن 20 كم بعد. يمكنك إضافة أول موقع.',
       );
@@ -143,7 +136,7 @@ export function NearbyMosqueWorkspace({ initialMosques }: Props) {
     }
   }
 
-  function locate({ forDraft = false }: { forDraft?: boolean } = {}) {
+  function locate(forDraft = false) {
     if (!navigator.geolocation) {
       setMessage('المتصفح لا يدعم تحديد الموقع. يمكنك إدخال الإحداثيات يدوياً.');
       return;
@@ -156,7 +149,6 @@ export function NearbyMosqueWorkspace({ initialMosques }: Props) {
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
         };
-        setUserLocation(coordinates);
         if (forDraft) {
           setDraft((current) => ({
             ...current,
@@ -165,15 +157,15 @@ export function NearbyMosqueWorkspace({ initialMosques }: Props) {
           }));
           setBusy('');
           setMessage('تم وضع الإحداثيات الحالية في نموذج المسجد فقط.');
-        } else {
-          void fetchNearby(coordinates);
+          return;
         }
+        void fetchNearby(coordinates);
       },
       (error) => {
         setBusy('');
         setMessage(
           error.code === error.PERMISSION_DENIED
-            ? 'لم تمنح إذن الموقع. يبقى بإمكانك استخدام القائمة أو إدخال الإحداثيات يدوياً.'
+            ? 'لم تمنح إذن الموقع. يمكنك استخدام القائمة أو إدخال الإحداثيات يدوياً.'
             : 'تعذر تحديد موقعك حالياً. حاول مرة أخرى أو أدخل الإحداثيات يدوياً.',
         );
       },
@@ -190,7 +182,6 @@ export function NearbyMosqueWorkspace({ initialMosques }: Props) {
       setMessage('أدخل إحداثيات صحيحة للمسجد.');
       return;
     }
-
     setBusy('create');
     setMessage('');
     try {
@@ -213,7 +204,7 @@ export function NearbyMosqueWorkspace({ initialMosques }: Props) {
       setSelectedId(created.publicId);
       setDraft(initialDraft);
       setFormOpen(false);
-      setMessage('تمت إضافة المسجد إلى خريطة السعد. يظهر كموقع مجتمعي حتى يؤكده أعضاء آخرون.');
+      setMessage('تمت إضافة المسجد إلى خريطة السعد. يبقى مجتمعياً حتى يؤكده أعضاء آخرون.');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'تعذر إضافة المسجد');
     } finally {
@@ -231,10 +222,9 @@ export function NearbyMosqueWorkspace({ initialMosques }: Props) {
         { method: 'POST' },
       );
       if (!response.ok) throw new Error(await responseMessage(response));
-      const result = unwrap<{
-        confirmationCount: number;
-        communityVerified: boolean;
-      }>(await response.json());
+      const result = unwrap<{ confirmationCount: number; communityVerified: boolean }>(
+        await response.json(),
+      );
       setMosques((current) =>
         current.map((item) =>
           item.publicId === mosque.publicId
@@ -260,7 +250,10 @@ export function NearbyMosqueWorkspace({ initialMosques }: Props) {
       <div className="nearby-actions-card">
         <div>
           <span className="nearby-actions-card__icon"><SaadIcon name="nearby" size={23} /></span>
-          <div><strong>ابحث حولك</strong><p>الموقع يستخدم لحظياً لترتيب المساجد ولا يُنشئ سجل حركة أو موقع لحسابك.</p></div>
+          <div>
+            <strong>ابحث حولك</strong>
+            <p>الموقع يستخدم لحظياً لترتيب المساجد ولا يُنشئ سجل حركة أو موقع لحسابك.</p>
+          </div>
         </div>
         <div className="nearby-actions-card__buttons">
           <button className="button button--primary" disabled={busy === 'locate'} onClick={() => locate()} type="button">
@@ -274,16 +267,27 @@ export function NearbyMosqueWorkspace({ initialMosques }: Props) {
 
       {formOpen ? (
         <form className="nearby-create" onSubmit={createMosque}>
-          <header><span className="nearby-create__mark">⌖</span><div><strong>أضف موقع مسجد</strong><p>أدخل اسم المسجد وموقعه فقط. لا تضف عنوان منزل أو بيانات شخصية.</p></div></header>
+          <header>
+            <span className="nearby-create__mark">⌖</span>
+            <div><strong>أضف موقع مسجد</strong><p>أدخل اسم المسجد وموقعه فقط. لا تضف عنوان منزل أو بيانات شخصية.</p></div>
+          </header>
           <label><span>اسم المسجد</span><input required minLength={2} maxLength={180} value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} /></label>
           <label><span>المدينة</span><input maxLength={100} value={draft.city} onChange={(event) => setDraft({ ...draft, city: event.target.value })} /></label>
           <label className="nearby-create__wide"><span>العنوان أو الوصف المكاني — اختياري</span><input maxLength={255} placeholder="مثال: قرب السوق الرئيسي" value={draft.address} onChange={(event) => setDraft({ ...draft, address: event.target.value })} /></label>
           <label><span>خط العرض</span><input inputMode="decimal" placeholder="33.315241" required value={draft.latitude} onChange={(event) => setDraft({ ...draft, latitude: event.target.value })} /></label>
           <label><span>خط الطول</span><input inputMode="decimal" placeholder="44.366067" required value={draft.longitude} onChange={(event) => setDraft({ ...draft, longitude: event.target.value })} /></label>
           <label><span>رمز الدولة</span><input maxLength={2} minLength={2} value={draft.countryCode} onChange={(event) => setDraft({ ...draft, countryCode: event.target.value.toUpperCase() })} /></label>
-          <div className="nearby-create__location"><button className="button button--ghost" disabled={busy === 'draft-location'} onClick={() => locate({ forDraft: true })} type="button">{busy === 'draft-location' ? 'جارٍ التحديد…' : 'استخدم موقعي الحالي للإحداثيات'}</button><small>استخدمها فقط إذا كنت واقفاً عند المسجد أو متأكداً من موضعه.</small></div>
+          <div className="nearby-create__location">
+            <button className="button button--ghost" disabled={busy === 'draft-location'} onClick={() => locate(true)} type="button">
+              {busy === 'draft-location' ? 'جارٍ التحديد…' : 'استخدم موقعي الحالي للإحداثيات'}
+            </button>
+            <small>استخدمها فقط إذا كنت عند المسجد أو متأكداً من موضعه.</small>
+          </div>
           <label className="nearby-create__wide"><span>ملاحظة — اختياري</span><textarea maxLength={500} rows={3} value={draft.notes} onChange={(event) => setDraft({ ...draft, notes: event.target.value })} /></label>
-          <div className="nearby-create__footer"><span>سيظهر الموقع بعلامة «مجتمعي» حتى يؤكده 3 أعضاء آخرون.</span><button className="button button--primary" disabled={busy === 'create'} type="submit">{busy === 'create' ? 'جارٍ الإضافة…' : 'إضافة إلى الخريطة'}</button></div>
+          <div className="nearby-create__footer">
+            <span>سيظهر الموقع بعلامة «مجتمعي» حتى يؤكده 3 أعضاء آخرون.</span>
+            <button className="button button--primary" disabled={busy === 'create'} type="submit">{busy === 'create' ? 'جارٍ الإضافة…' : 'إضافة إلى الخريطة'}</button>
+          </div>
         </form>
       ) : null}
 
@@ -305,19 +309,35 @@ export function NearbyMosqueWorkspace({ initialMosques }: Props) {
         </section>
 
         <section className="nearby-list-card">
-          <header><div><span className="eyebrow">المساجد</span><strong>{mosques.length ? `${mosques.length} موقع` : 'لا توجد مواقع بعد'}</strong></div><input aria-label="البحث في المساجد" placeholder="ابحث بالاسم أو المدينة" value={query} onChange={(event) => setQuery(event.target.value)} /></header>
+          <header>
+            <div><span className="eyebrow">المساجد</span><strong>{mosques.length ? `${mosques.length} موقع` : 'لا توجد مواقع بعد'}</strong></div>
+            <input aria-label="البحث في المساجد" placeholder="ابحث بالاسم أو المدينة" value={query} onChange={(event) => setQuery(event.target.value)} />
+          </header>
           <div className="nearby-list">
-            {filtered.length ? filtered.map((mosque) => (
-              <article className={selected?.publicId === mosque.publicId ? 'is-selected' : undefined} key={mosque.publicId}>
-                <button className="nearby-list__select" onClick={() => setSelectedId(mosque.publicId)} type="button">
-                  <span className="nearby-list__pin">⌖</span>
-                  <span className="nearby-list__copy"><strong>{mosque.name}</strong><small>{[mosque.city, mosque.address].filter(Boolean).join(' · ') || 'موقع مسجد مضاف من المجتمع'}</small><span>{mosque.communityVerified ? '✓ مؤكد مجتمعياً' : `مجتمعي · ${mosque.confirmationCount}/3 تأكيدات`}{displayDistance(mosque.distanceKm) ? ` · ${displayDistance(mosque.distanceKm)}` : ''}</span></span>
-                </button>
-                <div className="nearby-list__actions">
-                  {!mosque.ownedByViewer && !mosque.confirmedByViewer ? <button disabled={Boolean(busy)} onClick={() => void confirm(mosque)} type="button">{busy === `confirm:${mosque.publicId}` ? 'جارٍ التأكيد…' : 'الموقع صحيح'}</button> : <span>{mosque.ownedByViewer ? 'أضفته أنت' : 'أكدته ✓'}</span>}
-                </div>
-              </article>
-            )) : <div className="nearby-empty"><span>⌖</span><strong>لا توجد نتيجة</strong><p>غيّر البحث أو أضف موقع مسجد جديد.</p></div>}
+            {filtered.length ? filtered.map((mosque) => {
+              const distance = displayDistance(mosque.distanceKm);
+              return (
+                <article className={selected?.publicId === mosque.publicId ? 'is-selected' : undefined} key={mosque.publicId}>
+                  <button className="nearby-list__select" onClick={() => setSelectedId(mosque.publicId)} type="button">
+                    <span className="nearby-list__pin">⌖</span>
+                    <span className="nearby-list__copy">
+                      <strong>{mosque.name}</strong>
+                      <small>{[mosque.city, mosque.address].filter(Boolean).join(' · ') || 'موقع مسجد مضاف من المجتمع'}</small>
+                      <span>{mosque.communityVerified ? '✓ مؤكد مجتمعياً' : `مجتمعي · ${mosque.confirmationCount}/3 تأكيدات`}{distance ? ` · ${distance}` : ''}</span>
+                    </span>
+                  </button>
+                  <div className="nearby-list__actions">
+                    {!mosque.ownedByViewer && !mosque.confirmedByViewer ? (
+                      <button disabled={Boolean(busy)} onClick={() => void confirm(mosque)} type="button">
+                        {busy === `confirm:${mosque.publicId}` ? 'جارٍ التأكيد…' : 'الموقع صحيح'}
+                      </button>
+                    ) : <span>{mosque.ownedByViewer ? 'أضفته أنت' : 'أكدته ✓'}</span>}
+                  </div>
+                </article>
+              );
+            }) : (
+              <div className="nearby-empty"><span>⌖</span><strong>لا توجد نتيجة</strong><p>غيّر البحث أو أضف موقع مسجد جديد.</p></div>
+            )}
           </div>
         </section>
       </div>
