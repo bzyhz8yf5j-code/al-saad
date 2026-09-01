@@ -104,6 +104,7 @@ psql_file "$DATABASE_URL" database/sql/db1_4_messaging_groups_integrity_checks.s
 psql_file "$DATABASE_URL" database/sql/db1_5_moderation_integrity_checks.sql
 psql_file "$DATABASE_URL" database/sql/db1_6_moderation_appeals_integrity_checks.sql
 psql_file "$DATABASE_URL" database/sql/db1_7_prayer_times_integrity_checks.sql
+psql_file "$DATABASE_URL" database/sql/production_fk_covering_index_checks.sql
 write_table_counts "$DATABASE_URL" "$REPORT_DIR/source-counts.txt"
 
 printf 'Creating database backup...\n'
@@ -151,6 +152,7 @@ psql_file "$RESTORE_DATABASE_URL" database/sql/db1_5_moderation_integrity_checks
 psql_file "$RESTORE_DATABASE_URL" database/sql/db1_6_moderation_appeals_integrity_checks.sql
 psql_file "$RESTORE_DATABASE_URL" database/sql/db1_7_prayer_times_integrity_checks.sql
 psql_file "$RESTORE_DATABASE_URL" database/sql/seed_idempotency_checks.sql
+psql_file "$RESTORE_DATABASE_URL" database/sql/production_fk_covering_index_checks.sql
 write_table_counts "$RESTORE_DATABASE_URL" "$REPORT_DIR/restore-counts.txt"
 
 if ! diff -u "$REPORT_DIR/source-counts.txt" "$REPORT_DIR/restore-counts.txt"; then
