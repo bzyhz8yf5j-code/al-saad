@@ -58,10 +58,7 @@ services:
       - key: TWO_FACTOR_ENCRYPTION_KEY
         generateValue: true
       - key: AL_SAAD_WEB_HOSTNAME
-        fromService:
-          type: web
-          name: al-saad-web-production
-          envVarKey: RENDER_EXTERNAL_HOSTNAME
+        value: alsaad.app
       - key: LOCAL_STORAGE_PATH
         value: /var/data/al-saad-media
       - key: DELIVERY_TEST_MODE
@@ -110,10 +107,7 @@ services:
           name: al-saad-api-production
           envVarKey: RENDER_EXTERNAL_HOSTNAME
       - key: AL_SAAD_SITE_HOSTNAME
-        fromService:
-          type: web
-          name: al-saad-web-production
-          envVarKey: RENDER_EXTERNAL_HOSTNAME
+        value: alsaad.app
       - key: AL_SAAD_CSRF_SECRET
         generateValue: true
       - key: NEXT_TELEMETRY_DISABLED
