@@ -38,8 +38,11 @@ export function SaadThemeToggle({ compact = false }: { compact?: boolean }) {
   useEffect(() => {
     const stored = window.localStorage.getItem(STORAGE_KEY);
     const initialMode = isThemeMode(stored) ? stored : 'system';
-    setMode(initialMode);
     applyTheme(initialMode);
+
+    if (initialMode !== 'system') {
+      queueMicrotask(() => setMode(initialMode));
+    }
   }, []);
 
   useEffect(() => {
