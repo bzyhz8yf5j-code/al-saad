@@ -2,12 +2,22 @@
 
 Native SwiftUI application for the first iPhone release of Al-Saad.
 
-## Release candidate status
+## Delivered through iOS v0.5.0
 
 - Arabic-first SwiftUI app targeting iOS 17+.
+- Authentication, Keychain-only session secrets, privacy controls, messaging, notifications and moderation flows.
+- **سعد الأسرة** Native with private family spaces and daily wird flows.
+- **نور باقٍ** Native with privacy-aware memorial feed and optional `PROTECTED` media.
+- Quran, prayer, qibla, nearby mosques, community, messages and personal impact are available in the native release candidate.
+
+## Release 1.0 native parity candidate
+
+Native parity for the approved first-release areas is implemented. The repository remains a release candidate until external Apple signing/TestFlight and the formal launch decision are closed.
+
+## Release candidate status
+
 - Production API boundary is fail-closed: Release requires public HTTPS exactly at `/api/v1`.
 - Keychain-only auth secrets, privacy manifest, accessibility preferences and local prayer notifications are implemented.
-- Product areas include Quran, prayer/qibla, majalis/dua, community, messages/notifications, nearby mosques, family, lasting light and personal impact.
 - `MARKETING_VERSION` intentionally remains `0.5.0` until the formal 1.0 decision; candidate build number is `6`.
 
 ## Development
