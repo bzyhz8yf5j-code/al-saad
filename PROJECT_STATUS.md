@@ -17,7 +17,7 @@ Al-Saad Platform
 | Quran Reference | ✅ Versioned Uthmani source; 114 سورة و6236 آية with integrity checks |
 | Backend API | ✅ Production-ready foundation, username/email sign-in, security and member-service contracts, Nearby mosque map and Saad Seed review workflow |
 | Web | ✅ Arabic-first member experience, stories, Quran, Khatmah, account/privacy, active service spaces, Community groups, Nearby mosque map and بذرة السعد |
-| iOS | ✅ Native iPhone parity for core member flows, سعد الأسرة، نور باقٍ، حالات الأعضاء، و«قريب منك» بخريطة MapKit وإذن موقع اختياري |
+| iOS | ✅ Native iPhone parity for core member flows, سعد الأسرة، نور باقٍ، حالات الأعضاء، «قريب منك» و«بذرة السعد» |
 | Testing | ✅ Actions runners restored; Web/Backend/DB/Staging/Production/iOS/Release gates execute real runner steps |
 | Deployment | ✅ Render Web/API + Supabase production wiring; HTTPS readiness/database/Web security live smoke passed |
 | Persistent storage | ✅ Production verification completed without merging verification-only code |
@@ -33,6 +33,7 @@ Al-Saad Platform
 - «قريب منك / أثر المكان»: خريطة مساجد مجتمعية، بحث اختياري بحسب الموقع، إضافة مسجد، منع التكرار القريب، وتأكيد مجتمعي من 3 أعضاء دون إنشاء سجل موقع شخصي للحساب.
 - Native iPhone «قريب منك»: MapKit، إذن موقع one-shot اختياري، قائمة/خريطة للمساجد، إضافة موقع وتأكيد مجتمعي مع الحفاظ على حدود الخصوصية.
 - «بذرة السعد»: إرسال فكرة من العضو، حد يومي ومنع التكرار، متابعة حالة المراجعة، صلاحيات مراجعة مستقلة، وإظهار الأفكار المعتمدة للمجتمع دون كشف بيانات شخصية للمرسل.
+- Native iPhone «بذرة السعد»: إرسال الفكرة، متابعة الحالة وملاحظة المراجع، وعرض الأفكار المعتمدة المجهولة الهوية من داخل مجتمع السعد.
 - حالات الأعضاء/الستوري: «نشر | دعاء»، زر `+` على صورة الحساب، نص وصورة وفيديو، 24 ساعة، مشاهدات فريدة وقائمة مشاهدين للمالك، حذف المالك، احترام PRIVATE والحظر.
 - Native iPhone parity لــسعد الأسرة ونور باقٍ وحالات الأعضاء بعد XcodeGen/Simulator/XCTest.
 - لوحة الإشراف العربية وصلاحيات RBAC والتدقيق.
@@ -63,6 +64,7 @@ Al-Saad Platform
 - الأفكار المعتمدة فقط تظهر للمجتمع.
 - العرض المجتمعي لا يكشف اسم أو معرف صاحب الفكرة؛ يظهر أنها «فكرة من عضو في السعد».
 - صلاحيات المراجعة مستقلة: `seeds.read` و`seeds.manage`، وتُسجل قرارات المراجعة في Audit Log.
+- Web وNative iPhone يستهلكان نفس Backend contract ولا يطبقان حدود المراجعة محليًا بديلاً عن الخادم.
 
 ## Release 1.0 Remaining Decisions / Conditions
 
@@ -71,7 +73,7 @@ Al-Saad Platform
 1. تثبيت قرار الإطلاق الرسمي وتاريخ/وسم الإصدار.
 2. تسجيل دليل تشغيلي نهائي لسياسة Production backup/restore drill إذا لم يكن موثقًا خارج Git بعد.
 3. Apple signing وTestFlight/App Store إذا كان iPhone ضمن الإطلاق المتزامن.
-4. Push credentials/APNs إذا تقرر إدراج Remote Push في نفس الإطلاق.
+4. Push credentials/APNs فقط إذا تقرر إدراج Remote Push في نفس الإطلاق؛ تنبيهات الصلاة المحلية لا تعتمد على APNs.
 5. تنفيذ مراجعة إطلاق نهائية على العناوين الحقيقية ثم إنشاء tag/release فقط بعد بقاء البوابات خضراء.
 
 ## Security Rules
@@ -95,7 +97,8 @@ Al-Saad Platform
 
 ## Release Contract
 
-المرجع التنفيذي: `release/1.0-readiness.md`.
+- المرجع التنفيذي: `release/1.0-readiness.md`.
+- قائمة الإغلاق التشغيلي: `release/1.0-final-checklist.md`.
 
 ## Release Baseline Marker
 
