@@ -73,6 +73,7 @@ model FamilyInvitation {
 
   @@index([inviteeId, status, createdAt], map: "idx_family_invitations_invitee_status")
   @@index([familyId, status, createdAt], map: "idx_family_invitations_family_status")
+  @@index([inviterId], map: "idx_family_invitations_inviter")
   @@map("family_invitations")
 }
 
@@ -92,6 +93,7 @@ model FamilyWird {
 
   @@unique([familyId, dateKey], map: "uq_family_wirds_family_date")
   @@index([familyId, dateKey], map: "idx_family_wirds_family_date")
+  @@index([creatorId], map: "idx_family_wirds_creator")
   @@map("family_wirds")
 }
 
