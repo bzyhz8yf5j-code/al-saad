@@ -8,7 +8,33 @@ enum AlSaadBrand {
     static let gold = Color(red: 212 / 255, green: 175 / 255, blue: 55 / 255)
     static let ivory = Color(red: 247 / 255, green: 241 / 255, blue: 230 / 255)
     static let ink = Color(red: 11 / 255, green: 29 / 255, blue: 42 / 255)
+    static let night = Color(red: 6 / 255, green: 19 / 255, blue: 15 / 255)
+    static let nightRaised = Color(red: 12 / 255, green: 33 / 255, blue: 28 / 255)
     static let danger = Color(red: 158 / 255, green: 43 / 255, blue: 42 / 255)
+}
+
+enum AlSaadAppearanceMode: String, CaseIterable, Identifiable {
+    case system
+    case light
+    case dark
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .system: return "تلقائي"
+        case .light: return "فاتح"
+        case .dark: return "داكن"
+        }
+    }
+
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: return nil
+        case .light: return .light
+        case .dark: return .dark
+        }
+    }
 }
 
 struct AlSaadApprovedLogo: View {
@@ -26,19 +52,27 @@ struct AlSaadApprovedLogo: View {
 }
 
 struct AlSaadScreenBackground: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
         ZStack {
-            AlSaadBrand.ivory.opacity(0.72)
+            (colorScheme == .dark ? AlSaadBrand.night : AlSaadBrand.ivory.opacity(0.72))
 
             RadialGradient(
-                colors: [AlSaadBrand.gold.opacity(0.16), .clear],
+                colors: [
+                    AlSaadBrand.gold.opacity(colorScheme == .dark ? 0.12 : 0.16),
+                    .clear,
+                ],
                 center: .topTrailing,
                 startRadius: 8,
                 endRadius: 330
             )
 
             RadialGradient(
-                colors: [AlSaadBrand.emerald.opacity(0.11), .clear],
+                colors: [
+                    AlSaadBrand.emerald.opacity(colorScheme == .dark ? 0.14 : 0.11),
+                    .clear,
+                ],
                 center: .bottomLeading,
                 startRadius: 18,
                 endRadius: 390
@@ -84,15 +118,19 @@ struct AlSaadPrimaryButtonStyle: ButtonStyle {
 
 struct AlSaadSecondaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.colorScheme) private var colorScheme
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline.weight(.semibold))
-            .foregroundStyle(AlSaadBrand.emeraldDeep)
+            .foregroundStyle(colorScheme == .dark ? AlSaadBrand.gold : AlSaadBrand.emeraldDeep)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
             .padding(.horizontal, 18)
-            .background(AlSaadBrand.ivory, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(
+                colorScheme == .dark ? AlSaadBrand.nightRaised : AlSaadBrand.ivory,
+                in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+            )
             .overlay {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .stroke(AlSaadBrand.gold.opacity(0.72), lineWidth: 1)
@@ -123,15 +161,21 @@ struct AlSaadDangerButtonStyle: ButtonStyle {
 }
 
 struct AlSaadCardModifier: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+
     func body(content: Content) -> some View {
         content
             .padding(20)
             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .stroke(AlSaadBrand.gold.opacity(0.2), lineWidth: 1)
+                    .stroke(AlSaadBrand.gold.opacity(colorScheme == .dark ? 0.28 : 0.2), lineWidth: 1)
             }
-            .shadow(color: AlSaadBrand.ink.opacity(0.055), radius: 18, y: 8)
+            .shadow(
+                color: (colorScheme == .dark ? Color.black : AlSaadBrand.ink).opacity(colorScheme == .dark ? 0.2 : 0.055),
+                radius: 18,
+                y: 8
+            )
     }
 }
 
