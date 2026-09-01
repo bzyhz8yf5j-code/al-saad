@@ -4,6 +4,14 @@ import SwiftUI
 struct AccountSettingsView: View {
     @EnvironmentObject private var session: SessionStore
     @StateObject private var store = AccountSettingsStore()
+    @AppStorage("alSaadAppearanceMode") private var appearanceModeRaw = AlSaadAppearanceMode.system.rawValue
+
+    private var appearanceSelection: Binding<AlSaadAppearanceMode> {
+        Binding(
+            get: { AlSaadAppearanceMode(rawValue: appearanceModeRaw) ?? .system },
+            set: { appearanceModeRaw = $0.rawValue }
+        )
+    }
 
     var body: some View {
         Form {
@@ -20,6 +28,8 @@ struct AccountSettingsView: View {
             experienceSection
             notificationsSection
         }
+        .scrollContentBackground(.hidden)
+        .background(AlSaadScreenBackground())
         .navigationTitle("إعدادات الحساب")
         .task { await store.load() }
         .refreshable {
@@ -95,6 +105,24 @@ struct AccountSettingsView: View {
 
     private var experienceSection: some View {
         Section("تجربة السعد") {
+            VStack(alignment: .leading, spacing: 10) {
+                Label("مظهر السعد", systemImage: "circle.lefthalf.filled")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(AlSaadBrand.emerald)
+
+                Picker("مظهر السعد", selection: appearanceSelection) {
+                    ForEach(AlSaadAppearanceMode.allCases) { mode in
+                        Text(mode.title).tag(mode)
+                    }
+                }
+                .pickerStyle(.segmented)
+
+                Text("اختر الفاتح أو الداكن، أو اتركه تلقائياً حسب إعدادات الآيفون.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.vertical, 4)
+
             Picker("اللغة", selection: $store.preferredLanguage) {
                 Text("العربية").tag("ar")
                 Text("English").tag("en")
