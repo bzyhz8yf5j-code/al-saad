@@ -16,6 +16,14 @@ function requireAll(source, values, label) {
   }
 }
 
+function forbidAny(source, values, label) {
+  for (const value of values) {
+    if (source.includes(value)) {
+      throw new Error(`${label} contains stale or unsafe release marker: ${value}`);
+    }
+  }
+}
+
 for (const path of [
   '.github/workflows/web-check.yml',
   '.github/workflows/prisma-validate.yml',
@@ -24,6 +32,8 @@ for (const path of [
   '.github/workflows/ios-check.yml',
   '.github/workflows/production-config-check.yml',
   'release/1.0-readiness.md',
+  'release/1.0-final-checklist.md',
+  'release/1.0-launch-decision.md',
   'deploy/PRODUCTION_READINESS.md',
   'deploy/MAIN_BRANCH_PROTECTION.md',
   'deploy/production-backend.env.example',
@@ -47,16 +57,27 @@ requireAll(
   roadmap,
   [
     '## الإصدار 1.0 — بوابة الإطلاق',
-    'لوحة إشراف عربية',
-    'Release 1.0 Readiness',
-    'API إنتاجي HTTPS',
-    'تفعيل حماية `main`',
+    'رقم الهاتف',
+    'مصحف كامل',
+    'قبلة السعد',
+    'رحلة الأثر',
+    'وقفة السعد',
+    'Production Live Smoke',
+    'Protect main',
+    'Production backup/restore drill',
+    'release/1.0-launch-decision.md',
   ],
   'Roadmap 1.0 gate',
 );
-if (roadmap.includes('## الإصدار 1.0\n- الإطلاق الرسمي')) {
-  throw new Error('Roadmap must not represent 1.0 as an unconditional launch');
-}
+forbidAny(
+  roadmap,
+  [
+    '- [ ] تشغيل `Production Live Smoke`',
+    '- [ ] تفعيل حماية `main`',
+    '- [ ] تجهيز **API إنتاجي HTTPS**',
+  ],
+  'Roadmap completed operational state',
+);
 
 const readme = await text('README.md');
 requireAll(
@@ -74,11 +95,14 @@ requireAll(
   [
     'Release 1.0 Production Readiness Candidate',
     'DB-2.5',
-    'لوحة الإشراف',
-    'Native iPhone parity',
     'Actions runners restored',
-    '2026-08-29',
     '114 سورة و6236 آية',
+    'Protect main',
+    'رحلة الأثر',
+    'وقفة السعد',
+    'مكتبة السعد',
+    'release/1.0-launch-decision.md',
+    '2026-08-29',
   ],
   'PROJECT_STATUS freshness',
 );
@@ -95,12 +119,14 @@ requireAll(
     'Production Configuration Check',
     'iOS Application Check',
     'Release 1.0 Readiness',
-    'نور باقٍ',
-    'سعد الأسرة',
-    'عنوان API إنتاجي',
-    'HTTPS',
-    'deploy/PRODUCTION_READINESS.md',
-    'deploy/MAIN_BRANCH_PROTECTION.md',
+    'رقم الهاتف',
+    'مصحف كامل',
+    'قبلة السعد',
+    'وقفة السعد',
+    'تقرير أثر',
+    'Protect main',
+    'Production backup/restore drill',
+    'release/1.0-launch-decision.md',
   ],
   'Release contract',
 );
@@ -109,35 +135,81 @@ const productionDoc = await text('deploy/PRODUCTION_READINESS.md');
 requireAll(
   productionDoc,
   [
+    'الحالة الإنتاجية المتحققة',
     'DEPLOYMENT_ENV=production',
     'AL_SAAD_DEPLOYMENT_ENV=production',
-    'restore drill',
-    'Production Configuration Check',
-    'deploy/MAIN_BRANCH_PROTECTION.md',
-    'protected: false',
+    'Production Live Smoke',
+    'Production backup/restore drill',
+    'Protect main',
+    'Verify release contract and required gates',
+    'release/1.0-launch-decision.md',
     'No-Go',
   ],
   'Production deployment contract',
+);
+forbidAny(
+  productionDoc,
+  ['الحماية الفعلية ما زالت حاجزًا تشغيليًا', 'metadata الحالية لـ`main` ما زالت تعرض `protected: false`'],
+  'Production protection state',
 );
 
 const branchProtection = await text('deploy/MAIN_BRANCH_PROTECTION.md');
 requireAll(
   branchProtection,
   [
-    'protected: false',
+    'Ruleset ID: `21962866`',
+    'Protect main',
+    'الحالة: Active',
+    'لا يوجد bypass روتيني',
     'Prevent force-push',
-    'Web Application Check',
-    'Prisma and Backend Check',
-    'DB-1.0 Baseline and Recovery',
-    'Post-Merge Staging Smoke',
-    'Production Configuration Check',
-    'iOS Application Check',
-    'Release 1.0 Readiness',
+    'Issue #31',
+    'Verify release contract and required gates',
+    'integration ID',
+    '15368',
     'path filters',
-    'No-Go',
   ],
   'Main branch protection policy',
 );
+forbidAny(
+  branchProtection,
+  ['الحماية حاجزًا تشغيليًا قبل إعلان 1.0', '`main` غير المحمي'],
+  'Main branch protection current state',
+);
+
+const finalChecklist = await text('release/1.0-final-checklist.md');
+requireAll(
+  finalChecklist,
+  [
+    'Protect main',
+    'Production backup/restore drill',
+    'APNs',
+    'SMS OTP',
+    'release/1.0-launch-decision.md',
+    'v1.0.0',
+  ],
+  'Final release checklist',
+);
+
+const decision = await text('release/1.0-launch-decision.md');
+requireAll(
+  decision,
+  [
+    'Web scope',
+    'iPhone scope',
+    'Remote APNs',
+    'SMS OTP',
+    'Production backup/restore drill',
+    'Final Production review',
+    'Release commit',
+    'Release tag',
+  ],
+  'Launch decision record',
+);
+const pendingDecision = decision.includes('> **Status: PENDING**');
+const approvedDecision = decision.includes('> **Status: APPROVED**');
+if (pendingDecision === approvedDecision) {
+  throw new Error('Launch decision must contain exactly one supported status: PENDING or APPROVED');
+}
 
 const backendEnv = await text('backend/src/common/env.validation.ts');
 requireAll(
@@ -179,7 +251,6 @@ const webPackage = await text('web/package.json');
 requireAll(
   webPackage,
   [
-    '"version": "0.5.0"',
     '"test:release-readiness"',
     'npm run test:release-readiness',
     '"test:production-env"',
@@ -228,6 +299,7 @@ requireAll(
   'iOS documented parity candidate',
 );
 
+const iosProject = await text('ios/project.yml');
 const iosParityClient = await text('ios/AlSaad/Networking/APIClient+ReleaseParity.swift');
 requireAll(
   iosParityClient,
@@ -252,4 +324,19 @@ requireAll(
   'iOS parity model tests',
 );
 
-console.log('Al-Saad repository Release 1.0 Production Readiness contract gate passed.');
+if (pendingDecision) {
+  requireAll(webPackage, ['"version": "0.5.0"'], 'Pending Web version');
+  requireAll(iosProject, ['MARKETING_VERSION: "0.5.0"'], 'Pending iOS version');
+  requireAll(decision, ['Release tag: `PENDING`'], 'Pending release tag');
+} else {
+  requireAll(webPackage, ['"version": "1.0.0"'], 'Approved Web version');
+  requireAll(iosProject, ['MARKETING_VERSION: "1.0.0"'], 'Approved iOS version');
+  requireAll(decision, ['Release tag: `v1.0.0`'], 'Approved release tag');
+  forbidAny(
+    decision,
+    ['Release date: `PENDING`', 'Release scope: `PENDING`', 'Release commit: `PENDING`', '| PENDING |'],
+    'Approved launch decision',
+  );
+}
+
+console.log(`Al-Saad repository Release 1.0 Production Readiness contract gate passed with launch decision ${pendingDecision ? 'PENDING' : 'APPROVED'}.`);
