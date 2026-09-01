@@ -55,7 +55,7 @@ struct SaadImpactAchievement: Decodable, Identifiable, Sendable {
     }
 }
 
-enum SaadGrowthStage: String, CaseIterable, Sendable {
+enum SaadGrowthStage: String, CaseIterable, Equatable, Sendable {
     case seed
     case sprout
     case sapling
@@ -105,7 +105,9 @@ enum SaadGrowthStage: String, CaseIterable, Sendable {
     static func resolve(level: Int) -> SaadGrowthStage {
         let safe = max(1, level)
         return allCases.first { stage in
-            safe >= stage.minimumLevel && (stage.maximumLevel == nil || safe <= stage.maximumLevel!)
+            guard safe >= stage.minimumLevel else { return false }
+            guard let maximum = stage.maximumLevel else { return true }
+            return safe <= maximum
         } ?? .seed
     }
 
