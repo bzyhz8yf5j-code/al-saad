@@ -138,16 +138,15 @@ export class SaadSeedService {
         },
       },
     });
-    return rows.map(({ id: _id, ...row }) => ({
+    return rows.map(({ id: _id, submittedBy, ...row }) => ({
       ...row,
       submitter: {
-        publicId: row.submittedBy.publicId,
+        publicId: submittedBy.publicId,
         displayName:
-          row.submittedBy.profile?.displayName ??
-          row.submittedBy.profile?.fullName ??
+          submittedBy.profile?.displayName ??
+          submittedBy.profile?.fullName ??
           'عضو السعد',
       },
-      submittedBy: undefined,
     }));
   }
 
