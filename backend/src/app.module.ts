@@ -20,6 +20,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { QuranModule } from './quran/quran.module';
 import { RbacModule } from './rbac/rbac.module';
 import { SaadCardModule } from './saad-card/saad-card.module';
+import { SaadSeedModule } from './seed/saad-seed.module';
 import { SecurityModule } from './security/security.module';
 import { SessionsModule } from './sessions/sessions.module';
 import { MemberStatusModule } from './statuses/member-status.module';
@@ -40,6 +41,7 @@ import { UsersModule } from './users/users.module';
     LastingLightModule,
     FamilyModule,
     NearbyModule,
+    SaadSeedModule,
     HealthModule,
     SystemModule,
     UsersModule,
