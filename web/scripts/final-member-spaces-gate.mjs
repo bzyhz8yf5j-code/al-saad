@@ -69,6 +69,18 @@ for (const slug of ['pause', 'rahmat', 'dar', 'library']) {
   }
 }
 
+const genericSectionPage = await readFile('app/(member)/[section]/page.tsx', 'utf8');
+for (const marker of [
+  'const canonicalHref = getSaadSectionHref(section);',
+  'redirect(canonicalHref);',
+  "section.status === 'متاح الآن'",
+  'notFound();',
+]) {
+  if (!genericSectionPage.includes(marker)) {
+    throw new Error(`Live-section fallback protection is missing: ${marker}`);
+  }
+}
+
 const proxy = await readFile('proxy.ts', 'utf8');
 for (const slug of ['pause', 'rahmat', 'dar', 'library']) {
   if (!proxy.includes(`'/${slug}/:path*'`)) {
@@ -94,4 +106,4 @@ for (const marker of [
   }
 }
 
-console.log('Final Al-Saad member spaces gate passed: Pause, Rahmat, Dar, and Library are real protected member experiences with responsive navigation and no duplicate backend state.');
+console.log('Final Al-Saad member spaces gate passed: Pause, Rahmat, Dar, and Library are real protected member experiences, and available sections cannot silently fall back to a disabled preview shell.');
