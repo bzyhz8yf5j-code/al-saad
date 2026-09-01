@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { SaadIcon } from '@/components/brand/saad-icon';
 import { SaadMark } from '@/components/brand/saad-mark';
+import { SaadThemeToggle } from '@/components/theme/saad-theme-toggle';
 
 const features = [
   {
@@ -63,6 +64,7 @@ export default function HomePage() {
           </Link>
           <nav className="site-nav site-nav--premium" aria-label="التنقل الرئيسي">
             <a href="#features">أقسام السعد</a>
+            <SaadThemeToggle compact />
             <Link href="/login">تسجيل الدخول</Link>
             <Link className="button button--primary" href="/register">
               ابدأ بالسعد
