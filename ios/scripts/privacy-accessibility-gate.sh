@@ -6,7 +6,6 @@ BRAND="ios/AlSaad/DesignSystem/AlSaadBrand.swift"
 
 [ -f "$MANIFEST" ]
 grep -q '<key>NSPrivacyTracking</key>' "$MANIFEST"
-grep -A1 -q '<key>NSPrivacyTracking</key>.*' "$MANIFEST" || true
 grep -q '<false/>' "$MANIFEST"
 grep -q 'NSPrivacyAccessedAPICategoryUserDefaults' "$MANIFEST"
 grep -q 'CA92.1' "$MANIFEST"
