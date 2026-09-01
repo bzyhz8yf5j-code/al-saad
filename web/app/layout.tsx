@@ -1,6 +1,12 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { ConnectivityStatus } from '@/components/system/connectivity-status';
+import {
+  AL_SAAD_SITE_DESCRIPTION,
+  AL_SAAD_SITE_NAME,
+  AL_SAAD_SITE_TITLE,
+  AL_SAAD_SITE_URL,
+} from '@/lib/public-site';
 import './globals.css';
 import './prayer.css';
 import './premium-design.css';
@@ -9,20 +15,61 @@ import './premium-web-batch.css';
 import './saad-theme.css';
 import './design-batch-two.css';
 import './design-mega-batch-three.css';
+import './launch-quality.css';
+
+const approvedLogo = '/brand/al-saad-approved-logo.png';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(AL_SAAD_SITE_URL),
   title: {
-    default: 'السعد | وقف رقمي وأثر باقٍ',
-    template: '%s | السعد',
+    default: AL_SAAD_SITE_TITLE,
+    template: `%s | ${AL_SAAD_SITE_NAME}`,
   },
-  description: 'منصة إسلامية عربية تجمع القرآن والذكر والصحبة النافعة وخدمة المجتمع.',
-  applicationName: 'السعد',
+  description: AL_SAAD_SITE_DESCRIPTION,
+  applicationName: AL_SAAD_SITE_NAME,
+  alternates: {
+    canonical: '/',
+  },
+  manifest: '/manifest.webmanifest',
+  icons: {
+    icon: [{ url: approvedLogo, type: 'image/png' }],
+    apple: [{ url: approvedLogo, type: 'image/png' }],
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'ar_IQ',
+    url: '/',
+    siteName: AL_SAAD_SITE_NAME,
+    title: AL_SAAD_SITE_TITLE,
+    description: AL_SAAD_SITE_DESCRIPTION,
+    images: [{ url: approvedLogo, alt: 'شعار السعد المعتمد' }],
+  },
+  twitter: {
+    card: 'summary',
+    title: AL_SAAD_SITE_TITLE,
+    description: AL_SAAD_SITE_DESCRIPTION,
+    images: [approvedLogo],
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+  appleWebApp: {
+    capable: true,
+    title: AL_SAAD_SITE_NAME,
+    statusBarStyle: 'black-translucent',
+  },
+  category: 'religion',
 };
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#071c18',
+  viewportFit: 'cover',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f7f1e6' },
+    { media: '(prefers-color-scheme: dark)', color: '#071c18' },
+  ],
 };
 
 const themeBootstrap = `(function(){try{var k='al-saad-theme';var m=localStorage.getItem(k)||'system';if(m!=='system'&&m!=='light'&&m!=='dark')m='system';var r=m==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):m;var d=document.documentElement;d.dataset.saadTheme=r;d.dataset.saadThemeMode=m;d.style.colorScheme=r;}catch(e){}})();`;

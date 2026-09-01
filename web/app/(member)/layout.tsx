@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { SaadIcon } from '@/components/brand/saad-icon';
@@ -23,6 +24,14 @@ import './member-design-mega-batch.css';
 import './member-prelaunch-batch.css';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  robots: {
+    index: false,
+    follow: false,
+    nocache: true,
+  },
+};
 
 export default async function MemberLayout({
   children,
