@@ -17,6 +17,8 @@ import './design-batch-two.css';
 import './design-mega-batch-three.css';
 import './launch-quality.css';
 
+const approvedLogo = '/brand/al-saad-approved-logo.png';
+
 export const metadata: Metadata = {
   metadataBase: new URL(AL_SAAD_SITE_URL),
   title: {
@@ -30,8 +32,8 @@ export const metadata: Metadata = {
   },
   manifest: '/manifest.webmanifest',
   icons: {
-    icon: [{ url: '/brand/al-saad-approved-logo.png', type: 'image/png' }],
-    apple: [{ url: '/brand/al-saad-approved-logo.png', type: 'image/png' }],
+    icon: [{ url: approvedLogo, type: 'image/png' }],
+    apple: [{ url: approvedLogo, type: 'image/png' }],
   },
   openGraph: {
     type: 'website',
@@ -40,20 +42,13 @@ export const metadata: Metadata = {
     siteName: AL_SAAD_SITE_NAME,
     title: AL_SAAD_SITE_TITLE,
     description: AL_SAAD_SITE_DESCRIPTION,
-    images: [
-      {
-        url: '/opengraph-image',
-        width: 1200,
-        height: 630,
-        alt: 'السعد — وقف رقمي وأثرٌ باقٍ',
-      },
-    ],
+    images: [{ url: approvedLogo, alt: 'شعار السعد المعتمد' }],
   },
   twitter: {
-    card: 'summary_large_image',
+    card: 'summary',
     title: AL_SAAD_SITE_TITLE,
     description: AL_SAAD_SITE_DESCRIPTION,
-    images: ['/opengraph-image'],
+    images: [approvedLogo],
   },
   robots: {
     index: true,
