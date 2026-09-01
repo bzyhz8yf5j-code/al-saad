@@ -178,4 +178,6 @@ const memberLoading = await text('app/(member)/loading.tsx');
 requireAll(publicLoading, ['LoadingShell', 'نهيئ صفحة السعد'], 'Public loading state');
 requireAll(memberLoading, ['LoadingShell', 'نهيئ مساحتك داخل السعد'], 'Member loading state');
 
+await import('./launch-surface-gate.mjs');
+
 console.log('Al-Saad Web 1.0 release-readiness gate passed.');
