@@ -52,11 +52,17 @@ struct NoorView: View {
                             .foregroundStyle(AlSaadBrand.ink)
                             .padding(.top, 2)
 
-                        NoorCard(
-                            icon: "book.closed.fill",
-                            title: "أول ورد",
-                            text: "ابدأ بما تيسّر لك من المصحف العثماني الموثّق، واحفظ موضعك لتكمل من حيث توقفت."
-                        )
+                        NavigationLink {
+                            MushafView()
+                        } label: {
+                            NoorCard(
+                                icon: "book.closed.fill",
+                                title: "أول ورد — المصحف الكامل",
+                                text: "افتح المصحف العثماني صفحة بصفحة، واسحب بين الصفحات واحفظ موضعك لتكمل من حيث توقفت."
+                            )
+                        }
+                        .buttonStyle(.plain)
+
                         NoorCard(
                             icon: "hands.sparkles.fill",
                             title: "ذكر اليوم",

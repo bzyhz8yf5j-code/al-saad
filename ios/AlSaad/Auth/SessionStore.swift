@@ -35,13 +35,29 @@ final class SessionStore: ObservableObject, SessionExpirationHandling {
         }
     }
 
-    func login(email: String, password: String) async {
+    func login(identifier: String, password: String) async {
         guard !busy else { return }
         busy = true
         message = ""
         defer { busy = false }
         do {
-            let outcome = try await api.login(email: email.trimmingCharacters(in: .whitespacesAndNewlines), password: password)
+            let outcome = try await api.login(
+                email: identifier.trimmingCharacters(in: .whitespacesAndNewlines),
+                password: password
+            )
+            try await accept(outcome)
+        } catch {
+            message = error.localizedDescription
+        }
+    }
+
+    func register(_ registration: AccountRegistrationRequest) async {
+        guard !busy else { return }
+        busy = true
+        message = ""
+        defer { busy = false }
+        do {
+            let outcome = try await api.registerAccount(registration)
             try await accept(outcome)
         } catch {
             message = error.localizedDescription

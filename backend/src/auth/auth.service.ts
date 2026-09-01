@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { compare, hash } from 'bcryptjs';
@@ -12,7 +12,12 @@ import type { AuthTokens, JwtPayload, LoginResult } from './auth.types';
 import { CompleteTwoFactorLoginDto } from './dto/complete-two-factor-login.dto';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
-import { normalizeLoginIdentifier, normalizeUsername } from './login-identifier';
+import {
+  E164_PHONE_PATTERN,
+  normalizeLoginIdentifier,
+  normalizePhone,
+  normalizeUsername,
+} from './login-identifier';
 
 const MAX_FAILED_LOGIN_ATTEMPTS = 5;
 const ACCOUNT_LOCK_MINUTES = 15;
@@ -34,26 +39,42 @@ export class AuthService {
   ) {}
 
   async register(dto: RegisterDto): Promise<AuthTokens> {
-    const normalizedEmail = dto.email.trim().toLowerCase();
+    const normalizedEmail = dto.email?.trim().toLowerCase();
+    const normalizedPhone = dto.phone ? normalizePhone(dto.phone) : undefined;
     const normalizedUsername = dto.username
       ? normalizeUsername(dto.username)
       : undefined;
-    const [existingEmail, existingUsername] = await Promise.all([
-      this.users.findByEmail(normalizedEmail),
+
+    if (!normalizedEmail && !normalizedPhone) {
+      throw new BadRequestException('Email or phone is required');
+    }
+    if (normalizedPhone && !E164_PHONE_PATTERN.test(normalizedPhone)) {
+      throw new BadRequestException('Phone must use E.164 international format');
+    }
+
+    const [existingEmail, existingPhone, existingUsername] = await Promise.all([
+      normalizedEmail
+        ? this.users.findByEmail(normalizedEmail)
+        : Promise.resolve(null),
+      normalizedPhone
+        ? this.prisma.user.findUnique({ where: { normalizedPhone } })
+        : Promise.resolve(null),
       normalizedUsername
         ? this.prisma.user.findUnique({ where: { normalizedUsername } })
         : Promise.resolve(null),
     ]);
-    if (existingEmail || existingUsername) {
-      throw new ConflictException('Email or username is unavailable');
+    if (existingEmail || existingPhone || existingUsername) {
+      throw new ConflictException('Email, phone, or username is unavailable');
     }
 
     const passwordHash = await hash(dto.password, 12);
     const user = await this.prisma.user.create({
       data: {
         publicId: this.publicId('usr'),
-        email: dto.email.trim(),
+        email: dto.email?.trim(),
         normalizedEmail,
+        phone: normalizedPhone,
+        normalizedPhone,
         username: dto.username?.normalize('NFKC').trim(),
         normalizedUsername,
         passwordHash,
@@ -88,10 +109,15 @@ export class AuthService {
     const user =
       loginIdentifier.kind === 'email'
         ? await this.users.findByEmail(loginIdentifier.normalized)
-        : await this.prisma.user.findUnique({
-            where: { normalizedUsername: loginIdentifier.normalized },
-            include: { profile: true },
-          });
+        : loginIdentifier.kind === 'phone'
+          ? await this.prisma.user.findUnique({
+              where: { normalizedPhone: loginIdentifier.normalized },
+              include: { profile: true },
+            })
+          : await this.prisma.user.findUnique({
+              where: { normalizedUsername: loginIdentifier.normalized },
+              include: { profile: true },
+            });
     const now = new Date();
 
     if (user?.lockedUntil && user.lockedUntil > now) {
@@ -177,15 +203,28 @@ export class AuthService {
     );
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { normalizedEmail: true, status: true },
+      select: {
+        normalizedEmail: true,
+        normalizedPhone: true,
+        normalizedUsername: true,
+        status: true,
+      },
     });
-    if (!user?.normalizedEmail || user.status !== 'ACTIVE') {
+    if (!user || user.status !== 'ACTIVE') {
       throw new UnauthorizedException('Account is not available');
     }
 
+    const identifier = user.normalizedEmail
+      ? `email:${user.normalizedEmail}`
+      : user.normalizedPhone
+        ? `phone:${user.normalizedPhone}`
+        : user.normalizedUsername
+          ? `username:${user.normalizedUsername}`
+          : `user:${userId}`;
+
     await this.completeSuccessfulLogin(
       userId,
-      this.sha256(`email:${user.normalizedEmail}`),
+      this.sha256(identifier),
       context,
     );
     return this.createSession(userId);

@@ -46,6 +46,7 @@ export default async function QuranPage() {
   const resumeHref = (progress
     ? `/quran/${progress.surahNumber}?ayah=${progress.ayahNumber}#ayah-${progress.ayahNumber}`
     : '/quran/1') as Route;
+  const mushafHref = `/quran/mushaf/${progress?.pageNumber ?? 1}` as Route;
 
   return (
     <>
@@ -62,12 +63,15 @@ export default async function QuranPage() {
           </div>
           <h1>القرآن الكريم</h1>
           <p>
-            اقرأ النص العثماني الموثّق بهدوء، واحفظ آخر موضع وعلاماتك لتعود إليها من أي جهاز.
+            اقرأ النص العثماني الموثّق بهدوء، واختر بين صفحة المصحف الكاملة أو وضع الآيات، واحفظ موضعك لتعود إليه من أي جهاز.
           </p>
           <div className="quran-hero__actions">
-            <Link className="button button--gold" href={resumeHref}>
+            <Link className="button button--gold" href={mushafHref}>
               <SaadIcon name="quran" size={19} />
-              {progress ? 'متابعة القراءة' : 'ابدأ بسورة الفاتحة'}
+              {progress ? 'متابعة بالمصحف الكامل' : 'فتح المصحف الكامل'}
+            </Link>
+            <Link className="button button--glass" href={resumeHref}>
+              قراءة الآيات
             </Link>
             <a className="button button--glass" href="#quran-surahs">فهرس السور</a>
             <Link className="button button--glass" href="/verse">آية رافقتني</Link>
@@ -80,7 +84,7 @@ export default async function QuranPage() {
           <p>{progress ? `الآية ${progress.ayahNumber} · الصفحة ${progress.pageNumber}` : 'لم تحفظ موضع قراءة بعد'}</p>
           <div className="quran-resume__footer">
             <small>{bookmarks?.length ?? 0} علامة محفوظة</small>
-            <Link href={resumeHref}>{progress ? 'العودة للموضع ←' : 'ابدأ الآن ←'}</Link>
+            <Link href={mushafHref}>{progress ? 'فتح الصفحة في المصحف ←' : 'ابدأ بالمصحف ←'}</Link>
           </div>
         </aside>
       </section>
@@ -116,10 +120,16 @@ export default async function QuranPage() {
             <p>ابحث باسم السورة أو رقمها، وصفِّ النتائج إلى مكية أو مدنية، ثم افتح القراءة مباشرة.</p>
           </div>
           {progress ? (
-            <Link className="quran-current-shortcut" href={resumeHref}>
-              موضعك الحالي
-              <span aria-hidden="true">←</span>
-            </Link>
+            <div className="quran-current-shortcuts">
+              <Link className="quran-current-shortcut" href={mushafHref}>
+                صفحة المصحف
+                <span aria-hidden="true">←</span>
+              </Link>
+              <Link className="quran-current-shortcut" href={resumeHref}>
+                موضع الآيات
+                <span aria-hidden="true">←</span>
+              </Link>
+            </div>
           ) : null}
         </div>
         <QuranSurahDirectory surahs={availableSurahs} progress={progress} />

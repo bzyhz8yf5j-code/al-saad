@@ -100,6 +100,60 @@ assert(
   duplicateUsername,
 );
 
+const numericSuffix = suffix.replace(/[^0-9]/g, '').padEnd(9, '7').slice(0, 9);
+const phone = `+9647${numericSuffix}`;
+const phoneUsername = `phone_${suffix}`;
+const phonePassword = `Saad-${suffix}-Phone!`;
+const phoneRegistration = await request('/auth/register', {
+  method: 'POST',
+  body: JSON.stringify({
+    username: phoneUsername,
+    phone,
+    password: phonePassword,
+    fullName: 'مستخدم هاتف السعد',
+    gender: 'MALE',
+    birthDate: '1991-01-01',
+    countryCode: 'IQ',
+    city: 'Baghdad',
+  }),
+});
+assert(phoneRegistration.response.status === 201, 'Phone-only registration failed', phoneRegistration);
+assert(phoneRegistration.body?.data?.accessToken, 'Phone-only registration did not return tokens', phoneRegistration.body);
+
+const phoneLogin = await request('/auth/login', {
+  method: 'POST',
+  body: JSON.stringify({ identifier: phone, password: phonePassword }),
+});
+assert(phoneLogin.response.status === 200, 'Phone login failed', phoneLogin);
+assert(phoneLogin.body?.data?.accessToken, 'Phone login did not return tokens', phoneLogin.body);
+
+const duplicatePhone = await request('/auth/register', {
+  method: 'POST',
+  body: JSON.stringify({
+    username: `phone_duplicate_${suffix}`,
+    phone,
+    password: phonePassword,
+    fullName: 'هاتف مكرر',
+    gender: 'MALE',
+    birthDate: '1991-01-01',
+    countryCode: 'IQ',
+  }),
+});
+assert(duplicatePhone.response.status === 409, 'Duplicate normalized phone was not rejected', duplicatePhone);
+
+const missingContact = await request('/auth/register', {
+  method: 'POST',
+  body: JSON.stringify({
+    username: `no_contact_${suffix}`,
+    password,
+    fullName: 'بدون وسيلة دخول',
+    gender: 'MALE',
+    birthDate: '1990-01-01',
+    countryCode: 'IQ',
+  }),
+});
+assert(missingContact.response.status === 400, 'Registration without email or phone was not rejected', missingContact);
+
 const unknownUsername = await request('/auth/login', {
   method: 'POST',
   body: JSON.stringify({ identifier: `unknown_${suffix}`, password: 'Wrong-Password-Value!' }),
@@ -108,15 +162,24 @@ const unknownEmail = await request('/auth/login', {
   method: 'POST',
   body: JSON.stringify({ identifier: `unknown-${suffix}@example.com`, password: 'Wrong-Password-Value!' }),
 });
+const unknownPhone = await request('/auth/login', {
+  method: 'POST',
+  body: JSON.stringify({ identifier: `+96479${numericSuffix.slice(0, 8)}`, password: 'Wrong-Password-Value!' }),
+});
 assert(
-  unknownUsername.response.status === 401 && unknownEmail.response.status === 401,
+  unknownUsername.response.status === 401 && unknownEmail.response.status === 401 && unknownPhone.response.status === 401,
   'Unknown login identifiers did not receive the same unauthorized status',
-  { unknownUsername, unknownEmail },
+  { unknownUsername, unknownEmail, unknownPhone },
 );
 assert(
-  messageOf(unknownUsername.body) === messageOf(unknownEmail.body),
+  messageOf(unknownUsername.body) === messageOf(unknownEmail.body)
+    && messageOf(unknownEmail.body) === messageOf(unknownPhone.body),
   'Login error message leaks whether an identifier looks like an existing account type',
-  { usernameMessage: messageOf(unknownUsername.body), emailMessage: messageOf(unknownEmail.body) },
+  {
+    usernameMessage: messageOf(unknownUsername.body),
+    emailMessage: messageOf(unknownEmail.body),
+    phoneMessage: messageOf(unknownPhone.body),
+  },
 );
 
-console.log('Username/email login smoke passed: registration, normalization, compatibility, uniqueness, and non-enumerating failures are healthy.');
+console.log('Username/email/phone login smoke passed: registration, normalization, compatibility, uniqueness, and non-enumerating failures are healthy.');

@@ -26,7 +26,7 @@ targets:
         UIApplicationSupportsIndirectInputEvents: true
         UILaunchScreen: {}
         ALSaadAPIBaseURL: "$(AL_SAAD_API_BASE_URL_VALUE)"
-        NSLocationWhenInUseUsageDescription: "يستخدم السعد موقعك بعد موافقتك لحساب مواقيت الصلاة أو العثور على المساجد القريبة. لا يحفظ السعد موقع جهازك كسجل شخصي، ويمكنك استخدام الإدخال اليدوي بدلاً منه."
+        NSLocationWhenInUseUsageDescription: "يستخدم السعد موقعك بعد موافقتك لحساب مواقيت الصلاة واتجاه القبلة أو العثور على المساجد القريبة. لا يحفظ السعد موقع جهازك كسجل شخصي، ويمكنك استخدام الإدخال اليدوي حيث يتوفر."
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
     settings:

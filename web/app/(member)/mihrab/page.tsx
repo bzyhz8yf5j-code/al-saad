@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { SaadIcon } from '@/components/brand/saad-icon';
 import { PrayerLiveCompanion } from '@/components/prayer/prayer-live-companion';
+import { QiblaCompass } from '@/components/prayer/qibla-compass';
 import {
   PrayerSettingsForm,
   type PrayerSchedule,
@@ -54,17 +55,20 @@ export default async function MihrabPage() {
           <div className="mihrab-hero__chips" aria-label="خصائص محراب السعد">
             <span>مواقيت العراق</span>
             <span>تنبيه لكل صلاة</span>
+            <span>قبلة السعد</span>
             <span>اختيار المدينة يدوياً</span>
           </div>
         </div>
         <div className="mihrab-hero__mark" aria-hidden="true">
           <span><SaadIcon name="mihrab" size={34} /></span>
           <strong>محراب السعد</strong>
-          <small>الصلاة • اليوم • التنبيه</small>
+          <small>الصلاة • القبلة • التنبيه</small>
         </div>
       </section>
 
       <PrayerLiveCompanion initialSchedule={schedule} />
+
+      <QiblaCompass />
 
       <section className="member-card member-card--wide mihrab-settings-card">
         <div className="member-card__heading">
