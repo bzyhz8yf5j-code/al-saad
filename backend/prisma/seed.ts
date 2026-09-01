@@ -116,6 +116,38 @@ async function main(): Promise<void> {
     })),
     skipDuplicates: true,
   });
+
+  const primaryAdminUser = await prisma.user.findFirst({
+    where: {
+      username: 'm.s',
+      status: 'ACTIVE',
+      profile: {
+        is: {
+          fullName: 'محمد السعد',
+        },
+      },
+    },
+    select: { id: true },
+  });
+
+  if (primaryAdminUser) {
+    await prisma.userRole.upsert({
+      where: {
+        userId_roleId: {
+          userId: primaryAdminUser.id,
+          roleId: admin.id,
+        },
+      },
+      create: {
+        userId: primaryAdminUser.id,
+        roleId: admin.id,
+        assignedBy: primaryAdminUser.id,
+      },
+      update: {
+        expiresAt: null,
+      },
+    });
+  }
 }
 
 main()

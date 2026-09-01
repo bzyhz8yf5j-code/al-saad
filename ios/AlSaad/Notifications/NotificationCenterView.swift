@@ -5,26 +5,32 @@ struct NotificationCenterView: View {
     @Environment(\.colorScheme) private var colorScheme
     @StateObject private var store = NotificationCenterStore()
     @State private var destination: NotificationDestination?
+    @State private var showUnreadOnly = false
+
+    private var visibleNotifications: [SaadNotification] {
+        showUnreadOnly ? store.notifications.filter { !$0.isRead } : store.notifications
+    }
 
     var body: some View {
         ZStack {
             AlSaadScreenBackground()
 
             ScrollView(showsIndicators: false) {
-                LazyVStack(spacing: 13) {
-                    notificationHero
+                LazyVStack(spacing: 12) {
+                    hero
+                    filterCard
 
                     if !store.message.isEmpty {
-                        statusBanner
+                        statusCard
                     }
 
                     if store.loading && store.notifications.isEmpty {
                         loadingCard
-                    } else if store.notifications.isEmpty {
-                        emptyState
+                    } else if visibleNotifications.isEmpty {
+                        emptyCard
                     } else {
-                        ForEach(store.notifications) { item in
-                            NotificationRowView(
+                        ForEach(visibleNotifications) { item in
+                            NotificationCardView(
                                 item: item,
                                 onOpen: { Task { await open(item) } },
                                 onRead: { Task { await store.markRead(item) } },
@@ -48,49 +54,66 @@ struct NotificationCenterView: View {
         }
     }
 
-    private var notificationHero: some View {
+    private var hero: some View {
         HStack(alignment: .center, spacing: 14) {
             VStack(alignment: .leading, spacing: 6) {
-                Text("نور يصل إليك")
+                Text("نبض السعد")
                     .font(.caption.weight(.bold))
                     .foregroundStyle(AlSaadBrand.gold)
-                Text("مركز إشعارات السعد")
-                    .font(.title2.bold())
+                Text("كل ما يحتاج انتباهك")
+                    .font(.title3.bold())
                     .foregroundStyle(.white)
-                Text("التذكيرات والتنبيهات والدعوات المهمة في مساحة هادئة واحدة.")
+                Text("تنبيهات المجتمع والمجالس والحساب في مكان واحد هادئ.")
                     .font(.subheadline)
-                    .foregroundStyle(.white.opacity(0.73))
+                    .foregroundStyle(.white.opacity(0.72))
                     .lineSpacing(3)
-
-                HStack(spacing: 6) {
-                    Text(String(store.unreadCount))
-                        .font(.caption.bold())
-                        .foregroundStyle(AlSaadBrand.gold)
-                    Text("بانتظار القراءة")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.7))
-                }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(.white.opacity(0.065), in: Capsule())
             }
 
-            Spacer(minLength: 8)
+            Spacer(minLength: 10)
 
-            Image(systemName: store.unreadCount > 0 ? "bell.badge.fill" : "bell.fill")
-                .font(.title2.weight(.semibold))
-                .foregroundStyle(AlSaadBrand.gold)
-                .frame(width: 62, height: 62)
-                .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .stroke(AlSaadBrand.gold.opacity(0.25), lineWidth: 1)
-                }
+            VStack(spacing: 4) {
+                Image(systemName: store.unreadCount > 0 ? "bell.badge.fill" : "bell.fill")
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(AlSaadBrand.gold)
+                Text(String(store.unreadCount))
+                    .font(.headline.bold())
+                    .foregroundStyle(.white)
+                Text("غير مقروء")
+                    .font(.caption2)
+                    .foregroundStyle(.white.opacity(0.65))
+            }
+            .frame(width: 78, height: 82)
+            .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .stroke(AlSaadBrand.gold.opacity(0.24), lineWidth: 1)
+            }
         }
         .alSaadHero()
     }
 
-    private var statusBanner: some View {
+    private var filterCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label("عرض الإشعارات", systemImage: "line.3.horizontal.decrease.circle")
+                    .font(.headline)
+                    .foregroundStyle(colorScheme == .dark ? .white : AlSaadBrand.ink)
+                Spacer()
+                Text("\(store.notifications.count) بالمركز")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+
+            Picker("فلتر الإشعارات", selection: $showUnreadOnly) {
+                Text("الكل").tag(false)
+                Text("غير المقروءة").tag(true)
+            }
+            .pickerStyle(.segmented)
+        }
+        .alSaadCard()
+    }
+
+    private var statusCard: some View {
         HStack(spacing: 9) {
             Image(systemName: "info.circle.fill")
                 .foregroundStyle(AlSaadBrand.gold)
@@ -106,7 +129,7 @@ struct NotificationCenterView: View {
         HStack(spacing: 10) {
             ProgressView()
                 .tint(AlSaadBrand.gold)
-            Text("جارٍ تحميل الإشعارات…")
+            Text("جارٍ تحميل إشعارات السعد…")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
         }
@@ -114,24 +137,15 @@ struct NotificationCenterView: View {
         .alSaadCard()
     }
 
-    private var emptyState: some View {
-        VStack(spacing: 13) {
-            Image(systemName: "bell.slash.fill")
-                .font(.system(size: 32, weight: .semibold))
+    private var emptyCard: some View {
+        VStack(spacing: 11) {
+            Image(systemName: showUnreadOnly ? "checkmark.circle.fill" : "bell.slash.fill")
+                .font(.system(size: 38))
                 .foregroundStyle(AlSaadBrand.gold)
-                .frame(width: 68, height: 68)
-                .background(
-                    LinearGradient(
-                        colors: [AlSaadBrand.emerald, AlSaadBrand.emeraldDeep],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    in: RoundedRectangle(cornerRadius: 22, style: .continuous)
-                )
-            Text("كل شيء هادئ الآن")
+            Text(showUnreadOnly ? "كل إشعاراتك مقروءة" : "لا توجد إشعارات الآن")
                 .font(.headline)
                 .foregroundStyle(colorScheme == .dark ? .white : AlSaadBrand.ink)
-            Text("ستظهر تنبيهات السعد هنا عند وصولها إلى حسابك.")
+            Text("ستظهر تنبيهات السعد هنا عندما يصل شيء يحتاج انتباهك.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -142,12 +156,19 @@ struct NotificationCenterView: View {
 
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            Button {
+                Task { await store.load() }
+            } label: {
+                Image(systemName: "arrow.clockwise")
+            }
+            .disabled(store.loading)
+            .accessibilityLabel("تحديث الإشعارات")
+
             if store.unreadCount > 0 {
                 Button("قراءة الكل") {
                     Task { await store.markAllRead() }
                 }
-                .font(.subheadline.weight(.semibold))
             }
         }
     }
@@ -176,7 +197,7 @@ struct NotificationCenterView: View {
     }
 }
 
-private struct NotificationRowView: View {
+private struct NotificationCardView: View {
     @Environment(\.colorScheme) private var colorScheme
     let item: SaadNotification
     let onOpen: () -> Void
@@ -184,76 +205,64 @@ private struct NotificationRowView: View {
     let onArchive: () -> Void
 
     var body: some View {
-        Button(action: onOpen) {
-            HStack(alignment: .top, spacing: 12) {
-                notificationIcon
-                notificationText
-                Spacer(minLength: 4)
-                VStack(spacing: 9) {
-                    if !item.isRead {
-                        Circle()
-                            .fill(AlSaadBrand.gold)
-                            .frame(width: 9, height: 9)
-                    }
-                    Image(systemName: "chevron.left")
-                        .font(.caption2.bold())
-                        .foregroundStyle(AlSaadBrand.gold.opacity(0.72))
-                }
-                .padding(.top, 5)
-            }
-            .contentShape(Rectangle())
-            .alSaadCard()
-        }
-        .buttonStyle(.plain)
-        .contextMenu {
-            if !item.isRead {
-                Button(action: onRead) {
-                    Label("تعليم كمقروء", systemImage: "checkmark.circle")
-                }
-            }
-            Button(role: .destructive, action: onArchive) {
-                Label("أرشفة", systemImage: "archivebox")
-            }
-        }
-    }
-
-    private var notificationIcon: some View {
-        Image(systemName: item.isRead ? "bell" : "bell.badge.fill")
-            .font(.headline.weight(.semibold))
-            .foregroundStyle(item.isRead ? Color.secondary : AlSaadBrand.gold)
-            .frame(width: 44, height: 44)
-            .background(
-                item.isRead
-                    ? AnyShapeStyle(Color.secondary.opacity(0.08))
-                    : AnyShapeStyle(
-                        LinearGradient(
-                            colors: [AlSaadBrand.emerald, AlSaadBrand.emeraldDeep],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
+        VStack(spacing: 12) {
+            Button(action: onOpen) {
+                HStack(alignment: .top, spacing: 12) {
+                    Image(systemName: item.isRead ? "bell" : "bell.badge.fill")
+                        .font(.headline.weight(.semibold))
+                        .foregroundStyle(AlSaadBrand.gold)
+                        .frame(width: 44, height: 44)
+                        .background(
+                            LinearGradient(
+                                colors: [AlSaadBrand.emerald, AlSaadBrand.emeraldDeep],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ),
+                            in: RoundedRectangle(cornerRadius: 14, style: .continuous)
                         )
-                    ),
-                in: RoundedRectangle(cornerRadius: 14, style: .continuous)
-            )
-            .overlay {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(AlSaadBrand.gold.opacity(item.isRead ? 0.1 : 0.25), lineWidth: 1)
-            }
-    }
 
-    private var notificationText: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Text(item.title)
-                .font(item.isRead ? .body.weight(.semibold) : .headline)
-                .foregroundStyle(colorScheme == .dark ? .white : AlSaadBrand.ink)
-            Text(item.body)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .lineLimit(4)
-            Text(Self.dateLabel(item.createdAt))
-                .font(.caption2.weight(.medium))
-                .foregroundStyle(.secondary.opacity(0.78))
+                    VStack(alignment: .leading, spacing: 5) {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(item.title)
+                                .font(item.isRead ? .body.weight(.semibold) : .headline)
+                                .foregroundStyle(colorScheme == .dark ? .white : AlSaadBrand.ink)
+                                .multilineTextAlignment(.leading)
+                            Spacer(minLength: 6)
+                            if !item.isRead {
+                                Circle()
+                                    .fill(AlSaadBrand.gold)
+                                    .frame(width: 8, height: 8)
+                            }
+                        }
+
+                        Text(item.body)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.leading)
+                            .lineLimit(4)
+
+                        Text(Self.dateLabel(item.createdAt))
+                            .font(.caption2.weight(.medium))
+                            .foregroundStyle(.secondary.opacity(0.8))
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .buttonStyle(.plain)
+
+            HStack(spacing: 8) {
+                if !item.isRead {
+                    Button("قراءة", action: onRead)
+                        .buttonStyle(.bordered)
+                        .tint(AlSaadBrand.emerald)
+                }
+                Spacer()
+                Button("أرشفة", role: .destructive, action: onArchive)
+                    .buttonStyle(.bordered)
+            }
+            .font(.caption.weight(.semibold))
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .alSaadCard()
     }
 
     private static func dateLabel(_ value: String) -> String {

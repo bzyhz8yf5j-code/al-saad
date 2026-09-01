@@ -5,6 +5,7 @@ import { SaadMark } from '@/components/brand/saad-mark';
 import { SignOutButton } from '@/components/auth/sign-out-button';
 import { MemberNavigation } from '@/components/member/member-navigation';
 import { SaadThemeToggle } from '@/components/theme/saad-theme-toggle';
+import { authenticatedJson } from '@/lib/authenticated-api';
 import { currentMember } from '@/lib/auth-proxy';
 import './member.css';
 import './member-final.css';
@@ -19,6 +20,7 @@ import './member-impact-journey-integrations.css';
 import './member-final-spaces-batch.css';
 import './member-design-batch-two.css';
 import './member-design-mega-batch.css';
+import './member-prelaunch-batch.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,6 +29,9 @@ export default async function MemberLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const member = await currentMember();
   if (!member) redirect('/login');
+
+  const unread = await authenticatedJson<{ count: number }>('/notifications/unread-count');
+  const unreadCount = Math.max(0, unread?.count ?? 0);
 
   const name =
     member.profile?.displayName ??
@@ -87,6 +92,15 @@ export default async function MemberLayout({
                 <Link aria-label="رسائل السعد" className="topbar-action" href="/messages">
                   <SaadIcon name="community" size={20} />
                   <span>الرسائل</span>
+                </Link>
+                <Link aria-label="إشعارات السعد" className="topbar-action" href="/notifications">
+                  <SaadIcon name="noor" size={20} />
+                  <span>الإشعارات</span>
+                  {unreadCount > 0 ? (
+                    <span className="topbar-action__badge" aria-label={`${unreadCount} إشعار غير مقروء`}>
+                      {unreadCount > 99 ? '99+' : unreadCount}
+                    </span>
+                  ) : null}
                 </Link>
                 <SaadThemeToggle compact />
                 <SignOutButton className="topbar-action" compact />

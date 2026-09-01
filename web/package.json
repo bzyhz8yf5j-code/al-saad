@@ -14,9 +14,10 @@
     "test:impact-journey": "node scripts/impact-journey-gate.mjs",
     "test:final-spaces": "node scripts/final-member-spaces-gate.mjs",
     "test:member-status": "node scripts/member-status-gate.mjs",
+    "test:social-notifications": "node scripts/social-notifications-gate.mjs",
     "test:release-readiness": "node scripts/release-readiness-gate.mjs",
     "test:production-env": "rm -rf .tmp/production-env && tsc lib/deployment-env.ts --target ES2022 --module commonjs --moduleResolution node --outDir .tmp/production-env --types node --skipLibCheck && node scripts/production-env-contract-test.cjs && rm -rf .tmp/production-env",
-    "check": "npm run test:security-gate && npm run test:live-experience && npm run test:impact-journey && npm run test:final-spaces && npm run test:member-status && npm run test:release-readiness && npm run test:production-env && npm run lint && npm run typecheck && npm run build"
+    "check": "npm run test:security-gate && npm run test:live-experience && npm run test:impact-journey && npm run test:final-spaces && npm run test:member-status && npm run test:social-notifications && npm run test:release-readiness && npm run test:production-env && npm run lint && npm run typecheck && npm run build"
   },
   "dependencies": {
     "next": "16.2.0",
