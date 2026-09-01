@@ -26,5 +26,6 @@ model SaadSeed {
   @@index([submittedById, createdAt], map: "idx_saad_seeds_submitter_created")
   @@index([status, createdAt], map: "idx_saad_seeds_status_created")
   @@index([category, status], map: "idx_saad_seeds_category_status")
+  @@index([reviewedById], map: "idx_saad_seeds_reviewer")
   @@map("saad_seeds")
 }

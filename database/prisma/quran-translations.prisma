@@ -60,5 +60,7 @@ model QuranTranslationEntry {
 
   @@index([ayahNumber], map: "idx_quran_translation_entries_ayah")
 
+  @@index([surahNumber, ayahNumber], map: "idx_quran_translation_entries_ayah_fk")
+
   @@map("quran_translation_entries")
 }
