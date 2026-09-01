@@ -6,6 +6,11 @@ struct AlSaadApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var session = SessionStore()
     @StateObject private var prayer = PrayerStore()
+    @AppStorage("alSaadAppearanceMode") private var appearanceModeRaw = AlSaadAppearanceMode.system.rawValue
+
+    private var preferredScheme: ColorScheme? {
+        AlSaadAppearanceMode(rawValue: appearanceModeRaw)?.colorScheme
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -14,6 +19,7 @@ struct AlSaadApp: App {
                 .environmentObject(prayer)
                 .environment(\.layoutDirection, .rightToLeft)
                 .tint(AlSaadBrand.emerald)
+                .preferredColorScheme(preferredScheme)
                 .task {
                     await session.restore()
                 }

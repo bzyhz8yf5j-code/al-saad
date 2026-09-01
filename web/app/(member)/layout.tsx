@@ -4,6 +4,7 @@ import { SaadIcon } from '@/components/brand/saad-icon';
 import { SaadMark } from '@/components/brand/saad-mark';
 import { SignOutButton } from '@/components/auth/sign-out-button';
 import { MemberNavigation } from '@/components/member/member-navigation';
+import { SaadThemeToggle } from '@/components/theme/saad-theme-toggle';
 import { currentMember } from '@/lib/auth-proxy';
 import './member.css';
 import './member-final.css';
@@ -16,6 +17,8 @@ import './member-qibla-batch.css';
 import './member-impact-journey-batch.css';
 import './member-impact-journey-integrations.css';
 import './member-final-spaces-batch.css';
+import './member-design-batch-two.css';
+import './member-design-mega-batch.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -81,6 +84,11 @@ export default async function MemberLayout({
                   <SaadIcon name="today" size={20} />
                   <span>نور اليوم</span>
                 </Link>
+                <Link aria-label="رسائل السعد" className="topbar-action" href="/messages">
+                  <SaadIcon name="community" size={20} />
+                  <span>الرسائل</span>
+                </Link>
+                <SaadThemeToggle compact />
                 <SignOutButton className="topbar-action" compact />
                 <Link aria-label="إعدادات الحساب" className="topbar-action topbar-action--icon" href="/settings">
                   <SaadIcon name="settings" size={21} />

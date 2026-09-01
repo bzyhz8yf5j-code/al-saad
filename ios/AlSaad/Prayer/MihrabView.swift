@@ -2,39 +2,56 @@ import SwiftUI
 
 struct MihrabView: View {
     @EnvironmentObject private var store: PrayerStore
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 18) {
-                    nextPrayerCard
-                    qiblaCard
-                    notificationCard
-                    todaySchedule
+            ZStack {
+                AlSaadScreenBackground()
 
-                    if !store.message.isEmpty {
-                        Text(store.message)
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 4)
+                ScrollView {
+                    VStack(spacing: 18) {
+                        introCard
+                        nextPrayerCard
+                        qiblaCard
+                        notificationCard
+                        todaySchedule
+
+                        if !store.message.isEmpty {
+                            Text(store.message)
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, 4)
+                        }
                     }
+                    .padding(.horizontal, 18)
+                    .padding(.top, 14)
+                    .padding(.bottom, 34)
                 }
-                .padding(20)
             }
             .navigationTitle("محراب السعد")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
                         Task { await store.refresh() }
                     } label: {
-                        if store.loading {
-                            ProgressView()
-                        } else {
-                            Image(systemName: "arrow.clockwise")
+                        Group {
+                            if store.loading {
+                                ProgressView()
+                                    .tint(AlSaadBrand.gold)
+                            } else {
+                                Image(systemName: "arrow.clockwise")
+                                    .font(.subheadline.weight(.bold))
+                                    .foregroundStyle(AlSaadBrand.emerald)
+                            }
                         }
+                        .frame(width: 36, height: 36)
+                        .background(.thinMaterial, in: Circle())
                     }
                     .disabled(store.loading)
+                    .accessibilityLabel("تحديث المواقيت")
                 }
 
                 ToolbarItem(placement: .topBarTrailing) {
@@ -42,6 +59,10 @@ struct MihrabView: View {
                         PrayerSettingsEditorView()
                     } label: {
                         Image(systemName: "gearshape.fill")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(AlSaadBrand.emerald)
+                            .frame(width: 36, height: 36)
+                            .background(.thinMaterial, in: Circle())
                     }
                     .accessibilityLabel("إعدادات الصلاة")
                 }
@@ -54,47 +75,97 @@ struct MihrabView: View {
         }
     }
 
-    private var nextPrayerCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("الصلاة القادمة")
+    private var introCard: some View {
+        HStack(alignment: .center, spacing: 14) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("محراب السعد")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(AlSaadBrand.gold)
+                Text("صلاتك أقرب، بهدوء")
+                    .font(.title3.bold())
+                    .foregroundStyle(.white)
+                Text("المواقيت والقبلة والتنبيهات في مساحة واحدة خفيفة.")
                     .font(.subheadline)
-                    .foregroundStyle(.white.opacity(0.75))
-                Spacer()
-                Text(store.schedule?.offlineCacheUntil ?? "—")
-                    .font(.caption2)
-                    .foregroundStyle(.white.opacity(0.65))
+                    .foregroundStyle(.white.opacity(0.74))
+                    .lineSpacing(3)
             }
 
-            Text(store.schedule?.nextPrayer?.prayer.arabicName ?? "—")
-                .font(.title.bold())
-                .foregroundStyle(Color(red: 0.95, green: 0.85, blue: 0.65))
+            Spacer(minLength: 10)
 
-            Text(store.schedule?.nextPrayer?.local ?? "—")
-                .font(.system(size: 38, weight: .bold, design: .rounded))
-                .foregroundStyle(.white)
+            Image(systemName: "moon.stars.fill")
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(AlSaadBrand.gold)
+                .frame(width: 54, height: 54)
+                .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .stroke(AlSaadBrand.gold.opacity(0.24), lineWidth: 1)
+                }
+        }
+        .alSaadHero()
+    }
+
+    private var nextPrayerCard: some View {
+        VStack(alignment: .leading, spacing: 13) {
+            HStack {
+                Label("الصلاة القادمة", systemImage: "clock.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.78))
+                Spacer()
+                Text(store.schedule?.offlineCacheUntil ?? "—")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.6))
+            }
+
+            HStack(alignment: .firstTextBaseline) {
+                Text(store.schedule?.nextPrayer?.prayer.arabicName ?? "—")
+                    .font(.title.bold())
+                    .foregroundStyle(AlSaadBrand.gold)
+                Spacer()
+                Text(store.schedule?.nextPrayer?.local ?? "—")
+                    .font(.system(size: 38, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(.white)
+            }
+
+            Divider()
+                .overlay(.white.opacity(0.12))
 
             TimelineView(.periodic(from: .now, by: 1)) { context in
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("الوقت المتبقي")
-                        .font(.caption)
-                        .foregroundStyle(.white.opacity(0.7))
-                    Text(countdown(now: context.date))
-                        .font(.title3.monospacedDigit().bold())
-                        .foregroundStyle(.white)
+                HStack {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("الوقت المتبقي")
+                            .font(.caption)
+                            .foregroundStyle(.white.opacity(0.68))
+                        Text(countdown(now: context.date))
+                            .font(.title3.monospacedDigit().bold())
+                            .foregroundStyle(.white)
+                    }
+
+                    Spacer()
+
+                    Image(systemName: "hourglass")
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(AlSaadBrand.gold)
+                        .frame(width: 44, height: 44)
+                        .background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(22)
         .background(
             LinearGradient(
-                colors: [Color(red: 0.03, green: 0.18, blue: 0.15), Color(red: 0.06, green: 0.36, blue: 0.30)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
+                colors: [AlSaadBrand.emerald, AlSaadBrand.emeraldDeep, AlSaadBrand.ink],
+                startPoint: .topTrailing,
+                endPoint: .bottomLeading
             ),
-            in: RoundedRectangle(cornerRadius: 24, style: .continuous)
+            in: RoundedRectangle(cornerRadius: 26, style: .continuous)
         )
+        .overlay {
+            RoundedRectangle(cornerRadius: 26, style: .continuous)
+                .stroke(AlSaadBrand.gold.opacity(0.32), lineWidth: 1)
+        }
+        .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.24 : 0.12), radius: 20, y: 10)
     }
 
     private var qiblaCard: some View {
@@ -103,62 +174,80 @@ struct MihrabView: View {
         } label: {
             HStack(spacing: 14) {
                 Image(systemName: "location.north.circle.fill")
-                    .font(.system(size: 34, weight: .semibold))
+                    .font(.system(size: 32, weight: .semibold))
                     .foregroundStyle(AlSaadBrand.gold)
-                    .frame(width: 54, height: 54)
-                    .background(AlSaadBrand.emeraldDeep, in: RoundedRectangle(cornerRadius: 17, style: .continuous))
+                    .frame(width: 56, height: 56)
+                    .background(
+                        LinearGradient(
+                            colors: [AlSaadBrand.emerald, AlSaadBrand.emeraldDeep],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        in: RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    )
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            .stroke(AlSaadBrand.gold.opacity(0.28), lineWidth: 1)
+                    }
 
                 VStack(alignment: .leading, spacing: 5) {
                     Text("قبلة السعد")
                         .font(.headline)
-                        .foregroundStyle(AlSaadBrand.ink)
+                        .foregroundStyle(colorScheme == .dark ? .white : AlSaadBrand.ink)
                     Text("بوصلة واتجاه الكعبة من موقعك على الجهاز")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
-                Spacer()
+
+                Spacer(minLength: 8)
+
                 Image(systemName: "chevron.left")
                     .font(.caption.bold())
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(AlSaadBrand.gold)
             }
-            .padding(18)
-            .background(.background, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .alSaadCard()
         }
         .buttonStyle(.plain)
         .accessibilityHint("يفتح بوصلة القبلة")
     }
 
     private var notificationCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 10) {
                 Image(systemName: "bell.badge.fill")
-                    .foregroundStyle(.tint)
-                Text("منبّه الصلاة المحلي")
-                    .font(.headline)
+                    .foregroundStyle(AlSaadBrand.gold)
+                    .frame(width: 42, height: 42)
+                    .background(AlSaadBrand.emeraldDeep, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("منبّه الصلاة المحلي")
+                        .font(.headline)
+                        .foregroundStyle(colorScheme == .dark ? .white : AlSaadBrand.ink)
+                    Text(store.notificationStatusText)
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(AlSaadBrand.emerald)
+                }
                 Spacer()
-                Text(store.notificationStatusText)
-                    .font(.caption.bold())
-                    .foregroundStyle(.secondary)
             }
 
             Text("يجدول iPhone التنبيهات بنفسه، لذلك تستمر بعد إغلاق التطبيق وبدون إنترنت للمواقيت التي تم تنزيلها.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
+                .lineSpacing(3)
 
-            HStack {
+            VStack(spacing: 10) {
                 Button("تفعيل التنبيهات") {
                     Task { await store.enableLocalNotifications() }
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(AlSaadPrimaryButtonStyle())
 
                 Button("حذف المعلقة") {
                     Task { await store.clearLocalNotifications() }
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(AlSaadSecondaryButtonStyle())
             }
         }
-        .padding(18)
-        .background(.background, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .alSaadCard()
     }
 
     @ViewBuilder
@@ -166,31 +255,42 @@ struct MihrabView: View {
         if let day = store.schedule?.days.first {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
-                    Text("مواقيت اليوم")
-                        .font(.headline)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("مواقيت اليوم")
+                            .font(.headline)
+                            .foregroundStyle(colorScheme == .dark ? .white : AlSaadBrand.ink)
+                        Text(day.date)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     Spacer()
-                    Text(day.date)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    Image(systemName: "calendar")
+                        .foregroundStyle(AlSaadBrand.gold)
                 }
 
                 ForEach([PrayerName.fajr, .sunrise, .dhuhr, .asr, .maghrib, .isha], id: \.self) { prayer in
-                    HStack {
+                    HStack(spacing: 12) {
+                        Circle()
+                            .fill(AlSaadBrand.gold.opacity(0.72))
+                            .frame(width: 6, height: 6)
                         Text(prayer.arabicName)
+                            .foregroundStyle(colorScheme == .dark ? .white : AlSaadBrand.ink)
                         Spacer()
                         Text(day.times[prayer]?.local ?? "—")
                             .font(.body.monospacedDigit().bold())
+                            .foregroundStyle(AlSaadBrand.emerald)
                     }
-                    .padding(.vertical, 4)
+                    .padding(.vertical, 5)
                 }
+
+                Divider()
 
                 Text("\(day.calculationVersion) · \(day.timezone)")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(18)
-            .background(.background, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .alSaadCard()
         }
     }
 

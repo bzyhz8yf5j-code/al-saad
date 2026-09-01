@@ -3,16 +3,39 @@ import SwiftUI
 @MainActor
 struct AccountSettingsView: View {
     @EnvironmentObject private var session: SessionStore
+    @Environment(\.colorScheme) private var colorScheme
     @StateObject private var store = AccountSettingsStore()
+    @AppStorage("alSaadAppearanceMode") private var appearanceModeRaw = AlSaadAppearanceMode.system.rawValue
+
+    private var appearanceSelection: Binding<AlSaadAppearanceMode> {
+        Binding(
+            get: { AlSaadAppearanceMode(rawValue: appearanceModeRaw) ?? .system },
+            set: { appearanceModeRaw = $0.rawValue }
+        )
+    }
 
     var body: some View {
         Form {
+            Section {
+                settingsHero
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+            }
+
             if !store.message.isEmpty {
                 Section {
-                    Text(store.message)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                    HStack(spacing: 10) {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(AlSaadBrand.emerald)
+                        Text(store.message)
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(13)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
                 }
+                .listRowBackground(Color.clear)
             }
 
             profileSection
@@ -20,150 +43,324 @@ struct AccountSettingsView: View {
             experienceSection
             notificationsSection
         }
+        .scrollContentBackground(.hidden)
+        .background(AlSaadScreenBackground())
+        .tint(AlSaadBrand.emerald)
         .navigationTitle("إعدادات الحساب")
+        .navigationBarTitleDisplayMode(.inline)
         .task { await store.load() }
-        .refreshable {
-            await session.refreshMember()
+        .refreshable { await session.refreshMember() }
+    }
+
+    private var settingsHero: some View {
+        HStack(alignment: .center, spacing: 15) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("أمانة السعد")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(AlSaadBrand.gold)
+                Text("حسابك كما تختاره")
+                    .font(.title2.bold())
+                    .foregroundStyle(.white)
+                Text("الملف والخصوصية والمظهر والإشعارات في مكان واحد.")
+                    .font(.subheadline)
+                    .foregroundStyle(.white.opacity(0.73))
+                    .lineSpacing(3)
+            }
+            Spacer(minLength: 8)
+            Image(systemName: "slider.horizontal.3")
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(AlSaadBrand.gold)
+                .frame(width: 54, height: 54)
+                .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .stroke(AlSaadBrand.gold.opacity(0.22), lineWidth: 1)
+                }
         }
+        .alSaadHero()
+        .padding(.vertical, 3)
     }
 
     private var profileSection: some View {
-        Section("الملف الشخصي") {
-            TextField("الاسم الكامل", text: $store.fullName)
-            TextField("الاسم الظاهر", text: $store.displayName)
+        Section {
+            SettingsCard {
+                SettingsSectionTitle(icon: "person.crop.circle.fill", title: "الملف الشخصي", subtitle: "بياناتك الأساسية التي تعرفك داخل السعد")
 
-            Picker("الجنس", selection: $store.gender) {
-                Text("ذكر").tag("MALE")
-                Text("أنثى").tag("FEMALE")
-                Text("غير محدد").tag("UNSPECIFIED")
-            }
+                SettingsFieldLabel("الاسم الكامل")
+                TextField("الاسم الكامل", text: $store.fullName)
+                    .textFieldStyle(.roundedBorder)
 
-            Toggle("حفظ تاريخ الميلاد", isOn: $store.hasBirthDate)
-            if store.hasBirthDate {
-                DatePicker(
-                    "تاريخ الميلاد",
-                    selection: $store.birthDate,
-                    in: ...Date(),
-                    displayedComponents: .date
-                )
-            }
+                SettingsFieldLabel("الاسم الظاهر")
+                TextField("الاسم الظاهر", text: $store.displayName)
+                    .textFieldStyle(.roundedBorder)
 
-            TextField("رمز الدولة مثل IQ", text: $store.countryCode)
-                .textInputAutocapitalization(.characters)
-                .autocorrectionDisabled()
-            TextField("المدينة", text: $store.city)
-            TextField("نبذة قصيرة", text: $store.biography, axis: .vertical)
-                .lineLimit(3...7)
-
-            Button {
-                Task {
-                    if await store.saveProfile() {
-                        await session.refreshMember()
-                    }
+                SettingsFieldLabel("الجنس")
+                Picker("الجنس", selection: $store.gender) {
+                    Text("ذكر").tag("MALE")
+                    Text("أنثى").tag("FEMALE")
+                    Text("غير محدد").tag("UNSPECIFIED")
                 }
-            } label: {
-                saveLabel("حفظ الملف", section: "profile")
+                .pickerStyle(.segmented)
+
+                Toggle("حفظ تاريخ الميلاد", isOn: $store.hasBirthDate)
+                if store.hasBirthDate {
+                    DatePicker(
+                        "تاريخ الميلاد",
+                        selection: $store.birthDate,
+                        in: ...Date(),
+                        displayedComponents: .date
+                    )
+                }
+
+                SettingsFieldLabel("الدولة والمدينة")
+                HStack(spacing: 10) {
+                    TextField("IQ", text: $store.countryCode)
+                        .textInputAutocapitalization(.characters)
+                        .autocorrectionDisabled()
+                        .textFieldStyle(.roundedBorder)
+                    TextField("المدينة", text: $store.city)
+                        .textFieldStyle(.roundedBorder)
+                }
+
+                SettingsFieldLabel("نبذة قصيرة")
+                TextField("نبذة قصيرة", text: $store.biography, axis: .vertical)
+                    .lineLimit(3...7)
+                    .textFieldStyle(.roundedBorder)
+
+                Button {
+                    Task {
+                        if await store.saveProfile() {
+                            await session.refreshMember()
+                        }
+                    }
+                } label: {
+                    saveLabel("حفظ الملف", section: "profile")
+                }
+                .buttonStyle(AlSaadPrimaryButtonStyle())
+                .disabled(store.savingSection != nil)
             }
-            .disabled(store.savingSection != nil)
         }
+        .listRowInsets(EdgeInsets())
+        .listRowBackground(Color.clear)
     }
 
     private var privacySection: some View {
-        Section("الخصوصية والتواصل") {
-            Picker("من يرى ملفك", selection: $store.profileVisibility) {
-                Text("الجميع").tag("PUBLIC")
-                Text("أعضاء السعد").tag("MEMBERS")
-                Text("خاص").tag("PRIVATE")
-            }
-            Toggle("إظهار الاسم الكامل", isOn: $store.showFullName)
-            Toggle("إظهار تاريخ الميلاد", isOn: $store.showBirthDate)
-            Toggle("إظهار الجنس", isOn: $store.showGender)
-            Toggle("إظهار الدولة", isOn: $store.showCountry)
-            Toggle("إظهار المدينة", isOn: $store.showCity)
-            Toggle("إظهار النبذة", isOn: $store.showBiography)
-            Toggle("السماح بالرسائل الخاصة", isOn: $store.allowDirectMessages)
-            Toggle("السماح بدعوات المجموعات", isOn: $store.allowGroupInvites)
+        Section {
+            SettingsCard {
+                SettingsSectionTitle(icon: "hand.raised.fill", title: "الخصوصية والتواصل", subtitle: "حدد ما يظهر للآخرين ومن يستطيع التواصل معك")
 
-            Button {
-                Task { await store.savePrivacy() }
-            } label: {
-                saveLabel("حفظ الخصوصية", section: "privacy")
+                SettingsFieldLabel("من يرى ملفك")
+                Picker("من يرى ملفك", selection: $store.profileVisibility) {
+                    Text("الجميع").tag("PUBLIC")
+                    Text("أعضاء السعد").tag("MEMBERS")
+                    Text("خاص").tag("PRIVATE")
+                }
+                .pickerStyle(.segmented)
+
+                privacyToggle("إظهار الاسم الكامل", isOn: $store.showFullName)
+                privacyToggle("إظهار تاريخ الميلاد", isOn: $store.showBirthDate)
+                privacyToggle("إظهار الجنس", isOn: $store.showGender)
+                privacyToggle("إظهار الدولة", isOn: $store.showCountry)
+                privacyToggle("إظهار المدينة", isOn: $store.showCity)
+                privacyToggle("إظهار النبذة", isOn: $store.showBiography)
+                privacyToggle("السماح بالرسائل الخاصة", isOn: $store.allowDirectMessages)
+                privacyToggle("السماح بدعوات المجموعات", isOn: $store.allowGroupInvites)
+
+                Button {
+                    Task { await store.savePrivacy() }
+                } label: {
+                    saveLabel("حفظ الخصوصية", section: "privacy")
+                }
+                .buttonStyle(AlSaadPrimaryButtonStyle())
+                .disabled(store.savingSection != nil)
             }
-            .disabled(store.savingSection != nil)
         }
+        .listRowInsets(EdgeInsets())
+        .listRowBackground(Color.clear)
     }
 
     private var experienceSection: some View {
-        Section("تجربة السعد") {
-            Picker("اللغة", selection: $store.preferredLanguage) {
-                Text("العربية").tag("ar")
-                Text("English").tag("en")
-            }
-            TextField("المنطقة الزمنية", text: $store.timezone)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-            Toggle("التخصيص", isOn: $store.personalizationEnabled)
-            Toggle("اقتراح المساجد القريبة", isOn: $store.nearbyMosqueSuggestions)
-            Toggle("وضع السعد الخفيف", isOn: $store.lightModeEnabled)
-            Toggle("اقتراح المحتوى", isOn: $store.contentSuggestionsEnabled)
+        Section {
+            SettingsCard {
+                SettingsSectionTitle(icon: "sparkles", title: "تجربة السعد", subtitle: "المظهر واللغة والتخصيص والوضع الخفيف")
 
-            Button {
-                Task { await store.saveExperience() }
-            } label: {
-                saveLabel("حفظ تجربة السعد", section: "experience")
+                VStack(alignment: .leading, spacing: 10) {
+                    Label("مظهر السعد", systemImage: "circle.lefthalf.filled")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(AlSaadBrand.emerald)
+
+                    Picker("مظهر السعد", selection: appearanceSelection) {
+                        ForEach(AlSaadAppearanceMode.allCases) { mode in
+                            Text(mode.title).tag(mode)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+
+                    Text("اختر الفاتح أو الداكن، أو اتركه تلقائياً حسب إعدادات الآيفون.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .padding(13)
+                .background(
+                    colorScheme == .dark ? AlSaadBrand.nightRaised : AlSaadBrand.ivory.opacity(0.7),
+                    in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+                )
+
+                SettingsFieldLabel("اللغة")
+                Picker("اللغة", selection: $store.preferredLanguage) {
+                    Text("العربية").tag("ar")
+                    Text("English").tag("en")
+                }
+                .pickerStyle(.segmented)
+
+                SettingsFieldLabel("المنطقة الزمنية")
+                TextField("Asia/Baghdad", text: $store.timezone)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .textFieldStyle(.roundedBorder)
+
+                privacyToggle("التخصيص", isOn: $store.personalizationEnabled)
+                privacyToggle("اقتراح المساجد القريبة", isOn: $store.nearbyMosqueSuggestions)
+                privacyToggle("وضع السعد الخفيف", isOn: $store.lightModeEnabled)
+                privacyToggle("اقتراح المحتوى", isOn: $store.contentSuggestionsEnabled)
+
+                Button {
+                    Task { await store.saveExperience() }
+                } label: {
+                    saveLabel("حفظ تجربة السعد", section: "experience")
+                }
+                .buttonStyle(AlSaadPrimaryButtonStyle())
+                .disabled(store.savingSection != nil)
             }
-            .disabled(store.savingSection != nil)
         }
+        .listRowInsets(EdgeInsets())
+        .listRowBackground(Color.clear)
     }
 
     private var notificationsSection: some View {
-        Section("الإشعارات") {
-            Toggle("داخل التطبيق", isOn: $store.inAppEnabled)
-            Toggle("Push", isOn: $store.pushEnabled)
-            Toggle("البريد الإلكتروني", isOn: $store.emailEnabled)
-            Toggle("SMS", isOn: $store.smsEnabled)
-            Toggle("تذكير القرآن", isOn: $store.quranReminders)
-            Toggle("تذكير الحفظ", isOn: $store.memorizationReminders)
-            Toggle("تذكير الختمة", isOn: $store.khatmahReminders)
-            Toggle("تنبيهات الأمان", isOn: $store.securityAlerts)
-            Toggle("إعلانات السعد", isOn: $store.announcements)
-            Toggle("رسائل تعريفية", isOn: $store.marketingMessages)
-            Toggle("ساعات الهدوء", isOn: $store.quietHoursEnabled)
+        Section {
+            SettingsCard {
+                SettingsSectionTitle(icon: "bell.badge.fill", title: "الإشعارات", subtitle: "اختر التذكيرات المناسبة وحدد ساعات الهدوء")
 
-            if store.quietHoursEnabled {
-                HStack {
-                    Text("من")
-                    Spacer()
-                    TextField("22:00", text: $store.quietHoursStart)
-                        .multilineTextAlignment(.trailing)
-                        .keyboardType(.numbersAndPunctuation)
-                        .frame(width: 90)
-                }
-                HStack {
-                    Text("إلى")
-                    Spacer()
-                    TextField("06:00", text: $store.quietHoursEnd)
-                        .multilineTextAlignment(.trailing)
-                        .keyboardType(.numbersAndPunctuation)
-                        .frame(width: 90)
-                }
-            }
+                privacyToggle("داخل التطبيق", isOn: $store.inAppEnabled)
+                privacyToggle("Push", isOn: $store.pushEnabled)
+                privacyToggle("البريد الإلكتروني", isOn: $store.emailEnabled)
+                privacyToggle("SMS", isOn: $store.smsEnabled)
+                privacyToggle("تذكير القرآن", isOn: $store.quranReminders)
+                privacyToggle("تذكير الحفظ", isOn: $store.memorizationReminders)
+                privacyToggle("تذكير الختمة", isOn: $store.khatmahReminders)
+                privacyToggle("تنبيهات الأمان", isOn: $store.securityAlerts)
+                privacyToggle("إعلانات السعد", isOn: $store.announcements)
+                privacyToggle("رسائل تعريفية", isOn: $store.marketingMessages)
+                privacyToggle("ساعات الهدوء", isOn: $store.quietHoursEnabled)
 
-            Button {
-                Task { await store.saveNotifications() }
-            } label: {
-                saveLabel("حفظ الإشعارات", section: "notifications")
+                if store.quietHoursEnabled {
+                    HStack(spacing: 10) {
+                        VStack(alignment: .leading, spacing: 5) {
+                            SettingsFieldLabel("من")
+                            TextField("22:00", text: $store.quietHoursStart)
+                                .keyboardType(.numbersAndPunctuation)
+                                .textFieldStyle(.roundedBorder)
+                        }
+                        VStack(alignment: .leading, spacing: 5) {
+                            SettingsFieldLabel("إلى")
+                            TextField("06:00", text: $store.quietHoursEnd)
+                                .keyboardType(.numbersAndPunctuation)
+                                .textFieldStyle(.roundedBorder)
+                        }
+                    }
+                }
+
+                Button {
+                    Task { await store.saveNotifications() }
+                } label: {
+                    saveLabel("حفظ الإشعارات", section: "notifications")
+                }
+                .buttonStyle(AlSaadPrimaryButtonStyle())
+                .disabled(store.savingSection != nil)
             }
-            .disabled(store.savingSection != nil)
         }
+        .listRowInsets(EdgeInsets())
+        .listRowBackground(Color.clear)
+    }
+
+    private func privacyToggle(_ title: String, isOn: Binding<Bool>) -> some View {
+        Toggle(isOn: isOn) {
+            Text(title)
+                .font(.subheadline.weight(.medium))
+        }
+        .padding(.vertical, 3)
     }
 
     @ViewBuilder
     private func saveLabel(_ title: String, section: String) -> some View {
         HStack {
-            if store.savingSection == section { ProgressView() }
+            if store.savingSection == section { ProgressView().tint(.white) }
             Text(title)
                 .fontWeight(.semibold)
         }
+    }
+}
+
+private struct SettingsCard<Content: View>: View {
+    let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            content
+        }
+        .padding(18)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .stroke(AlSaadBrand.gold.opacity(0.18), lineWidth: 1)
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+private struct SettingsSectionTitle: View {
+    @Environment(\.colorScheme) private var colorScheme
+    let icon: String
+    let title: String
+    let subtitle: String
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon)
+                .font(.headline.weight(.semibold))
+                .foregroundStyle(AlSaadBrand.gold)
+                .frame(width: 42, height: 42)
+                .background(AlSaadBrand.emeraldDeep, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(.headline)
+                    .foregroundStyle(colorScheme == .dark ? .white : AlSaadBrand.ink)
+                Text(subtitle)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.bottom, 3)
+    }
+}
+
+private struct SettingsFieldLabel: View {
+    let title: String
+
+    init(_ title: String) {
+        self.title = title
+    }
+
+    var body: some View {
+        Text(title)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.secondary)
     }
 }
