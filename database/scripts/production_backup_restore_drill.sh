@@ -30,11 +30,14 @@ pg17() {
     postgres:17 "$@"
 }
 
-snapshot_query='SELECT
+snapshot_query="$(cat <<'SQL'
+SELECT
   (SELECT count(*) FROM public._prisma_migrations WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL) AS completed_migrations,
-  (SELECT count(*) FROM information_schema.tables WHERE table_schema = ''public'' AND table_type = ''BASE TABLE'') AS public_tables,
+  (SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE') AS public_tables,
   (SELECT count(*) FROM public.quran_surahs) AS quran_surahs,
-  (SELECT count(*) FROM public.quran_ayahs) AS quran_ayahs;'
+  (SELECT count(*) FROM public.quran_ayahs) AS quran_ayahs;
+SQL
+)"
 
 printf 'Checking Production connectivity and fixed reference counts...\n'
 pg17 psql "$PRODUCTION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -A -t -F '|' \
@@ -54,6 +57,10 @@ pg17 pg_dump "$PRODUCTION_DATABASE_URL" \
   --no-privileges \
   --schema=public \
   --file="/workspace/$RAW_DUMP"
+
+printf 'Resetting only the isolated restore schema...\n'
+pg17 psql "$RESTORE_DATABASE_URL" -X -v ON_ERROR_STOP=1 \
+  -c 'DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;'
 
 printf 'Restoring the dump into the isolated drill database...\n'
 pg17 pg_restore \
