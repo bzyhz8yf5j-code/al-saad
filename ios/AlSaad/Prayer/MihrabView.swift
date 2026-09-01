@@ -8,6 +8,7 @@ struct MihrabView: View {
             ScrollView {
                 VStack(spacing: 18) {
                     nextPrayerCard
+                    qiblaCard
                     notificationCard
                     todaySchedule
 
@@ -94,6 +95,37 @@ struct MihrabView: View {
             ),
             in: RoundedRectangle(cornerRadius: 24, style: .continuous)
         )
+    }
+
+    private var qiblaCard: some View {
+        NavigationLink {
+            QiblaCompassView()
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "location.north.circle.fill")
+                    .font(.system(size: 34, weight: .semibold))
+                    .foregroundStyle(AlSaadBrand.gold)
+                    .frame(width: 54, height: 54)
+                    .background(AlSaadBrand.emeraldDeep, in: RoundedRectangle(cornerRadius: 17, style: .continuous))
+
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("قبلة السعد")
+                        .font(.headline)
+                        .foregroundStyle(AlSaadBrand.ink)
+                    Text("بوصلة واتجاه الكعبة من موقعك على الجهاز")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: "chevron.left")
+                    .font(.caption.bold())
+                    .foregroundStyle(.secondary)
+            }
+            .padding(18)
+            .background(.background, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("يفتح بوصلة القبلة")
     }
 
     private var notificationCard: some View {
