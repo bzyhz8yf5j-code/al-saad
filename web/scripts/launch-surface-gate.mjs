@@ -18,7 +18,9 @@ requireAll(
   [
     'metadataBase: new URL(AL_SAAD_SITE_URL)',
     "manifest: '/manifest.webmanifest'",
-    "url: '/opengraph-image'",
+    "const approvedLogo = '/brand/al-saad-approved-logo.png';",
+    'images: [{ url: approvedLogo',
+    'images: [approvedLogo]',
     "import './launch-quality.css';",
     "viewportFit: 'cover'",
   ],
@@ -88,8 +90,5 @@ requireAll(
   [':focus-visible', '@media (forced-colors: active)', '@media (prefers-reduced-motion: reduce)', 'min-block-size: 44px'],
   'Launch accessibility CSS',
 );
-
-const ogImage = await text('app/opengraph-image.tsx');
-requireAll(ogImage, ['ImageResponse', '1200', '630', 'alsaad.app'], 'Open Graph image');
 
 console.log('Al-Saad public metadata, indexing, privacy, and accessibility launch-surface gate passed.');
