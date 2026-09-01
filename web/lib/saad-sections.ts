@@ -176,14 +176,16 @@ export const saadSectionGroups: readonly SaadSectionGroup[] = [
         icon: '☵',
         description: 'مجموعات ومحادثات آمنة مع الحظر والبلاغات والإشراف.',
         features: ['المجموعات', 'المحادثات', 'البلاغات'],
+        status: 'متاح الآن',
       },
       {
         slug: 'nearby',
         title: 'قريب منك',
         kicker: 'المساجد القريبة',
         icon: '⌖',
-        description: 'اكتشاف المساجد والمجالس القريبة بعد إذن الموقع.',
-        features: ['الخريطة', 'اختيار المدينة', 'المساجد القريبة'],
+        description: 'اكتشاف المساجد القريبة بعد إذن الموقع الاختياري.',
+        features: ['الخريطة', 'الموقع الاختياري', 'المساجد القريبة'],
+        status: 'متاح الآن',
       },
       {
         slug: 'place',
@@ -191,7 +193,8 @@ export const saadSectionGroups: readonly SaadSectionGroup[] = [
         kicker: 'خدمة المجتمع',
         icon: '◇',
         description: 'إضافة مواقع المساجد والتحقق منها وخدمة المجتمع المحلي.',
-        features: ['إضافة مسجد', 'تصحيح موقع', 'طلب تحقق'],
+        features: ['إضافة مسجد', 'منع التكرار', 'تأكيد مجتمعي'],
+        status: 'متاح الآن',
       },
     ],
   },
@@ -227,11 +230,12 @@ export const saadSectionGroups: readonly SaadSectionGroup[] = [
       },
       {
         slug: 'seed',
-        title: 'غرسة السعد',
+        title: 'بذرة السعد',
         kicker: 'فكرة من عضو',
         icon: '♢',
-        description: 'استقبال أفكار الأعضاء النافعة وإبراز المساهمات المعتمدة.',
-        features: ['إضافة فكرة', 'متابعة المراجعة', 'الغرسات المعتمدة'],
+        description: 'استقبال أفكار الأعضاء النافعة وإبراز المساهمات المعتمدة بعد المراجعة.',
+        features: ['إضافة فكرة', 'متابعة المراجعة', 'البذور المعتمدة'],
+        status: 'متاح الآن',
       },
       {
         slug: 'library',
@@ -253,5 +257,6 @@ export function getSaadSection(slug: string) {
 
 export function getSaadSectionHref(section: SaadSection): Route {
   if (section.slug === 'fajr') return '/today#fajr-al-saad' as Route;
+  if (section.slug === 'place') return '/nearby' as Route;
   return `/${section.slug}` as Route;
 }
