@@ -19,7 +19,6 @@ import './member-impact-journey-integrations.css';
 import './member-final-spaces-batch.css';
 import './member-design-batch-two.css';
 import './member-design-mega-batch.css';
-import './member-account-security-mega-batch.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -84,6 +83,10 @@ export default async function MemberLayout({
                 <Link aria-label="نور اليوم" className="topbar-action" href="/today">
                   <SaadIcon name="today" size={20} />
                   <span>نور اليوم</span>
+                </Link>
+                <Link aria-label="رسائل السعد" className="topbar-action" href="/messages">
+                  <SaadIcon name="community" size={20} />
+                  <span>الرسائل</span>
                 </Link>
                 <SaadThemeToggle compact />
                 <SignOutButton className="topbar-action" compact />

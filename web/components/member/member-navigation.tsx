@@ -21,6 +21,7 @@ const primaryItems: readonly NavigationItem[] = [
   { href: '/majalis', label: 'مجالس السعد', icon: 'majalis' },
   { href: '/family', label: 'سعد الأسرة', icon: 'family' },
   { href: '/community', label: 'مجتمع السعد', icon: 'community' },
+  { href: '/messages', label: 'رسائل السعد', icon: 'community' },
   { href: '/nearby', label: 'قريب منك', icon: 'nearby' },
   { href: '/noor', label: 'قاعة النور', icon: 'noor' },
 ];
