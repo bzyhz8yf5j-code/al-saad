@@ -64,6 +64,8 @@ export default function HomePage() {
           </Link>
           <nav className="site-nav site-nav--premium" aria-label="التنقل الرئيسي">
             <a href="#features">أقسام السعد</a>
+            <Link href="/about">عن السعد</Link>
+            <Link href="/privacy">الخصوصية</Link>
             <SaadThemeToggle compact />
             <Link href="/login">تسجيل الدخول</Link>
             <Link className="button button--primary" href="/register">
@@ -193,8 +195,8 @@ export default function HomePage() {
               <Link className="button button--saad-gold" href="/register">
                 إنشاء حساب
               </Link>
-              <Link className="button button--ghost" href="/login">
-                تسجيل الدخول
+              <Link className="button button--ghost" href="/about">
+                تعرف على رسالة السعد
               </Link>
             </div>
           </div>
@@ -202,7 +204,14 @@ export default function HomePage() {
       </main>
 
       <footer className="footer">
-        <div className="shell">السعد — وقف رقمي وأثرٌ باقٍ</div>
+        <div className="shell footer__launch">
+          <span>السعد — وقف رقمي وأثرٌ باقٍ</span>
+          <nav aria-label="روابط معلومات السعد">
+            <Link href="/about">عن السعد</Link>
+            <Link href="/privacy">الخصوصية</Link>
+            <Link href="/login">تسجيل الدخول</Link>
+          </nav>
+        </div>
       </footer>
     </>
   );
