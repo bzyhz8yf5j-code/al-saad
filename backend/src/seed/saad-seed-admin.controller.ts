@@ -20,7 +20,7 @@ import { SaadSeedService } from './saad-seed.service';
 export class SaadSeedAdminController {
   constructor(private readonly seeds: SaadSeedService) {}
 
-  @RequirePermissions('admin.dashboard.read')
+  @RequirePermissions('seeds.read')
   @Get()
   list(
     @Query('status') status?: string,
@@ -29,7 +29,7 @@ export class SaadSeedAdminController {
     return this.seeds.listForReview(status, limit);
   }
 
-  @RequirePermissions('users.manage')
+  @RequirePermissions('seeds.manage')
   @Patch(':publicId/review')
   review(
     @Req() request: AuthenticatedRequest,
