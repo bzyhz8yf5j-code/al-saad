@@ -1,0 +1,55 @@
+/* Prelaunch mega batch — navigation, topbar and mobile continuity polish. */
+
+.topbar-action {
+  position: relative;
+}
+
+.topbar-action__badge {
+  position: absolute;
+  inset-block-start: -6px;
+  inset-inline-end: -5px;
+  display: grid;
+  place-items: center;
+  min-width: 19px;
+  height: 19px;
+  padding-inline: 5px;
+  border: 2px solid rgba(247, 241, 230, 0.96);
+  border-radius: 999px;
+  color: #fff;
+  background: #9e2b2a;
+  font-size: 0.65rem;
+  font-weight: 850;
+  line-height: 1;
+  box-shadow: 0 5px 12px rgba(83, 22, 21, 0.22);
+}
+
+.member-nav a[href='/messages'],
+.member-nav a[href='/notifications'] {
+  isolation: isolate;
+}
+
+.member-topbar__actions {
+  row-gap: 8px;
+}
+
+html[data-theme='dark'] .topbar-action__badge {
+  border-color: rgba(11, 29, 42, 0.96);
+  background: #bd4947;
+}
+
+@media (max-width: 1080px) {
+  .member-topbar__actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 700px) {
+  .member-topbar__actions .topbar-action span:not(.topbar-action__badge) {
+    display: none;
+  }
+
+  .member-topbar__actions .topbar-action {
+    min-width: 44px;
+    justify-content: center;
+  }
+}
