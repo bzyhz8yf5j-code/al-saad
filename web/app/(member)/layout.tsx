@@ -18,6 +18,7 @@ import './member-impact-journey-batch.css';
 import './member-impact-journey-integrations.css';
 import './member-final-spaces-batch.css';
 import './member-design-batch-two.css';
+import './member-design-mega-batch.css';
 
 export const dynamic = 'force-dynamic';
 
