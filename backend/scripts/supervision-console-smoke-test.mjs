@@ -76,6 +76,15 @@ assert(
   ordinaryDashboard,
 );
 
+const ordinaryRoles = await request('/admin/roles', {
+  headers: bearer(member.accessToken),
+});
+assert(
+  ordinaryRoles.response.status === 403,
+  'Ordinary member unexpectedly accessed supervision role catalog',
+  ordinaryRoles,
+);
+
 assert(databaseUrl, 'DATABASE_URL is required for supervision smoke test');
 const database = new Client({ connectionString: databaseUrl });
 await database.connect();
@@ -100,9 +109,22 @@ const dashboard = await request('/admin/dashboard', {
 });
 assert(dashboard.response.status === 200, 'Supervisor dashboard access failed', dashboard);
 assert(
-  Number.isInteger(dashboard.body?.data?.users) && dashboard.body.data.users >= 2,
+  Number.isInteger(dashboard.body?.data?.users) &&
+    dashboard.body.data.users >= 2 &&
+    Number.isInteger(dashboard.body?.data?.platformAdmins),
   'Supervisor dashboard counters are invalid',
   dashboard.body,
+);
+
+const roles = await request('/admin/roles', {
+  headers: bearer(supervisor.accessToken),
+});
+assert(roles.response.status === 200, 'Supervisor role catalog access failed', roles);
+assert(
+  roles.body?.data?.some((role) => role.code === 'PLATFORM_ADMIN') &&
+    roles.body?.data?.some((role) => role.code === 'MODERATION_REVIEWER'),
+  'Expected supervision roles are missing',
+  roles.body,
 );
 
 const users = await request(
@@ -112,6 +134,53 @@ const users = await request(
 assert(users.response.status === 200, 'Supervisor user search failed', users);
 const target = users.body?.data?.items?.find((item) => item.publicId === member.publicId);
 assert(target?.id === member.id, 'Target member is missing from supervision search', users.body);
+
+const assignReviewer = await request(`/admin/users/${member.id}/role`, {
+  method: 'PATCH',
+  headers: bearer(supervisor.accessToken),
+  body: JSON.stringify({
+    roleCode: 'MODERATION_REVIEWER',
+    assigned: true,
+    reason: 'supervision role assignment smoke test',
+  }),
+});
+assert(assignReviewer.response.status === 200, 'Reviewer role assignment failed', assignReviewer);
+assert(
+  assignReviewer.body?.data?.roles?.some((role) => role.code === 'MODERATION_REVIEWER'),
+  'Reviewer role was not returned after assignment',
+  assignReviewer.body,
+);
+
+const removeReviewer = await request(`/admin/users/${member.id}/role`, {
+  method: 'PATCH',
+  headers: bearer(supervisor.accessToken),
+  body: JSON.stringify({
+    roleCode: 'MODERATION_REVIEWER',
+    assigned: false,
+    reason: 'supervision role removal smoke test',
+  }),
+});
+assert(removeReviewer.response.status === 200, 'Reviewer role removal failed', removeReviewer);
+assert(
+  !removeReviewer.body?.data?.roles?.some((role) => role.code === 'MODERATION_REVIEWER'),
+  'Reviewer role remained after removal',
+  removeReviewer.body,
+);
+
+const selfAdminRemoval = await request(`/admin/users/${supervisor.id}/role`, {
+  method: 'PATCH',
+  headers: bearer(supervisor.accessToken),
+  body: JSON.stringify({
+    roleCode: 'PLATFORM_ADMIN',
+    assigned: false,
+    reason: 'self admin removal regression test',
+  }),
+});
+assert(
+  selfAdminRemoval.response.status === 400,
+  'Platform administrator was able to remove their own primary access',
+  selfAdminRemoval,
+);
 
 const selfLockout = await request(`/admin/users/${supervisor.id}/status`, {
   method: 'PATCH',
@@ -152,5 +221,23 @@ assert(
   'User status update audit trail is missing',
   audit.body,
 );
+assert(
+  audit.body?.data?.some(
+    (entry) =>
+      entry.action === 'role.assign' &&
+      entry.entityId === member.id &&
+      entry.actorId === supervisor.id,
+  ) &&
+    audit.body?.data?.some(
+      (entry) =>
+        entry.action === 'role.remove' &&
+        entry.entityId === member.id &&
+        entry.actorId === supervisor.id,
+    ),
+  'Supervision role audit trail is missing',
+  audit.body,
+);
 
-console.log('Al-Saad supervision permission, self-lockout, user status, and audit smoke test passed.');
+console.log(
+  'Al-Saad supervision dashboard, guarded role assignment, self-protection, user status, and audit smoke test passed.',
+);

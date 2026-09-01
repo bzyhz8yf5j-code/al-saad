@@ -7,6 +7,7 @@ type Context = { params: Promise<{ path: string[] }> };
 
 const USER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const STATUSES = new Set(['PENDING', 'ACTIVE', 'SUSPENDED', 'BLOCKED', 'DEACTIVATED']);
+const ROLE_CODES = new Set(['PLATFORM_ADMIN', 'MODERATION_REVIEWER']);
 
 function integerParam(value: string | null, fallback: number, min: number, max: number) {
   const parsed = Number(value);
@@ -19,6 +20,10 @@ async function target(request: Request, context: Context, method: 'GET' | 'PATCH
 
   if (method === 'GET' && path?.length === 1 && path[0] === 'dashboard') {
     return '/admin/dashboard';
+  }
+
+  if (method === 'GET' && path?.length === 1 && path[0] === 'roles') {
+    return '/admin/roles';
   }
 
   if (method === 'GET' && path?.length === 1 && path[0] === 'users') {
@@ -45,9 +50,9 @@ async function target(request: Request, context: Context, method: 'GET' | 'PATCH
     path?.length === 3 &&
     path[0] === 'users' &&
     USER_ID.test(path[1]) &&
-    path[2] === 'status'
+    (path[2] === 'status' || path[2] === 'role')
   ) {
-    return `/admin/users/${encodeURIComponent(path[1])}/status`;
+    return `/admin/users/${encodeURIComponent(path[1])}/${path[2]}`;
   }
 
   return null;
@@ -71,15 +76,37 @@ export async function PATCH(request: Request, context: Context): Promise<Respons
   }
 
   const payload = (await request.json().catch(() => null)) as
-    | { status?: unknown; reason?: unknown }
+    | { status?: unknown; roleCode?: unknown; assigned?: unknown; reason?: unknown }
     | null;
-  if (!payload || typeof payload.status !== 'string' || !STATUSES.has(payload.status)) {
-    return Response.json({ message: 'حالة الحساب غير صالحة' }, { status: 400 });
+  const reason = typeof payload?.reason === 'string'
+    ? payload.reason.trim().slice(0, 255)
+    : undefined;
+
+  if (path.endsWith('/status')) {
+    if (!payload || typeof payload.status !== 'string' || !STATUSES.has(payload.status)) {
+      return Response.json({ message: 'حالة الحساب غير صالحة' }, { status: 400 });
+    }
+    return authenticatedRequest(path, {
+      method: 'PATCH',
+      body: JSON.stringify({ status: payload.status, ...(reason ? { reason } : {}) }),
+    });
   }
-  const reason = typeof payload.reason === 'string' ? payload.reason.trim().slice(0, 255) : undefined;
+
+  if (
+    !payload ||
+    typeof payload.roleCode !== 'string' ||
+    !ROLE_CODES.has(payload.roleCode) ||
+    typeof payload.assigned !== 'boolean'
+  ) {
+    return Response.json({ message: 'صلاحية الإشراف غير صالحة' }, { status: 400 });
+  }
 
   return authenticatedRequest(path, {
     method: 'PATCH',
-    body: JSON.stringify({ status: payload.status, ...(reason ? { reason } : {}) }),
+    body: JSON.stringify({
+      roleCode: payload.roleCode,
+      assigned: payload.assigned,
+      ...(reason ? { reason } : {}),
+    }),
   });
 }

@@ -5,6 +5,8 @@ import { SaadIcon } from '@/components/brand/saad-icon';
 import { csrfFetch } from '@/lib/csrf-fetch';
 import type {
   SupervisionAudit,
+  SupervisionRole,
+  SupervisionRoleCode,
   SupervisionSummary,
   SupervisionUser,
   SupervisionUsersPage,
@@ -15,6 +17,7 @@ type Props = Readonly<{
   initialSummary: SupervisionSummary;
   initialUsers: SupervisionUsersPage;
   initialAudits: SupervisionAudit[];
+  initialRoles: SupervisionRole[];
 }>;
 
 function unwrapData<T>(value: unknown): T | null {
@@ -55,22 +58,35 @@ function dateLabel(value: string | null) {
 }
 
 function userName(user: SupervisionUser) {
-  return user.profile?.displayName ?? user.profile?.fullName ?? user.email ?? 'عضو السعد';
+  return user.profile?.displayName ?? user.profile?.fullName ?? user.username ?? user.email ?? 'عضو السعد';
+}
+
+function userIdentity(user: SupervisionUser) {
+  if (user.username) return `@${user.username}`;
+  return user.email ?? user.phone ?? user.publicId;
 }
 
 function auditTitle(entry: SupervisionAudit) {
   if (entry.action === 'status.update') return 'تغيير حالة حساب';
+  if (entry.action === 'role.assign') return 'إسناد صلاحية إشراف';
+  if (entry.action === 'role.remove') return 'إزالة صلاحية إشراف';
   return `${entry.module} · ${entry.action}`;
+}
+
+function hasRole(user: SupervisionUser, roleCode: SupervisionRoleCode) {
+  return user.roles.some((role) => role.code === roleCode);
 }
 
 export function SupervisionDashboard({
   initialSummary,
   initialUsers,
   initialAudits,
+  initialRoles,
 }: Props) {
   const [summary, setSummary] = useState(initialSummary);
   const [usersPage, setUsersPage] = useState(initialUsers);
   const [audits, setAudits] = useState(initialAudits);
+  const [roles, setRoles] = useState(initialRoles);
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [reasons, setReasons] = useState<Record<string, string>>({});
@@ -79,9 +95,12 @@ export function SupervisionDashboard({
 
   const summaryCards = useMemo(
     () => [
-      { label: 'الحسابات', value: summary.users, icon: 'supervision' },
-      { label: 'النشطة', value: summary.activeUsers, icon: 'security' },
+      { label: 'كل الحسابات', value: summary.users, icon: 'supervision' },
+      { label: 'الحسابات النشطة', value: summary.activeUsers, icon: 'security' },
+      { label: 'بانتظار التفعيل', value: summary.pendingUsers, icon: 'today' },
       { label: 'المعلّقة', value: summary.suspendedUsers, icon: 'pause' },
+      { label: 'إدارة السعد', value: summary.platformAdmins, icon: 'supervision' },
+      { label: 'مراجعو السعد', value: summary.moderationReviewers, icon: 'security' },
       { label: 'الجلسات النشطة', value: summary.activeSessions, icon: 'community' },
       { label: 'آثار المراجعة', value: summary.auditLogs, icon: 'today' },
     ],
@@ -101,6 +120,16 @@ export function SupervisionDashboard({
     if (!response.ok) throw new Error(safeMessage(payload));
     const next = unwrapData<SupervisionSummary>(payload);
     if (next) setSummary(next);
+  }
+
+  async function refreshRoles() {
+    const response = await fetch('/api/supervision/roles', {
+      cache: 'no-store',
+      credentials: 'same-origin',
+    });
+    const payload = await readJson(response);
+    if (!response.ok) throw new Error(safeMessage(payload));
+    setRoles(unwrapData<SupervisionRole[]>(payload) ?? []);
   }
 
   async function loadUsers(page = 1) {
@@ -125,6 +154,25 @@ export function SupervisionDashboard({
     const payload = await readJson(response);
     if (!response.ok) throw new Error(safeMessage(payload));
     setAudits(unwrapData<SupervisionAudit[]>(payload) ?? []);
+  }
+
+  async function refreshAll() {
+    if (busy) return;
+    setBusy('refresh-all');
+    setMessage('');
+    try {
+      await Promise.all([
+        refreshSummary(),
+        refreshRoles(),
+        loadUsers(usersPage.pagination.page),
+        refreshAudits(),
+      ]);
+      setMessage('تم تحديث مركز إدارة السعد.');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'تعذر تحديث مركز الإدارة');
+    } finally {
+      setBusy(null);
+    }
   }
 
   async function searchUsers(event: React.FormEvent<HTMLFormElement>) {
@@ -172,6 +220,52 @@ export function SupervisionDashboard({
     }
   }
 
+  async function changeRole(user: SupervisionUser, role: SupervisionRole) {
+    const assigned = hasRole(user, role.code);
+    const nextAssigned = !assigned;
+    const reason = reasons[user.id]?.trim() ?? '';
+    if (reason.length < 4) {
+      setMessage('اكتب سبباً واضحاً قبل تغيير صلاحيات الإشراف.');
+      return;
+    }
+    if (nextAssigned && user.status !== 'ACTIVE') {
+      setMessage('يجب أن يكون الحساب نشطاً قبل إسناد صلاحية إشراف.');
+      return;
+    }
+
+    setBusy(`role:${user.id}:${role.code}`);
+    setMessage('');
+    try {
+      const response = await csrfFetch(`/api/supervision/users/${user.id}/role`, {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          roleCode: role.code,
+          assigned: nextAssigned,
+          reason,
+        }),
+      });
+      const payload = await readJson(response);
+      if (!response.ok) throw new Error(safeMessage(payload));
+      const snapshot = unwrapData<{ roles: SupervisionUser['roles'] }>(payload);
+      if (snapshot) {
+        setUsersPage((current) => ({
+          ...current,
+          items: current.items.map((item) =>
+            item.id === user.id ? { ...item, roles: snapshot.roles } : item,
+          ),
+        }));
+      }
+      setReasons((current) => ({ ...current, [user.id]: '' }));
+      await Promise.all([refreshSummary(), refreshRoles(), refreshAudits()]);
+      setMessage(nextAssigned ? `تم إسناد «${role.nameAr}».` : `تمت إزالة «${role.nameAr}».`);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'تعذر تحديث صلاحية الإشراف');
+    } finally {
+      setBusy(null);
+    }
+  }
+
   async function movePage(page: number) {
     if (page < 1 || page > Math.max(usersPage.pagination.pages, 1)) return;
     setBusy('page');
@@ -188,15 +282,24 @@ export function SupervisionDashboard({
   return (
     <section className={styles.shell} aria-labelledby="supervision-title">
       <header className={styles.hero}>
-        <div>
-          <span className={styles.kicker}>منظومة السعد · صلاحيات محمية</span>
-          <h1 id="supervision-title">لوحة الإشراف</h1>
+        <div className={styles.heroCopy}>
+          <span className={styles.kicker}>إدارة السعد · صلاحيات محمية ومسجلة</span>
+          <h1 id="supervision-title">مركز إدارة السعد</h1>
           <p>
-            متابعة الحسابات والجلسات وآثار المراجعة من واجهة واحدة، مع بقاء القرار الحقيقي محمياً بصلاحيات الخادم وسجل العمليات.
+            الحسابات والصلاحيات والجلسات وآثار المراجعة في مساحة تشغيل واحدة. كل إجراء حساس يمر عبر الخادم ويُسجل في سجل العمليات، ولا يمكن للحساب الإداري إغلاق وصوله بنفسه.
           </p>
+          <div className={styles.heroBadges}>
+            <span><SaadIcon name="security" size={16} /> حماية الصلاحيات مفعّلة</span>
+            <span><SaadIcon name="today" size={16} /> سجل العمليات مفعّل</span>
+          </div>
         </div>
-        <div className={styles.heroSeal} aria-hidden="true">
-          <SaadIcon name="supervision" size={34} />
+        <div className={styles.heroActions}>
+          <div className={styles.heroSeal} aria-hidden="true">
+            <SaadIcon name="supervision" size={34} />
+          </div>
+          <button disabled={Boolean(busy)} onClick={() => void refreshAll()} type="button">
+            {busy === 'refresh-all' ? 'جارٍ التحديث…' : 'تحديث المركز'}
+          </button>
         </div>
       </header>
 
@@ -208,6 +311,33 @@ export function SupervisionDashboard({
           </article>
         ))}
       </div>
+
+      <section className={styles.rolesPanel} aria-labelledby="roles-title">
+        <div className={styles.panelHeading}>
+          <div>
+            <span>الأدوار المحمية</span>
+            <h2 id="roles-title">صلاحيات إدارة السعد</h2>
+          </div>
+          <strong>{new Intl.NumberFormat('ar-IQ').format(roles.length)} أدوار تشغيلية</strong>
+        </div>
+        <div className={styles.roleCatalog}>
+          {roles.map((role) => (
+            <article className={styles.roleCatalogCard} key={role.code}>
+              <div className={styles.roleIcon}><SaadIcon name="supervision" size={22} /></div>
+              <div>
+                <strong>{role.nameAr}</strong>
+                <p>{role.description ?? (role.code === 'PLATFORM_ADMIN'
+                  ? 'إدارة المنصة والصلاحيات والمراجعة العامة.'
+                  : 'مراجعة البلاغات والاعتراضات وبذور السعد دون صلاحيات الإدارة العامة.')}</p>
+              </div>
+              <dl>
+                <div><dt>الحسابات</dt><dd>{new Intl.NumberFormat('ar-IQ').format(role.users)}</dd></div>
+                <div><dt>الصلاحيات</dt><dd>{new Intl.NumberFormat('ar-IQ').format(role.permissions)}</dd></div>
+              </dl>
+            </article>
+          ))}
+        </div>
+      </section>
 
       {message ? <div className={styles.notice} role="status">{message}</div> : null}
 
@@ -223,9 +353,9 @@ export function SupervisionDashboard({
 
           <form className={styles.filters} onSubmit={searchUsers}>
             <input
-              aria-label="ابحث بالاسم أو البريد أو الهاتف"
+              aria-label="ابحث بالاسم أو اسم المستخدم أو البريد أو الهاتف"
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="ابحث بالاسم أو البريد أو الهاتف"
+              placeholder="الاسم، اسم المستخدم، البريد أو الهاتف"
               value={search}
             />
             <select aria-label="حالة الحساب" onChange={(event) => setStatus(event.target.value)} value={status}>
@@ -246,12 +376,16 @@ export function SupervisionDashboard({
               <p className={styles.empty}>لا توجد حسابات مطابقة.</p>
             ) : usersPage.items.map((user) => {
               const canToggle = user.status === 'ACTIVE' || user.status === 'SUSPENDED';
+              const isPrimaryAdmin = user.username === 'm.s' && hasRole(user, 'PLATFORM_ADMIN');
               return (
-                <article className={styles.userCard} key={user.id}>
+                <article className={`${styles.userCard} ${isPrimaryAdmin ? styles.primaryAdminCard : ''}`} key={user.id}>
                   <div className={styles.userMain}>
                     <div>
-                      <strong>{userName(user)}</strong>
-                      <span>{user.email ?? user.phone ?? user.publicId}</span>
+                      <div className={styles.userTitleRow}>
+                        <strong>{userName(user)}</strong>
+                        {isPrimaryAdmin ? <span className={styles.primaryAdminBadge}>إدارة السعد الرئيسية</span> : null}
+                      </div>
+                      <span>{userIdentity(user)}</span>
                     </div>
                     <span className={`${styles.status} ${styles[`status_${user.status.toLowerCase()}`]}`}>
                       {statusLabel(user.status)}
@@ -262,17 +396,47 @@ export function SupervisionDashboard({
                     <span>آخر دخول: {dateLabel(user.lastLoginAt)}</span>
                     <span>الأدوار: {user.roles.map((role) => role.nameAr).join('، ') || 'عضو'}</span>
                   </div>
+
+                  <div className={styles.reasonRow}>
+                    <input
+                      aria-label={`سبب الإجراء على ${userName(user)}`}
+                      onChange={(event) => setReasons((current) => ({ ...current, [user.id]: event.target.value }))}
+                      placeholder="سبب الإجراء — مطلوب للتعليق أو تغيير الصلاحيات"
+                      value={reasons[user.id] ?? ''}
+                    />
+                  </div>
+
+                  <div className={styles.roleControls}>
+                    <span className={styles.controlLabel}>صلاحيات الإشراف</span>
+                    <div>
+                      {roles.map((role) => {
+                        const assigned = hasRole(user, role.code);
+                        const roleBusy = busy === `role:${user.id}:${role.code}`;
+                        return (
+                          <button
+                            className={assigned ? styles.roleButtonActive : styles.roleButton}
+                            disabled={Boolean(busy) || (!assigned && user.status !== 'ACTIVE')}
+                            key={role.code}
+                            onClick={() => void changeRole(user, role)}
+                            type="button"
+                          >
+                            {roleBusy
+                              ? 'جارٍ الحفظ…'
+                              : assigned
+                                ? `إزالة ${role.nameAr}`
+                                : `إسناد ${role.nameAr}`}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
                   {canToggle ? (
                     <div className={styles.userAction}>
-                      <input
-                        aria-label={`سبب الإجراء على ${userName(user)}`}
-                        onChange={(event) => setReasons((current) => ({ ...current, [user.id]: event.target.value }))}
-                        placeholder={user.status === 'ACTIVE' ? 'سبب التعليق المؤقت' : 'ملاحظة إعادة التفعيل (اختياري)'}
-                        value={reasons[user.id] ?? ''}
-                      />
+                      <span className={styles.controlLabel}>حالة الحساب</span>
                       <button
                         className={user.status === 'ACTIVE' ? styles.dangerButton : styles.primaryButton}
-                        disabled={busy === `status:${user.id}`}
+                        disabled={Boolean(busy)}
                         onClick={() => void changeStatus(user)}
                         type="button"
                       >

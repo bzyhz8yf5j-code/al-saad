@@ -2,8 +2,13 @@ export type SupervisionSummary = {
   users: number;
   activeUsers: number;
   suspendedUsers: number;
+  pendingUsers: number;
+  blockedUsers: number;
+  deactivatedUsers: number;
   activeSessions: number;
   auditLogs: number;
+  platformAdmins: number;
+  moderationReviewers: number;
 };
 
 export type SupervisionUserStatus =
@@ -13,9 +18,22 @@ export type SupervisionUserStatus =
   | 'BLOCKED'
   | 'DEACTIVATED';
 
+export type SupervisionRoleCode = 'PLATFORM_ADMIN' | 'MODERATION_REVIEWER';
+
+export type SupervisionRole = {
+  code: SupervisionRoleCode;
+  nameAr: string;
+  nameEn: string | null;
+  description: string | null;
+  isSystem: boolean;
+  users: number;
+  permissions: number;
+};
+
 export type SupervisionUser = {
   id: string;
   publicId: string;
+  username: string | null;
   email: string | null;
   phone: string | null;
   status: SupervisionUserStatus;

@@ -14,6 +14,7 @@ import { RequirePermissions } from '../rbac/permissions.decorator';
 import { PermissionsGuard } from '../rbac/permissions.guard';
 import { AdminService } from './admin.service';
 import { ListUsersQueryDto } from './dto/list-users-query.dto';
+import { UpdateUserRoleDto } from './dto/update-user-role.dto';
 import { UpdateUserStatusDto } from './dto/update-user-status.dto';
 
 @UseGuards(JwtAuthGuard, PermissionsGuard)
@@ -33,6 +34,12 @@ export class AdminController {
     return this.admin.listUsers(query);
   }
 
+  @RequirePermissions('rbac.read')
+  @Get('roles')
+  roles() {
+    return this.admin.listRoles();
+  }
+
   @RequirePermissions('users.manage')
   @Patch('users/:userId/status')
   updateStatus(
@@ -41,6 +48,16 @@ export class AdminController {
     @Req() request: AuthenticatedRequest,
   ) {
     return this.admin.updateUserStatus(userId, dto, request.auth.sub);
+  }
+
+  @RequirePermissions('rbac.assign')
+  @Patch('users/:userId/role')
+  updateRole(
+    @Param('userId') userId: string,
+    @Body() dto: UpdateUserRoleDto,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    return this.admin.updateUserRole(userId, dto, request.auth.sub);
   }
 
   @RequirePermissions('audit.read')
