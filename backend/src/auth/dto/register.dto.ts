@@ -13,9 +13,15 @@ import {
 import { Gender } from '../../../generated/prisma/enums';
 
 export class RegisterDto {
+  @IsOptional()
   @IsEmail()
   @MaxLength(255)
-  email!: string;
+  email?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
+  phone?: string;
 
   @IsOptional()
   @IsString()
