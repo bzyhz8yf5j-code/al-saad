@@ -64,10 +64,11 @@ final class NearbyMosqueModelsTests: XCTestCase {
                 from: Data(json.utf8)
             ).data.first
         )
+        let distance = try XCTUnwrap(mosque.distanceKm)
 
         XCTAssertTrue(mosque.communityVerified)
         XCTAssertTrue(mosque.confirmedByViewer)
-        XCTAssertEqual(mosque.distanceKm, 1.24, accuracy: 0.001)
+        XCTAssertEqual(distance, 1.24, accuracy: 0.001)
         XCTAssertEqual(mosque.coordinate, NearbyCoordinate(latitude: 33.43, longitude: 43.30))
     }
 
