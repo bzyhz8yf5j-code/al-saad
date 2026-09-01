@@ -1,57 +1,22 @@
 import { readFile } from 'node:fs/promises';
 
-async function text(path) {
-  return readFile(path, 'utf8');
-}
-
+async function text(path) { return readFile(path, 'utf8'); }
 function requireAll(source, required, label) {
-  for (const value of required) {
-    if (!source.includes(value)) {
-      throw new Error(`${label} is missing launch marker: ${value}`);
-    }
-  }
+  for (const value of required) if (!source.includes(value)) throw new Error(`${label} is missing launch marker: ${value}`);
 }
 
 const rootLayout = await text('app/layout.tsx');
-requireAll(
-  rootLayout,
-  [
-    'metadataBase: new URL(AL_SAAD_SITE_URL)',
-    "manifest: '/manifest.webmanifest'",
-    "const approvedLogo = '/brand/al-saad-approved-logo.png';",
-    'images: [{ url: approvedLogo',
-    'images: [approvedLogo]',
-    "import './launch-quality.css';",
-    "viewportFit: 'cover'",
-  ],
-  'Canonical root metadata',
-);
+requireAll(rootLayout, ['metadataBase: new URL(AL_SAAD_SITE_URL)', "manifest: '/manifest.webmanifest'", "const approvedLogo = '/brand/al-saad-approved-logo.png';", 'images: [{ url: approvedLogo', 'images: [approvedLogo]', "import './launch-quality.css';", "viewportFit: 'cover'"], 'Canonical root metadata');
 
 const manifest = await text('app/manifest.ts');
-requireAll(
-  manifest,
-  [
-    "display: 'standalone'",
-    "lang: 'ar'",
-    "dir: 'rtl'",
-    "src: '/brand/al-saad-approved-logo.png'",
-  ],
-  'Web app manifest',
-);
+requireAll(manifest, ["display: 'standalone'", "lang: 'ar'", "dir: 'rtl'", "src: '/brand/al-saad-approved-logo.png'"], 'Web app manifest');
 
 const robots = await text('app/robots.ts');
-requireAll(
-  robots,
-  ['AL_SAAD_PRIVATE_ROUTES', 'sitemap:', 'host: AL_SAAD_SITE_URL'],
-  'Robots indexing boundary',
-);
+requireAll(robots, ['AL_SAAD_PRIVATE_ROUTES', 'sitemap:', 'host: AL_SAAD_SITE_URL'], 'Robots indexing boundary');
 
 const publicSite = await text('lib/public-site.ts');
-for (const route of ['/api/', '/login', '/register', '/messages', '/supervision']) {
-  if (!publicSite.includes(`'${route}'`)) {
-    throw new Error(`Private route is missing from robots boundary: ${route}`);
-  }
-}
+for (const route of ['/api/', '/login', '/register', '/messages', '/supervision']) if (!publicSite.includes(`'${route}'`)) throw new Error(`Private route is missing from robots boundary: ${route}`);
+for (const route of ['/', '/about', '/privacy', '/support']) if (!publicSite.includes(`'${route}'`)) throw new Error(`Public route is missing from sitemap boundary: ${route}`);
 
 const sitemap = await text('app/sitemap.ts');
 requireAll(sitemap, ['AL_SAAD_PUBLIC_ROUTES', "route === '/' ? 'weekly' : 'monthly'"], 'Public sitemap');
@@ -59,36 +24,21 @@ requireAll(sitemap, ['AL_SAAD_PUBLIC_ROUTES', "route === '/' ? 'weekly' : 'month
 const login = await text('app/login/page.tsx');
 const register = await text('app/register/page.tsx');
 const member = await text('app/(member)/layout.tsx');
-for (const [label, source] of [
-  ['Login metadata', login],
-  ['Register metadata', register],
-  ['Member metadata', member],
-]) {
-  requireAll(source, ['robots:', 'index: false', 'follow: false', 'nocache: true'], label);
-}
+for (const [label, source] of [['Login metadata', login], ['Register metadata', register], ['Member metadata', member]]) requireAll(source, ['robots:', 'index: false', 'follow: false', 'nocache: true'], label);
 
 const home = await text('app/page.tsx');
-requireAll(home, ['href="/about"', 'href="/privacy"', 'footer__launch'], 'Public home navigation');
+requireAll(home, ['href="/about"', 'href="/privacy"', 'href="/support"', 'footer__launch'], 'Public home navigation');
 
 const about = await text('app/about/page.tsx');
-requireAll(
-  about,
-  ['ميثاق السعد', 'وقف على روح الشهيد الدكتور سعدي أحمد زيدان الفهداوي', "canonical: '/about'"],
-  'About Al-Saad page',
-);
+requireAll(about, ['ميثاق السعد', 'وقف على روح الشهيد الدكتور سعدي أحمد زيدان الفهداوي', "canonical: '/about'"], 'About Al-Saad page');
 
 const privacy = await text('app/privacy/page.tsx');
-requireAll(
-  privacy,
-  ['الموقع الجغرافي', 'Keychain', 'HttpOnly', 'التتبع والإعلانات', "canonical: '/privacy'"],
-  'Public privacy summary',
-);
+requireAll(privacy, ['الموقع الجغرافي', 'Keychain', 'HttpOnly', 'التتبع والإعلانات', "canonical: '/privacy'"], 'Public privacy summary');
+
+const support = await text('app/support/page.tsx');
+requireAll(support, ['مساعدة واضحة', 'كلمة المرور', 'TestFlight', "canonical: '/support'"], 'Public support page');
 
 const launchCss = await text('app/launch-quality.css');
-requireAll(
-  launchCss,
-  [':focus-visible', '@media (forced-colors: active)', '@media (prefers-reduced-motion: reduce)', 'min-block-size: 44px'],
-  'Launch accessibility CSS',
-);
+requireAll(launchCss, [':focus-visible', '@media (forced-colors: active)', '@media (prefers-reduced-motion: reduce)', 'min-block-size: 44px'], 'Launch accessibility CSS');
 
-console.log('Al-Saad public metadata, indexing, privacy, and accessibility launch-surface gate passed.');
+console.log('Al-Saad public metadata, indexing, privacy, support, and accessibility launch-surface gate passed.');

@@ -26,11 +26,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Run iOS security and notification gate
+      - name: Run iOS security notification and TestFlight gates
         run: |
           bash ios/scripts/foundation-gate.sh
           bash ios/scripts/member-status-gate.sh
           bash ios/scripts/nearby-gate.sh
+          bash ios/scripts/testflight-readiness-gate.sh
 
   ios:
     name: Generate build and test native iPhone app

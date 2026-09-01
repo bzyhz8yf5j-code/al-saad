@@ -21,6 +21,7 @@ export function PublicInfoShell({ eyebrow, title, description, children }: Publi
           <nav className="site-nav site-nav--premium" aria-label="التنقل العام">
             <Link href="/about">عن السعد</Link>
             <Link href="/privacy">الخصوصية</Link>
+            <Link href="/support">الدعم</Link>
             <SaadThemeToggle compact />
             <Link href="/login">تسجيل الدخول</Link>
             <Link className="button button--primary" href="/register">
@@ -49,6 +50,7 @@ export function PublicInfoShell({ eyebrow, title, description, children }: Publi
             <Link href="/">الرئيسية</Link>
             <Link href="/about">عن السعد</Link>
             <Link href="/privacy">الخصوصية</Link>
+            <Link href="/support">الدعم</Link>
           </nav>
         </div>
       </footer>
