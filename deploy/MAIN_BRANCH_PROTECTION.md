@@ -14,7 +14,7 @@
 - الهدف: الفرع الافتراضي `main`.
 - لا يوجد bypass روتيني.
 - حذف `main` ممنوع.
-- non-fast-forward / force-push ممنوع.
+- Prevent force-push: non-fast-forward / force-push ممنوع.
 - Pull Request مطلوب قبل الدمج.
 - حل review threads مطلوب قبل الدمج.
 - required status context الثابت: `Verify release contract and required gates`.
