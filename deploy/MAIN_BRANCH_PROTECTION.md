@@ -1,79 +1,87 @@
 # Al-Saad `main` Branch Protection Policy
 
-هذه الوثيقة هي عقد الحماية المطلوب للإطلاق 1.0. لا تمثل أن الحماية فُعّلت فعليًا.
+هذه الوثيقة تسجل عقد الحماية الفعلي لمرشح الإصدار 1.0، وتفصل بين الحالة التاريخية القديمة والحالة المتحققة الآن.
 
-## الحالة التي تم التحقق منها
+## الحالة المتحققة الآن
 
-في 2026-08-29 أعاد GitHub metadata للفرع `main` القيمة `protected: false` مع required status checks غير مفعلة، كما كانت قائمة repository rulesets فارغة. لذلك يبقى تفعيل الحماية حاجزًا تشغيليًا قبل إعلان 1.0.
+تم إغلاق Issue #31 بعد تفعيل Ruleset فعلي على المستودع والتحقق منه عبر Pull Request اختبار مستقل.
 
-مشكلة Issue #29 الخاصة بتوقف GitHub-hosted runners قبل `Checkout` تم تشخيصها على أنها استنفاد 3,000 دقيقة Actions المشمولة مع budget بقيمة صفر. بعد تعديل ميزانية Actions عادت runners إلى التنفيذ الفعلي ونجحت بوابات PR #28 بما فيها macOS/XCTest.
+الحماية المعتمدة:
 
-## السياسة المطلوبة
+- Ruleset ID: `21962866`.
+- الاسم: `Protect main`.
+- الحالة: Active.
+- الهدف: الفرع الافتراضي `main`.
+- لا يوجد bypass روتيني.
+- حذف `main` ممنوع.
+- non-fast-forward / force-push ممنوع.
+- Pull Request مطلوب قبل الدمج.
+- حل review threads مطلوب قبل الدمج.
+- required status context الثابت: `Verify release contract and required gates`.
+- integration ID المسجل لهذا السياق: `15368`.
+- `Require branches to be up to date before merging` غير مفعل عمداً؛ هذا لا يلغي required check، ويمنع تشغيلات Actions إضافية لا يحتاجها كل PR.
 
-يجب أن يستهدف Branch Protection أو Ruleset الفرع الافتراضي `main` ويحقق على الأقل:
+الملاحظة التاريخية `protected: false` التي ظهرت من legacy branch-protection metadata كانت قبل تفعيل Ruleset ولا تمثل الحالة الحالية. GitHub Rulesets يمكن أن تحمي الفرع حتى عندما لا يكون legacy branch-protection endpoint هو مصدر الحماية.
 
-- منع الدمج عند وجود required checks غير ناجحة أو لم تُنفذ فعليًا.
-- `Prevent force-push`: منع force-push إلى `main`.
-- منع حذف `main`.
-- طلب Pull Request قبل الدمج بدل push مباشر لمرشحات الإصدار.
-- تطبيق القواعد على المسؤولين أيضًا أو إبقاء bypass محدودًا ومراجعًا لحالات الطوارئ فقط، وليس للإطلاق العادي.
-- عدم السماح باستخدام bypass لتجاوز فحوص Release 1.0.
+## لماذا required context واحد ثابت؟
 
-## الفحوص المطلوبة لمرشح 1.0
+بعض workflows المتخصصة تستخدم path filters. جعل كل context متخصص required بصورة عمياء يمكن أن يعلق PR لا يلمس ذلك المسار، لأن GitHub لن ينشئ check أصلاً.
 
-يجب ربط الحماية بالفحوص المناسبة للمسارات المتغيرة، مع اعتبار الفحوص التالية جزءًا من عقد الإصدار:
+لذلك السياق الثابت المعتمد هو:
+
+- Workflow: `Release 1.0 Readiness`.
+- Job: `Verify release contract and required gates`.
+
+هذا السياق يصدر على كل Pull Request، بينما تبقى الفحوص المتخصصة جزءاً من عقد الجودة وتعمل عندما تنطبق مساراتها.
+
+## الفحوص المتخصصة في عقد 1.0
 
 ### Web
-- Workflow: `Web Application Check`
-- Job: `Lint type-check and build Arabic web app`
+- Workflow: `Web Application Check`.
+- Job: `Lint type-check and build Arabic web app`.
 
 ### Backend / Prisma
-- Workflow: `Prisma and Backend Check`
-- Jobs:
-  - `Validate Prisma Schema`
-  - `Build and smoke-test Backend API`
+- Workflow: `Prisma and Backend Check`.
+- `Validate Prisma Schema`.
+- `Build and smoke-test Backend API`.
 
 ### Database
-- Workflow: `DB-1.0 Baseline and Recovery`
-- Jobs:
-  - `Apply and smoke-test committed database migrations`
-  - `Verify seed idempotency and backup restore`
+- Workflow: `DB-1.0 Baseline and Recovery`.
+- `Apply and smoke-test committed database migrations`.
+- `Verify seed idempotency and backup restore`.
 
 ### Staging smoke
-- Workflow: `Post-Merge Staging Smoke`
-- Job: `Exercise login, token rotation, and moderation flows`
+- Workflow: `Post-Merge Staging Smoke`.
+- `Exercise login, token rotation, and moderation flows`.
 
 ### Production configuration
-- Workflow: `Production Configuration Check`
-- Job: `Verify Backend and Web production environment contracts`
+- Workflow: `Production Configuration Check`.
+- `Verify Backend and Web production environment contracts`.
 
 ### iPhone
-- Workflow: `iOS Application Check`
-- Jobs:
-  - `Run native security and routing gate`
-  - `Generate build and test native iPhone app`
+- Workflow: `iOS Application Check`.
+- native security/routing gate.
+- native build/XCTest gate.
 
-### Release contract
-- Workflow: `Release 1.0 Readiness`
-- Job: `Verify release contract and required gates`
+### Release contract — required
+- Workflow: `Release 1.0 Readiness`.
+- Job: `Verify release contract and required gates`.
 
-## ملاحظة مهمة حول path filters
+## قواعد الدمج
 
-بعض workflows تعمل فقط عندما تتغير مسارات تخصها. عند إعداد required status checks يجب تجنب تكوين يعلّق Pull Requests إلى الأبد لأن check مطلوب لكنه لم يُنشأ بسبب path filter. الحل المعتمد يجب أن يكون واحدًا من الآتي:
+- لا يدمج PR إذا required release context أحمر أو غير مكتمل.
+- لا تستخدم إعادة تشغيل Actions كحل أول؛ اقرأ job/log وحدد السبب ثم أصلح الكود/العقد نفسه.
+- لا يستخدم bypass لتجاوز بوابات الإصدار العادية.
+- لا يدفع مرشح إصدار مباشرة إلى `main` خارج PR.
+- أي تعديل مستقبلي على Ruleset يجب أن يحافظ على منع الحذف وforce-push وعلى required release context.
 
-1. Required workflows/ruleset مصمم بحيث ينفذ check خفيف دائمًا ويقرر داخليًا إن كانت المهمة الثقيلة مطلوبة، أو
-2. Required checks عامة ثابتة تغطي عقد الإصدار وتستدعي الفحوص المتخصصة حسب التغيير، أو
-3. Ruleset/required-workflow configuration تدعم تشغيل workflow المطلوب لكل PR إلى `main`.
+## التحقق بعد أي تعديل حماية
 
-لا تُفعّل قائمة contexts بشكل أعمى قبل حل هذه النقطة.
-
-## قبل التفعيل النهائي
-
-- تأكد أن GitHub-hosted runners ما زالت تصل إلى `Checkout` وأن Budget Actions لا يوقفها عند حد الصرف.
-- نفّذ كل workflows على PR فعلي وسجل أسماء status contexts التي تظهر في GitHub كما هي.
-- فعّل الحماية باستخدام الأسماء الفعلية، ثم افتح PR تجريبيًا للتأكد أن الدمج يُمنع عند فشل check ويُسمح به فقط عند النجاح.
-- لا تعتبر مجرد ظهور check باللون الأحمر تحققًا من التطبيق؛ يجب أن تنفذ الخطوات فعليًا.
+1. اقرأ Ruleset من GitHub وتأكد أنه Active ويستهدف default branch.
+2. افتح PR اختبار صغيراً عند الحاجة، ولا تكرر الاختبار إن لم تتغير سياسة الحماية.
+3. تحقق أن required release context يظهر ويمنع الدمج عند فشله.
+4. لا تجعل path-filtered context required قبل ضمان أنه يصدر لكل PR.
 
 ## قرار الإصدار
 
-`main` غير المحمي أو المحمي بحواجز يمكن تجاوزها للإطلاق العادي = **No-Go** للإصدار 1.0.
+الحماية الحالية **تغلق حاجز main protection** للإصدار 1.0. يبقى قرار Go/No-Go النهائي مرتبطاً ببقية الشروط التشغيلية، خصوصاً backup/restore drill وقرارات نطاق iPhone/APNs/SMS وقرار الإصدار نفسه.
