@@ -61,6 +61,7 @@ export const config = {
     '/saad-card/:path*',
     '/saad-tree/:path*',
     '/achievements/:path*',
+    '/impact-report/:path*',
     '/seed/:path*',
     '/library/:path*',
   ],
