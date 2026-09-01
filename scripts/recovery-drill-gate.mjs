@@ -36,8 +36,16 @@ requireAll(targetGuard, [
 ], 'Recovery target guard');
 
 const baseline = await text('deploy/collect-production-baseline.sql');
+// Comments may explain which PII is intentionally excluded; inspect executable SQL only.
+const executableBaseline = baseline
+  .split('\n')
+  .map((line) => line.replace(/--.*$/, ''))
+  .join('\n')
+  .toLowerCase();
 for (const forbidden of ['email', 'phone', 'password', 'message_body', 'access_token', 'refresh_token']) {
-  if (baseline.toLowerCase().includes(forbidden)) throw new Error(`Aggregate baseline contains forbidden sensitive field marker: ${forbidden}`);
+  if (executableBaseline.includes(forbidden)) {
+    throw new Error(`Aggregate baseline contains forbidden sensitive field marker: ${forbidden}`);
+  }
 }
 requireAll(baseline, ['quran_surahs', 'quran_ayahs', 'users_count', 'active_file_records'], 'Aggregate recovery baseline');
 
