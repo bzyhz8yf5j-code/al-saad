@@ -37,3 +37,9 @@ jobs:
           AL_SAAD_LIVE_API_URL: ${{ inputs.api_url }}
           AL_SAAD_LIVE_WEB_URL: ${{ inputs.web_url }}
         run: node deploy/production-smoke.mjs
+
+      - name: Run final public launch-surface review
+        env:
+          AL_SAAD_LIVE_WEB_URL: ${{ inputs.web_url }}
+          AL_SAAD_EXPECTED_CANONICAL_ORIGIN: https://alsaad.app
+        run: node deploy/final-production-review.mjs
