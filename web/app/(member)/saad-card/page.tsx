@@ -7,6 +7,8 @@ import type { SaadImpactCard } from '@/lib/saad-impact';
 export const metadata: Metadata = { title: 'بطاقة السعد' };
 export const dynamic = 'force-dynamic';
 
+type SaadCard = SaadImpactCard;
+
 const frameLabels: Record<string, string> = {
   CLASSIC: 'الإطار الكلاسيكي',
   BRONZE: 'الإطار البرونزي',
@@ -15,7 +17,7 @@ const frameLabels: Record<string, string> = {
 };
 
 export default async function SaadCardPage() {
-  const card = await authenticatedJson<SaadImpactCard>('/saad-card/me');
+  const card = await authenticatedJson<SaadCard>('/saad-card/me');
 
   if (!card) {
     return (
