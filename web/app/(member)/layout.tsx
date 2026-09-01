@@ -11,6 +11,7 @@ import './member-premium-batch.css';
 import './member-quran-sections-batch.css';
 import './member-service-spaces-batch.css';
 import './member-account-continuity-batch.css';
+import './member-mushaf-batch.css';
 
 export const dynamic = 'force-dynamic';
 
