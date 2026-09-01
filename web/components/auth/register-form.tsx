@@ -5,12 +5,15 @@ import { useRouter } from 'next/navigation';
 import { FormEvent, useState } from 'react';
 import { AuthServiceNotice } from '@/components/auth/auth-service-notice';
 import { csrfFetch } from '@/lib/csrf-fetch';
+import { buildE164, looksLikeE164, PHONE_COUNTRIES, phoneCountry } from '@/lib/phone-countries';
 import { useAuthServiceStatus } from '@/lib/use-auth-service-status';
 
 interface ApiResult {
   authenticated?: boolean;
   message?: string;
 }
+
+type ContactMode = 'email' | 'phone';
 
 async function parseResult(response: Response): Promise<ApiResult> {
   try {
@@ -35,6 +38,9 @@ export function RegisterForm() {
   const { state: serviceState, retry } = useAuthServiceStatus();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [contactMode, setContactMode] = useState<ContactMode>('phone');
+  const [phoneIso, setPhoneIso] = useState('IQ');
+  const selectedPhoneCountry = phoneCountry(phoneIso);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -55,6 +61,19 @@ export function RegisterForm() {
       return;
     }
 
+    const email = contactMode === 'email'
+      ? String(data.get('email') ?? '').trim()
+      : undefined;
+    const phone = contactMode === 'phone'
+      ? buildE164(selectedPhoneCountry.dialCode, String(data.get('phoneLocal') ?? ''))
+      : undefined;
+
+    if (contactMode === 'phone' && (!phone || !looksLikeE164(phone))) {
+      setError('تأكد من رقم الهاتف؛ اختر الدولة ثم اكتب الرقم بدون مفتاح الدولة');
+      setBusy(false);
+      return;
+    }
+
     try {
       const response = await csrfFetch('/api/auth/register', {
         method: 'POST',
@@ -62,7 +81,8 @@ export function RegisterForm() {
         body: JSON.stringify({
           fullName: String(data.get('fullName') ?? '').trim(),
           username: String(data.get('username') ?? '').trim(),
-          email: String(data.get('email') ?? '').trim(),
+          email,
+          phone,
           password,
           gender: String(data.get('gender') ?? ''),
           birthDate: String(data.get('birthDate') ?? ''),
@@ -109,11 +129,57 @@ export function RegisterForm() {
           />
           <span className="field__hint">من 3 إلى 30 حرفًا أو رقمًا، ويمكن استخدام النقطة والشرطة والشرطة السفلية.</span>
         </div>
-        <div className="field field--full">
-          <label htmlFor="email">البريد الإلكتروني</label>
-          <input id="email" name="email" type="email" autoComplete="email" required placeholder="name@example.com" />
-          <span className="field__hint">يبقى البريد للاسترجاع والأمان، ويمكنك الدخول به أيضًا.</span>
+
+        <div className="field field--full auth-contact-choice" aria-label="طريقة إنشاء الحساب">
+          <span className="auth-contact-choice__label">أنشئ الحساب بواسطة</span>
+          <div className="auth-contact-choice__buttons">
+            <button type="button" className={contactMode === 'phone' ? 'is-active' : ''} onClick={() => setContactMode('phone')} aria-pressed={contactMode === 'phone'}>
+              رقم الهاتف
+            </button>
+            <button type="button" className={contactMode === 'email' ? 'is-active' : ''} onClick={() => setContactMode('email')} aria-pressed={contactMode === 'email'}>
+              البريد الإلكتروني
+            </button>
+          </div>
         </div>
+
+        {contactMode === 'phone' ? (
+          <div className="field field--full">
+            <label htmlFor="phoneLocal">رقم الهاتف</label>
+            <div className="phone-entry" dir="ltr">
+              <select
+                id="phoneCountry"
+                aria-label="الدولة ومفتاح الهاتف"
+                value={phoneIso}
+                onChange={(event) => setPhoneIso(event.target.value)}
+              >
+                {PHONE_COUNTRIES.map((country) => (
+                  <option value={country.iso2} key={country.iso2}>
+                    {country.flag} {country.nameAr} {country.dialCode}
+                  </option>
+                ))}
+              </select>
+              <span className="phone-entry__prefix" aria-hidden="true">{selectedPhoneCountry.flag} {selectedPhoneCountry.dialCode}</span>
+              <input
+                id="phoneLocal"
+                name="phoneLocal"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel-national"
+                required
+                maxLength={20}
+                placeholder="7XXXXXXXXX"
+              />
+            </div>
+            <span className="field__hint">اختر علم الدولة؛ المفتاح يضاف تلقائيًا. لا تحتاج إلى حفظ +964 أو أي مفتاح آخر.</span>
+          </div>
+        ) : (
+          <div className="field field--full">
+            <label htmlFor="email">البريد الإلكتروني</label>
+            <input id="email" name="email" type="email" autoComplete="email" required placeholder="name@example.com" />
+            <span className="field__hint">يمكن استخدام البريد للدخول والاسترجاع والأمان.</span>
+          </div>
+        )}
+
         <div className="field">
           <label htmlFor="gender">الجنس</label>
           <select id="gender" name="gender" required defaultValue="">
@@ -127,8 +193,12 @@ export function RegisterForm() {
           <input id="birthDate" name="birthDate" type="date" required />
         </div>
         <div className="field">
-          <label htmlFor="countryCode">رمز الدولة</label>
-          <input id="countryCode" name="countryCode" defaultValue="IQ" minLength={2} maxLength={2} required autoCapitalize="characters" />
+          <label htmlFor="countryCode">الدولة</label>
+          <select id="countryCode" name="countryCode" required defaultValue="IQ">
+            {PHONE_COUNTRIES.map((country) => (
+              <option value={country.iso2} key={country.iso2}>{country.flag} {country.nameAr}</option>
+            ))}
+          </select>
         </div>
         <div className="field">
           <label htmlFor="city">المدينة</label>
