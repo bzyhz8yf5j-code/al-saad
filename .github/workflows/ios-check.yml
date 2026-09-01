@@ -30,6 +30,7 @@ jobs:
         run: |
           bash ios/scripts/foundation-gate.sh
           bash ios/scripts/member-status-gate.sh
+          bash ios/scripts/nearby-gate.sh
 
   ios:
     name: Generate build and test native iPhone app
