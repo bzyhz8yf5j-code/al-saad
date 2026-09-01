@@ -13,10 +13,10 @@ Al-Saad Platform
 
 | Module | Status |
 |---|---|
-| Database | ✅ DB-1.0 through DB-2.9 (DB-2.5 release marker preserved); username transition, migrations, seed idempotency and recovery gates validated |
+| Database | ✅ DB-1.0 through DB-3.0 (DB-2.5 release marker preserved); username transition, mosque map, migrations, seed idempotency and recovery gates validated |
 | Quran Reference | ✅ Versioned Uthmani source; 114 سورة و6236 آية with integrity checks |
 | Backend API | ✅ Production-ready foundation, username/email sign-in, security and member-service contracts |
-| Web | ✅ Arabic-first member experience, stories, Quran, Khatmah, account/privacy, active service spaces and Community groups |
+| Web | ✅ Arabic-first member experience, stories, Quran, Khatmah, account/privacy, active service spaces, Community groups and Nearby mosque map |
 | iOS | ✅ Native iPhone parity for core member flows, سعد الأسرة، نور باقٍ، وحالات الأعضاء بالصور/الفيديو والمشاهدات |
 | Testing | ✅ Actions runners restored; Web/Backend/DB/Staging/Production/iOS/Release gates execute real runner steps |
 | Deployment | ✅ Render Web/API + Supabase production wiring; HTTPS readiness/database/Web security live smoke passed |
@@ -30,6 +30,7 @@ Al-Saad Platform
 - القرآن الكريم، الورد، ختمة السعد، محراب السعد ومواقيت الصلاة.
 - مجالس السعد، صندوق الدعاء، نور باقٍ، سعد الأسرة.
 - مجتمع السعد: الحالات الفعالة ومجموعات القرآن والدعوات والانضمام المفتوح عبر واجهة Web حقيقية.
+- «قريب منك / أثر المكان»: خريطة مساجد مجتمعية، بحث اختياري بحسب الموقع، إضافة مسجد، منع التكرار القريب، وتأكيد مجتمعي من 3 أعضاء دون إنشاء سجل موقع شخصي للحساب.
 - حالات الأعضاء/الستوري: «نشر | دعاء»، زر `+` على صورة الحساب، نص وصورة وفيديو، 24 ساعة، مشاهدات فريدة وقائمة مشاهدين للمالك، حذف المالك، احترام PRIVATE والحظر.
 - Native iPhone parity لــسعد الأسرة ونور باقٍ وحالات الأعضاء بعد XcodeGen/Simulator/XCTest.
 - لوحة الإشراف العربية وصلاحيات RBAC والتدقيق.

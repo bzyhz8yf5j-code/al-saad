@@ -12,6 +12,7 @@ import { MediaModule } from './media/media.module';
 import { MemorizationModule } from './memorization/memorization.module';
 import { MessagingModule } from './messaging/messaging.module';
 import { ModerationModule } from './moderation/moderation.module';
+import { NearbyModule } from './nearby/nearby.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { OtpModule } from './otp/otp.module';
 import { PrayerTimesModule } from './prayer-times/prayer-times.module';
@@ -38,6 +39,7 @@ import { UsersModule } from './users/users.module';
     DuaBoxModule,
     LastingLightModule,
     FamilyModule,
+    NearbyModule,
     HealthModule,
     SystemModule,
     UsersModule,

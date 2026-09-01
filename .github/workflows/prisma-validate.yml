@@ -199,6 +199,10 @@ jobs:
         working-directory: backend
         run: npm run test:saad-family
 
+      - name: Run nearby mosque map privacy and confirmation smoke test
+        working-directory: backend
+        run: npm run test:nearby-mosques
+
       - name: Run supervision permission and audit smoke test
         working-directory: backend
         run: npm run test:supervision-console
