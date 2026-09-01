@@ -114,5 +114,6 @@ grep -q 'components.path == "/api/v1"' ios/AlSaad/Infrastructure/AppConfig.swift
 grep -q 'release-signing-gate.sh' ios/project.yml
 bash -n ios/scripts/release-signing-gate.sh
 bash -n ios/scripts/archive-release.sh
+bash ios/scripts/privacy-accessibility-gate.sh
 
-echo "Al-Saad iOS v0.5 + Release 1.0 native parity source, security, routing, refresh rotation, community, family, lasting-light, messaging, prayer, moderation, resilience, and release-configuration gate passed."
+echo "Al-Saad iOS v0.5 + Release 1.0 native parity source, security, routing, refresh rotation, community, family, lasting-light, messaging, prayer, moderation, resilience, privacy, accessibility, and release-configuration gate passed."
