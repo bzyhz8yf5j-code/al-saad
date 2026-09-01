@@ -7,6 +7,7 @@ import './premium-auth.css';
 import './premium-web-batch.css';
 import './saad-theme.css';
 import './design-batch-two.css';
+import './design-mega-batch-three.css';
 
 export const metadata: Metadata = {
   title: {
