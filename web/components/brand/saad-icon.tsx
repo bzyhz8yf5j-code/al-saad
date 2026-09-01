@@ -150,6 +150,12 @@ const iconPaths: Record<string, ReactNode> = {
       <path d="m9 13-1 7 4-2 4 2-1-7M12 6.5l.8 1.5 1.7.3-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.3.8-1.5Z" />
     </>
   ),
+  'impact-report': (
+    <>
+      <rect x="4" y="3.5" width="16" height="17" rx="2.5" />
+      <path d="M8 15v-3M12 15V8M16 15v-5M8 18h8" />
+    </>
+  ),
   seed: (
     <>
       <path d="M12 21V10M12 14c-4 0-6-2-6-6 4 0 6 2 6 6ZM12 11c0-4 2-6 6-6 0 4-2 6-6 6Z" />
@@ -188,11 +194,7 @@ const iconPaths: Record<string, ReactNode> = {
   ),
 };
 
-export function SaadIcon({
-  name,
-  size = 24,
-  className,
-}: SaadIconProps) {
+export function SaadIcon({ name, size = 24, className }: SaadIconProps) {
   return (
     <svg
       aria-hidden="true"

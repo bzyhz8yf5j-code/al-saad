@@ -1,0 +1,68 @@
+.saad-tree-visual__crown > span {
+  top: var(--leaf-y);
+  right: var(--leaf-x);
+}
+
+.impact-journey-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 22px;
+}
+
+.impact-journey-shortcuts > a {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  gap: 3px 12px;
+  align-items: center;
+  min-height: 84px;
+  padding: 16px;
+  border: 1px solid rgba(11, 91, 67, .12);
+  border-radius: 20px;
+  color: inherit;
+  background: rgba(255, 255, 255, .84);
+  box-shadow: 0 12px 30px rgba(9, 70, 54, .06);
+  text-decoration: none;
+  transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+
+.impact-journey-shortcuts > a:hover {
+  transform: translateY(-2px);
+  border-color: rgba(190, 147, 68, .32);
+  box-shadow: 0 16px 34px rgba(9, 70, 54, .1);
+}
+
+.impact-journey-shortcuts > a > span {
+  grid-row: 1 / span 2;
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border-radius: 15px;
+  color: #9a7029;
+  background: linear-gradient(145deg, #fbf5e5, #f1e1bd);
+  font-size: 19px;
+  font-weight: 900;
+}
+
+.impact-journey-shortcuts strong {
+  color: #0a5843;
+  font-size: 14px;
+}
+
+.impact-journey-shortcuts small {
+  color: #7d847f;
+  font-size: 11px;
+}
+
+@media (max-width: 720px) {
+  .impact-journey-shortcuts {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .impact-journey-shortcuts > a {
+    transition: none;
+  }
+}

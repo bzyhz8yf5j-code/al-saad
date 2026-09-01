@@ -30,6 +30,14 @@ struct AccountView: View {
                     .padding(.vertical, 8)
                 }
 
+                Section("رحلة الأثر") {
+                    NavigationLink {
+                        SaadImpactView()
+                    } label: {
+                        Label("بطاقة السعد • الشجرة • الإنجازات", systemImage: "leaf.fill")
+                    }
+                }
+
                 Section("الحساب") {
                     NavigationLink {
                         AccountSettingsView()
