@@ -4,7 +4,8 @@
 
 DO $$
 DECLARE
-  expected_permission_count integer := 12;
+  expected_permission_count integer := 14;
+  expected_reviewer_permission_count integer := 7;
   actual_permission_count integer;
   admin_role_count integer;
   reviewer_role_count integer;
@@ -27,7 +28,9 @@ BEGIN
     'reports.assign',
     'appeals.read',
     'appeals.manage',
-    'moderation.risk.read'
+    'moderation.risk.read',
+    'seeds.read',
+    'seeds.manage'
   );
 
   IF actual_permission_count <> expected_permission_count THEN
@@ -71,12 +74,15 @@ BEGIN
       'reports.manage',
       'appeals.read',
       'appeals.manage',
-      'moderation.risk.read'
+      'moderation.risk.read',
+      'seeds.read',
+      'seeds.manage'
     );
 
-  IF reviewer_permission_count <> 5 THEN
+  IF reviewer_permission_count <> expected_reviewer_permission_count THEN
     RAISE EXCEPTION
-      'Expected MODERATION_REVIEWER to have 5 moderation permissions, found %',
+      'Expected MODERATION_REVIEWER to have % review permissions, found %',
+      expected_reviewer_permission_count,
       reviewer_permission_count;
   END IF;
 
@@ -95,7 +101,9 @@ BEGIN
       ('reports.assign'),
       ('appeals.read'),
       ('appeals.manage'),
-      ('moderation.risk.read')
+      ('moderation.risk.read'),
+      ('seeds.read'),
+      ('seeds.manage')
   ) AS expected(code)
   WHERE NOT EXISTS (
     SELECT 1

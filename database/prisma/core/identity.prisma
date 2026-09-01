@@ -1,7 +1,7 @@
 // ============================================================
 // Al-Saad Platform
 // Foundation — Identity Models
-// Version: DB-2.9
+// Version: DB-3.1
 // ============================================================
 
 model User {
@@ -83,6 +83,8 @@ model User {
 
   duaRequests                    DuaRequest[]
   duaPrayers                     DuaPrayer[]
+  saadSeedsSubmitted             SaadSeed[] @relation("SaadSeedSubmitter")
+  saadSeedsReviewed              SaadSeed[] @relation("SaadSeedReviewer")
 
   abuseReportsSubmitted  AbuseReport[] @relation("AbuseReportReporter")
   abuseReportsReceived   AbuseReport[] @relation("AbuseReportTargetUser")

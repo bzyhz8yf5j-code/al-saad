@@ -25,6 +25,8 @@ const permissions = [
   ['appeals.read', 'moderation', 'عرض اعتراضات قرارات الإشراف'],
   ['appeals.manage', 'moderation', 'مراجعة الاعتراضات والبت بها'],
   ['moderation.risk.read', 'moderation', 'عرض تقييم الحسابات كثيرة المخالفات'],
+  ['seeds.read', 'saad-seed', 'عرض بذور السعد المرسلة للمراجعة'],
+  ['seeds.manage', 'saad-seed', 'اعتماد أو رفض بذور السعد'],
 ] as const;
 
 const reviewerPermissionCodes = [
@@ -33,6 +35,8 @@ const reviewerPermissionCodes = [
   'appeals.read',
   'appeals.manage',
   'moderation.risk.read',
+  'seeds.read',
+  'seeds.manage',
 ] as const;
 
 async function main(): Promise<void> {
@@ -76,13 +80,14 @@ async function main(): Promise<void> {
       code: 'MODERATION_REVIEWER',
       nameAr: 'مراجع السعد',
       nameEn: 'Al-Saad Moderation Reviewer',
-      description: 'مراجعة البلاغات والاعتراضات دون صلاحيات إدارة المنصة العامة.',
+      description: 'مراجعة البلاغات والاعتراضات وبذور السعد دون صلاحيات إدارة المنصة العامة.',
       isSystem: true,
       isActive: true,
     },
     update: {
       nameAr: 'مراجع السعد',
       nameEn: 'Al-Saad Moderation Reviewer',
+      description: 'مراجعة البلاغات والاعتراضات وبذور السعد دون صلاحيات إدارة المنصة العامة.',
       isActive: true,
     },
   });
