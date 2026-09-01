@@ -1,0 +1,82 @@
+name: Production Backup and Restore Drill
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-backup-restore-drill
+  cancel-in-progress: false
+
+jobs:
+  drill:
+    name: Create encrypted backup and verify isolated restore
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      restore-postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: al_saad_restore_drill
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d al_saad_restore_drill"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      PRODUCTION_DATABASE_URL: ${{ secrets.AL_SAAD_PRODUCTION_DATABASE_URL }}
+      BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.AL_SAAD_BACKUP_ENCRYPTION_PASSPHRASE }}
+      RESTORE_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:55432/al_saad_restore_drill
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Validate protected backup inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          [ -n "$PRODUCTION_DATABASE_URL" ] || { echo 'AL_SAAD_PRODUCTION_DATABASE_URL secret is required.' >&2; exit 1; }
+          [ -n "$BACKUP_ENCRYPTION_PASSPHRASE" ] || { echo 'AL_SAAD_BACKUP_ENCRYPTION_PASSPHRASE secret is required.' >&2; exit 1; }
+          [ "${#BACKUP_ENCRYPTION_PASSPHRASE}" -ge 24 ] || { echo 'Backup encryption passphrase must contain at least 24 characters.' >&2; exit 1; }
+          node <<'NODE'
+          const value = process.env.PRODUCTION_DATABASE_URL ?? '';
+          const url = new URL(value);
+          if (!['postgres:', 'postgresql:'].includes(url.protocol)) {
+            throw new Error('Production database secret must be a PostgreSQL URL.');
+          }
+          const host = url.hostname.toLowerCase();
+          if (['localhost', '127.0.0.1', '::1'].includes(host) || host.endsWith('.local') || host.endsWith('.example')) {
+            throw new Error('Production database secret must point to the real remote Production database.');
+          }
+          NODE
+
+      - name: Run Production backup and isolated restore drill
+        shell: bash
+        run: bash database/scripts/production_backup_restore_drill.sh
+
+      - name: Upload encrypted Production backup
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: al-saad-production-backup-${{ github.run_id }}
+          path: .tmp/production-backup-restore/al-saad-production-public.dump.enc
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload non-sensitive restore verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: al-saad-production-restore-report-${{ github.run_id }}
+          path: .tmp/production-backup-restore/report
+          if-no-files-found: warn
+          retention-days: 30
