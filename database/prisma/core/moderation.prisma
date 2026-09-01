@@ -52,6 +52,7 @@ model AbuseReport {
   @@index([duaRequestId, status], map: "idx_abuse_reports_target_dua")
   @@index([reviewerId, status, assignmentDueAt], map: "idx_abuse_reports_reviewer_status")
   @@index([assignmentDueAt, status], map: "idx_abuse_reports_assignment_due")
+  @@index([overturnedById], map: "idx_abuse_reports_overturned_by")
   @@map("abuse_reports")
 }
 
