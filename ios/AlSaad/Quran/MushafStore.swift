@@ -93,6 +93,6 @@ final class MushafStore: ObservableObject {
     }
 
     func hasBismillah(_ number: Int) -> Bool {
-        surahs[number]?.hasBismillah ?? number != 9
+        surahs[number]?.hasBismillah ?? (number != 9)
     }
 }
