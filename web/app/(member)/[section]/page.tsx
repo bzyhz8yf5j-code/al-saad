@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { SaadIcon } from '@/components/brand/saad-icon';
 import {
   getSaadSection,
@@ -42,7 +42,17 @@ export default async function SectionPage({ params }: SectionPageProps) {
   const { section: slug } = await params;
   const section = getSaadSection(slug);
 
-  if (!section || getSaadSectionHref(section) === '/mihrab') {
+  if (!section) notFound();
+
+  const canonicalHref = getSaadSectionHref(section);
+  if (canonicalHref !== `/${section.slug}`) {
+    redirect(canonicalHref);
+  }
+
+  // Every section marked available must have a dedicated real route. If a
+  // future refactor accidentally removes that route, fail closed instead of
+  // showing a disabled preview that looks like a live product surface.
+  if (section.status === 'متاح الآن') {
     notFound();
   }
 

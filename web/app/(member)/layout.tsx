@@ -15,6 +15,7 @@ import './member-mushaf-batch.css';
 import './member-qibla-batch.css';
 import './member-impact-journey-batch.css';
 import './member-impact-journey-integrations.css';
+import './member-final-spaces-batch.css';
 
 export const dynamic = 'force-dynamic';
 
