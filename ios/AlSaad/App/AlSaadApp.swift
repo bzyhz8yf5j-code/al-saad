@@ -6,6 +6,7 @@ struct AlSaadApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var session = SessionStore()
     @StateObject private var prayer = PrayerStore()
+    @StateObject private var connectivity = ConnectivityStore()
     @AppStorage("alSaadAppearanceMode") private var appearanceModeRaw = AlSaadAppearanceMode.system.rawValue
 
     private var preferredScheme: ColorScheme? {
@@ -17,10 +18,12 @@ struct AlSaadApp: App {
             RootView()
                 .environmentObject(session)
                 .environmentObject(prayer)
+                .environmentObject(connectivity)
                 .environment(\.layoutDirection, .rightToLeft)
                 .tint(AlSaadBrand.emerald)
                 .preferredColorScheme(preferredScheme)
                 .task {
+                    connectivity.start()
                     await session.restore()
                 }
                 .onChange(of: scenePhase) { _, phase in
