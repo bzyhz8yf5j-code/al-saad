@@ -168,7 +168,6 @@ requireAll(
     'AL_SAAD_API_BASE_URL_VALUE: "http://127.0.0.1:3000/api/v1"',
     'AL_SAAD_API_BASE_URL_VALUE: "AL_SAAD_RELEASE_API_REQUIRED"',
     'release-signing-gate.sh',
-    'MARKETING_VERSION: "0.5.0"',
   ],
   'iOS release configuration',
 );
@@ -248,13 +247,32 @@ const decision = await text('release/1.0-launch-decision.md');
 requireAll(
   decision,
   [
-    'Status: PENDING',
     'Production backup/restore drill',
     'Apple signing/TestFlight',
     'APNs real delivery',
     'SMS OTP real delivery',
+    'Release commit',
+    'Release tag',
   ],
-  'Pending launch decision handoff',
+  'Launch decision handoff',
 );
+const pendingDecision = decision.includes('> **Status: PENDING**');
+const approvedDecision = decision.includes('> **Status: APPROVED**');
+if (pendingDecision === approvedDecision) {
+  throw new Error('Launch decision must contain exactly one supported status: PENDING or APPROVED');
+}
 
-console.log('Al-Saad operational release hardening gate passed with verified Production/main protection and explicit remaining external launch blockers.');
+if (pendingDecision) {
+  requireAll(iosProject, ['MARKETING_VERSION: "0.5.0"'], 'Pending iOS release version');
+  requireAll(decision, ['Release tag: `PENDING`'], 'Pending launch decision');
+} else {
+  requireAll(iosProject, ['MARKETING_VERSION: "1.0.0"'], 'Approved iOS release version');
+  requireAll(decision, ['Release tag: `v1.0.0`'], 'Approved launch decision');
+  forbidAny(
+    decision,
+    ['Release date: `PENDING`', 'Release scope: `PENDING`', 'Release commit: `PENDING`', '| PENDING |'],
+    'Approved launch decision',
+  );
+}
+
+console.log(`Al-Saad operational release hardening gate passed with verified Production/main protection and launch decision ${pendingDecision ? 'PENDING' : 'APPROVED'}.`);
