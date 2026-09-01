@@ -1,5 +1,6 @@
 'use client';
 
+import type { Route } from 'next';
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { SaadIcon } from '@/components/brand/saad-icon';
@@ -155,7 +156,7 @@ export function NotificationsWorkspace({
     const ok = await markRead(item);
     if (!ok) return;
     const href = safeActionHref(item.actionUrl);
-    if (href) router.push(href);
+    if (href) router.push(href as Route);
   }
 
   async function markAllRead() {
