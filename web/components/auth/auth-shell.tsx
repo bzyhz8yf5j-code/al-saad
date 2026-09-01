@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { SaadIcon } from '@/components/brand/saad-icon';
 import { SaadMark } from '@/components/brand/saad-mark';
+import { SaadThemeToggle } from '@/components/theme/saad-theme-toggle';
 
 interface AuthShellProps {
   title: string;
@@ -50,6 +51,9 @@ export function AuthShell({ title, description, children }: AuthShellProps) {
       </aside>
 
       <section className="auth-main">
+        <div className="auth-theme-control">
+          <SaadThemeToggle compact />
+        </div>
         <div className="auth-card">
           <header className="auth-card__heading">
             <span className="auth-card__kicker">السعد</span>
