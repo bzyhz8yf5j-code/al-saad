@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { MushafPageReader, type MushafSurahSection } from '@/components/quran/mushaf-page-reader';
 import type { QuranAyah } from '@/components/quran/quran-reader';
 import { authenticatedJson } from '@/lib/authenticated-api';
-import type { QuranProgress, QuranSurah } from '../../../page';
+import type { QuranProgress, QuranSurah } from '../../page';
 
 export const dynamic = 'force-dynamic';
 
