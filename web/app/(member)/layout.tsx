@@ -14,6 +14,7 @@ import './member-account-continuity-batch.css';
 import './member-mushaf-batch.css';
 import './member-qibla-batch.css';
 import './member-impact-journey-batch.css';
+import './member-impact-journey-integrations.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -75,20 +76,12 @@ export default async function MemberLayout({
                 <p>هنا تبدأ خطواتك الهادئة نحو أثرٍ يبقى</p>
               </div>
               <div className="member-topbar__actions">
-                <Link
-                  aria-label="نور اليوم"
-                  className="topbar-action"
-                  href="/today"
-                >
+                <Link aria-label="نور اليوم" className="topbar-action" href="/today">
                   <SaadIcon name="today" size={20} />
                   <span>نور اليوم</span>
                 </Link>
                 <SignOutButton className="topbar-action" compact />
-                <Link
-                  aria-label="إعدادات الحساب"
-                  className="topbar-action topbar-action--icon"
-                  href="/settings"
-                >
+                <Link aria-label="إعدادات الحساب" className="topbar-action topbar-action--icon" href="/settings">
                   <SaadIcon name="settings" size={21} />
                 </Link>
               </div>
