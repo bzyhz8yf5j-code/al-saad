@@ -99,7 +99,8 @@ function displayTime(value: string | null | undefined): string {
   if (Number.isNaN(date.getTime())) return '';
   const now = new Date();
   const sameDay = date.toDateString() === now.toDateString();
-  return new Intl.DateTimeFormat('ar-IQ',
+  return new Intl.DateTimeFormat(
+    'ar-IQ',
     sameDay
       ? { hour: 'numeric', minute: '2-digit' }
       : { month: 'short', day: 'numeric' },
@@ -141,10 +142,7 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
   }, [conversations, filter]);
 
   useEffect(() => {
-    if (!selectedId) {
-      setMessages([]);
-      return;
-    }
+    if (!selectedId) return;
 
     let cancelled = false;
     async function loadThread() {
@@ -286,7 +284,8 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
     }
   }
 
-  const canSend = selected && selected.canSend !== false && selected.relationshipBlocked !== true;
+  const canSend =
+    selected && selected.canSend !== false && selected.relationshipBlocked !== true;
 
   return (
     <section className="messages-workspace" aria-label="مساحة رسائل السعد">
@@ -340,24 +339,36 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
                 placeholder="اسم العضو أو المعرّف"
                 aria-label="البحث عن عضو"
               />
-              <button type="submit" disabled={memberSearching || memberQuery.trim().length < 2}>
+              <button
+                type="submit"
+                disabled={memberSearching || memberQuery.trim().length < 2}
+              >
                 {memberSearching ? '…' : 'بحث'}
               </button>
             </form>
             <div className="messages-member-results">
               {memberResults.map((member) => (
                 <article className="messages-member-result" key={member.publicId}>
-                  <span className="messages-avatar" aria-hidden="true">{initial(member.displayName)}</span>
+                  <span className="messages-avatar" aria-hidden="true">
+                    {initial(member.displayName)}
+                  </span>
                   <div>
                     <strong>{member.displayName}</strong>
-                    <small>{[member.city, member.countryCode].filter(Boolean).join(' · ') || member.publicId}</small>
+                    <small>
+                      {[member.city, member.countryCode].filter(Boolean).join(' · ') ||
+                        member.publicId}
+                    </small>
                   </div>
                   <button
                     type="button"
                     disabled={!member.canDirectMessage || Boolean(openingMember)}
                     onClick={() => void openDirect(member)}
                   >
-                    {openingMember === member.publicId ? 'جارٍ…' : member.canDirectMessage ? 'مراسلة' : 'خاص'}
+                    {openingMember === member.publicId
+                      ? 'جارٍ…'
+                      : member.canDirectMessage
+                        ? 'مراسلة'
+                        : 'خاص'}
                   </button>
                 </article>
               ))}
@@ -386,7 +397,11 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
                   </span>
                 </span>
                 <span className="messages-conversation__meta">
-                  <span>{displayTime(conversation.lastMessageAt ?? conversation.lastMessage?.createdAt)}</span>
+                  <span>
+                    {displayTime(
+                      conversation.lastMessageAt ?? conversation.lastMessage?.createdAt,
+                    )}
+                  </span>
                   {(conversation.unreadCount ?? 0) > 0 ? (
                     <b className="messages-unread">{conversation.unreadCount}</b>
                   ) : null}
@@ -395,7 +410,9 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
             ))
           ) : (
             <p className="messages-empty-list">
-              {filter ? 'لا توجد محادثة تطابق البحث.' : 'لا توجد محادثات بعد. ابدأ محادثة جديدة من زر +.'}
+              {filter
+                ? 'لا توجد محادثة تطابق البحث.'
+                : 'لا توجد محادثات بعد. ابدأ محادثة جديدة من زر +.'}
             </p>
           )}
         </div>
@@ -419,7 +436,9 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
           </header>
 
           <div className="messages-thread" aria-live="polite">
-            {loadingThread ? <p className="messages-loading">جارٍ تحميل الرسائل…</p> : null}
+            {loadingThread ? (
+              <p className="messages-loading">جارٍ تحميل الرسائل…</p>
+            ) : null}
             {!loadingThread && messages.length === 0 ? (
               <div className="messages-thread__empty">
                 <strong>ابدأ الحديث بكلمة طيبة</strong>
@@ -464,12 +483,18 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
             <p className="messages-alert">إرسال الرسائل غير متاح لهذه المحادثة حالياً.</p>
           )}
 
-          {status ? <p className="messages-alert" role="status">{status}</p> : null}
+          {status ? (
+            <p className="messages-alert" role="status">
+              {status}
+            </p>
+          ) : null}
         </div>
       ) : (
         <div className="messages-placeholder">
           <div>
-            <span className="messages-placeholder__icon"><SaadIcon name="community" size={28} /></span>
+            <span className="messages-placeholder__icon">
+              <SaadIcon name="community" size={28} />
+            </span>
             <h2>اختر محادثة أو ابدأ واحدة جديدة</h2>
             <p>ابحث عن عضو يسمح بالرسائل، ثم افتح المحادثة مباشرة من القائمة.</p>
           </div>
