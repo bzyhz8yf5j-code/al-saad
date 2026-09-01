@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import { ConnectivityStatus } from '@/components/system/connectivity-status';
 import './globals.css';
 import './prayer.css';
 import './premium-design.css';
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <a className="skip-link" href="#main-content">
           انتقل إلى المحتوى
         </a>
+        <ConnectivityStatus />
         {children}
       </body>
     </html>

@@ -27,6 +27,14 @@ grep -q 'PhotosPicker' ios/AlSaad/Member/ProfileAvatarEditor.swift
 grep -q 'members/.*avatar' ios/AlSaad/Networking/APIClient.swift
 grep -q 'scenePhase' ios/AlSaad/App/AlSaadApp.swift
 
+# Prelaunch resilience: native reachability is informational only and never queues/replays mutations.
+grep -q 'NWPathMonitor' ios/AlSaad/Infrastructure/ConnectivityStore.swift
+grep -q '@Published private(set) var isConnected' ios/AlSaad/Infrastructure/ConnectivityStore.swift
+grep -q 'isConstrained' ios/AlSaad/Infrastructure/ConnectivityStore.swift
+grep -q 'ConnectivityBanner' ios/AlSaad/App/RootView.swift
+grep -q 'environmentObject(connectivity)' ios/AlSaad/App/AlSaadApp.swift
+grep -q 'connectivity.start()' ios/AlSaad/App/AlSaadApp.swift
+
 grep -q 'private var refreshTask: Task<Void, Error>?' ios/AlSaad/Networking/APIClient.swift
 grep -q 'currentAccessToken != accessTokenUsed' ios/AlSaad/Networking/APIClient.swift
 grep -q 'path == "auth/refresh"' ios/AlSaad/Networking/APIClient.swift
@@ -107,4 +115,4 @@ grep -q 'release-signing-gate.sh' ios/project.yml
 bash -n ios/scripts/release-signing-gate.sh
 bash -n ios/scripts/archive-release.sh
 
-echo "Al-Saad iOS v0.5 + Release 1.0 native parity source, security, routing, refresh rotation, community, family, lasting-light, messaging, prayer, moderation, and release-configuration gate passed."
+echo "Al-Saad iOS v0.5 + Release 1.0 native parity source, security, routing, refresh rotation, community, family, lasting-light, messaging, prayer, moderation, resilience, and release-configuration gate passed."

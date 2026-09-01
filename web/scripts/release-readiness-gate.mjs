@@ -131,4 +131,51 @@ for (const slug of ['majalis', 'dua-box', 'lasting-light', 'family']) {
 const authProxy = await text('lib/auth-proxy.ts');
 requireAll(authProxy, ['roles?: Array<{', 'code: string;'], 'Safe current-member role contract');
 
+const rootLayout = await text('app/layout.tsx');
+requireAll(
+  rootLayout,
+  [
+    "import { ConnectivityStatus } from '@/components/system/connectivity-status';",
+    '<ConnectivityStatus />',
+  ],
+  'Global connectivity surface',
+);
+
+const connectivityStatus = await text('components/system/connectivity-status.tsx');
+requireAll(
+  connectivityStatus,
+  [
+    'useSyncExternalStore',
+    'window.navigator.onLine',
+    'أنت الآن دون اتصال',
+    'وضع الاتصال الضعيف',
+  ],
+  'Browser connectivity monitor',
+);
+
+const publicError = await text('app/error.tsx');
+requireAll(publicError, ['RecoveryPanel', 'onRetry={reset}', 'تعذر فتح هذه المساحة الآن'], 'Public error boundary');
+
+const memberError = await text('app/(member)/error.tsx');
+requireAll(
+  memberError,
+  ['RecoveryPanel', 'onRetry={reset}', 'homeHref="/dashboard"', 'استمرارية حسابك'],
+  'Member error boundary',
+);
+
+const globalError = await text('app/global-error.tsx');
+requireAll(
+  globalError,
+  ['GlobalError', 'RecoveryPanel', '<html lang="ar" dir="rtl">', 'كلمة المرور'],
+  'Global error boundary',
+);
+
+const notFound = await text('app/not-found.tsx');
+requireAll(notFound, ['RecoveryPanel', 'الصفحة غير موجودة'], 'Not-found recovery');
+
+const publicLoading = await text('app/loading.tsx');
+const memberLoading = await text('app/(member)/loading.tsx');
+requireAll(publicLoading, ['LoadingShell', 'نهيئ صفحة السعد'], 'Public loading state');
+requireAll(memberLoading, ['LoadingShell', 'نهيئ مساحتك داخل السعد'], 'Member loading state');
+
 console.log('Al-Saad Web 1.0 release-readiness gate passed.');
