@@ -2,9 +2,10 @@ import SwiftUI
 
 struct RootView: View {
     @EnvironmentObject private var session: SessionStore
+    @EnvironmentObject private var connectivity: ConnectivityStore
 
     var body: some View {
-        ZStack {
+        ZStack(alignment: .top) {
             AlSaadScreenBackground()
 
             Group {
@@ -19,6 +20,11 @@ struct RootView: View {
                     MemberTabView()
                 }
             }
+
+            ConnectivityBanner()
+                .animation(.easeInOut(duration: 0.2), value: connectivity.isConnected)
+                .animation(.easeInOut(duration: 0.2), value: connectivity.isConstrained)
+                .animation(.easeInOut(duration: 0.2), value: connectivity.isExpensive)
         }
     }
 }
