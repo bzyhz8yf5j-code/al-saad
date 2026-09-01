@@ -9,7 +9,7 @@ export type AssignableSupervisionRole =
   (typeof ASSIGNABLE_SUPERVISION_ROLES)[number];
 
 export class UpdateUserRoleDto {
-  @IsIn(ASSIGNABLE_SUPERVISION_ROLES)
+  @IsIn([...ASSIGNABLE_SUPERVISION_ROLES])
   roleCode!: AssignableSupervisionRole;
 
   @IsBoolean()
