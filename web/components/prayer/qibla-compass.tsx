@@ -50,10 +50,6 @@ export function QiblaCompass() {
   const alignedOffset = relative === null ? null : (relative > 180 ? relative - 360 : relative);
   const aligned = alignedOffset !== null && heading !== null && Math.abs(alignedOffset) <= 5;
 
-  useEffect(() => () => {
-    setListening(false);
-  }, []);
-
   useEffect(() => {
     if (!listening) return undefined;
     const handleOrientation = (event: DeviceOrientationEvent) => {
@@ -78,6 +74,7 @@ export function QiblaCompass() {
     try {
       if (!('geolocation' in navigator)) {
         setMessage('المتصفح لا يوفّر تحديد الموقع. يمكنك استخدام قبلة السعد من تطبيق iPhone.');
+        setBusy(false);
         return;
       }
 
