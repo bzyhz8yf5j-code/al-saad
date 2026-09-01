@@ -53,14 +53,19 @@ struct AlSaadApprovedLogo: View {
 
 struct AlSaadScreenBackground: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
         ZStack {
-            (colorScheme == .dark ? AlSaadBrand.night : AlSaadBrand.ivory.opacity(0.72))
+            if colorScheme == .dark {
+                AlSaadBrand.night
+            } else {
+                AlSaadBrand.ivory.opacity(reduceTransparency ? 1 : 0.72)
+            }
 
             RadialGradient(
                 colors: [
-                    AlSaadBrand.gold.opacity(colorScheme == .dark ? 0.12 : 0.16),
+                    AlSaadBrand.gold.opacity(reduceTransparency ? 0 : (colorScheme == .dark ? 0.12 : 0.16)),
                     .clear,
                 ],
                 center: .topTrailing,
@@ -70,7 +75,7 @@ struct AlSaadScreenBackground: View {
 
             RadialGradient(
                 colors: [
-                    AlSaadBrand.emerald.opacity(colorScheme == .dark ? 0.14 : 0.11),
+                    AlSaadBrand.emerald.opacity(reduceTransparency ? 0 : (colorScheme == .dark ? 0.14 : 0.11)),
                     .clear,
                 ],
                 center: .bottomLeading,
@@ -85,6 +90,8 @@ struct AlSaadScreenBackground: View {
 
 struct AlSaadPrimaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -103,7 +110,10 @@ struct AlSaadPrimaryButtonStyle: ButtonStyle {
             )
             .overlay {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .stroke(AlSaadBrand.gold.opacity(0.8), lineWidth: 1)
+                    .stroke(
+                        AlSaadBrand.gold.opacity(0.8),
+                        lineWidth: differentiateWithoutColor ? 2 : 1
+                    )
             }
             .shadow(
                 color: AlSaadBrand.emeraldDeep.opacity(isEnabled ? 0.18 : 0),
@@ -111,14 +121,16 @@ struct AlSaadPrimaryButtonStyle: ButtonStyle {
                 y: 5
             )
             .opacity(isEnabled ? (configuration.isPressed ? 0.86 : 1) : 0.42)
-            .scaleEffect(configuration.isPressed ? 0.985 : 1)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+            .scaleEffect(reduceMotion ? 1 : (configuration.isPressed ? 0.985 : 1))
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
 
 struct AlSaadSecondaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -133,16 +145,20 @@ struct AlSaadSecondaryButtonStyle: ButtonStyle {
             )
             .overlay {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .stroke(AlSaadBrand.gold.opacity(0.72), lineWidth: 1)
+                    .stroke(
+                        AlSaadBrand.gold.opacity(0.72),
+                        lineWidth: differentiateWithoutColor ? 2 : 1
+                    )
             }
             .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.42)
-            .scaleEffect(configuration.isPressed ? 0.985 : 1)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+            .scaleEffect(reduceMotion ? 1 : (configuration.isPressed ? 0.985 : 1))
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
 
 struct AlSaadDangerButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -154,7 +170,10 @@ struct AlSaadDangerButtonStyle: ButtonStyle {
             .background(AlSaadBrand.danger, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .stroke(AlSaadBrand.gold.opacity(0.58), lineWidth: 1)
+                    .stroke(
+                        AlSaadBrand.gold.opacity(0.72),
+                        lineWidth: differentiateWithoutColor ? 2 : 1
+                    )
             }
             .opacity(isEnabled ? (configuration.isPressed ? 0.82 : 1) : 0.42)
     }
