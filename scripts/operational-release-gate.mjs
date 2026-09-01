@@ -16,12 +16,22 @@ function requireAll(source, values, label) {
   }
 }
 
+function forbidAny(source, values, label) {
+  for (const value of values) {
+    if (source.includes(value)) {
+      throw new Error(`${label} contains forbidden operational marker: ${value}`);
+    }
+  }
+}
+
 for (const path of [
   'deploy/MAIN_BRANCH_PROTECTION.md',
+  'deploy/PRODUCTION_READINESS.md',
   'deploy/production-smoke.mjs',
   '.github/workflows/production-live-smoke.yml',
   'render-production.yaml',
   'deploy/RENDER_PRODUCTION.md',
+  'release/1.0-launch-decision.md',
   'ios/scripts/release-signing-gate.sh',
   'ios/scripts/archive-release.sh',
   'ios/project.yml',
@@ -104,7 +114,6 @@ if (/DATABASE_URL\s*[:=]\s*postgres/i.test(renderProduction)) {
 if (/PASSWORD\s*[:=]/i.test(renderProduction)) {
   throw new Error('Render production Blueprint must never embed plaintext password fields');
 }
-
 const syncFalseCount = (renderProduction.match(/sync:\s*false/g) ?? []).length;
 if (syncFalseCount !== 1) {
   throw new Error(`Render production Blueprint must prompt only for DATABASE_URL; found ${syncFalseCount} sync:false entries`);
@@ -132,6 +141,25 @@ requireAll(
   'Render production handoff',
 );
 
+const productionReadiness = await text('deploy/PRODUCTION_READINESS.md');
+requireAll(
+  productionReadiness,
+  [
+    'الحالة الإنتاجية المتحققة',
+    'Production Live Smoke',
+    'persistent storage',
+    'Protect main',
+    'Production backup/restore drill',
+    'SMS OTP',
+  ],
+  'Verified production readiness record',
+);
+forbidAny(
+  productionReadiness,
+  ['الحماية الفعلية ما زالت حاجزًا تشغيليًا', 'metadata الحالية لـ`main` ما زالت تعرض `protected: false`'],
+  'Verified production readiness state',
+);
+
 const iosProject = await text('ios/project.yml');
 requireAll(
   iosProject,
@@ -140,7 +168,6 @@ requireAll(
     'AL_SAAD_API_BASE_URL_VALUE: "http://127.0.0.1:3000/api/v1"',
     'AL_SAAD_API_BASE_URL_VALUE: "AL_SAAD_RELEASE_API_REQUIRED"',
     'release-signing-gate.sh',
-    'MARKETING_VERSION: "0.5.0"',
   ],
   'iOS release configuration',
 );
@@ -191,8 +218,15 @@ requireAll(
 const protection = await text('deploy/MAIN_BRANCH_PROTECTION.md');
 requireAll(
   protection,
-  ['protected: false', 'Prevent force-push', 'No-Go'],
-  'Main protection operational blocker',
+  [
+    'Ruleset ID: `21962866`',
+    'Protect main',
+    'الحالة: Active',
+    'لا يوجد bypass روتيني',
+    'Verify release contract and required gates',
+    'Issue #31',
+  ],
+  'Main protection verified state',
 );
 
 const release = await text('release/1.0-readiness.md');
@@ -202,10 +236,43 @@ requireAll(
     'Production Live Smoke',
     'release-signing-gate.sh',
     'archive-release.sh',
-    'Issue #31',
-    'قرار الإصدار',
+    'Protect main',
+    'Production backup/restore drill',
+    'release/1.0-launch-decision.md',
   ],
   'Release operational handoff',
 );
 
-console.log('Al-Saad operational release hardening gate passed.');
+const decision = await text('release/1.0-launch-decision.md');
+requireAll(
+  decision,
+  [
+    'Production backup/restore drill',
+    'Apple signing/TestFlight',
+    'APNs real delivery',
+    'SMS OTP real delivery',
+    'Release commit',
+    'Release tag',
+  ],
+  'Launch decision handoff',
+);
+const pendingDecision = decision.includes('> **Status: PENDING**');
+const approvedDecision = decision.includes('> **Status: APPROVED**');
+if (pendingDecision === approvedDecision) {
+  throw new Error('Launch decision must contain exactly one supported status: PENDING or APPROVED');
+}
+
+if (pendingDecision) {
+  requireAll(iosProject, ['MARKETING_VERSION: "0.5.0"'], 'Pending iOS release version');
+  requireAll(decision, ['Release tag: `PENDING`'], 'Pending launch decision');
+} else {
+  requireAll(iosProject, ['MARKETING_VERSION: "1.0.0"'], 'Approved iOS release version');
+  requireAll(decision, ['Release tag: `v1.0.0`'], 'Approved launch decision');
+  forbidAny(
+    decision,
+    ['Release date: `PENDING`', 'Release scope: `PENDING`', 'Release commit: `PENDING`', '| PENDING |'],
+    'Approved launch decision',
+  );
+}
+
+console.log(`Al-Saad operational release hardening gate passed with verified Production/main protection and launch decision ${pendingDecision ? 'PENDING' : 'APPROVED'}.`);

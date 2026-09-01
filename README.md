@@ -31,26 +31,32 @@
 
 **مرشح جاهزية الإصدار 1.0**
 
-الحزمة الأساسية حتى 0.5 مدمجة، ويجري الآن إغلاق بوابات الإطلاق والتشغيل. لا يُعد هذا النص إعلانًا بأن الإصدار 1.0 نُشر رسميًا.
+المنتج الأساسي للWeb والـBackend وقاعدة البيانات وتجربة iPhone Native وProduction وحماية `main` أصبح مدمجًا ومتحققًا عبر بوابات فعلية. العمل المتبقي قبل الإعلان الرسمي تشغيلي بالدرجة الأولى: Production backup/restore drill، تحديد نطاق Web/iPhone، Apple signing/TestFlight عند الحاجة، قرار APNs/SMS OTP، ثم مراجعة Production وقرار الإصدار النهائي.
 
-المرجع التنفيذي: `release/1.0-readiness.md`.
+لا يُعد هذا النص إعلانًا بأن الإصدار 1.0 نُشر رسميًا.
+
+- حالة المشروع: `PROJECT_STATUS.md`.
+- عقد الجاهزية: `release/1.0-readiness.md`.
+- قائمة الإغلاق: `release/1.0-final-checklist.md`.
+- قرار الإطلاق: `release/1.0-launch-decision.md`.
 
 ---
 
 ## البنية الرئيسية
 
-- Database
+- Database / Prisma migrations
 - Backend API
-- Web
-- iOS
-- لوحة الإشراف داخل الويب بصلاحيات الخادم
+- Arabic-first Web
+- Native iPhone
+- لوحة الإشراف بصلاحيات الخادم
+- Render + Supabase Production
 - Documentation & Release Gates
 
 ---
 
 ## الجودة والأمان
 
-المستودع يستخدم بوابات مستقلة للويب، والـBackend/Prisma، وسلسلة migrations والنسخ/الاستعادة، وstaging، وiOS. لا تُعتمد 1.0 رسميًا إلا بعد اجتياز عقد الجاهزية وتوفير بيئة الإنتاج المطلوبة.
+المستودع يستخدم بوابات مستقلة للWeb، Backend/Prisma، migrations/recovery، staging، Production configuration وiOS، مع required release contract ثابت على `main`. لا تُعتمد `1.0.0` رسميًا إلا بعد إغلاق سجل قرار الإطلاق من `PENDING` إلى `APPROVED` وعدم وجود placeholder تشغيلي إلزامي.
 
 ---
 
