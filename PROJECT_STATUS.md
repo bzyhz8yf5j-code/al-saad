@@ -13,11 +13,11 @@ Al-Saad Platform
 
 | Module | Status |
 |---|---|
-| Database | ✅ DB-1.0 through DB-3.0 (DB-2.5 release marker preserved); username transition, mosque map, migrations, seed idempotency and recovery gates validated |
+| Database | ✅ DB-1.0 through DB-3.1 (DB-2.5 release marker preserved); username transition, mosque map, Saad Seed, migrations, seed idempotency and recovery gates validated |
 | Quran Reference | ✅ Versioned Uthmani source; 114 سورة و6236 آية with integrity checks |
-| Backend API | ✅ Production-ready foundation, username/email sign-in, security and member-service contracts |
-| Web | ✅ Arabic-first member experience, stories, Quran, Khatmah, account/privacy, active service spaces, Community groups and Nearby mosque map |
-| iOS | ✅ Native iPhone parity for core member flows, سعد الأسرة، نور باقٍ، وحالات الأعضاء بالصور/الفيديو والمشاهدات |
+| Backend API | ✅ Production-ready foundation, username/email sign-in, security and member-service contracts, Nearby mosque map and Saad Seed review workflow |
+| Web | ✅ Arabic-first member experience, stories, Quran, Khatmah, account/privacy, active service spaces, Community groups, Nearby mosque map and بذرة السعد |
+| iOS | ✅ Native iPhone parity for core member flows, سعد الأسرة، نور باقٍ، حالات الأعضاء، و«قريب منك» بخريطة MapKit وإذن موقع اختياري |
 | Testing | ✅ Actions runners restored; Web/Backend/DB/Staging/Production/iOS/Release gates execute real runner steps |
 | Deployment | ✅ Render Web/API + Supabase production wiring; HTTPS readiness/database/Web security live smoke passed |
 | Persistent storage | ✅ Production verification completed without merging verification-only code |
@@ -31,6 +31,8 @@ Al-Saad Platform
 - مجالس السعد، صندوق الدعاء، نور باقٍ، سعد الأسرة.
 - مجتمع السعد: الحالات الفعالة ومجموعات القرآن والدعوات والانضمام المفتوح عبر واجهة Web حقيقية.
 - «قريب منك / أثر المكان»: خريطة مساجد مجتمعية، بحث اختياري بحسب الموقع، إضافة مسجد، منع التكرار القريب، وتأكيد مجتمعي من 3 أعضاء دون إنشاء سجل موقع شخصي للحساب.
+- Native iPhone «قريب منك»: MapKit، إذن موقع one-shot اختياري، قائمة/خريطة للمساجد، إضافة موقع وتأكيد مجتمعي مع الحفاظ على حدود الخصوصية.
+- «بذرة السعد»: إرسال فكرة من العضو، حد يومي ومنع التكرار، متابعة حالة المراجعة، صلاحيات مراجعة مستقلة، وإظهار الأفكار المعتمدة للمجتمع دون كشف بيانات شخصية للمرسل.
 - حالات الأعضاء/الستوري: «نشر | دعاء»، زر `+` على صورة الحساب، نص وصورة وفيديو، 24 ساعة، مشاهدات فريدة وقائمة مشاهدين للمالك، حذف المالك، احترام PRIVATE والحظر.
 - Native iPhone parity لــسعد الأسرة ونور باقٍ وحالات الأعضاء بعد XcodeGen/Simulator/XCTest.
 - لوحة الإشراف العربية وصلاحيات RBAC والتدقيق.
@@ -51,6 +53,16 @@ Al-Saad Platform
 - عدد المشاهدات وقائمة المشاهدين متاحان لصاحب الحالة فقط.
 - الحالة الفعالة تختفي بعد 24 ساعة.
 - حساب `PRIVATE` لا يظهر في feed الآخرين، وعلاقات الحظر مستبعدة من feed وتمنع الوصول للوسائط.
+
+## Saad Seed Contract
+
+- الاسم المعتمد في الواجهة: «بذرة السعد».
+- كل بذرة تبدأ بحالة `SUBMITTED` وتبقى خاصة بصاحبها والمراجعين أثناء المراجعة.
+- الحد التشغيلي: 3 أفكار خلال 24 ساعة لكل عضو، مع منع إعادة نفس الفكرة خلال 7 أيام.
+- حالات المراجعة: `SUBMITTED` و`APPROVED` و`REJECTED`.
+- الأفكار المعتمدة فقط تظهر للمجتمع.
+- العرض المجتمعي لا يكشف اسم أو معرف صاحب الفكرة؛ يظهر أنها «فكرة من عضو في السعد».
+- صلاحيات المراجعة مستقلة: `seeds.read` و`seeds.manage`، وتُسجل قرارات المراجعة في Audit Log.
 
 ## Release 1.0 Remaining Decisions / Conditions
 
