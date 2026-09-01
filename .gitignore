@@ -19,3 +19,10 @@ ios/AlSaad.xcodeproj/
 .tmp/
 *.log
 .DS_Store
+
+# Production recovery artifacts must never enter Git.
+*.dump
+*.backup
+*.dump.sha256
+.recovery-evidence/
+production-recovery-*/

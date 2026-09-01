@@ -1,67 +1,92 @@
 # Al-Saad — Supabase Backup / Restore Runbook
 
-هذه الوثيقة تشغيلية ولا تحتوي أسراراً. وجودها لا يعني أن backup/restore اكتمل؛ يغلق الحاجز فقط بعد وجود نسخة احتياطية فعلية وتجربة استرجاع إلى قاعدة منفصلة.
+هذه الوثيقة تشغيلية ولا تحتوي أسراراً. وجود الأدوات لا يعني أن backup/restore اكتمل؛ يغلق الحاجز فقط بعد نسخة فعلية من Production وتجربة استرجاع إلى قاعدة منفصلة.
 
 ## الهدف
 
 قبل إعلان 1.0 يجب إثبات أمرين مستقلين:
 
 1. وجود backup دوري لدى مزود PostgreSQL مع retention معروف.
-2. نجاح restore drill إلى قاعدة/فرع منفصل من دون لمس Production.
+2. نجاح restore drill إلى قاعدة/مشروع منفصل من دون لمس Production.
 
-## لقطة ما قبل الاسترجاع
+## الأدوات الجاهزة في المستودع
 
-قبل أي drill سجّل من Production أرقاماً غير حساسة للمقارنة:
+- `deploy/collect-production-baseline.sql`: لقطة aggregate-only بلا أسماء أو بريد أو هواتف أو محتوى خاص.
+- `deploy/validate-recovery-target.mjs`: يمنع source/target المتطابقين ويطلب تأكيداً صريحاً قبل restore.
+- `deploy/production-backup-restore-drill.sh`: ينفذ pg_dump ثم restore إلى الهدف المعزول والتحقق والمقارنة.
+- `deploy/verify-restored-database.sql`: يفشل إذا غابت الجداول الأساسية أو لم يكن مرجع القرآن 114 سورة و6236 آية.
+- `deploy/compare-recovery-snapshots.mjs`: يقارن العدادات الإجمالية قبل/بعد الاسترجاع.
+- `deploy/render-recovery-evidence.mjs`: يولد دليلاً غير سري يحتوي counts + حجم النسخة + SHA-256 فقط.
 
-- عدد migrations المكتملة غير rolled-back.
-- عدد جداول `public`.
-- عدد سور وآيات القرآن.
-- عدادات إجمالية للحسابات والملفات فقط، من دون أسماء أو بريد أو محتوى خاص.
+كل الملفات الناتجة تحفظ افتراضياً تحت `.tmp/production-recovery-drill/` وهي مستثناة من Git.
 
-لا تنسخ كلمات مرور أو connection strings إلى GitHub أو هذه الوثيقة.
+## قبل التشغيل
 
-## إنشاء بيئة الاسترجاع
+ثبت أدوات PostgreSQL المتوافقة مع نسخة الخادم: `psql`, `pg_dump`, `pg_restore`.
 
-استخدم إحدى طريقتين فقط:
-
-- Restore رسمي يوفره Supabase إلى مشروع/قاعدة منفصلة.
-- Development branch/clone منفصل عندما تكون الخطة تدعم ذلك ويكون الغرض اختبار migrations/schema. ملاحظة: branch جديد لا يحمل Production data افتراضياً، لذلك لا يعوّض restore حقيقي للبيانات.
-
-ممنوع تنفيذ restore فوق مشروع `al-saad-production` أثناء الاختبار.
-
-## التحقق بعد الاسترجاع
-
-شغّل الملف التالي على قاعدة الاسترجاع فقط:
+جهز خارج Git:
 
 ```bash
-psql "$RESTORED_DATABASE_URL" -v ON_ERROR_STOP=1 -f deploy/verify-restored-database.sql
+export AL_SAAD_PRODUCTION_DATABASE_URL='postgresql://...'
+export AL_SAAD_RESTORE_DATABASE_URL='postgresql://...'
+export AL_SAAD_CONFIRM_RESTORE_TARGET='RESTORE_TO_ISOLATED_DRILL_DATABASE'
 ```
 
-يجب التحقق من:
+إذا كان هدف الاسترجاع PostgreSQL محلياً ومؤقتاً فقط:
 
-- كل queries تنفذ بلا خطأ.
-- عدد migrations يطابق لقطة Production المعتمدة وقت الـbackup.
-- جداول الحسابات والقرآن والصلاة والمجالس والملفات موجودة.
-- مرجع القرآن يرجع 114 سورة و6236 آية.
-- العدادات الإجمالية المهمة متوافقة مع وقت النسخة الاحتياطية، مع فهم أن البيانات التي أُنشئت بعد وقت backup لن تظهر في restore القديم.
+```bash
+export AL_SAAD_ALLOW_LOCAL_RESTORE_TARGET=true
+```
 
-## اختبار التطبيق على البيئة المسترجعة
+لا تضع القيم الفعلية في Issue أو PR أو Actions log.
 
-إذا كان مسموحاً ربط Backend تجريبي بقاعدة الاسترجاع:
+## التنفيذ
 
-1. استخدم أسراراً تجريبية منفصلة تماماً عن Production.
-2. شغّل `prisma migrate status` أولاً؛ لا تشغّل migration جديداً قبل فهم الحالة.
-3. شغّل Backend smoke read-only أو بحساب اختبار مخصص.
-4. تحقق من `health/ready` وأن database=`ok`.
-5. لا ترسل بريد/SMS/Push حقيقي من بيئة الاسترجاع.
+بعد التحقق يدوياً أن `AL_SAAD_RESTORE_DATABASE_URL` قاعدة disposable منفصلة:
 
-## نجاح الـdrill
+```bash
+bash deploy/production-backup-restore-drill.sh
+```
 
-يُعتبر restore drill ناجحاً فقط إذا:
+البرنامج:
 
-- تم الاسترجاع إلى بيئة منفصلة.
-- تحقق schema/migrations ومرجع القرآن والعدادات الأساسية.
-- تم توثيق وقت backup ووقت restore ونتيجة الفحص.
-- تم حذف/إيقاف بيئة الاسترجاع بعد اكتمال التحقق إذا لم تعد مطلوبة.
+1. يتحقق أن Production source عام وليس localhost/private.
+2. يرفض تطابق هوية source/target.
+3. يجمع لقطة aggregate-only من Production.
+4. ينشئ custom-format `pg_dump` بلا ownership/ACL.
+5. يسجل SHA-256 محلياً.
+6. ينفذ `pg_restore --clean --if-exists` على **الهدف المؤكد فقط**.
+7. يشغل assertions على الجداول ومرجع القرآن.
+8. يقارن migrations/tables/Quran/users/profiles/sessions/files aggregate counts.
+9. يولد `recovery-evidence.md` بلا connection strings أو هوية أعضاء.
 
-بعدها فقط يمكن تحديث `release/1.0-readiness.md` من «backup/restore مفتوح» إلى «مكتمل» مع تاريخ التنفيذ.
+## معيار النجاح
+
+نجاح السكربت يعني أن backup الملف الذي أنشأه السكربت استُرجع إلى الهدف المعزول وتطابقت العدادات المختارة. لكنه لا يغلق قرار 1.0 وحده.
+
+قبل تغيير `PENDING` يجب أيضاً تسجيل، خارج الأسرار:
+
+- مرجع provider backup/retention الفعلي.
+- وقت النسخة ووقت الاسترجاع.
+- أن الهدف كان معزولاً وتم حذفه/إيقافه بعد الاختبار.
+- اسم المراجع وتاريخ المراجعة.
+
+لا ترفع ملف `.dump` إلى GitHub ولا ترسله داخل المحادثات.
+
+## إذا كان Supabase يوفر restore رسمي
+
+يجوز استخدام restore الرسمي إلى مشروع منفصل بدلاً من pg_dump، ثم تشغيل:
+
+```bash
+psql "$AL_SAAD_RESTORE_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f deploy/verify-restored-database.sql
+```
+
+وفي هذه الحالة خذ snapshot aggregate-only من Production ومن restored project وقارنها بنفس أداة المقارنة.
+
+## حدود الأمان
+
+- ممنوع restore فوق مشروع `al-saad-production` أثناء drill.
+- ممنوع تعطيل TLS لقاعدة PostgreSQL بعيدة.
+- ممنوع تخزين backup أو database URLs في Git.
+- CI recovery لا يعوض restore drill حقيقي من Production.
+- لا يتم تحديث `release/1.0-launch-decision.md` إلى APPROVED تلقائياً؛ هذا قرار موثق منفصل.

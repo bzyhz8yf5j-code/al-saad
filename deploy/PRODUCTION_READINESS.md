@@ -4,8 +4,6 @@
 
 ## الحالة الإنتاجية المتحققة
 
-الحالة الحالية ليست Blueprint نظرياً فقط:
-
 - Backend الإنتاجي يعمل على Render عبر HTTPS.
 - Web الإنتاجي يعمل على Render عبر HTTPS.
 - Backend مربوط بقاعدة Supabase Production `al-saad-production` باستخدام role تطبيق محدود.
@@ -20,40 +18,35 @@
 
 عند ضبط `DEPLOYMENT_ENV=production` في Backend:
 
-- `NODE_ENV=production`.
-- PostgreSQL حقيقي وغير loopback.
-- `CORS_ORIGINS` يحتوي origins عامة HTTPS بلا paths.
+- `NODE_ENV=production` وPostgreSQL حقيقي وغير loopback.
+- `CORS_ORIGINS` origins عامة HTTPS بلا paths.
 - `DELIVERY_TEST_MODE=false`.
-- `JWT_ACCESS_SECRET` و`JWT_REFRESH_SECRET` مختلفان.
-- `TWO_FACTOR_ENCRYPTION_KEY` مستقل.
-- `NOTIFICATION_WORKER_SECRET` مستقل.
-- `LOCAL_STORAGE_PATH` مسار مطلق على قرص دائم، وليس `storage` نسبياً أو `/tmp`.
-- placeholder values الموثقة لا تمر كإعداد إنتاج فعلي.
+- أسرار JWT/2FA/worker مستقلة ولا تمر placeholder values.
+- `LOCAL_STORAGE_PATH` مسار مطلق على قرص دائم، وليس `/tmp`.
 
 عند ضبط `AL_SAAD_DEPLOYMENT_ENV=production` في Web:
 
 - `AL_SAAD_API_URL` HTTPS عام عند `/api/v1`.
 - `NEXT_PUBLIC_SITE_URL` origin HTTPS عام بلا path.
-- `AL_SAAD_CSRF_SECRET` بطول 32 حرفاً على الأقل وليس placeholder موثقاً.
-
-هذه الحدود fail-closed وتتحقق قبل تشغيل الخدمة.
+- `AL_SAAD_CSRF_SECRET` قوي وغير placeholder.
 
 ## قاعدة البيانات والنسخ الاحتياطي — الحاجز التشغيلي المفتوح
 
-قبل إعلان 1.0:
+جهزنا الآن مساراً محلياً محمياً للـProduction backup/restore drill:
 
-- استخدم `prisma migrate deploy` للمigrations الملتزم بها فقط.
-- seed الموثق يجب أن يبقى idempotent.
-- backup دوري يجب أن يكون خارج Git.
-- يجب تنفيذ **restore drill حقيقي** إلى قاعدة منفصلة أو بيئة معزولة قبل الإعلان.
-- احتفظ بسياسة retention واضحة ولا تضع backup archive أو credentials في المستودع أو Actions logs.
-- اتبع `deploy/SUPABASE_BACKUP_RESTORE.md` و`deploy/verify-restored-database.sql` على قاعدة الاسترجاع فقط.
+- `deploy/production-backup-restore-drill.sh`.
+- `deploy/validate-recovery-target.mjs` يمنع restore إلى نفس source ويطلب تأكيداً صريحاً.
+- `deploy/collect-production-baseline.sql` يجمع aggregate counts فقط.
+- `deploy/verify-restored-database.sql` يفرض جداول الإصدار و114 سورة/6236 آية.
+- المقارنة والدليل غير السري يولدان محلياً، والـdump مستثنى من Git.
 
-اختبار `DB-1.0 Baseline and Recovery` داخل CI يثبت قابلية هندسية مهمة، لكنه لا يثبت أن Production backup حديث قابل للاسترجاع تشغيلياً.
+وجود هذه الأدوات **لا يغلق** Production backup/restore drill. يجب تشغيلها فعلياً أو استخدام restore رسمي من Supabase إلى قاعدة منفصلة، ثم تسجيل مرجع retention/provider غير السري.
+
+اختبار `DB-1.0 Baseline and Recovery` داخل CI يثبت قابلية هندسية لكنه لا يثبت أن Production backup حديث قابل للاسترجاع تشغيلياً.
 
 ## إثبات التخزين الدائم — منجز
 
-`health/ready` يفحص مسار `LOCAL_STORAGE_PATH` ويستخدم marker غير حساس لإثبات الاستمرار. تم تنفيذ إعادة نشر ثانية وتحقق بقاء `storage=ok` والبصمة نفسها؛ لا يعاد هذا الاختبار إلا إذا تغير إعداد القرص/المسار/الاستضافة.
+`health/ready` يفحص `LOCAL_STORAGE_PATH` وتم التحقق من بقاء marker بعد restart مستقل. لا يعاد إلا إذا تغير التخزين/الاستضافة.
 
 ## فحوص المصدر قبل أي نشر جديد
 
@@ -64,51 +57,46 @@ node scripts/release-readiness-gate.mjs
 node scripts/operational-release-gate.mjs
 ```
 
-والبوابات الآلية المقابلة:
+## Production Live Smoke + Final Production review
 
-- `Release 1.0 Readiness`.
-- `Web Application Check` عند تغييرات Web.
-- `Prisma and Backend Check` عند تغييرات Backend/Prisma.
-- `DB-1.0 Baseline and Recovery` عند تغييرات قاعدة البيانات.
-- `Production Configuration Check` عند تغييرات إعداد Production.
-- `iOS Application Check` عند تغييرات Native.
+workflow `.github/workflows/production-live-smoke.yml` يبقى **manual-only** وقراءة فقط لتقليل Actions وعدم إرسال أي mutation إلى Production.
 
-## Production Live Smoke
-
-workflow `.github/workflows/production-live-smoke.yml` يبقى **manual-only** وقراءة فقط. شغله عند نشر Production جديد أو عند تغيير إعداد الشبكة/الدومين/الاستضافة، لا عند كل PR.
-
-يتحقق من:
+المرحلة الأولى تتحقق من:
 
 - HTTPS عام.
-- `/api/v1/health/ready`.
-- `status=ok` و`database=ok`.
-- Web HTML.
-- HSTS و`X-Content-Type-Options` وحماية frame/referrer.
+- `/api/v1/health/ready` و`status=ok`/`database=ok`.
+- Web HTML وHSTS وX-Content-Type-Options وframe/referrer boundaries.
 - عدم تسريب `X-Powered-By`.
+
+المرحلة الثانية `deploy/final-production-review.mjs` تتحقق من طبقة الإطلاق العامة:
+
+- canonical `https://alsaad.app`.
+- `/about` و`/privacy`.
+- noindex لـlogin/register.
+- `robots.txt` و`sitemap.xml` وحدود المسارات الخاصة.
+- Web App Manifest العربي RTL.
+- الشعار المعتمد وsecurity headers.
+
+تشغل هذه المراجعة عند النشر النهائي أو تغيير الدومين/metadata، لا على كل PR.
 
 ## GitHub والدمج — منجز
 
-- GitHub-hosted runners تنفذ العمل الفعلي.
 - Ruleset `Protect main` Active ويستهدف `main`.
 - PR مطلوب، الحذف وforce-push ممنوعان، ولا يوجد bypass روتيني.
 - required context الثابت هو `Verify release contract and required gates`.
-- الفحوص ذات path filters لا تُجعل required بشكل أعمى حتى لا تعلق PRات لا تنشئ تلك checks.
-
-التفاصيل المرجعية: `deploy/MAIN_BRANCH_PROTECTION.md`.
 
 ## iPhone إذا كان ضمن الإطلاق المتزامن
 
 - Release لا يستخدم localhost أو staging.
 - `ios/scripts/release-signing-gate.sh` يجب أن ينجح مع Production API وApple Team ID الحقيقيين خارج Git.
 - Archive ينشأ عبر `ios/scripts/archive-release.sh` أو Xcode بعد نجاح signing gate.
-- TestFlight/App Store واختبار جهاز حقيقي يبقيان إجراءين خارجيين قبل إطلاق iPhone العام.
-- APNs ليس مطلوباً لتنبيهات الصلاة المحلية؛ إذا أدخل Remote Push في 1.0 فيجب اختبار credentials والاستلام الحقيقي.
+- TestFlight/App Store واختبار جهاز حقيقي إجراءان خارجيان قبل إطلاق iPhone العام.
+- APNs ليس مطلوباً لتنبيهات الصلاة المحلية؛ إذا دخل Remote Push في 1.0 فيجب اختبار credentials والاستلام الحقيقي.
 
 ## SMS / الهاتف
 
 - التسجيل والدخول برقم الهاتف + كلمة المرور يعملان من دون مزود SMS.
-- Backend يحتوي مسار OTP للحسابات المتحقق منها، لكن لا يُعلن SMS verification كميزة Production قبل اختيار مزود الرسائل واختبار الإرسال الحقيقي.
-- `phoneVerifiedAt` لا يستخدم كادعاء تحقق إلا بعد OTP فعلي.
+- لا يُعلن SMS verification كميزة Production قبل مزود واختبار OTP حقيقي.
 
 ## قرار Go / No-Go
 
@@ -116,9 +104,9 @@ Production wiring وHTTPS وLive Smoke والتخزين وmain protection **من
 
 يبقى **No-Go للإعلان الرسمي 1.0** إلى أن يكتمل ما ينطبق من:
 
-1. Production backup/restore drill موثق.
+1. Production backup/restore drill موثق فعلياً باستخدام المسار أعلاه أو restore رسمي معزول.
 2. تحديد Web فقط أو Web + iPhone.
 3. Apple signing/TestFlight إذا كان iPhone في يوم الإطلاق.
 4. قرار APNs وSMS OTP: داخل النطاق أو مؤجلان صراحة.
-5. مراجعة Production النهائية.
+5. تشغيل Final Production review على النشر المرشح وتسجيل النتيجة.
 6. تسجيل قرار الإصدار في `release/1.0-launch-decision.md` ثم تغيير النسخ/tag من commit أخضر ومحمي فقط.
