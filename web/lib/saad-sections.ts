@@ -219,6 +219,7 @@ export const saadSectionGroups: readonly SaadSectionGroup[] = [
         icon: '♜',
         description: 'شجرة تنمو بصرياً مع العبادات والمساهمات النافعة.',
         features: ['نمو الشجرة', 'سجل الأثر', 'مراحل جديدة'],
+        status: 'متاح الآن',
       },
       {
         slug: 'achievements',
@@ -226,7 +227,17 @@ export const saadSectionGroups: readonly SaadSectionGroup[] = [
         kicker: 'تقدمك',
         icon: '★',
         description: 'لوحة تعرض الاستمرار والإنجازات دون منافسة مزعجة.',
-        features: ['الإنجازات', 'سجل الأيام', 'أهداف هادئة'],
+        features: ['الإنجازات', 'التقدم الشخصي', 'أهداف هادئة'],
+        status: 'متاح الآن',
+      },
+      {
+        slug: 'impact-report',
+        title: 'تقرير أثر السعد',
+        kicker: 'ملخص رحلتك',
+        icon: '◈',
+        description: 'تقرير شخصي يجمع مرحلة الشجرة والإنجازات ونشاط القرآن دون نشر تلقائي.',
+        features: ['ملخص النشاط', 'مرحلة الشجرة', 'الخصوصية أولاً'],
+        status: 'متاح الآن',
       },
       {
         slug: 'seed',
