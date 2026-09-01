@@ -1,11 +1,15 @@
 import SwiftUI
 
 struct MushafView: View {
-    private struct Section: Identifiable {
+    private struct Section: Identifiable, Equatable {
         let surahNumber: Int
         let ayahs: [QuranPageAyah]
         var id: Int { surahNumber }
         var startsAtFirstAyah: Bool { ayahs.first?.ayahNumber == 1 }
+
+        static func == (lhs: Section, rhs: Section) -> Bool {
+            lhs.surahNumber == rhs.surahNumber
+        }
     }
 
     @StateObject private var store = MushafStore()
@@ -221,8 +225,4 @@ struct MushafView: View {
     private func continuousText(_ ayahs: [QuranPageAyah]) -> String {
         ayahs.map { "\($0.uthmaniText) ﴿\($0.ayahNumber)﴾" }.joined(separator: " ")
     }
-}
-
-private func == (lhs: MushafView.Section, rhs: MushafView.Section) -> Bool {
-    lhs.surahNumber == rhs.surahNumber
 }
