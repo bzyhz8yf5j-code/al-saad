@@ -87,5 +87,6 @@ model QuranDailyWird {
 
   @@unique([userId, targetDate], map: "uq_quran_daily_wird_user_date")
   @@index([isCompleted, targetDate], map: "idx_quran_daily_wird_status")
+  @@index([khatmahId], map: "idx_quran_daily_wird_khatmah")
   @@map("quran_daily_wird")
 }
