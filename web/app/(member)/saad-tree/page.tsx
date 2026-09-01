@@ -57,7 +57,15 @@ export default async function SaadTreePage() {
           <div className="saad-tree-visual__halo" aria-hidden="true" />
           <div className="saad-tree-visual__crown" aria-hidden="true">
             {Array.from({ length: Math.min(unlockedLeaves + card.card.level, 16) }).map((_, index) => (
-              <span key={index} style={{ '--leaf-index': index } as CSSProperties}>✦</span>
+              <span
+                key={index}
+                style={{
+                  '--leaf-x': `${18 + (index % 5) * 31}px`,
+                  '--leaf-y': `${14 + (index % 4) * 29}px`,
+                } as CSSProperties}
+              >
+                ✦
+              </span>
             ))}
           </div>
           <div className="saad-tree-visual__trunk" aria-hidden="true" />
