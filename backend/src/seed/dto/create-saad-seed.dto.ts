@@ -6,13 +6,12 @@ import {
   MinLength,
 } from 'class-validator';
 
-export const SAAD_SEED_CATEGORIES = [
-  'GENERAL',
-  'QURAN',
-  'COMMUNITY',
-  'FAMILY',
-  'OTHER',
-] as const;
+export type SaadSeedCategory =
+  | 'GENERAL'
+  | 'QURAN'
+  | 'COMMUNITY'
+  | 'FAMILY'
+  | 'OTHER';
 
 export class CreateSaadSeedDto {
   @IsString()
@@ -27,6 +26,6 @@ export class CreateSaadSeedDto {
 
   @IsOptional()
   @IsString()
-  @IsIn(SAAD_SEED_CATEGORIES)
-  category?: (typeof SAAD_SEED_CATEGORIES)[number];
+  @IsIn(['GENERAL', 'QURAN', 'COMMUNITY', 'FAMILY', 'OTHER'])
+  category?: SaadSeedCategory;
 }
