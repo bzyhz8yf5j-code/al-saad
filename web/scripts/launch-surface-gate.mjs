@@ -6,7 +6,7 @@ function requireAll(source, required, label) {
 }
 
 const rootLayout = await text('app/layout.tsx');
-requireAll(rootLayout, ['metadataBase: new URL(AL_SAAD_SITE_URL)', "manifest: '/manifest.webmanifest'", "const approvedLogo = '/brand/al-saad-approved-logo.png';", "const appIcon192 = '/brand/al-saad-app-icon-192.png';", "const appIcon512 = '/brand/al-saad-app-icon-512.png';", "const appIcon1024 = '/brand/al-saad-app-icon-1024.png';", 'images: [{ url: approvedLogo', 'images: [approvedLogo]', "import './launch-quality.css';", "viewportFit: 'cover'"], 'Canonical root metadata');
+requireAll(rootLayout, ['metadataBase: new URL(AL_SAAD_SITE_URL)', "manifest: '/manifest.webmanifest'", "const approvedLogo = '/brand/al-saad-approved-logo-v2.png';", "const appIcon192 = '/brand/al-saad-app-icon-192.png';", "const appIcon512 = '/brand/al-saad-app-icon-512.png';", "const appIcon1024 = '/brand/al-saad-app-icon-1024.png';", 'images: [{ url: approvedLogo', 'images: [approvedLogo]', "import './launch-quality.css';", "viewportFit: 'cover'"], 'Canonical root metadata');
 
 const manifest = await text('app/manifest.ts');
 requireAll(manifest, ["display: 'standalone'", "lang: 'ar'", "dir: 'rtl'", "src: '/brand/al-saad-app-icon-192.png'", "src: '/brand/al-saad-app-icon-512.png'", "purpose: 'maskable'"], 'Web app manifest');

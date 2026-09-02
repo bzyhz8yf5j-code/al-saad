@@ -4,7 +4,7 @@
 
 | الملف | الاستخدام |
 |---|---|
-| `web/public/brand/al-saad-approved-logo.png` | نسخة عرض شفافة محسّنة للويب (720px) لتقليل التحميل |
+| `web/public/brand/al-saad-approved-logo-v2.png` | نسخة عرض شفافة محسّنة للويب (720px) لتقليل التحميل |
 | `web/public/brand/al-saad-approved-logo-master.png` | النسخة الرئيسية الشفافة كاملة الدقة للحفظ والمواد العامة |
 | `web/public/brand/al-saad-app-icon-192.png` | أيقونة PWA صغيرة |
 | `web/public/brand/al-saad-app-icon-512.png` | أيقونة PWA وmaskable |
