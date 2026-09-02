@@ -55,8 +55,6 @@ export function MajlisResourceReader() {
   useEffect(() => {
     if (activeKind !== 'QURAN') return;
     let cancelled = false;
-    setLoading(true);
-    setMessage('');
     void fetch('/api/quran/surahs/' + surahNumber, {
       cache: 'force-cache',
       credentials: 'same-origin',
@@ -101,7 +99,13 @@ export function MajlisResourceReader() {
             role="tab"
             aria-selected={activeKind === resource.kind}
             className={activeKind === resource.kind ? 'is-active' : undefined}
-            onClick={() => setActiveKind(resource.kind)}
+            onClick={() => {
+              setActiveKind(resource.kind);
+              if (resource.kind === 'QURAN') {
+                setLoading(true);
+                setMessage('');
+              }
+            }}
           >
             {resource.label}
             {resource.kind === 'BOOK' ? <small>جاهز للإضافة</small> : null}
@@ -124,7 +128,11 @@ export function MajlisResourceReader() {
               السورة
               <select
                 value={surahNumber}
-                onChange={(event) => setSurahNumber(Number(event.target.value))}
+                onChange={(event) => {
+                  setLoading(true);
+                  setMessage('');
+                  setSurahNumber(Number(event.target.value));
+                }}
               >
                 {filteredSurahs.map((surah) => (
                   <option key={surah.surahNumber} value={surah.surahNumber}>
