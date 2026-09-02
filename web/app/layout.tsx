@@ -18,6 +18,9 @@ import './design-mega-batch-three.css';
 import './launch-quality.css';
 
 const approvedLogo = '/brand/al-saad-approved-logo.png';
+const appIcon192 = '/brand/al-saad-app-icon-192.png';
+const appIcon512 = '/brand/al-saad-app-icon-512.png';
+const appIcon1024 = '/brand/al-saad-app-icon-1024.png';
 
 export const metadata: Metadata = {
   metadataBase: new URL(AL_SAAD_SITE_URL),
@@ -32,8 +35,11 @@ export const metadata: Metadata = {
   },
   manifest: '/manifest.webmanifest',
   icons: {
-    icon: [{ url: approvedLogo, type: 'image/png' }],
-    apple: [{ url: approvedLogo, type: 'image/png' }],
+    icon: [
+      { url: appIcon192, type: 'image/png', sizes: '192x192' },
+      { url: appIcon512, type: 'image/png', sizes: '512x512' },
+    ],
+    apple: [{ url: appIcon1024, type: 'image/png', sizes: '1024x1024' }],
   },
   openGraph: {
     type: 'website',
