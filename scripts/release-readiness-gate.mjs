@@ -66,6 +66,10 @@ requireAll(
     'Protect main',
     'Production backup/restore drill',
     'release/1.0-launch-decision.md',
+    'التوسعة المشروطة — مجالس السعد حتى 30 حاضراً',
+    'Cloudflare Realtime SFU + TURN',
+    'طلب التحدث / رفع اليد',
+    'لا تسجيل ولا حفظ للصوت',
   ],
   'Roadmap 1.0 gate',
 );
