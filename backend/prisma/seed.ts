@@ -117,15 +117,14 @@ async function main(): Promise<void> {
     skipDuplicates: true,
   });
 
+  // Keep the founder/supervision account recoverable across deployments even if
+  // the profile display name changes later. The username is the stable identity.
+  const primaryAdminUsername = process.env.PRIMARY_ADMIN_USERNAME?.trim() || 'm.s';
   const primaryAdminUser = await prisma.user.findFirst({
     where: {
-      username: 'm.s',
+      username: primaryAdminUsername,
       status: 'ACTIVE',
-      profile: {
-        is: {
-          fullName: 'محمد السعد',
-        },
-      },
+      deletedAt: null,
     },
     select: { id: true },
   });
