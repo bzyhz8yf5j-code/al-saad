@@ -73,7 +73,7 @@ struct SaadImpactView: View {
     private func hero(_ payload: SaadImpactPayload) -> some View {
         HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 5) {
-                Text("وقف السعد الرقمي")
+                Text("منصة السعد")
                     .font(.caption.bold())
                     .foregroundStyle(AlSaadBrand.gold)
                 Text(payload.identity.displayName)
