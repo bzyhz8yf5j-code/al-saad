@@ -22,6 +22,7 @@ function applyTheme(mode: ThemeMode) {
   const resolved = resolveTheme(mode);
   const root = document.documentElement;
   root.dataset.saadTheme = resolved;
+  root.dataset.theme = resolved;
   root.dataset.saadThemeMode = mode;
   root.style.colorScheme = resolved;
 }
