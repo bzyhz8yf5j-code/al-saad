@@ -63,6 +63,7 @@ function NavigationLink({
     <Link
       aria-current={active ? 'page' : undefined}
       className={active ? 'is-active' : undefined}
+      data-supervision={item.href === '/supervision' ? 'true' : undefined}
       href={item.href as Route}
     >
       <SaadIcon name={item.icon} size={21} />
@@ -103,7 +104,10 @@ export function MemberNavigation({
         ) : null}
       </nav>
 
-      <nav className="member-bottom-nav" aria-label="التنقل السريع">
+      <nav
+        className={`member-bottom-nav${showSupervision ? ' member-bottom-nav--supervision' : ''}`}
+        aria-label="التنقل السريع"
+      >
         {mobileNavigationItems.map((item) => {
           const active = matchesPath(pathname, item.href);
 
@@ -111,6 +115,7 @@ export function MemberNavigation({
             <Link
               aria-current={active ? 'page' : undefined}
               className={active ? 'is-active' : undefined}
+              data-supervision={item.href === '/supervision' ? 'true' : undefined}
               href={item.href as Route}
               key={item.href}
             >
