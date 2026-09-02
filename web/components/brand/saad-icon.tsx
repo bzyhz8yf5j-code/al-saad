@@ -41,6 +41,9 @@ const iconPaths: Record<string, ReactNode> = {
       <path d="M12 7.2v5l3.3 2M7 4.8l1.2 2M17 4.8l-1.2 2" />
     </>
   ),
+  'chevron-left': (
+    <path d="m15 5-7 7 7 7" />
+  ),
   verse: (
     <>
       <path d="M12 3.5 14.4 8l5.1.8-3.6 3.7.8 5.2-4.7-2.4-4.7 2.4.8-5.2-3.6-3.7L9.6 8 12 3.5Z" />
