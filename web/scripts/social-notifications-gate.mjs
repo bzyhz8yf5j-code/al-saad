@@ -9,6 +9,7 @@ const workspace = file('components/notifications/notifications-workspace.tsx');
 const proxy = file('app/api/notifications/[...path]/route.ts');
 const navigation = file('components/member/member-navigation.tsx');
 const layout = file('app/(member)/layout.tsx');
+const quickActions = file('components/member/member-quick-actions.tsx');
 const styles = file('app/(member)/notifications/notifications.css');
 const ios = readFileSync(new URL('../../ios/AlSaad/Notifications/NotificationCenterView.swift', import.meta.url), 'utf8');
 
@@ -38,10 +39,18 @@ for (const marker of ["href: '/messages'", "href: '/notifications'"]) {
 
 for (const marker of [
   "authenticatedJson<{ count: number }>('/notifications/unread-count')",
-  'topbar-action__badge',
-  "href=\"/notifications\"",
+  '<MemberQuickActions',
+  'unreadCount={unreadCount}',
 ]) {
-  if (!layout.includes(marker)) throw new Error(`Member topbar notification integration missing: ${marker}`);
+  if (!layout.includes(marker)) throw new Error(`Member notification shell integration missing: ${marker}`);
+}
+
+for (const marker of [
+  'topbar-action__badge',
+  'member-quick-actions__trigger-badge',
+  'href="/notifications"',
+]) {
+  if (!quickActions.includes(marker)) throw new Error(`Member notification menu integration missing: ${marker}`);
 }
 
 for (const marker of ['notifications-hero', 'notification-card', "html[data-theme='dark']"]) {
