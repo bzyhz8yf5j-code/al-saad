@@ -187,7 +187,8 @@ export function MemberStatusRail({ viewer }: { viewer: Viewer }) {
           onClick={() => setExpanded((value) => !value)}
           type="button"
         >
-          {expanded ? 'عرض أقل' : 'عرض الكل'}
+          <span>{expanded ? 'عرض أقل' : 'عرض الكل'}</span>
+          <SaadIcon name="chevron-left" size={18} />
         </button>
       </div>
 
