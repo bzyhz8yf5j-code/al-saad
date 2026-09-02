@@ -93,7 +93,7 @@
 }
 
 .noor-options__heading > div > span {
-  color: #9a7128;
+  color: #8f661c;
   font-size: 0.7rem;
   font-weight: 900;
 }
@@ -160,7 +160,7 @@
 }
 
 .noor-option__copy small {
-  color: #98702b;
+  color: #8f661c;
   font-size: 0.66rem;
   font-weight: 900;
 }
@@ -281,7 +281,7 @@
   .member-topbar__eyebrow-row > span:first-child {
     display: block !important;
     overflow: hidden;
-    color: #9a7128;
+    color: #8f661c;
     font-size: 0.66rem;
     font-weight: 900;
     text-overflow: ellipsis;
