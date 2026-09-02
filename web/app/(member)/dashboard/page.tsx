@@ -71,12 +71,6 @@ export default async function DashboardPage() {
 
   return (
     <>
-      {member?.publicId ? (
-        <MemberStatusRail
-          viewer={{ publicId: member.publicId, displayName }}
-        />
-      ) : null}
-
       <section className="dashboard-hero">
         <div className="dashboard-hero__ornament" aria-hidden="true">
           ✦
@@ -85,8 +79,8 @@ export default async function DashboardPage() {
           <span className="dashboard-hero__eyebrow">بداية يومك في السعد</span>
           <h1>بيت السعد</h1>
           <p>
-            من هنا تصل إلى القرآن والصلاة والدعاء والمجالس وبقية مساحات السعد،
-            بواجهة واحدة هادئة وواضحة على الآيفون والويب.
+            إذا كانت هذه أول زيارة لك، لا تحتاج أن تعرف كل الأقسام. ابدأ من قاعة النور،
+            وبعدها يقودك السعد إلى القرآن والصلاة والدعاء وبقية المساحات خطوة بخطوة.
           </p>
           <div className="dashboard-hero__actions">
             <Link className="button button--gold" href="/noor">
@@ -105,8 +99,19 @@ export default async function DashboardPage() {
           <strong>{saadSections.length}</strong>
           <span>قسماً مترابطاً</span>
           <div className="dashboard-hero__summary-line" />
-          <small>نفس الهوية المعتمدة في كل مساحة</small>
+          <small>كل مساحة لها هدف واضح، ولا تحتاج فتحها كلها من أول يوم</small>
         </aside>
+      </section>
+
+      <section className="dashboard-first-visit" aria-label="دليل البداية السريعة">
+        <span className="dashboard-first-visit__icon" aria-hidden="true">
+          <SaadIcon name="noor" size={23} />
+        </span>
+        <div>
+          <strong>أول مرة تدخل السعد؟</strong>
+          <span>قاعة النور ترتب لك أول خطوة خلال أقل من دقيقة.</span>
+        </div>
+        <Link href="/noor">ابدأ الآن ←</Link>
       </section>
 
       <section className="dashboard-daily" aria-label="مسارات اليوم المقترحة">
@@ -133,6 +138,12 @@ export default async function DashboardPage() {
           ))}
         </div>
       </section>
+
+      {member?.publicId ? (
+        <MemberStatusRail
+          viewer={{ publicId: member.publicId, displayName }}
+        />
+      ) : null}
 
       <section className="dashboard-quick" aria-label="اختصارات اليوم">
         {quickLinks.map((item) => (
