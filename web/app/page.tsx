@@ -15,7 +15,7 @@ const features = [
 const trustItems = [
   { icon: 'security', title: 'خصوصية من الأساس', description: 'الجلسات والصلاحيات والبيانات الحساسة محمية ضمن بنية Production فعلية.' },
   { icon: 'noor', title: 'خفيف على الهاتف', description: 'واجهة عربية RTL محسّنة للآيفون والعمل بسلاسة حتى مع اتصال أضعف.' },
-  { icon: 'saad-tree', title: 'وقف رقمي وأثر مستمر', description: 'الهوية والوظائف مبنية لخدمة الناس والاستمرار، لا لزيادة التعقيد.' },
+  { icon: 'saad-tree', title: 'منصة إسلامية وأثر مستمر', description: 'الهوية والوظائف مبنية لخدمة الناس والاستمرار، لا لزيادة التعقيد.' },
 ];
 
 export default function HomePage() {
@@ -41,7 +41,7 @@ export default function HomePage() {
           <div className="shell">
             <div className="home-hero">
               <div className="home-hero__copy">
-                <span className="home-hero__kicker">وقف السعد الرقمي</span>
+                <span className="home-hero__kicker">منصة السعد</span>
                 <h1>عبادةٌ أقرب، وصحبةٌ أنفع، <span>وأثرٌ يبقى</span></h1>
                 <p className="home-hero__lead">السعد يجمع القرآن والصلاة والذكر والدعاء والمجالس وخدمة المجتمع في تجربة عربية واحدة، خفيفة وهادئة ومبنية لتخدم يوم المسلم من أول لحظة.</p>
                 <div className="home-hero__actions">
@@ -72,7 +72,7 @@ export default function HomePage() {
         <section className="home-final-cta"><div className="shell home-final-cta__card"><div><h2>ابدأ بالسعد بهدوء</h2><p>بعد إنشاء الحساب تبدأ من قاعة النور بخطوات قصيرة وواضحة: ورد، ذكر، مجلس مناسب، ومحرابك اليومي من دون قوائم مربكة.</p></div><div className="home-final-cta__actions"><Link className="button button--saad-gold" href="/register">إنشاء حساب</Link><Link className="button button--ghost" href="/about">تعرف على رسالة السعد</Link></div></div></section>
       </main>
 
-      <footer className="footer"><div className="shell footer__launch"><span>السعد — وقف رقمي وأثرٌ باقٍ</span><nav aria-label="روابط معلومات السعد"><Link href="/about">عن السعد</Link><Link href="/privacy">الخصوصية</Link><Link href="/support">الدعم</Link><Link href="/login">تسجيل الدخول</Link></nav></div></footer>
+      <footer className="footer"><div className="shell footer__launch"><span>منصة السعد — أثرٌ باقٍ</span><nav aria-label="روابط معلومات السعد"><Link href="/about">عن السعد</Link><Link href="/privacy">الخصوصية</Link><Link href="/support">الدعم</Link><Link href="/login">تسجيل الدخول</Link></nav></div></footer>
     </>
   );
 }
