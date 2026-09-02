@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { SaadIcon } from '@/components/brand/saad-icon';
+import { MajlisLiveAudioRoom } from '@/components/majalis/majlis-live-audio-room';
+import { MajlisResourceReader } from '@/components/majalis/majlis-resource-reader';
 import {
   audienceLabel,
   kindLabel,
@@ -32,27 +34,6 @@ export type MemberGroupDetail = {
     role: 'OWNER' | 'MODERATOR' | 'MEMBER';
     joinedAt: string;
   }>;
-};
-
-export type GroupRecitation = {
-  publicId: string;
-  title: string;
-  surahNumber: number | null;
-  fromAyah: number | null;
-  toAyah: number | null;
-  status: 'SUBMITTED' | 'APPROVED' | 'NEEDS_RETRY';
-  reviewNote: string | null;
-  reviewedAt: string | null;
-  createdAt: string;
-  audioUrl: string;
-  submitter: {
-    publicId: string;
-    displayName: string;
-  };
-  supervisor: {
-    publicId: string;
-    displayName: string;
-  } | null;
 };
 
 type MemberSearchResult = {
@@ -92,12 +73,6 @@ function roleLabel(role: MemberGroupDetail['myRole']): string {
   return 'عضو';
 }
 
-function statusLabel(status: GroupRecitation['status']): string {
-  if (status === 'APPROVED') return 'مُجاز';
-  if (status === 'NEEDS_RETRY') return 'يحتاج إعادة';
-  return 'بانتظار المشرف';
-}
-
 function arabicNumber(value: number): string {
   return new Intl.NumberFormat('ar-IQ', { useGrouping: false }).format(value);
 }
@@ -111,21 +86,8 @@ function dateLabel(value: string): string {
   }).format(new Date(value));
 }
 
-export function MajlisDetail({
-  initialGroup,
-  initialRecitations,
-}: Readonly<{
-  initialGroup: MemberGroupDetail;
-  initialRecitations: GroupRecitation[];
-}>) {
+export function MajlisDetail({ initialGroup }: Readonly<{ initialGroup: MemberGroupDetail }>) {
   const [members, setMembers] = useState(initialGroup.members);
-  const [recitations, setRecitations] = useState(initialRecitations);
-  const [title, setTitle] = useState('');
-  const [surahNumber, setSurahNumber] = useState('');
-  const [fromAyah, setFromAyah] = useState('');
-  const [toAyah, setToAyah] = useState('');
-  const [audioFile, setAudioFile] = useState<File | null>(null);
-  const [reviewNotes, setReviewNotes] = useState<Record<string, string>>({});
   const [query, setQuery] = useState('');
   const [invitationMessage, setInvitationMessage] = useState('');
   const [results, setResults] = useState<MemberSearchResult[]>([]);
@@ -140,99 +102,12 @@ export function MajlisDetail({
     [members],
   );
 
-  async function refreshRecitations() {
-    const response = await fetch(
-      '/api/majalis/groups/' + initialGroup.publicId + '/recitations',
-      { cache: 'no-store', credentials: 'same-origin' },
-    );
-    const payload = (await response.json().catch(() => null)) as unknown;
-    if (!response.ok) throw new Error(safeMessage(payload));
-    setRecitations(unwrapData<GroupRecitation[]>(payload) ?? []);
-  }
-
-  async function submitRecitation(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!audioFile || title.trim().length < 2) {
-      setMessage('اكتب عنوان التسميع واختر ملفاً صوتياً.');
-      return;
-    }
-
-    const data = new FormData();
-    data.set('title', title.trim());
-    if (surahNumber) data.set('surahNumber', surahNumber);
-    if (fromAyah) data.set('fromAyah', fromAyah);
-    if (toAyah) data.set('toAyah', toAyah);
-    data.set('audio', audioFile);
-
-    setBusy('submit-recitation');
-    setMessage('');
-    try {
-      const response = await csrfFetch(
-        '/api/majalis/groups/' + initialGroup.publicId + '/recitations',
-        { method: 'POST', body: data },
-      );
-      const payload = (await response.json().catch(() => null)) as unknown;
-      if (!response.ok) throw new Error(safeMessage(payload));
-      await refreshRecitations();
-      setTitle('');
-      setSurahNumber('');
-      setFromAyah('');
-      setToAyah('');
-      setAudioFile(null);
-      const input = document.getElementById('recitation-audio') as HTMLInputElement | null;
-      if (input) input.value = '';
-      setMessage('تم رفع التسميع بأمان وإرساله إلى المشرف.');
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'تعذر رفع التسميع');
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  async function reviewRecitation(
-    recitation: GroupRecitation,
-    status: 'APPROVED' | 'NEEDS_RETRY',
-  ) {
-    setBusy('review-' + recitation.publicId);
-    setMessage('');
-    try {
-      const response = await csrfFetch(
-        '/api/majalis/groups/' +
-          initialGroup.publicId +
-          '/recitations/' +
-          recitation.publicId,
-        {
-          method: 'PATCH',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({
-            status,
-            reviewNote: reviewNotes[recitation.publicId]?.trim() || null,
-          }),
-        },
-      );
-      const payload = (await response.json().catch(() => null)) as unknown;
-      if (!response.ok) throw new Error(safeMessage(payload));
-      await refreshRecitations();
-      setMessage(status === 'APPROVED' ? 'تم اعتماد التسميع.' : 'تم طلب إعادة التسميع.');
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'تعذر حفظ المراجعة');
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  async function updateMemberRole(
-    memberPublicId: string,
-    role: 'MODERATOR' | 'MEMBER',
-  ) {
+  async function updateMemberRole(memberPublicId: string, role: 'MODERATOR' | 'MEMBER') {
     setBusy('role-' + memberPublicId);
     setMessage('');
     try {
       const response = await csrfFetch(
-        '/api/majalis/groups/' +
-          initialGroup.publicId +
-          '/members/' +
-          memberPublicId,
+        '/api/majalis/groups/' + initialGroup.publicId + '/members/' + memberPublicId,
         {
           method: 'PATCH',
           headers: { 'content-type': 'application/json' },
@@ -241,16 +116,10 @@ export function MajlisDetail({
       );
       const payload = (await response.json().catch(() => null)) as unknown;
       if (!response.ok) throw new Error(safeMessage(payload));
-      setMembers((current) =>
-        current.map((member) =>
-          member.publicId === memberPublicId ? { ...member, role } : member,
-        ),
-      );
-      setMessage(
-        role === 'MODERATOR'
-          ? 'تم تعيين العضو مشرفاً على التسميع.'
-          : 'تمت إعادة العضو إلى عضوية المجلس.',
-      );
+      setMembers((current) => current.map((member) =>
+        member.publicId === memberPublicId ? { ...member, role } : member,
+      ));
+      setMessage(role === 'MODERATOR' ? 'تم تعيين العضو مشرفاً على المجلس.' : 'تمت إعادة العضو إلى عضوية المجلس.');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'تعذر تحديث دور العضو');
     } finally {
@@ -265,7 +134,6 @@ export function MajlisDetail({
       setMessage('اكتب حرفين على الأقل للبحث.');
       return;
     }
-
     setBusy('search');
     setMessage('');
     try {
@@ -276,9 +144,7 @@ export function MajlisDetail({
       const payload = (await response.json().catch(() => null)) as unknown;
       if (!response.ok) throw new Error(safeMessage(payload));
       const page = unwrapData<MemberSearchPage>(payload);
-      setResults(
-        (page?.results ?? []).filter((member) => !memberIds.has(member.publicId)),
-      );
+      setResults((page?.results ?? []).filter((member) => !memberIds.has(member.publicId)));
       setSearched(true);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'تعذر البحث عن الأعضاء');
@@ -292,10 +158,7 @@ export function MajlisDetail({
     setMessage('');
     try {
       const response = await csrfFetch(
-        '/api/majalis/groups/' +
-          initialGroup.publicId +
-          '/invitations/' +
-          member.publicId,
+        '/api/majalis/groups/' + initialGroup.publicId + '/invitations/' + member.publicId,
         {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
@@ -304,9 +167,7 @@ export function MajlisDetail({
       );
       const payload = (await response.json().catch(() => null)) as unknown;
       if (!response.ok) throw new Error(safeMessage(payload));
-      setResults((current) =>
-        current.filter((item) => item.publicId !== member.publicId),
-      );
+      setResults((current) => current.filter((item) => item.publicId !== member.publicId));
       setMessage('تم إرسال الدعوة إلى ' + member.displayName + '.');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'تعذر إرسال الدعوة');
@@ -319,14 +180,14 @@ export function MajlisDetail({
     <div className="majlis-detail">
       <section className="majlis-detail__hero">
         <div>
-          <Link className="majlis-back-link" href="/majalis">مجالس القرآن ←</Link>
+          <Link className="majlis-back-link" href="/majalis">مجالس السعد ←</Link>
           <div className="council-tags council-tags--hero">
             <span>{kindLabel(initialGroup.kind)}</span>
             <span>{audienceLabel(initialGroup.audience)}</span>
             <span>{initialGroup.joinMode === 'OPEN' ? 'مفتوح' : 'بالدعوة'}</span>
           </div>
           <h1>{initialGroup.name}</h1>
-          <p>{initialGroup.description || 'مجلس قرآن لأعضاء السعد.'}</p>
+          <p>{initialGroup.description || 'دورة صوتية مباشرة لأعضاء السعد.'}</p>
           <div className="majlis-detail__meta">
             <span>{roleLabel(initialGroup.myRole)}</span>
             <span>{arabicNumber(members.length)}/{arabicNumber(initialGroup.capacity)} عضو</span>
@@ -338,118 +199,10 @@ export function MajlisDetail({
         </div>
       </section>
 
-      <section className="recitation-studio">
-        <div className="majalis-section-heading">
-          <div>
-            <span className="eyebrow">التسميع الصوتي</span>
-            <h2>أرسل وردك للمشرف</h2>
-          </div>
-          <span>{arabicNumber(recitations.length)} تسميع</span>
-        </div>
-        <form className="recitation-form" onSubmit={submitRecitation}>
-          <label>
-            عنوان التسميع
-            <input
-              maxLength={150}
-              placeholder="مثال: سورة الفاتحة"
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-            />
-          </label>
-          <div className="recitation-range">
-            <label>
-              رقم السورة
-              <input type="number" min={1} max={114} value={surahNumber} onChange={(event) => setSurahNumber(event.target.value)} />
-            </label>
-            <label>
-              من آية
-              <input type="number" min={1} value={fromAyah} onChange={(event) => setFromAyah(event.target.value)} />
-            </label>
-            <label>
-              إلى آية
-              <input type="number" min={1} value={toAyah} onChange={(event) => setToAyah(event.target.value)} />
-            </label>
-          </div>
-          <label className="recitation-file">
-            التسجيل الصوتي
-            <input
-              id="recitation-audio"
-              type="file"
-              accept="audio/mpeg,audio/mp4,audio/ogg,.mp3,.m4a,.ogg"
-              onChange={(event) => setAudioFile(event.target.files?.[0] ?? null)}
-            />
-            <small>MP3 أو M4A أو OGG، بحد أقصى ١٥ ميغابايت.</small>
-          </label>
-          <button className="button button--primary" type="submit" disabled={busy === 'submit-recitation' || !audioFile}>
-            {busy === 'submit-recitation' ? 'جارٍ رفع التسميع…' : 'إرسال التسميع'}
-          </button>
-        </form>
-
-        <div className="recitation-list">
-          {recitations.length ? recitations.map((recitation) => (
-            <article className={'recitation-card recitation-card--' + recitation.status.toLowerCase()} key={recitation.publicId}>
-              <div className="recitation-card__heading">
-                <div>
-                  <span className="recitation-status">{statusLabel(recitation.status)}</span>
-                  <h3>{recitation.title}</h3>
-                  <p>
-                    بصوت {recitation.submitter.displayName}
-                    {recitation.surahNumber ? ' · سورة ' + arabicNumber(recitation.surahNumber) : ''}
-                    {recitation.fromAyah && recitation.toAyah ? ' · الآيات ' + arabicNumber(recitation.fromAyah) + '–' + arabicNumber(recitation.toAyah) : ''}
-                  </p>
-                </div>
-                <small>{dateLabel(recitation.createdAt)}</small>
-              </div>
-              <audio
-                controls
-                preload="none"
-                src={
-                  '/api/majalis/groups/' +
-                  initialGroup.publicId +
-                  '/recitations/' +
-                  recitation.publicId +
-                  '/audio'
-                }
-              >
-                المتصفح لا يدعم تشغيل الصوت.
-              </audio>
-              {recitation.reviewNote ? (
-                <blockquote>
-                  <strong>{recitation.supervisor?.displayName || 'المشرف'}:</strong>{' '}
-                  {recitation.reviewNote}
-                </blockquote>
-              ) : null}
-              {canManage ? (
-                <div className="recitation-review">
-                  <textarea
-                    maxLength={1000}
-                    rows={2}
-                    placeholder="ملاحظة المشرف الاختيارية"
-                    value={reviewNotes[recitation.publicId] ?? ''}
-                    onChange={(event) => setReviewNotes((current) => ({
-                      ...current,
-                      [recitation.publicId]: event.target.value,
-                    }))}
-                  />
-                  <div>
-                    <button type="button" disabled={busy === 'review-' + recitation.publicId} onClick={() => reviewRecitation(recitation, 'APPROVED')}>
-                      اعتماد
-                    </button>
-                    <button className="is-quiet" type="button" disabled={busy === 'review-' + recitation.publicId} onClick={() => reviewRecitation(recitation, 'NEEDS_RETRY')}>
-                      طلب إعادة
-                    </button>
-                  </div>
-                </div>
-              ) : null}
-            </article>
-          )) : (
-            <div className="majalis-empty majalis-empty--compact">
-              <strong>لا توجد تسميعات بعد</strong>
-              <p>ارفع أول تسجيل ليظهر للمشرف وأعضاء المجلس فقط.</p>
-            </div>
-          )}
-        </div>
-      </section>
+      <div className="majlis-learning-grid">
+        <MajlisLiveAudioRoom groupPublicId={initialGroup.publicId} canManage={canManage} />
+        <MajlisResourceReader />
+      </div>
 
       <div className="majlis-detail__grid">
         <section className="majlis-members">
@@ -483,12 +236,12 @@ export function MajlisDetail({
         </section>
         <aside className="majlis-guidance">
           <SaadIcon name="security" size={26} />
-          <h2>حماية الحلقة</h2>
+          <h2>خصوصية المجلس</h2>
           <ul>
-            <li>المجلس متاح لفئته المحددة فقط.</li>
-            <li>الصوت لا يخرج خارج عضوية المجلس.</li>
-            <li>الاعتماد أو طلب الإعادة للمشرفين فقط.</li>
-            <li>الحظر وإعدادات الدعوات تبقى نافذة.</li>
+            <li>الصوت مباشر بين الحاضرين ولا يُحفظ كتسجيل.</li>
+            <li>الميكروفون لا يفتح إلا بموافقة العضو.</li>
+            <li>بدء المجلس وإنهاؤه للمشرفين فقط.</li>
+            <li>القرآن يبقى مفتوحاً داخل الدورة أثناء الاستماع.</li>
           </ul>
         </aside>
       </div>
@@ -504,33 +257,22 @@ export function MajlisDetail({
             <label htmlFor="member-query">ابحث عن عضو</label>
             <div>
               <input id="member-query" maxLength={80} placeholder="اكتب الاسم أو معرّف العضو" value={query} onChange={(event) => setQuery(event.target.value)} />
-              <button type="submit" disabled={busy === 'search' || query.trim().length < 2}>
-                {busy === 'search' ? 'جارٍ البحث…' : 'بحث'}
-              </button>
+              <button type="submit" disabled={busy === 'search'}>{busy === 'search' ? 'جارٍ البحث…' : 'بحث'}</button>
             </div>
-            <label htmlFor="invitation-message">رسالة الدعوة الاختيارية</label>
-            <textarea id="invitation-message" maxLength={500} placeholder="مثال: نلتقي لمراجعة الورد كل جمعة" rows={3} value={invitationMessage} onChange={(event) => setInvitationMessage(event.target.value)} />
+            <label htmlFor="invitation-message">رسالة اختيارية</label>
+            <textarea id="invitation-message" maxLength={500} rows={2} value={invitationMessage} onChange={(event) => setInvitationMessage(event.target.value)} />
           </form>
-          {results.length ? (
+          {searched ? (
             <div className="majlis-search-results">
-              {results.map((member) => (
+              {results.length ? results.map((member) => (
                 <article key={member.publicId}>
-                  <span className="majalis-avatar" aria-hidden="true">{member.displayName.trim().charAt(0) || 'س'}</span>
+                  <span className="majalis-avatar">{member.displayName.trim().charAt(0) || 'س'}</span>
                   <div><strong>{member.displayName}</strong><small>{member.city || 'عضو السعد'}</small></div>
-                  <button
-                    type="button"
-                    disabled={busy === 'invite-' + member.publicId || !member.canInviteToGroup}
-                    onClick={() => invite(member)}
-                  >
-                    {busy === 'invite-' + member.publicId ? 'جارٍ الإرسال…' : member.canInviteToGroup ? 'إرسال دعوة' : 'الدعوات مغلقة'}
+                  <button type="button" disabled={busy === 'invite-' + member.publicId || !member.canInviteToGroup} onClick={() => invite(member)}>
+                    {member.canInviteToGroup ? 'إرسال دعوة' : 'غير متاح'}
                   </button>
                 </article>
-              ))}
-            </div>
-          ) : searched ? (
-            <div className="majlis-search-empty">
-              <strong>لا توجد نتيجة متاحة للدعوة</strong>
-              <p>قد يكون العضو موجوداً أو لا يسمح بالدعوات أو لا يطابق فئة المجلس.</p>
+              )) : <p>لا توجد نتائج قابلة للدعوة.</p>}
             </div>
           ) : null}
         </section>
