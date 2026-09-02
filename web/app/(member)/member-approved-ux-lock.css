@@ -21,6 +21,7 @@
   padding: 8px 2px 10px;
 }
 
+/* Approved final interaction: no second add button in the heading. */
 .member-content [class*="member-status-rail-v2_headerAdd"] {
   display: none !important;
 }
@@ -50,6 +51,7 @@
   scroll-padding-inline: 0;
 }
 
+/* Own story is the WhatsApp-like first item on the RTL rail. */
 .member-content [class*="member-status-rail-v2_ownTile"] {
   order: -1;
 }
@@ -84,6 +86,7 @@
   display: none !important;
 }
 
+/* Small gold + attached to the user's avatar. */
 .member-content [class*="member-status-rail-v2_plus"] {
   right: -1px;
   bottom: 22px;
@@ -102,6 +105,7 @@
   font-weight: 850;
 }
 
+/* Saad Tree remains implemented but hidden from the current launch UX. */
 .member-content a[href="/saad-tree"],
 .member-sidebar a[href="/saad-tree"],
 .member-bottom-nav a[href="/saad-tree"] {
