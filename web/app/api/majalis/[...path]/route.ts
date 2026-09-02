@@ -129,15 +129,6 @@ async function target(
   if (
     method === 'POST' &&
     path?.length === 3 &&
-    path[0] === 'groups' &&
-    GROUP_ID.test(path[1]) &&
-    path[2] === 'recitations'
-  ) {
-    return '/groups/' + encodeURIComponent(path[1]) + '/recitations';
-  }
-  if (
-    method === 'POST' &&
-    path?.length === 3 &&
     path[0] === 'invitations' &&
     INVITATION_ID.test(path[1]) &&
     ['accept', 'decline'].includes(path[2])
