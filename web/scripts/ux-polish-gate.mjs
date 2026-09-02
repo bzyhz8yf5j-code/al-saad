@@ -40,41 +40,48 @@ for (const marker of ['dashboard-first-visit', 'أول مرة تدخل السع�
 const statusRail = await readFile('components/member/member-status-rail.tsx', 'utf8');
 for (const marker of [
   'member-status-rail-v2.module.css',
+  'className={styles.addTile}',
+  'className={styles.showAll}',
+  'styles.railExpanded',
   'displayName="حالتي"',
-  'className={styles.plus}',
   'useBodyScrollLock',
   'onTouchStart',
   'onTouchEnd',
+  'لحظات السعد',
   'إضافة حالة جديدة',
-  'مشاركة أو دعاء',
-  'تختفي تلقائياً بعد 24 ساعة',
+  'تختفي بعد 24 ساعة',
 ]) {
   if (!statusRail.includes(marker)) throw new Error(`Approved story UX marker missing: ${marker}`);
+}
+for (const legacy of ['className={styles.headerAdd}', 'className={styles.plus}']) {
+  if (statusRail.includes(legacy)) throw new Error(`Legacy story control returned: ${legacy}`);
 }
 
 const approvedUx = await readFile('app/(member)/member-approved-ux-lock.css', 'utf8');
 for (const marker of [
-  'FINAL STORY CONTRACT',
-  'member-status-rail-v2_headerAdd',
-  'display: none !important',
-  'member-status-rail-v2_ownTile',
-  'order: -1',
-  'member-status-rail-v2_ringPost',
-  'member-status-rail-v2_ringPrayer',
-  'member-status-rail-v2_plus',
+  'launch visibility locks only',
   'a[href="/saad-tree"]',
 ]) {
   if (!approvedUx.includes(marker)) throw new Error(`Approved UX lock marker missing: ${marker}`);
 }
+for (const legacy of ['member-status-rail-v2_headerAdd', 'member-status-rail-v2_plus']) {
+  if (approvedUx.includes(legacy)) throw new Error(`Fragile story override returned: ${legacy}`);
+}
 
 const statusStyles = await readFile('components/member/member-status-rail-v2.module.css', 'utf8');
 for (const marker of [
-  '.plus',
+  '.addTile',
+  '.addCircle',
+  '.showAll',
+  '.railExpanded',
   '.storyStage',
   ':global(html[data-theme=\'dark\']) .shell',
   '@media (max-width: 720px)',
 ]) {
-  if (!statusStyles.includes(marker)) throw new Error(`Story V2 styling marker missing: ${marker}`);
+  if (!statusStyles.includes(marker)) throw new Error(`Story styling marker missing: ${marker}`);
+}
+for (const legacy of ['.headerAdd', '.plus']) {
+  if (statusStyles.includes(legacy)) throw new Error(`Legacy story styling returned: ${legacy}`);
 }
 
-console.log('Al-Saad approved naming, final WhatsApp-style story UX, temporary Saad Tree hiding, supervision navigation and theme compatibility gate passed.');
+console.log('Al-Saad approved naming, screenshot-matched story rail, temporary Saad Tree hiding, supervision navigation and theme compatibility gate passed.');
