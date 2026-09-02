@@ -98,7 +98,7 @@ function useBodyScrollLock() {
   }, []);
 }
 
-function Avatar({ publicId, displayName, size = 64 }: { publicId: string; displayName: string; size?: number }) {
+function Avatar({ publicId, displayName, size = 58 }: { publicId: string; displayName: string; size?: number }) {
   const [failed, setFailed] = useState(false);
   return (
     <span className={styles.avatar} style={{ width: size, height: size }}>
@@ -123,6 +123,7 @@ export function MemberStatusRail({ viewer }: { viewer: Viewer }) {
   const [feed, setFeed] = useState<MemberStatus[]>([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
+  const [expanded, setExpanded] = useState(false);
   const [composerOpen, setComposerOpen] = useState(false);
   const [viewerGroup, setViewerGroup] = useState<StatusGroup | null>(null);
 
@@ -172,33 +173,57 @@ export function MemberStatusRail({ viewer }: { viewer: Viewer }) {
     <section className={styles.shell} aria-label="حالات أعضاء السعد">
       <div className={styles.heading}>
         <div className={styles.headingCopy}>
-          <span className={styles.kicker}>لحظات السعد</span>
-          <h2>حالات السعد</h2>
-          <span className={styles.note}>مشاركة أو دعاء، وتختفي تلقائياً بعد 24 ساعة</span>
+          <span className={styles.headingIcon} aria-hidden="true">
+            <SaadIcon name="khatma" size={23} />
+          </span>
+          <div>
+            <h2>لحظات السعد</h2>
+            <span className={styles.note}>تختفي بعد 24 ساعة</span>
+          </div>
         </div>
-        <button className={styles.headerAdd} onClick={() => setComposerOpen(true)} type="button">
-          <span className={styles.headerAddMark} aria-hidden="true">+</span>
-          <span className={styles.headerAddText}>إضافة حالة</span>
+        <button
+          aria-expanded={expanded}
+          className={styles.showAll}
+          onClick={() => setExpanded((value) => !value)}
+          type="button"
+        >
+          <span>{expanded ? 'عرض أقل' : 'عرض الكل'}</span>
+          <SaadIcon name="chevron-left" size={18} />
         </button>
       </div>
 
-      <div className={styles.rail} role="list" aria-label="الحالات المتاحة">
-        <div className={styles.ownTile} role="listitem">
+      <div
+        className={`${styles.rail} ${expanded ? styles.railExpanded : ''}`}
+        role="list"
+        aria-label="الحالات المتاحة"
+      >
+        <button
+          aria-label="إضافة حالة جديدة"
+          className={styles.addTile}
+          onClick={() => setComposerOpen(true)}
+          role="listitem"
+          type="button"
+        >
+          <span className={styles.addCircle} aria-hidden="true">+</span>
+          <span className={styles.addLabel}>أضف حالة</span>
+        </button>
+
+        {ownGroup ? (
           <button
-            aria-label={ownGroup ? 'عرض حالتي' : 'إضافة أول حالة لي'}
+            aria-label="عرض حالتي"
             className={styles.tileButton}
-            onClick={() => (ownGroup ? setViewerGroup(ownGroup) : setComposerOpen(true))}
+            onClick={() => setViewerGroup(ownGroup)}
+            role="listitem"
             type="button"
           >
             <StatusTile
               containsPrayer={mine.some((item) => item.kind === 'PRAYER')}
               displayName="حالتي"
-              hasStatus={mine.length > 0}
+              hasStatus
               publicId={viewer.publicId}
             />
           </button>
-          <button aria-label="إضافة حالة جديدة" className={styles.plus} onClick={() => setComposerOpen(true)} type="button">+</button>
-        </div>
+        ) : null}
 
         {groups.map((group) => (
           <button
@@ -219,10 +244,8 @@ export function MemberStatusRail({ viewer }: { viewer: Viewer }) {
         ))}
 
         {loading ? <span className={styles.loading}>جارٍ تحميل الحالات…</span> : null}
-        {!loading && groups.length === 0 && mine.length === 0 ? (
-          <button className={styles.empty} onClick={() => setComposerOpen(true)} type="button">
-            شارك أول حالة اليوم
-          </button>
+        {!loading && groups.length === 0 && !ownGroup ? (
+          <span className={styles.empty}>لا توجد حالات أخرى بعد</span>
         ) : null}
       </div>
 
