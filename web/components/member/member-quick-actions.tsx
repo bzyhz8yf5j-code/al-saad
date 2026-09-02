@@ -17,15 +17,20 @@ export function MemberQuickActions({
 }: Readonly<MemberQuickActionsProps>) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
 
   useEffect(() => {
+    if (!open) return;
+
     function handlePointerDown(event: PointerEvent) {
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     }
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      triggerRef.current?.focus();
     }
 
     document.addEventListener('pointerdown', handlePointerDown);
@@ -35,7 +40,7 @@ export function MemberQuickActions({
       document.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, []);
+  }, [open]);
 
   const closeMenu = () => setOpen(false);
   const unreadLabel = unreadCount > 99 ? '99+' : String(unreadCount);
@@ -51,6 +56,7 @@ export function MemberQuickActions({
         aria-label={open ? 'إغلاق قائمة العضو' : 'فتح قائمة العضو'}
         className="member-quick-actions__trigger"
         onClick={() => setOpen((value) => !value)}
+        ref={triggerRef}
         type="button"
       >
         <SaadIcon className="member-quick-actions__menu-icon" name="menu" size={20} />

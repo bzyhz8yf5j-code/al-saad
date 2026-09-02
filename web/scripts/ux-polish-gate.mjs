@@ -32,7 +32,7 @@ for (const legacy of ['member-bottom-nav--supervision', 'mobileItems.slice(0, -1
 }
 
 const quickActions = await readFile('components/member/member-quick-actions.tsx', 'utf8');
-for (const marker of ['member-quick-actions__trigger', 'aria-expanded={open}', 'الأجهزة والأمان', 'href="/supervision"', '<SaadThemeToggle />']) {
+for (const marker of ['member-quick-actions__trigger', 'aria-expanded={open}', 'if (!open) return;', 'triggerRef.current?.focus()', 'الأجهزة والأمان', 'href="/supervision"', '<SaadThemeToggle />']) {
   if (!quickActions.includes(marker)) throw new Error(`Compact member action marker missing: ${marker}`);
 }
 
