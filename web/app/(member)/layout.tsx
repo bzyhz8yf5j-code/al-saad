@@ -61,7 +61,7 @@ export default async function MemberLayout({
         <aside className="member-sidebar" aria-label="التنقل الداخلي">
           <div className="member-sidebar__brand">
             <SaadMark />
-            <span>وقف رقمي وأثرٌ باقٍ</span>
+            <span>منصة السعد • أثرٌ باقٍ</span>
           </div>
 
           <MemberNavigation showSupervision={showSupervision} />
@@ -85,7 +85,7 @@ export default async function MemberLayout({
             <header className="member-topbar">
               <div className="member-topbar__greeting">
                 <div className="member-topbar__eyebrow-row">
-                  <span>✦ وقف السعد الرقمي</span>
+                  <span>✦ منصة السعد</span>
                   <span className="member-topbar__pulse">
                     <SaadIcon name="noor" size={15} />
                     يومك في السعد
