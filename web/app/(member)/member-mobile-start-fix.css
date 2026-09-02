@@ -224,6 +224,23 @@
   }
 }
 
+@media (min-width: 761px) and (max-width: 1120px) {
+  .member-topbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .member-quick-actions,
+  .member-quick-actions__panel {
+    width: 100%;
+    max-width: none;
+  }
+
+  .member-quick-actions__panel {
+    justify-content: flex-start;
+  }
+}
+
 @media (max-width: 760px) {
   .member-body {
     overflow-x: hidden;

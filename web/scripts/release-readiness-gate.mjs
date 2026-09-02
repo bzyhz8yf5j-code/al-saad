@@ -18,10 +18,23 @@ requireAll(
   [
     "role.code === 'PLATFORM_ADMIN'",
     '<MemberNavigation showSupervision={showSupervision} />',
-    '<div className="member-topbar__actions">',
-    '<SignOutButton className="topbar-action" compact />',
+    '<MemberQuickActions',
+    'unreadCount={unreadCount}',
   ],
   'Permission-aware member shell',
+);
+
+const quickActions = await text('components/member/member-quick-actions.tsx');
+requireAll(
+  quickActions,
+  [
+    'aria-expanded={open}',
+    'href="/supervision"',
+    '<SaadThemeToggle />',
+    'className="member-quick-actions__signout"',
+    'compact={false}',
+  ],
+  'Accessible compact member actions',
 );
 
 const signOutButton = await text('components/auth/sign-out-button.tsx');
