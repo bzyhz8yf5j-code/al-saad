@@ -97,7 +97,7 @@ export function MajlisLiveAudioRoom({
     stream?.getTracks().forEach((track) => peer.addTrack(track, stream));
     peer.onicecandidate = (event) => {
       if (!event.candidate) return;
-      void sendSignal(memberPublicId, 'ICE_CANDIDATE', event.candidate.toJSON())
+      void sendSignal(memberPublicId, 'ICE_CANDIDATE', event.candidate.toJSON() as unknown as Record<string, unknown>)
         .catch(() => setMessage('تعذر تثبيت الاتصال الصوتي مع أحد أعضاء المجلس.'));
     };
     peer.ontrack = (event) => {
@@ -166,7 +166,7 @@ export function MajlisLiveAudioRoom({
     if (!sender) return;
     if (signal.kind === 'OFFER') {
       const peer = createPeer(sender);
-      await peer.setRemoteDescription(signal.payload as RTCSessionDescriptionInit);
+      await peer.setRemoteDescription(signal.payload as unknown as RTCSessionDescriptionInit);
       const answer = await peer.createAnswer();
       await peer.setLocalDescription(answer);
       await sendSignal(sender, 'ANSWER', answer as unknown as Record<string, unknown>);
@@ -175,10 +175,10 @@ export function MajlisLiveAudioRoom({
     const peer = peersRef.current.get(sender);
     if (!peer) return;
     if (signal.kind === 'ANSWER') {
-      await peer.setRemoteDescription(signal.payload as RTCSessionDescriptionInit);
+      await peer.setRemoteDescription(signal.payload as unknown as RTCSessionDescriptionInit);
       return;
     }
-    await peer.addIceCandidate(signal.payload as RTCIceCandidateInit);
+    await peer.addIceCandidate(signal.payload as unknown as RTCIceCandidateInit);
   }, [createPeer, sendSignal]);
 
   const pollSignals = useCallback(async () => {
