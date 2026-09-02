@@ -300,15 +300,54 @@ for (const required of [
   "'/invitations/'",
   'canInviteToGroup',
   'csrfFetch(',
-  'إرسال التسميع',
-  "status: 'APPROVED'",
-  "'NEEDS_RETRY'",
+  'MajlisLiveAudioRoom',
+  'MajlisResourceReader',
   'تعيين مشرف',
   "'/members/'",
-  "'/audio'",
 ]) {
   if (!majlisDetail.includes(required)) {
     throw new Error(`Majlis membership interaction is missing: ${required}`);
+  }
+}
+for (const forbidden of ['type="file"', 'audioFile', 'إرسال التسميع', 'رفع أول تسجيل']) {
+  if (majlisDetail.includes(forbidden)) {
+    throw new Error(`Majlis must not expose recording uploads: ${forbidden}`);
+  }
+}
+
+const majlisLiveRoom = await readFile(
+  'components/majalis/majlis-live-audio-room.tsx',
+  'utf8',
+);
+for (const required of [
+  'navigator.mediaDevices.getUserMedia',
+  'RTCPeerConnection',
+  'stun:stun.cloudflare.com:3478',
+  "'/live-session/start'",
+  "'/live-session/join'",
+  "'/live-session/leave'",
+  "'/live-session/end'",
+  "'/live-session/signals'",
+  'الصوت مباشر ولا يتم تسجيله',
+]) {
+  if (!majlisLiveRoom.includes(required)) {
+    throw new Error(`Live Majlis audio room is missing: ${required}`);
+  }
+}
+
+const majlisResourceReader = await readFile(
+  'components/majalis/majlis-resource-reader.tsx',
+  'utf8',
+);
+for (const required of [
+  "export type MajlisResourceKind = 'QURAN' | 'BOOK'",
+  "'/api/quran/surahs/'",
+  'uthmaniText',
+  'القرآن الكريم',
+  'كتب المجلس',
+]) {
+  if (!majlisResourceReader.includes(required)) {
+    throw new Error(`In-course Majlis reader is missing: ${required}`);
   }
 }
 
@@ -319,12 +358,11 @@ for (const required of [
   'INVITATION_ID.test',
   'MEMBER_ID.test',
   'RECITATION_ID.test',
-  "path[2] === 'recitations'",
+  "path[2] === 'live-session'",
+  "path[3] === 'signals'",
   "path[2] === 'members'",
   "path[2] === 'join'",
   "method === 'PATCH'",
-  'multipart/form-data',
-  'authenticatedRawRequest',
   'encodeURIComponent',
   "'/group-invitations'",
   "'/members/search?q='",
@@ -386,4 +424,4 @@ if (
   throw new Error('Dua Box must remain part of the approved Al-Saad structure');
 }
 
-console.log('Al-Saad Dua Box, supervised Quran Majalis, Noor Al-Youm, saved verses, khatmah, daily wird, Quran, prayer, member card, reconnect refresh, and browser-device onboarding gate passed.');
+console.log('Al-Saad Dua Box, live-audio Quran Majalis with in-course reading, Noor Al-Youm, saved verses, khatmah, daily wird, Quran, prayer, member card, reconnect refresh, and browser-device onboarding gate passed.');
