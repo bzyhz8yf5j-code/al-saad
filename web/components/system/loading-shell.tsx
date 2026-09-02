@@ -11,7 +11,7 @@ export function LoadingShell({ label = 'نهيئ مساحتك في السعد', 
       <div className={styles.heading}>
         <span className={styles.mark} aria-hidden="true">س</span>
         <div>
-          <span>وقف السعد الرقمي</span>
+          <span>منصة السعد</span>
           <strong>{label}</strong>
         </div>
       </div>

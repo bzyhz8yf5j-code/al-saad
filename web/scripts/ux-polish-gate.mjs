@@ -13,6 +13,8 @@ for (const marker of ['root.dataset.saadTheme = resolved', 'root.dataset.theme =
 const memberLayout = await readFile('app/(member)/layout.tsx', 'utf8');
 for (const marker of [
   "import './member-ux-polish-batch.css'",
+  "import './member-approved-ux-lock.css'",
+  '✦ منصة السعد',
   'topbar-action topbar-action--supervision',
   'href="/supervision"',
   '<MemberNavigation showSupervision={showSupervision} />',
@@ -37,20 +39,36 @@ for (const marker of ['dashboard-first-visit', 'أول مرة تدخل السع�
 
 const statusRail = await readFile('components/member/member-status-rail.tsx', 'utf8');
 for (const marker of [
-  "member-status-rail-v2.module.css",
-  'headerAdd',
+  'member-status-rail-v2.module.css',
+  'displayName="حالتي"',
+  'className={styles.plus}',
   'useBodyScrollLock',
   'onTouchStart',
   'onTouchEnd',
   'إضافة حالة جديدة',
   'مشاركة أو دعاء',
+  'تختفي تلقائياً بعد 24 ساعة',
 ]) {
-  if (!statusRail.includes(marker)) throw new Error(`Story V2 UX marker missing: ${marker}`);
+  if (!statusRail.includes(marker)) throw new Error(`Approved story UX marker missing: ${marker}`);
+}
+
+const approvedUx = await readFile('app/(member)/member-approved-ux-lock.css', 'utf8');
+for (const marker of [
+  'FINAL STORY CONTRACT',
+  'member-status-rail-v2_headerAdd',
+  'display: none !important',
+  'member-status-rail-v2_ownTile',
+  'order: -1',
+  'member-status-rail-v2_ringPost',
+  'member-status-rail-v2_ringPrayer',
+  'member-status-rail-v2_plus',
+  'a[href="/saad-tree"]',
+]) {
+  if (!approvedUx.includes(marker)) throw new Error(`Approved UX lock marker missing: ${marker}`);
 }
 
 const statusStyles = await readFile('components/member/member-status-rail-v2.module.css', 'utf8');
 for (const marker of [
-  '.headerAdd',
   '.plus',
   '.storyStage',
   ':global(html[data-theme=\'dark\']) .shell',
@@ -59,4 +77,4 @@ for (const marker of [
   if (!statusStyles.includes(marker)) throw new Error(`Story V2 styling marker missing: ${marker}`);
 }
 
-console.log('Al-Saad UX polish, story V2, supervision navigation and theme compatibility gate passed.');
+console.log('Al-Saad approved naming, final WhatsApp-style story UX, temporary Saad Tree hiding, supervision navigation and theme compatibility gate passed.');
