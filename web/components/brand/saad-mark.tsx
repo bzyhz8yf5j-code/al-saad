@@ -15,7 +15,7 @@ export function SaadMark({ compact = false, priority = false }: SaadMarkProps) {
         className="brand-mark__approved-logo"
         decoding="async"
         fetchPriority={priority ? 'high' : 'auto'}
-        src="/brand/al-saad-approved-logo.png"
+        src="/brand/al-saad-approved-logo-v2.png"
       />
       <span className="sr-only">السعد</span>
     </span>

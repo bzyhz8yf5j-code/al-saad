@@ -17,7 +17,7 @@ import './design-batch-two.css';
 import './design-mega-batch-three.css';
 import './launch-quality.css';
 
-const approvedLogo = '/brand/al-saad-approved-logo.png';
+const approvedLogo = '/brand/al-saad-approved-logo-v2.png';
 const appIcon192 = '/brand/al-saad-app-icon-192.png';
 const appIcon512 = '/brand/al-saad-app-icon-512.png';
 const appIcon1024 = '/brand/al-saad-app-icon-1024.png';

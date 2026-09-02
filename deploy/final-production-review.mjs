@@ -50,7 +50,7 @@ const manifestResponse = await get('/manifest.webmanifest', 'Web app manifest', 
 const manifest = await manifestResponse.json();
 for (const [key, expected] of [['name', 'السعد'], ['short_name', 'السعد'], ['display', 'standalone'], ['lang', 'ar'], ['dir', 'rtl']]) if (manifest?.[key] !== expected) fail(`Manifest ${key} is not ${expected}.`);
 
-const logo = await get('/brand/al-saad-approved-logo.png', 'Approved logo', 'image/png');
+const logo = await get('/brand/al-saad-approved-logo-v2.png', 'Approved logo', 'image/png');
 const logoLength = Number(logo.headers.get('content-length') ?? 0);
 if (logoLength > 0 && logoLength < 1000) fail('Approved logo response is unexpectedly small.');
 
