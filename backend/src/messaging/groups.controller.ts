@@ -5,6 +5,7 @@ import {
   Get,
   Param,
   Patch,
+  Query,
   Post,
   Req,
   Res,
@@ -20,6 +21,7 @@ import { InteractionRateLimitService } from '../moderation/interaction-rate-limi
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateMemberGroupDto } from './dto/create-member-group.dto';
 import { InviteMemberToGroupDto } from './dto/invite-member-to-group.dto';
+import { LiveSessionSignalDto } from './dto/live-session-signal.dto';
 import { ReviewGroupRecitationDto } from './dto/review-group-recitation.dto';
 import { SubmitGroupRecitationDto } from './dto/submit-group-recitation.dto';
 import { UpdateGroupMemberRoleDto } from './dto/update-group-member-role.dto';
@@ -65,6 +67,64 @@ export class GroupsController {
     @Param('groupPublicId') groupPublicId: string,
   ) {
     return this.groups.joinOpenGroup(request.auth.sub, groupPublicId);
+  }
+
+  @Get(':groupPublicId/live-session')
+  liveSession(
+    @Req() request: AuthenticatedRequest,
+    @Param('groupPublicId') groupPublicId: string,
+  ) {
+    return this.groups.liveSession(request.auth.sub, groupPublicId);
+  }
+
+  @Post(':groupPublicId/live-session/start')
+  startLiveSession(
+    @Req() request: AuthenticatedRequest,
+    @Param('groupPublicId') groupPublicId: string,
+  ) {
+    return this.groups.startLiveSession(request.auth.sub, groupPublicId);
+  }
+
+  @Post(':groupPublicId/live-session/join')
+  joinLiveSession(
+    @Req() request: AuthenticatedRequest,
+    @Param('groupPublicId') groupPublicId: string,
+  ) {
+    return this.groups.joinLiveSession(request.auth.sub, groupPublicId);
+  }
+
+  @Post(':groupPublicId/live-session/leave')
+  leaveLiveSession(
+    @Req() request: AuthenticatedRequest,
+    @Param('groupPublicId') groupPublicId: string,
+  ) {
+    return this.groups.leaveLiveSession(request.auth.sub, groupPublicId);
+  }
+
+  @Post(':groupPublicId/live-session/end')
+  endLiveSession(
+    @Req() request: AuthenticatedRequest,
+    @Param('groupPublicId') groupPublicId: string,
+  ) {
+    return this.groups.endLiveSession(request.auth.sub, groupPublicId);
+  }
+
+  @Get(':groupPublicId/live-session/signals')
+  liveSignals(
+    @Req() request: AuthenticatedRequest,
+    @Param('groupPublicId') groupPublicId: string,
+    @Query('after') after?: string,
+  ) {
+    return this.groups.listLiveSignals(request.auth.sub, groupPublicId, after);
+  }
+
+  @Post(':groupPublicId/live-session/signals')
+  sendLiveSignal(
+    @Req() request: AuthenticatedRequest,
+    @Param('groupPublicId') groupPublicId: string,
+    @Body() dto: LiveSessionSignalDto,
+  ) {
+    return this.groups.sendLiveSignal(request.auth.sub, groupPublicId, dto);
   }
 
   @Get(':groupPublicId/recitations')

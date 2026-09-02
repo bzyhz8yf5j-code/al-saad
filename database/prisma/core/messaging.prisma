@@ -187,3 +187,59 @@ model MemberGroupRecitation {
   @@index([supervisorId, reviewedAt], map: "idx_group_recitations_supervisor")
   @@map("member_group_recitations")
 }
+
+
+enum MemberGroupLiveSessionStatus {
+  LIVE
+  ENDED
+}
+
+enum MemberGroupLiveSignalKind {
+  OFFER
+  ANSWER
+  ICE_CANDIDATE
+}
+
+model MemberGroupLiveSession {
+  id        String                       @id @default(uuid()) @db.Uuid
+  publicId  String                       @unique @map("public_id") @db.VarChar(21)
+  groupId   String                       @map("group_id") @db.Uuid
+  hostId    String                       @map("host_id") @db.Uuid
+  status    MemberGroupLiveSessionStatus @default(LIVE)
+  startedAt DateTime                     @default(now()) @map("started_at") @db.Timestamptz(6)
+  endedAt   DateTime?                    @map("ended_at") @db.Timestamptz(6)
+  createdAt DateTime                     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime                     @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([groupId, status, startedAt], map: "idx_group_live_sessions_active")
+  @@index([hostId, startedAt], map: "idx_group_live_sessions_host")
+  @@map("member_group_live_sessions")
+}
+
+model MemberGroupLiveParticipant {
+  sessionId  String    @map("session_id") @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  joinedAt   DateTime  @default(now()) @map("joined_at") @db.Timestamptz(6)
+  leftAt     DateTime? @map("left_at") @db.Timestamptz(6)
+  lastSeenAt DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(6)
+
+  @@id([sessionId, userId])
+  @@index([sessionId, leftAt, lastSeenAt], map: "idx_group_live_participants_active")
+  @@index([userId, joinedAt], map: "idx_group_live_participants_user")
+  @@map("member_group_live_participants")
+}
+
+model MemberGroupLiveSignal {
+  id           BigInt                    @id @default(autoincrement())
+  publicId     String                    @unique @map("public_id") @db.VarChar(20)
+  sessionId    String                    @map("session_id") @db.Uuid
+  senderId     String                    @map("sender_id") @db.Uuid
+  targetUserId String                    @map("target_user_id") @db.Uuid
+  kind         MemberGroupLiveSignalKind
+  payload      Json
+  createdAt    DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([sessionId, targetUserId, createdAt], map: "idx_group_live_signals_target")
+  @@index([sessionId, createdAt], map: "idx_group_live_signals_session")
+  @@map("member_group_live_signals")
+}

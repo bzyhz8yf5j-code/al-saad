@@ -11,6 +11,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { MemberInteractionsService } from '../users/member-interactions.service';
 import { CreateMemberGroupDto } from './dto/create-member-group.dto';
 import { InviteMemberToGroupDto } from './dto/invite-member-to-group.dto';
+import { LiveSessionSignalDto } from './dto/live-session-signal.dto';
 import { ReviewGroupRecitationDto } from './dto/review-group-recitation.dto';
 import { SubmitGroupRecitationDto } from './dto/submit-group-recitation.dto';
 import { UpdateGroupMemberRoleDto } from './dto/update-group-member-role.dto';
@@ -697,6 +698,265 @@ export class GroupsService {
     return { cancelled: true, invitationPublicId };
   }
 
+  async liveSession(userId: string, groupPublicId: string) {
+    const membership = await this.groupMembership(userId, groupPublicId);
+    const session = await this.prisma.memberGroupLiveSession.findFirst({
+      where: { groupId: membership.group.id, status: 'LIVE' },
+      orderBy: { startedAt: 'desc' },
+    });
+    if (!session) return null;
+
+    await this.prisma.memberGroupLiveParticipant.updateMany({
+      where: { sessionId: session.id, userId, leftAt: null },
+      data: { lastSeenAt: new Date() },
+    });
+    return this.liveSessionView(userId, session);
+  }
+
+  async startLiveSession(userId: string, groupPublicId: string) {
+    const manager = await this.groupManager(userId, groupPublicId);
+    let session = await this.prisma.memberGroupLiveSession.findFirst({
+      where: { groupId: manager.group.id, status: 'LIVE' },
+      orderBy: { startedAt: 'desc' },
+    });
+    if (!session) {
+      session = await this.prisma.memberGroupLiveSession.create({
+        data: {
+          publicId: this.publicId('live'),
+          groupId: manager.group.id,
+          hostId: userId,
+        },
+      });
+      await this.audit.write({
+        actorId: userId,
+        module: 'GROUPS',
+        action: 'GROUP_LIVE_SESSION_STARTED',
+        entityType: 'MemberGroupLiveSession',
+        entityId: session.id,
+        metadata: { groupPublicId, liveSessionPublicId: session.publicId },
+      });
+    }
+    return this.liveSessionView(userId, session);
+  }
+
+  async joinLiveSession(userId: string, groupPublicId: string) {
+    const membership = await this.groupMembership(userId, groupPublicId);
+    const session = await this.prisma.memberGroupLiveSession.findFirst({
+      where: { groupId: membership.group.id, status: 'LIVE' },
+      orderBy: { startedAt: 'desc' },
+    });
+    if (!session) throw new NotFoundException('No live session is active');
+
+    await this.prisma.memberGroupLiveParticipant.upsert({
+      where: { sessionId_userId: { sessionId: session.id, userId } },
+      create: { sessionId: session.id, userId },
+      update: { leftAt: null, joinedAt: new Date(), lastSeenAt: new Date() },
+    });
+    return this.liveSessionView(userId, session);
+  }
+
+  async leaveLiveSession(userId: string, groupPublicId: string) {
+    const membership = await this.groupMembership(userId, groupPublicId);
+    const session = await this.prisma.memberGroupLiveSession.findFirst({
+      where: { groupId: membership.group.id, status: 'LIVE' },
+      orderBy: { startedAt: 'desc' },
+    });
+    if (!session) return { left: true };
+    await this.prisma.memberGroupLiveParticipant.updateMany({
+      where: { sessionId: session.id, userId, leftAt: null },
+      data: { leftAt: new Date(), lastSeenAt: new Date() },
+    });
+    return { left: true };
+  }
+
+  async endLiveSession(userId: string, groupPublicId: string) {
+    const manager = await this.groupManager(userId, groupPublicId);
+    const session = await this.prisma.memberGroupLiveSession.findFirst({
+      where: { groupId: manager.group.id, status: 'LIVE' },
+      orderBy: { startedAt: 'desc' },
+    });
+    if (!session) return { ended: true };
+
+    await this.prisma.$transaction([
+      this.prisma.memberGroupLiveSession.update({
+        where: { id: session.id },
+        data: { status: 'ENDED', endedAt: new Date() },
+      }),
+      this.prisma.memberGroupLiveParticipant.updateMany({
+        where: { sessionId: session.id, leftAt: null },
+        data: { leftAt: new Date(), lastSeenAt: new Date() },
+      }),
+    ]);
+    await this.audit.write({
+      actorId: userId,
+      module: 'GROUPS',
+      action: 'GROUP_LIVE_SESSION_ENDED',
+      entityType: 'MemberGroupLiveSession',
+      entityId: session.id,
+      metadata: { groupPublicId, liveSessionPublicId: session.publicId },
+    });
+    return { ended: true };
+  }
+
+  async sendLiveSignal(
+    userId: string,
+    groupPublicId: string,
+    dto: LiveSessionSignalDto,
+  ) {
+    const membership = await this.groupMembership(userId, groupPublicId);
+    const session = await this.prisma.memberGroupLiveSession.findFirst({
+      where: { groupId: membership.group.id, status: 'LIVE' },
+      orderBy: { startedAt: 'desc' },
+    });
+    if (!session) throw new NotFoundException('No live session is active');
+
+    const sender = await this.prisma.memberGroupLiveParticipant.findUnique({
+      where: { sessionId_userId: { sessionId: session.id, userId } },
+    });
+    if (!sender || sender.leftAt) {
+      throw new ForbiddenException('Join the live session before sending audio');
+    }
+    const target = await this.prisma.user.findFirst({
+      where: {
+        publicId: dto.targetMemberPublicId,
+        memberGroupMemberships: { some: { groupId: membership.group.id } },
+      },
+      select: { id: true },
+    });
+    if (!target) throw new NotFoundException('Live participant not found');
+    const targetParticipant =
+      await this.prisma.memberGroupLiveParticipant.findUnique({
+        where: {
+          sessionId_userId: { sessionId: session.id, userId: target.id },
+        },
+      });
+    if (!targetParticipant || targetParticipant.leftAt) {
+      throw new NotFoundException('Live participant not found');
+    }
+    const serialized = JSON.stringify(dto.payload);
+    if (serialized.length > 32_000) {
+      throw new BadRequestException('Live signal is too large');
+    }
+
+    await this.prisma.memberGroupLiveSignal.create({
+      data: {
+        publicId: this.publicId('sig'),
+        sessionId: session.id,
+        senderId: userId,
+        targetUserId: target.id,
+        kind: dto.kind,
+        payload: dto.payload as never,
+      },
+    });
+    return { sent: true };
+  }
+
+  async listLiveSignals(
+    userId: string,
+    groupPublicId: string,
+    after?: string,
+  ) {
+    const membership = await this.groupMembership(userId, groupPublicId);
+    const session = await this.prisma.memberGroupLiveSession.findFirst({
+      where: { groupId: membership.group.id, status: 'LIVE' },
+      orderBy: { startedAt: 'desc' },
+    });
+    if (!session) return { signals: [], cursor: new Date().toISOString() };
+    const participant =
+      await this.prisma.memberGroupLiveParticipant.findUnique({
+        where: { sessionId_userId: { sessionId: session.id, userId } },
+      });
+    if (!participant || participant.leftAt) {
+      throw new ForbiddenException('Join the live session first');
+    }
+    await this.prisma.memberGroupLiveParticipant.update({
+      where: { sessionId_userId: { sessionId: session.id, userId } },
+      data: { lastSeenAt: new Date() },
+    });
+
+    const parsed = after ? new Date(after) : new Date(Date.now() - 30_000);
+    const from = Number.isNaN(parsed.getTime())
+      ? new Date(Date.now() - 30_000)
+      : parsed;
+    const signals = await this.prisma.memberGroupLiveSignal.findMany({
+      where: {
+        sessionId: session.id,
+        targetUserId: userId,
+        createdAt: { gte: from },
+      },
+      orderBy: { createdAt: 'asc' },
+      take: 100,
+    });
+    const senderIds = [...new Set(signals.map((signal) => signal.senderId))];
+    const senders = await this.prisma.user.findMany({
+      where: { id: { in: senderIds } },
+      select: { id: true, publicId: true },
+    });
+    const senderPublicId = new Map(
+      senders.map((sender) => [sender.id, sender.publicId]),
+    );
+    return {
+      signals: signals.map((signal) => ({
+        publicId: signal.publicId,
+        kind: signal.kind,
+        payload: signal.payload,
+        senderMemberPublicId: senderPublicId.get(signal.senderId),
+        createdAt: signal.createdAt,
+      })),
+      cursor: new Date().toISOString(),
+    };
+  }
+
+  private async liveSessionView(
+    userId: string,
+    session: {
+      id: string;
+      publicId: string;
+      hostId: string;
+      status: 'LIVE' | 'ENDED';
+      startedAt: Date;
+    },
+  ) {
+    const cutoff = new Date(Date.now() - 45_000);
+    const participants = await this.prisma.memberGroupLiveParticipant.findMany({
+      where: {
+        sessionId: session.id,
+        leftAt: null,
+        lastSeenAt: { gte: cutoff },
+      },
+      orderBy: { joinedAt: 'asc' },
+    });
+    const userIds = [...new Set([session.hostId, ...participants.map((item) => item.userId), userId])];
+    const users = await this.prisma.user.findMany({
+      where: { id: { in: userIds } },
+      select: {
+        id: true,
+        publicId: true,
+        showFullName: true,
+        profile: { select: { displayName: true, fullName: true } },
+      },
+    });
+    const userById = new Map(users.map((user) => [user.id, user]));
+    return {
+      publicId: session.publicId,
+      status: session.status,
+      startedAt: session.startedAt,
+      hostMemberPublicId: userById.get(session.hostId)?.publicId ?? null,
+      selfMemberPublicId: userById.get(userId)?.publicId ?? null,
+      participants: participants.flatMap((participant) => {
+        const user = userById.get(participant.userId);
+        return user
+          ? [{
+              publicId: user.publicId,
+              displayName: this.displayName(user),
+              joinedAt: participant.joinedAt,
+              isHost: participant.userId === session.hostId,
+            }]
+          : [];
+      }),
+    };
+  }
+
   async listRecitations(userId: string, groupPublicId: string) {
     const membership = await this.groupMembership(userId, groupPublicId);
     const recitations = await this.prisma.memberGroupRecitation.findMany({
@@ -1032,7 +1292,7 @@ export class GroupsService {
     return trimmed || null;
   }
 
-  private publicId(prefix: 'grp' | 'inv' | 'rec'): string {
+  private publicId(prefix: 'grp' | 'inv' | 'rec' | 'live' | 'sig'): string {
     return `${prefix}_${randomBytes(10).toString('hex').slice(0, 16)}`;
   }
 }

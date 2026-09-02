@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
   MajlisDetail,
-  type GroupRecitation,
   type MemberGroupDetail,
 } from '@/components/majalis/majlis-detail';
 import { authenticatedJson } from '@/lib/authenticated-api';
@@ -21,14 +20,9 @@ export default async function MajlisDetailPage({ params }: Props) {
   const { groupPublicId } = await params;
   if (!GROUP_ID.test(groupPublicId)) notFound();
 
-  const [group, recitations] = await Promise.all([
-    authenticatedJson<MemberGroupDetail>(
-      '/groups/' + encodeURIComponent(groupPublicId),
-    ),
-    authenticatedJson<GroupRecitation[]>(
-      '/groups/' + encodeURIComponent(groupPublicId) + '/recitations',
-    ),
-  ]);
+  const group = await authenticatedJson<MemberGroupDetail>(
+    '/groups/' + encodeURIComponent(groupPublicId),
+  );
 
   if (!group) {
     return (
@@ -44,9 +38,6 @@ export default async function MajlisDetailPage({ params }: Props) {
   }
 
   return (
-    <MajlisDetail
-      initialGroup={group}
-      initialRecitations={recitations ?? []}
-    />
+    <MajlisDetail initialGroup={group} />
   );
 }

@@ -44,6 +44,29 @@ async function target(
     path?.length === 3 &&
     path[0] === 'groups' &&
     GROUP_ID.test(path[1]) &&
+    path[2] === 'live-session'
+  ) {
+    return '/groups/' + encodeURIComponent(path[1]) + '/live-session';
+  }
+  if (
+    method === 'GET' &&
+    path?.length === 4 &&
+    path[0] === 'groups' &&
+    GROUP_ID.test(path[1]) &&
+    path[2] === 'live-session' &&
+    path[3] === 'signals'
+  ) {
+    const after = new URL(request.url).searchParams.get('after');
+    return (
+      '/groups/' + encodeURIComponent(path[1]) + '/live-session/signals' +
+      (after ? '?after=' + encodeURIComponent(after) : '')
+    );
+  }
+  if (
+    method === 'GET' &&
+    path?.length === 3 &&
+    path[0] === 'groups' &&
+    GROUP_ID.test(path[1]) &&
     path[2] === 'recitations'
   ) {
     return '/groups/' + encodeURIComponent(path[1]) + '/recitations';
@@ -92,12 +115,16 @@ async function target(
   }
   if (
     method === 'POST' &&
-    path?.length === 3 &&
+    path?.length === 4 &&
     path[0] === 'groups' &&
     GROUP_ID.test(path[1]) &&
-    path[2] === 'recitations'
+    path[2] === 'live-session' &&
+    ['start', 'join', 'leave', 'end', 'signals'].includes(path[3])
   ) {
-    return '/groups/' + encodeURIComponent(path[1]) + '/recitations';
+    return (
+      '/groups/' + encodeURIComponent(path[1]) + '/live-session/' +
+      encodeURIComponent(path[3])
+    );
   }
   if (
     method === 'POST' &&
