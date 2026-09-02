@@ -40,6 +40,12 @@ const mobileItems: readonly NavigationItem[] = [
   { href: '/settings', label: 'حسابي', icon: 'settings' },
 ];
 
+const supervisionItem: NavigationItem = {
+  href: '/supervision',
+  label: 'الإشراف',
+  icon: 'supervision',
+};
+
 function matchesPath(pathname: string, href: string) {
   return pathname === href || (href !== '/dashboard' && pathname.startsWith(`${href}/`));
 }
@@ -69,6 +75,9 @@ export function MemberNavigation({
   showSupervision = false,
 }: Readonly<{ showSupervision?: boolean }>) {
   const pathname = usePathname();
+  const mobileNavigationItems = showSupervision
+    ? [...mobileItems.slice(0, -1), supervisionItem, mobileItems[mobileItems.length - 1]]
+    : mobileItems;
 
   return (
     <>
@@ -95,7 +104,7 @@ export function MemberNavigation({
       </nav>
 
       <nav className="member-bottom-nav" aria-label="التنقل السريع">
-        {mobileItems.map((item) => {
+        {mobileNavigationItems.map((item) => {
           const active = matchesPath(pathname, item.href);
 
           return (
