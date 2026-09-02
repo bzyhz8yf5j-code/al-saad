@@ -3,7 +3,6 @@
    - Green ring = regular share, gold ring = prayer.
    - Saad Tree is temporarily hidden from the current Web UI, not deleted. */
 
-/* Keep the story surface light and familiar instead of turning it into another dashboard card. */
 .member-content [class*="member-status-rail-v2_shell"] {
   margin-bottom: 22px;
   overflow: visible;
@@ -18,7 +17,6 @@
   padding: 8px 2px 10px;
 }
 
-/* The approved interaction has one add affordance only: the + on My Status. */
 .member-content [class*="member-status-rail-v2_headerAdd"] {
   display: none !important;
 }
@@ -48,6 +46,10 @@
   scroll-padding-inline: 0;
 }
 
+.member-content [class*="member-status-rail-v2_ownTile"] {
+  order: -1;
+}
+
 .member-content [class*="member-status-rail-v2_tileButton"] {
   min-width: 76px;
 }
@@ -58,13 +60,11 @@
   padding: 3px;
 }
 
-/* A calm green ring for an ordinary share. */
 .member-content [class*="member-status-rail-v2_ringPost"] {
   background: #0f684f;
   box-shadow: 0 6px 18px rgba(15, 104, 79, 0.17);
 }
 
-/* Gold is reserved for a prayer status. */
 .member-content [class*="member-status-rail-v2_ringPrayer"] {
   background: #d4af37;
   box-shadow: 0 6px 18px rgba(180, 137, 40, 0.2);
@@ -76,7 +76,6 @@
   background: rgba(15, 104, 79, 0.08);
 }
 
-/* The ring colour already communicates prayer; do not clutter the avatar with a label. */
 .member-content [class*="member-status-rail-v2_prayerBadge"] {
   display: none !important;
 }
@@ -99,8 +98,6 @@
   font-weight: 850;
 }
 
-/* Saad Tree: keep the implementation available for future redevelopment,
-   but remove every discoverable entry point from the current member UI. */
 .member-content a[href="/saad-tree"],
 .member-sidebar a[href="/saad-tree"],
 .member-bottom-nav a[href="/saad-tree"] {
