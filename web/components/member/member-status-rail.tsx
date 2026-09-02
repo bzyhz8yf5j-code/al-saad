@@ -98,7 +98,7 @@ function useBodyScrollLock() {
   }, []);
 }
 
-function Avatar({ publicId, displayName, size = 64 }: { publicId: string; displayName: string; size?: number }) {
+function Avatar({ publicId, displayName, size = 58 }: { publicId: string; displayName: string; size?: number }) {
   const [failed, setFailed] = useState(false);
   return (
     <span className={styles.avatar} style={{ width: size, height: size }}>
