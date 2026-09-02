@@ -23,6 +23,7 @@ import './member-design-batch-two.css';
 import './member-design-mega-batch.css';
 import './member-prelaunch-batch.css';
 import './member-ux-polish-batch.css';
+import './member-approved-ux-lock.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -61,7 +62,7 @@ export default async function MemberLayout({
         <aside className="member-sidebar" aria-label="التنقل الداخلي">
           <div className="member-sidebar__brand">
             <SaadMark />
-            <span>منصة السعد • أثرٌ باقٍ</span>
+            <span>منصة السعد</span>
           </div>
 
           <MemberNavigation showSupervision={showSupervision} />
