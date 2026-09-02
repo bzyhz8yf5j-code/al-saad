@@ -831,7 +831,7 @@
   }
 
   .rail {
-    gap: 11px;
+    gap: 7px;
     margin-inline: -1px;
     padding: 5px 1px 15px;
   }
@@ -841,29 +841,29 @@
   }
 
   .addTile {
-    width: 84px;
-    min-height: 124px;
+    width: 78px;
+    min-height: 116px;
     border-radius: 18px;
   }
 
   .addCircle {
+    width: 60px;
+    height: 60px;
+  }
+
+  .ring {
     width: 66px;
     height: 66px;
   }
 
-  .ring {
-    width: 72px;
-    height: 72px;
-  }
-
   .tileButton {
-    min-width: 76px;
+    min-width: 68px;
     padding-top: 8px;
   }
 
   .tileName {
-    width: 77px;
-    font-size: 0.7rem;
+    width: 69px;
+    font-size: 0.68rem;
   }
 
   .modalBackdrop,
