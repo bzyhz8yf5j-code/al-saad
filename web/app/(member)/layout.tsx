@@ -22,6 +22,7 @@ import './member-final-spaces-batch.css';
 import './member-design-batch-two.css';
 import './member-design-mega-batch.css';
 import './member-prelaunch-batch.css';
+import './member-ux-polish-batch.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -111,6 +112,12 @@ export default async function MemberLayout({
                     </span>
                   ) : null}
                 </Link>
+                {showSupervision ? (
+                  <Link aria-label="لوحة الإشراف" className="topbar-action topbar-action--supervision" href="/supervision">
+                    <SaadIcon name="supervision" size={20} />
+                    <span>الإشراف</span>
+                  </Link>
+                ) : null}
                 <SaadThemeToggle compact />
                 <SignOutButton className="topbar-action" compact />
                 <Link aria-label="إعدادات الحساب" className="topbar-action topbar-action--icon" href="/settings">
