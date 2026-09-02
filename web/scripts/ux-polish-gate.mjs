@@ -14,17 +14,39 @@ const memberLayout = await readFile('app/(member)/layout.tsx', 'utf8');
 for (const marker of [
   "import './member-ux-polish-batch.css'",
   "import './member-approved-ux-lock.css'",
+  "import './member-mobile-start-fix.css'",
   '✦ منصة السعد',
-  'topbar-action topbar-action--supervision',
-  'href="/supervision"',
   '<MemberNavigation showSupervision={showSupervision} />',
+  '<MemberQuickActions',
+  'unreadCount={unreadCount}',
 ]) {
   if (!memberLayout.includes(marker)) throw new Error(`Member shell UX marker missing: ${marker}`);
 }
 
 const navigation = await readFile('components/member/member-navigation.tsx', 'utf8');
-for (const marker of ['member-bottom-nav--supervision', "data-supervision={item.href === '/supervision'", "label: 'الإشراف'"]) {
-  if (!navigation.includes(marker)) throw new Error(`Supervision navigation UX marker missing: ${marker}`);
+for (const marker of ["const mobileItems", 'className="member-bottom-nav"', '{mobileItems.map((item) => {', "label: 'الإشراف'"]) {
+  if (!navigation.includes(marker)) throw new Error(`Member navigation UX marker missing: ${marker}`);
+}
+for (const legacy of ['member-bottom-nav--supervision', 'mobileItems.slice(0, -1)', 'mobileNavigationItems']) {
+  if (navigation.includes(legacy)) throw new Error(`Crowded mobile navigation returned: ${legacy}`);
+}
+
+const quickActions = await readFile('components/member/member-quick-actions.tsx', 'utf8');
+for (const marker of ['member-quick-actions__trigger', 'aria-expanded={open}', 'الأجهزة والأمان', 'href="/supervision"', '<SaadThemeToggle />']) {
+  if (!quickActions.includes(marker)) throw new Error(`Compact member action marker missing: ${marker}`);
+}
+
+const noorPage = await readFile('app/(member)/noor/page.tsx', 'utf8');
+for (const marker of ['ابدأ اليوم بصفحة واحدة', 'ابدأ ورد اليوم', 'خطوات اختيارية', 'noor-options__grid']) {
+  if (!noorPage.includes(marker)) throw new Error(`Simplified Noor start marker missing: ${marker}`);
+}
+for (const legacy of ['أربع خطوات لبداية هادئة', 'noor-hero__chips', 'noor-hero__aside', 'noor-progress']) {
+  if (noorPage.includes(legacy)) throw new Error(`Crowded Noor start returned: ${legacy}`);
+}
+
+const mobileStartStyles = await readFile('app/(member)/member-mobile-start-fix.css', 'utf8');
+for (const marker of ['grid-template-columns: repeat(5, minmax(0, 1fr)) !important', 'calc(102px + env(safe-area-inset-bottom))', '.member-quick-actions.is-open', '.noor-option__copy > span']) {
+  if (!mobileStartStyles.includes(marker)) throw new Error(`Mobile start-page safeguard missing: ${marker}`);
 }
 
 const dashboard = await readFile('app/(member)/dashboard/page.tsx', 'utf8');

@@ -6,48 +6,31 @@ export const metadata: Metadata = {
   title: 'قاعة النور',
 };
 
-const firstSteps: ReadonlyArray<{
+const nextSteps: ReadonlyArray<{
   title: string;
   tag: string;
   description: string;
-  action: string;
   href: string;
   icon: string;
-  featured?: boolean;
 }> = [
   {
-    tag: 'وردك الأول',
-    title: 'ابدأ بصفحة واحدة',
-    description:
-      'ورد يومي من صفحة واحدة يبدأ من موضعك المحفوظ ويتقدم معك يوماً بعد يوم.',
-    action: 'افتح ورد اليوم',
-    href: '/wird',
-    icon: 'quran',
-    featured: true,
-  },
-  {
     tag: 'ذكر اليوم',
-    title: 'سبحان الله وبحمده',
-    description: 'مساحة ذكر خفيفة تساعدك على بدء يومك بخطوة بسيطة غير معقدة.',
-    action: 'متابعة يومك',
+    title: 'متابعة نور يومك',
+    description: 'ذكر خفيف تستطيع إكماله في الوقت الذي يناسبك.',
     href: '/today',
     icon: 'wird',
   },
   {
     tag: 'محراب السعد',
-    title: 'فعّل منبّه الصلاة',
-    description:
-      'اختر مدينتك أو اسمح بالموقع، ثم اضبط تنبيه كل صلاة بصورة مستقلة.',
-    action: 'فتح المحراب',
+    title: 'مواقيت الصلاة والتنبيه',
+    description: 'اضبط مدينتك وتنبيه كل صلاة بصورة مستقلة.',
     href: '/mihrab',
     icon: 'mihrab',
   },
   {
     tag: 'قريب منك',
     title: 'مسجد أو مجلس مناسب',
-    description:
-      'ستظهر الاقتراحات القريبة بعد موافقتك، مع بقاء اختيار المدينة اليدوي متاحاً.',
-    action: 'استكشف القريب',
+    description: 'استكشف الأماكن والمجالس القريبة بعد موافقتك.',
     href: '/nearby',
     icon: 'nearby',
   },
@@ -62,74 +45,54 @@ export default function NoorPage() {
         </div>
         <div className="noor-hero__copy">
           <span className="eyebrow">قاعة النور</span>
-          <h1>أربع خطوات لبداية هادئة</h1>
+          <h1>ابدأ اليوم بصفحة واحدة</h1>
           <p>
-            صممنا هذه البداية لتوصلك إلى أول فائدة في أقل من دقيقة، من دون
-            ازدحام أو خيارات مربكة.
+            وردك محفوظ من آخر موضع وصلت إليه. افتحه الآن، وبعده اختر ما يناسب
+            وقتك من دون أن تحتاج لإكمال كل شيء.
           </p>
-          <div className="noor-hero__chips" aria-label="خصائص البداية">
-            <span>أقل من دقيقة</span>
-            <span>بلا تعقيد</span>
-            <span>يمكنك العودة بأي وقت</span>
+          <div className="noor-hero__actions">
+            <Link className="button button--gold" href="/wird">
+              <SaadIcon name="quran" size={20} />
+              ابدأ ورد اليوم
+            </Link>
+            <Link className="noor-hero__all-sections" href="/dashboard">
+              كل الأقسام
+              <SaadIcon name="dashboard" size={18} />
+            </Link>
           </div>
         </div>
-        <aside className="noor-hero__aside" aria-label="بداية السعد">
-          <span className="noor-hero__aside-icon" aria-hidden="true">
-            <SaadIcon name="noor" size={26} />
-          </span>
-          <strong>بداية السعد</strong>
-          <p>ورد، ذكر، صلاة، وقريب منك — بترتيب واضح وخفيف.</p>
-          <Link className="button button--gold" href="/dashboard">
-            <SaadIcon name="dashboard" size={20} />
-            استكشف كل الأقسام
-          </Link>
-        </aside>
       </section>
 
-      <section className="noor-progress" aria-label="تسلسل البداية">
-        {firstSteps.map((step, index) => (
-          <div className="noor-progress__item" key={step.title}>
-            <span>{String(index + 1).padStart(2, '0')}</span>
-            <div>
-              <small>{step.tag}</small>
-              <strong>{step.title}</strong>
-            </div>
+      <section className="noor-options" aria-labelledby="noor-options-title">
+        <header className="noor-options__heading">
+          <div>
+            <span>خطوات اختيارية</span>
+            <h2 id="noor-options-title">بعد الورد، اختر ما يناسب يومك</h2>
           </div>
-        ))}
-      </section>
+          <p>لا توجد خطوات إجبارية؛ ارجع لأي قسم في الوقت الذي يناسبك.</p>
+        </header>
 
-      <section className="noor-grid" aria-label="اقتراحات البداية">
-        {firstSteps.map((step, index) => (
-          <article
-            className={
-              step.featured ? 'noor-card noor-card--featured' : 'noor-card'
-            }
-            key={step.title}
-          >
-            <div className="noor-card__top">
-              <span className="noor-card__number">
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <span className="noor-card__icon" aria-hidden="true">
-                <SaadIcon name={step.icon} size={25} />
-              </span>
-            </div>
-            <span className="noor-card__tag">{step.tag}</span>
-            <h2>{step.title}</h2>
-            <p>{step.description}</p>
+        <div className="noor-options__grid">
+          {nextSteps.map((step) => (
             <Link
-              className={
-                step.featured
-                  ? 'button button--gold'
-                  : 'button button--secondary'
-              }
+              className="noor-option"
               href={step.href as Route}
+              key={step.title}
             >
-              {step.action}
-              <span aria-hidden="true">←</span>
+              <span className="noor-option__icon" aria-hidden="true">
+                <SaadIcon name={step.icon} size={23} />
+              </span>
+              <span className="noor-option__copy">
+                <small>{step.tag}</small>
+                <strong>{step.title}</strong>
+                <span>{step.description}</span>
+              </span>
+              <span className="noor-option__arrow" aria-hidden="true">
+                ←
+              </span>
             </Link>
-          </article>
-        ))}
+          ))}
+        </div>
       </section>
     </>
   );
