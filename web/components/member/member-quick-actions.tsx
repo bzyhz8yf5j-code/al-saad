@@ -53,11 +53,7 @@ export function MemberQuickActions({
         onClick={() => setOpen((value) => !value)}
         type="button"
       >
-        <span className="member-quick-actions__menu-icon" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
+        <SaadIcon className="member-quick-actions__menu-icon" name="menu" size={20} />
         <span>القائمة</span>
         {unreadCount > 0 ? (
           <span

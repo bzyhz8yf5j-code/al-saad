@@ -305,17 +305,7 @@
   }
 
   .member-quick-actions__menu-icon {
-    display: grid;
-    width: 18px;
-    gap: 3px;
-  }
-
-  .member-quick-actions__menu-icon i {
-    display: block;
-    width: 18px;
-    height: 2px;
-    border-radius: 999px;
-    background: currentColor;
+    flex: 0 0 auto;
   }
 
   [data-saad-theme='dark'] .member-quick-actions__trigger,
