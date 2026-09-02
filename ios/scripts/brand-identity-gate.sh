@@ -7,6 +7,8 @@ LOGIN="$APP/Auth/LoginView.swift"
 BRAND="$APP/DesignSystem/AlSaadBrand.swift"
 LOCK="$APP/DesignSystem/BRAND_LOCK.md"
 LOGO="$APP/Resources/AlSaadApprovedLogo.png"
+APP_ICON="$APP/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png"
+APP_ICON_METADATA="$APP/Assets.xcassets/AppIcon.appiconset/Contents.json"
 
 fail() {
   echo "❌ Al-Saad brand gate: $1" >&2
@@ -14,11 +16,14 @@ fail() {
 }
 
 [[ -f "$LOGO" ]] || fail "approved logo asset is missing"
+[[ -f "$APP_ICON" ]] || fail "approved app icon asset is missing"
+[[ -f "$APP_ICON_METADATA" ]] || fail "app icon metadata is missing"
 [[ -f "$BRAND" ]] || fail "central visual system is missing"
 [[ -f "$LOCK" ]] || fail "brand lock document is missing"
 [[ -f "$LOGIN" ]] || fail "LoginView.swift is missing"
 
 grep -q 'AlSaadApprovedLogo' "$LOGIN" || fail "login screen is not using the approved integrated logo"
+grep -q 'ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon' "$ROOT/project.yml" || fail "AppIcon is not wired to the iOS target"
 
 if grep -q 'Image(systemName: "moon.stars.fill")' "$LOGIN"; then
   fail "old placeholder logo returned to the login screen"
