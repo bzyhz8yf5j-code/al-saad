@@ -819,7 +819,7 @@ export class GroupsService {
     const target = await this.prisma.user.findFirst({
       where: {
         publicId: dto.targetMemberPublicId,
-        groupMemberships: { some: { groupId: membership.group.id } },
+        memberGroupMemberships: { some: { groupId: membership.group.id } },
       },
       select: { id: true },
     });
