@@ -1,7 +1,11 @@
 /* Approved Al-Saad UX lock — 2026-09-02
-   - Stories stay WhatsApp-like: My status first, small gold + on avatar, then others horizontally.
-   - Green ring = regular share, gold ring = prayer.
-   - Saad Tree is temporarily hidden from the current Web UI, not deleted. */
+   FINAL STORY CONTRACT:
+   1) My Status is always first.
+   2) A small gold + is attached to the member avatar and opens the composer.
+   3) Other member stories follow horizontally.
+   4) Green ring = regular share; gold ring = prayer.
+   5) Stories keep the existing 24-hour lifecycle and viewer behaviour.
+   Saad Tree is temporarily hidden from the current Web UI, not deleted. */
 
 .member-content [class*="member-status-rail-v2_shell"] {
   margin-bottom: 22px;
