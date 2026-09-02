@@ -24,7 +24,7 @@ for (const marker of [
 }
 
 const navigation = await readFile('components/member/member-navigation.tsx', 'utf8');
-for (const marker of ["const mobileItems", 'className="member-bottom-nav"', '{mobileItems.map((item) => {', "label: 'الإشراف'"]) {
+for (const marker of ["const mobileItems", 'className="member-bottom-nav"', '{mobileItems.map((item) => {', "label: 'لوحة الإشراف'"]) {
   if (!navigation.includes(marker)) throw new Error(`Member navigation UX marker missing: ${marker}`);
 }
 for (const legacy of ['member-bottom-nav--supervision', 'mobileItems.slice(0, -1)', 'mobileNavigationItems']) {
@@ -106,4 +106,4 @@ for (const legacy of ['.headerAdd', '.plus']) {
   if (statusStyles.includes(legacy)) throw new Error(`Legacy story styling returned: ${legacy}`);
 }
 
-console.log('Al-Saad approved naming, screenshot-matched story rail, temporary Saad Tree hiding, supervision navigation and theme compatibility gate passed.');
+console.log('Al-Saad approved naming, simplified mobile start, compact member actions, five-item navigation, story rail, Saad Tree visibility and theme compatibility gate passed.');
