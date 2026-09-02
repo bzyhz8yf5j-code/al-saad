@@ -268,7 +268,7 @@ export function CommunityWorkspace({
       </div>
 
       <div className="community-footer-card">
-        <div><span className="community-footer-card__icon"><SaadIcon name="majalis" size={23} /></span><div><strong>التسميع والإشراف الصوتي في مجالس السعد</strong><p>إذا كانت مجموعتك للقرآن، انتقل إلى مجالس السعد لرفع التسميع ومتابعة مراجعة المشرف.</p></div></div>
+        <div><span className="community-footer-card__icon"><SaadIcon name="majalis" size={23} /></span><div><strong>التسميع والإشراف الصوتي في مجالس السعد</strong><p>إذا كانت مجموعتك للقرآن، انتقل إلى مجالس السعد للتسميع الصوتي المباشر وفتح المصحف داخل الدورة.</p></div></div>
         <Link className="button button--ghost" href="/majalis">فتح مجالس السعد</Link>
       </div>
 
