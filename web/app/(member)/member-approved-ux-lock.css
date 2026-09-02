@@ -1,0 +1,143 @@
+/* Approved Al-Saad UX lock — 2026-09-02
+   - Stories stay WhatsApp-like: My status first, small gold + on avatar, then others horizontally.
+   - Green ring = regular share, gold ring = prayer.
+   - Saad Tree is temporarily hidden from the current Web UI, not deleted. */
+
+/* Keep the story surface light and familiar instead of turning it into another dashboard card. */
+.member-content [class*="member-status-rail-v2_shell"] {
+  margin-bottom: 22px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.member-content [class*="member-status-rail-v2_heading"] {
+  align-items: end;
+  padding: 8px 2px 10px;
+}
+
+/* The approved interaction has one add affordance only: the + on My Status. */
+.member-content [class*="member-status-rail-v2_headerAdd"] {
+  display: none !important;
+}
+
+.member-content [class*="member-status-rail-v2_kicker"] {
+  margin: 0;
+  color: var(--saad-green, #0b5b43);
+  font-size: 1.05rem;
+  font-weight: 950;
+  letter-spacing: 0;
+}
+
+.member-content [class*="member-status-rail-v2_heading"] h2 {
+  display: none;
+}
+
+.member-content [class*="member-status-rail-v2_note"] {
+  margin-top: 4px;
+  color: rgba(11, 61, 46, 0.58);
+  font-size: 0.76rem;
+}
+
+.member-content [class*="member-status-rail-v2_rail"] {
+  direction: rtl;
+  gap: 15px;
+  padding: 5px 0 15px;
+  scroll-padding-inline: 0;
+}
+
+.member-content [class*="member-status-rail-v2_tileButton"] {
+  min-width: 76px;
+}
+
+.member-content [class*="member-status-rail-v2_ring"] {
+  width: 72px;
+  height: 72px;
+  padding: 3px;
+}
+
+/* A calm green ring for an ordinary share. */
+.member-content [class*="member-status-rail-v2_ringPost"] {
+  background: #0f684f;
+  box-shadow: 0 6px 18px rgba(15, 104, 79, 0.17);
+}
+
+/* Gold is reserved for a prayer status. */
+.member-content [class*="member-status-rail-v2_ringPrayer"] {
+  background: #d4af37;
+  box-shadow: 0 6px 18px rgba(180, 137, 40, 0.2);
+}
+
+.member-content [class*="member-status-rail-v2_ringEmpty"] {
+  padding: 3px;
+  border: 1px solid rgba(15, 104, 79, 0.22);
+  background: rgba(15, 104, 79, 0.08);
+}
+
+/* The ring colour already communicates prayer; do not clutter the avatar with a label. */
+.member-content [class*="member-status-rail-v2_prayerBadge"] {
+  display: none !important;
+}
+
+.member-content [class*="member-status-rail-v2_plus"] {
+  right: -1px;
+  bottom: 22px;
+  width: 26px;
+  height: 26px;
+  border-width: 3px;
+  background: #d4af37;
+  color: #07392f;
+  font-size: 1.05rem;
+  box-shadow: 0 5px 14px rgba(11, 61, 46, 0.2);
+}
+
+.member-content [class*="member-status-rail-v2_tileName"] {
+  width: 78px;
+  font-size: 0.74rem;
+  font-weight: 850;
+}
+
+/* Saad Tree: keep the implementation available for future redevelopment,
+   but remove every discoverable entry point from the current member UI. */
+.member-content a[href="/saad-tree"],
+.member-sidebar a[href="/saad-tree"],
+.member-bottom-nav a[href="/saad-tree"] {
+  display: none !important;
+}
+
+.member-content article:has(a[href="/saad-tree"]),
+.member-content nav > a[href="/saad-tree"] {
+  display: none !important;
+}
+
+html[data-saad-theme='dark'] .member-content [class*="member-status-rail-v2_note"] {
+  color: rgba(225, 235, 230, 0.62);
+}
+
+html[data-saad-theme='dark'] .member-content [class*="member-status-rail-v2_ringEmpty"] {
+  border-color: rgba(244, 220, 174, 0.2);
+  background: rgba(244, 220, 174, 0.06);
+}
+
+@media (max-width: 760px) {
+  .member-content [class*="member-status-rail-v2_heading"] {
+    padding-inline: 1px;
+  }
+
+  .member-content [class*="member-status-rail-v2_rail"] {
+    gap: 13px;
+  }
+
+  .member-content [class*="member-status-rail-v2_ring"] {
+    width: 70px;
+    height: 70px;
+  }
+
+  .member-content [class*="member-status-rail-v2_plus"] {
+    bottom: 21px;
+    width: 25px;
+    height: 25px;
+  }
+}
