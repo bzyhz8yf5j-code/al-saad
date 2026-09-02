@@ -54,8 +54,11 @@ for (const marker of [
 
 const approvedUx = await readFile('app/(member)/member-approved-ux-lock.css', 'utf8');
 for (const marker of [
+  'FINAL STORY CONTRACT',
   'member-status-rail-v2_headerAdd',
   'display: none !important',
+  'member-status-rail-v2_ownTile',
+  'order: -1',
   'member-status-rail-v2_ringPost',
   'member-status-rail-v2_ringPrayer',
   'member-status-rail-v2_plus',
@@ -74,4 +77,4 @@ for (const marker of [
   if (!statusStyles.includes(marker)) throw new Error(`Story V2 styling marker missing: ${marker}`);
 }
 
-console.log('Al-Saad approved naming, WhatsApp-style story UX, temporary Saad Tree hiding, supervision navigation and theme compatibility gate passed.');
+console.log('Al-Saad approved naming, final WhatsApp-style story UX, temporary Saad Tree hiding, supervision navigation and theme compatibility gate passed.');
