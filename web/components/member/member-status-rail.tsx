@@ -1,10 +1,11 @@
 'use client';
 
 import Image from 'next/image';
-import type { ReactNode } from 'react';
-import { useEffect, useMemo, useState } from 'react';
+import type { ReactNode, TouchEvent } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { SaadIcon } from '@/components/brand/saad-icon';
 import { csrfFetch } from '@/lib/csrf-fetch';
-import styles from './member-status-rail.module.css';
+import styles from './member-status-rail-v2.module.css';
 
 type StatusKind = 'POST' | 'PRAYER';
 type StatusMediaKind = 'IMAGE' | 'VIDEO';
@@ -87,6 +88,16 @@ function relativeTime(value: string): string {
   return formatter.format(Math.round(minutes / 60), 'hour');
 }
 
+function useBodyScrollLock() {
+  useEffect(() => {
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, []);
+}
+
 function Avatar({ publicId, displayName, size = 64 }: { publicId: string; displayName: string; size?: number }) {
   const [failed, setFailed] = useState(false);
   return (
@@ -160,13 +171,21 @@ export function MemberStatusRail({ viewer }: { viewer: Viewer }) {
   return (
     <section className={styles.shell} aria-label="حالات أعضاء السعد">
       <div className={styles.heading}>
-        <div><span className={styles.kicker}>لحظات السعد</span><h2>الحالات</h2></div>
-        <span className={styles.note}>تختفي بعد 24 ساعة</span>
+        <div className={styles.headingCopy}>
+          <span className={styles.kicker}>لحظات السعد</span>
+          <h2>حالات السعد</h2>
+          <span className={styles.note}>مشاركة أو دعاء، وتختفي تلقائياً بعد 24 ساعة</span>
+        </div>
+        <button className={styles.headerAdd} onClick={() => setComposerOpen(true)} type="button">
+          <span className={styles.headerAddMark} aria-hidden="true">+</span>
+          <span className={styles.headerAddText}>إضافة حالة</span>
+        </button>
       </div>
-      <div className={styles.rail}>
-        <div className={styles.ownTile}>
+
+      <div className={styles.rail} role="list" aria-label="الحالات المتاحة">
+        <div className={styles.ownTile} role="listitem">
           <button
-            aria-label={ownGroup ? 'عرض حالتي' : 'إضافة حالة'}
+            aria-label={ownGroup ? 'عرض حالتي' : 'إضافة أول حالة لي'}
             className={styles.tileButton}
             onClick={() => (ownGroup ? setViewerGroup(ownGroup) : setComposerOpen(true))}
             type="button"
@@ -180,8 +199,16 @@ export function MemberStatusRail({ viewer }: { viewer: Viewer }) {
           </button>
           <button aria-label="إضافة حالة جديدة" className={styles.plus} onClick={() => setComposerOpen(true)} type="button">+</button>
         </div>
+
         {groups.map((group) => (
-          <button className={styles.tileButton} key={group.author.publicId} onClick={() => setViewerGroup(group)} type="button">
+          <button
+            aria-label={`عرض حالة ${group.author.displayName}`}
+            className={styles.tileButton}
+            key={group.author.publicId}
+            onClick={() => setViewerGroup(group)}
+            role="listitem"
+            type="button"
+          >
             <StatusTile
               containsPrayer={group.statuses.some((item) => item.kind === 'PRAYER')}
               displayName={group.author.displayName}
@@ -190,11 +217,15 @@ export function MemberStatusRail({ viewer }: { viewer: Viewer }) {
             />
           </button>
         ))}
+
         {loading ? <span className={styles.loading}>جارٍ تحميل الحالات…</span> : null}
         {!loading && groups.length === 0 && mine.length === 0 ? (
-          <button className={styles.empty} onClick={() => setComposerOpen(true)} type="button">كن أول من يشارك حالة اليوم</button>
+          <button className={styles.empty} onClick={() => setComposerOpen(true)} type="button">
+            شارك أول حالة اليوم
+          </button>
         ) : null}
       </div>
+
       {message ? <p className={styles.message}>{message}</p> : null}
       {composerOpen ? (
         <Composer onClose={() => setComposerOpen(false)} onCreated={async () => { setComposerOpen(false); await refresh(); }} />
@@ -207,7 +238,10 @@ export function MemberStatusRail({ viewer }: { viewer: Viewer }) {
 }
 
 function StatusTile({ publicId, displayName, hasStatus, containsPrayer }: {
-  publicId: string; displayName: string; hasStatus: boolean; containsPrayer: boolean;
+  publicId: string;
+  displayName: string;
+  hasStatus: boolean;
+  containsPrayer: boolean;
 }) {
   const ring = hasStatus ? (containsPrayer ? styles.ringPrayer : styles.ringPost) : styles.ringEmpty;
   return (
@@ -284,15 +318,35 @@ function Composer({ onClose, onCreated }: { onClose: () => void; onCreated: () =
     <Modal onClose={onClose} title="إضافة حالة">
       <div className={styles.composer}>
         <div className={styles.kindSwitch} role="group" aria-label="نوع الحالة">
-          <button aria-pressed={kind === 'POST'} className={kind === 'POST' ? styles.kindActive : undefined} onClick={() => setKind('POST')} type="button">نشر</button>
-          <button aria-pressed={kind === 'PRAYER'} className={kind === 'PRAYER' ? styles.kindPrayerActive : undefined} onClick={() => setKind('PRAYER')} type="button">دعاء</button>
+          <button
+            aria-pressed={kind === 'POST'}
+            className={kind === 'POST' ? styles.kindActive : undefined}
+            onClick={() => setKind('POST')}
+            type="button"
+          >
+            مشاركة
+          </button>
+          <button
+            aria-pressed={kind === 'PRAYER'}
+            className={kind === 'PRAYER' ? styles.kindPrayerActive : undefined}
+            onClick={() => setKind('PRAYER')}
+            type="button"
+          >
+            دعاء
+          </button>
         </div>
 
         <label className={styles.mediaPicker}>
-          <span>📷 صورة أو 🎥 فيديو</span>
-          <small>JPEG / PNG / WebP / MP4 / MOV / WebM — حتى 25MB</small>
+          <span className={styles.mediaPickerIcon} aria-hidden="true">
+            <SaadIcon name="community" size={20} />
+          </span>
+          <span className={styles.mediaPickerCopy}>
+            <strong>{file ? 'تغيير الصورة أو الفيديو' : 'إضافة صورة أو فيديو'}</strong>
+            <small>JPEG / PNG / WebP / MP4 / MOV / WebM — حتى 25MB</small>
+          </span>
           <input
             accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm"
+            className={styles.fileInput}
             onChange={(event) => chooseFile(event.target.files?.[0] ?? null)}
             type="file"
           />
@@ -305,23 +359,24 @@ function Composer({ onClose, onCreated }: { onClose: () => void; onCreated: () =
             ) : (
               <video controls playsInline preload="metadata" src={previewUrl} />
             )}
-            <button onClick={() => chooseFile(null)} type="button">إزالة</button>
+            <button className={styles.removeMedia} onClick={() => chooseFile(null)} type="button">إزالة الوسائط</button>
           </div>
         ) : null}
 
         <div className={`${styles.preview} ${kind === 'PRAYER' ? styles.previewPrayer : ''}`}>
-          <span className={styles.previewIcon}>{kind === 'PRAYER' ? '✦' : '❝'}</span>
+          <span className={styles.previewIcon} aria-hidden="true">{kind === 'PRAYER' ? '✦' : '❝'}</span>
           <textarea
             aria-label={kind === 'PRAYER' ? 'اكتب الدعاء' : 'اكتب الحالة'}
             autoFocus={!file}
             maxLength={600}
             onChange={(event) => setBody(event.target.value)}
-            placeholder={file ? 'أضف تعليقاً إن أحببت…' : kind === 'PRAYER' ? 'اكتب الدعاء الذي تريد مشاركته…' : 'شنو تحب تشارك اليوم؟'}
+            placeholder={file ? 'أضف تعليقاً إن أحببت…' : kind === 'PRAYER' ? 'اكتب الدعاء الذي تريد مشاركته…' : 'ماذا تحب أن تشارك اليوم؟'}
             value={body}
           />
           <span className={styles.counter}>{body.length}/600</span>
         </div>
-        <p className={styles.expires}>تظهر للأعضاء المسموح لهم وتختفي تلقائياً بعد 24 ساعة.</p>
+
+        <p className={styles.expires}>الحالة تظهر فقط لمن تسمح لهم الخصوصية، وتختفي تلقائياً بعد 24 ساعة.</p>
         {message ? <p className={styles.error}>{message}</p> : null}
         <button className={styles.publish} disabled={saving || (!body.trim() && !file)} onClick={() => void submit()} type="button">
           {saving ? 'جارٍ النشر…' : kind === 'PRAYER' ? 'نشر الدعاء' : 'نشر الحالة'}
@@ -342,14 +397,19 @@ function StoryMedia({ item }: { item: MemberStatus }) {
 }
 
 function StatusViewer({ group, onClose, onDeleted }: {
-  group: StatusGroup; onClose: () => void; onDeleted: () => Promise<void>;
+  group: StatusGroup;
+  onClose: () => void;
+  onDeleted: () => Promise<void>;
 }) {
   const [selection, setSelection] = useState(0);
   const [deleting, setDeleting] = useState(false);
   const [message, setMessage] = useState('');
   const [viewers, setViewers] = useState<ViewersResult | null>(null);
   const [viewersLoading, setViewersLoading] = useState(false);
+  const touchStartX = useRef<number | null>(null);
   const item = group.statuses[Math.min(selection, group.statuses.length - 1)];
+
+  useBodyScrollLock();
 
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
@@ -373,6 +433,30 @@ function StatusViewer({ group, onClose, onDeleted }: {
   }, [item]);
 
   if (!item) return null;
+
+  function selectPrevious() {
+    setViewers(null);
+    setSelection((value) => Math.max(value - 1, 0));
+  }
+
+  function selectNext() {
+    setViewers(null);
+    setSelection((value) => Math.min(group.statuses.length - 1, value + 1));
+  }
+
+  function onTouchStart(event: TouchEvent<HTMLDivElement>) {
+    touchStartX.current = event.changedTouches[0]?.clientX ?? null;
+  }
+
+  function onTouchEnd(event: TouchEvent<HTMLDivElement>) {
+    if (touchStartX.current === null) return;
+    const endX = event.changedTouches[0]?.clientX ?? touchStartX.current;
+    const delta = endX - touchStartX.current;
+    touchStartX.current = null;
+    if (Math.abs(delta) < 48) return;
+    if (delta < 0) selectNext();
+    else selectPrevious();
+  }
 
   async function remove() {
     if (!item.ownedByViewer || deleting) return;
@@ -405,51 +489,71 @@ function StatusViewer({ group, onClose, onDeleted }: {
   }
 
   return (
-    <div className={styles.viewerBackdrop} role="dialog" aria-modal="true" aria-label="عرض الحالة">
+    <div
+      className={styles.viewerBackdrop}
+      role="dialog"
+      aria-modal="true"
+      aria-label="عرض الحالة"
+      onClick={(event) => {
+        if (event.currentTarget === event.target) onClose();
+      }}
+    >
       <div className={styles.viewer}>
-        <div className={styles.progress}>
-          {group.statuses.map((status, index) => <span className={index <= selection ? styles.progressActive : undefined} key={status.publicId} />)}
+        <div className={styles.progress} aria-label={`${selection + 1} من ${group.statuses.length}`}>
+          {group.statuses.map((status, index) => (
+            <span className={index <= selection ? styles.progressActive : undefined} key={status.publicId} />
+          ))}
         </div>
+
         <header className={styles.viewerHeader}>
           <Avatar displayName={group.author.displayName} publicId={group.author.publicId} size={42} />
-          <div><strong>{group.author.displayName}</strong><span>{relativeTime(item.createdAt)}</span></div>
-          <button aria-label="إغلاق" onClick={onClose} type="button">×</button>
+          <div className={styles.viewerIdentity}>
+            <strong>{group.author.displayName}</strong>
+            <span>{relativeTime(item.createdAt)} · تختفي بعد 24 ساعة</span>
+          </div>
+          <button aria-label="إغلاق" className={styles.viewerClose} onClick={onClose} type="button">×</button>
         </header>
-        <div className={`${styles.story} ${item.kind === 'PRAYER' ? styles.storyPrayer : ''} ${item.mediaKind ? styles.storyWithMedia : ''}`}>
-          <StoryMedia item={item} />
-          {item.body ? <p>{item.body}</p> : null}
-          {item.kind === 'PRAYER' ? <span className={styles.ameen}>آمين</span> : null}
+
+        <div className={styles.storyStage} onTouchEnd={onTouchEnd} onTouchStart={onTouchStart}>
+          <div className={`${styles.story} ${item.kind === 'PRAYER' ? styles.storyPrayer : ''} ${item.mediaKind ? styles.storyWithMedia : ''}`}>
+            <StoryMedia item={item} />
+            {item.body ? <p>{item.body}</p> : null}
+            {item.kind === 'PRAYER' ? <span className={styles.ameen}>آمين</span> : null}
+          </div>
+          {group.statuses.length > 1 ? (
+            <>
+              <button
+                aria-label="الحالة السابقة"
+                className={`${styles.navZone} ${styles.navPrev}`}
+                disabled={selection === 0}
+                onClick={selectPrevious}
+                type="button"
+              >السابق</button>
+              <button
+                aria-label="الحالة التالية"
+                className={`${styles.navZone} ${styles.navNext}`}
+                disabled={selection === group.statuses.length - 1}
+                onClick={selectNext}
+                type="button"
+              >التالي</button>
+            </>
+          ) : null}
         </div>
+
         {group.statuses.length > 1 ? (
           <div className={styles.viewerNavigation}>
-            <button
-              aria-label="الحالة السابقة"
-              disabled={selection === 0}
-              onClick={() => {
-                setViewers(null);
-                setSelection((value) => Math.max(0, value - 1));
-              }}
-              type="button"
-            >→</button>
             <span>{selection + 1} / {group.statuses.length}</span>
-            <button
-              aria-label="الحالة التالية"
-              disabled={selection === group.statuses.length - 1}
-              onClick={() => {
-                setViewers(null);
-                setSelection((value) => Math.min(group.statuses.length - 1, value + 1));
-              }}
-              type="button"
-            >←</button>
           </div>
         ) : null}
 
         {item.ownedByViewer ? (
           <div className={styles.ownerActions}>
             <button className={styles.viewsButton} disabled={viewersLoading} onClick={() => void loadViewers()} type="button">
-              👁 {viewers?.count ?? item.viewCount ?? 0} مشاهدة
+              {viewersLoading ? 'جارٍ التحميل…' : `${viewers?.count ?? item.viewCount ?? 0} مشاهدة`}
             </button>
-            <button className={styles.delete} disabled={deleting} onClick={() => void remove()} type="button">{deleting ? 'جارٍ الحذف…' : 'حذف الحالة'}</button>
+            <button className={styles.delete} disabled={deleting} onClick={() => void remove()} type="button">
+              {deleting ? 'جارٍ الحذف…' : 'حذف الحالة'}
+            </button>
           </div>
         ) : null}
 
@@ -472,15 +576,32 @@ function StatusViewer({ group, onClose, onDeleted }: {
 }
 
 function Modal({ children, onClose, title }: { children: ReactNode; onClose: () => void; title: string }) {
+  useBodyScrollLock();
+
   useEffect(() => {
     const key = (event: KeyboardEvent) => event.key === 'Escape' && onClose();
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   }, [onClose]);
+
   return (
-    <div className={styles.modalBackdrop} role="dialog" aria-modal="true" aria-label={title}>
+    <div
+      className={styles.modalBackdrop}
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      onClick={(event) => {
+        if (event.currentTarget === event.target) onClose();
+      }}
+    >
       <div className={styles.modal}>
-        <header><h3>{title}</h3><button aria-label="إغلاق" onClick={onClose} type="button">×</button></header>
+        <header className={styles.modalHeader}>
+          <div className={styles.modalTitleGroup}>
+            <span>حالات السعد</span>
+            <h3>{title}</h3>
+          </div>
+          <button aria-label="إغلاق" className={styles.closeButton} onClick={onClose} type="button">×</button>
+        </header>
         {children}
       </div>
     </div>
