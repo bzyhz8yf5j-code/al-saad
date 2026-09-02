@@ -49,7 +49,7 @@ export default async function SaadCardPage() {
         <div className="saad-card-identity">
           <span className="saad-card-identity__avatar" aria-hidden="true">{memberInitial}</span>
           <div>
-            <span className="saad-card-identity__kicker">وقف السعد الرقمي</span>
+            <span className="saad-card-identity__kicker">منصة السعد</span>
             <h1>بطاقة السعد</h1>
             <strong>{card.identity.displayName}</strong>
             <p>عضو منذ {memberSince}</p>
