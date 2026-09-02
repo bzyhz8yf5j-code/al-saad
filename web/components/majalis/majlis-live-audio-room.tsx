@@ -209,9 +209,12 @@ export function MajlisLiveAudioRoom({
   }, []);
 
   useEffect(() => {
-    void loadSession().catch((error: unknown) => {
-      setMessage(error instanceof Error ? error.message : 'تعذر تحميل المجلس الصوتي');
-    });
+    const timer = window.setTimeout(() => {
+      void loadSession().catch((error: unknown) => {
+        setMessage(error instanceof Error ? error.message : 'تعذر تحميل المجلس الصوتي');
+      });
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [loadSession]);
 
   useEffect(() => {
