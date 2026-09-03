@@ -1,6 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import {
+  saveSaadAccessibilityPreferences,
+  type SaadFontSize,
+} from '@/components/member/member-accessibility-preferences';
 import { csrfFetch } from '@/lib/csrf-fetch';
 
 export interface ProfileSettings {
@@ -77,8 +81,25 @@ export function SettingsWorkspace({
   const [privacy, setPrivacy] = useState(initialPrivacy);
   const [experience, setExperience] = useState(initialExperience);
   const [notifications, setNotifications] = useState(initialNotifications);
+  const [fontSize, setFontSize] = useState<SaadFontSize>('standard');
+  const [reduceMotion, setReduceMotion] = useState(false);
   const [message, setMessage] = useState('');
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    const storedFont = window.localStorage.getItem('alSaadFontSize');
+    const nextFont: SaadFontSize =
+      storedFont === 'small' || storedFont === 'large' ? storedFont : 'standard';
+    const nextMotion = window.localStorage.getItem('alSaadReduceMotion') === '1';
+    setFontSize(nextFont);
+    setReduceMotion(nextMotion);
+  }, []);
+
+  function updateAccessibility(nextFont: SaadFontSize, nextMotion: boolean) {
+    setFontSize(nextFont);
+    setReduceMotion(nextMotion);
+    saveSaadAccessibilityPreferences(nextFont, nextMotion);
+  }
 
   async function save(path: string, body: unknown) {
     setSaving(true);
@@ -138,38 +159,48 @@ export function SettingsWorkspace({
             });
           }}
         >
+          <div className="settings-form__intro">
+            <strong>المعلومات الأساسية</strong>
+            <p>خلّينا نبدأ فقط بالمعلومات التي تحتاجها يومياً، والباقي اختياري.</p>
+          </div>
           <div className="field">
             <label htmlFor="fullName">الاسم الكامل</label>
             <input id="fullName" value={profile.fullName} minLength={2} maxLength={255} required onChange={(event) => setProfile({ ...profile, fullName: event.target.value })} />
           </div>
           <div className="field">
             <label htmlFor="displayName">الاسم الظاهر</label>
-            <input id="displayName" value={profile.displayName} maxLength={150} onChange={(event) => setProfile({ ...profile, displayName: event.target.value })} />
-          </div>
-          <div className="field">
-            <label htmlFor="gender">الجنس</label>
-            <select id="gender" value={profile.gender} onChange={(event) => setProfile({ ...profile, gender: event.target.value as ProfileSettings['gender'] })}>
-              <option value="">غير محدد</option>
-              <option value="MALE">ذكر</option>
-              <option value="FEMALE">أنثى</option>
-            </select>
-          </div>
-          <div className="field">
-            <label htmlFor="birthDate">تاريخ الميلاد</label>
-            <input id="birthDate" type="date" value={profile.birthDate} onChange={(event) => setProfile({ ...profile, birthDate: event.target.value })} />
-          </div>
-          <div className="field">
-            <label htmlFor="countryCode">رمز الدولة</label>
-            <input id="countryCode" value={profile.countryCode} minLength={2} maxLength={2} placeholder="IQ" onChange={(event) => setProfile({ ...profile, countryCode: event.target.value.toUpperCase() })} />
-          </div>
-          <div className="field">
-            <label htmlFor="city">المدينة</label>
-            <input id="city" value={profile.city} maxLength={100} onChange={(event) => setProfile({ ...profile, city: event.target.value })} />
+            <input id="displayName" value={profile.displayName} maxLength={150} placeholder="الاسم الذي يراه الأعضاء" onChange={(event) => setProfile({ ...profile, displayName: event.target.value })} />
           </div>
           <div className="field field--wide">
-            <label htmlFor="biography">نبذة مختصرة</label>
-            <textarea id="biography" value={profile.biography} maxLength={2000} onChange={(event) => setProfile({ ...profile, biography: event.target.value })} />
+            <label htmlFor="city">المدينة</label>
+            <input id="city" value={profile.city} maxLength={100} placeholder="مثلاً: بغداد" onChange={(event) => setProfile({ ...profile, city: event.target.value })} />
           </div>
+
+          <details className="settings-advanced">
+            <summary>معلومات إضافية اختيارية</summary>
+            <div className="settings-advanced__grid">
+              <div className="field">
+                <label htmlFor="gender">الجنس</label>
+                <select id="gender" value={profile.gender} onChange={(event) => setProfile({ ...profile, gender: event.target.value as ProfileSettings['gender'] })}>
+                  <option value="">غير محدد</option>
+                  <option value="MALE">ذكر</option>
+                  <option value="FEMALE">أنثى</option>
+                </select>
+              </div>
+              <div className="field">
+                <label htmlFor="birthDate">تاريخ الميلاد</label>
+                <input id="birthDate" type="date" value={profile.birthDate} onChange={(event) => setProfile({ ...profile, birthDate: event.target.value })} />
+              </div>
+              <div className="field">
+                <label htmlFor="countryCode">رمز الدولة</label>
+                <input id="countryCode" value={profile.countryCode} minLength={2} maxLength={2} placeholder="IQ" onChange={(event) => setProfile({ ...profile, countryCode: event.target.value.toUpperCase() })} />
+              </div>
+              <div className="field field--wide">
+                <label htmlFor="biography">نبذة مختصرة</label>
+                <textarea id="biography" value={profile.biography} maxLength={2000} onChange={(event) => setProfile({ ...profile, biography: event.target.value })} />
+              </div>
+            </div>
+          </details>
           <SettingsFooter saving={saving} message={message} />
         </form>
       )}
@@ -182,6 +213,10 @@ export function SettingsWorkspace({
             void save('/api/settings/privacy', privacy);
           }}
         >
+          <div className="settings-form__intro">
+            <strong>خصوصيتك بيدك</strong>
+            <p>الخيارات واضحة ومباشرة، وتقدر تغيّرها بأي وقت.</p>
+          </div>
           <div className="field field--wide">
             <label htmlFor="visibility">من يستطيع رؤية ملفك؟</label>
             <select id="visibility" value={privacy.profileVisibility} onChange={(event) => setPrivacy({ ...privacy, profileVisibility: event.target.value as PrivacySettings['profileVisibility'] })}>
@@ -211,6 +246,43 @@ export function SettingsWorkspace({
             void save('/api/settings/preferences', experience);
           }}
         >
+          <div className="settings-form__intro">
+            <strong>تجربة مريحة على جهازك</strong>
+            <p>الحجم والحركة يتغيران فوراً، وبقية الخيارات تُحفظ مع حسابك.</p>
+          </div>
+
+          <div className="settings-accessibility">
+            <div className="settings-accessibility__head">
+              <strong>سهولة القراءة والحركة</strong>
+              <small>هذه الخيارات خاصة بهذا الجهاز ويمكن تغييرها فوراً.</small>
+            </div>
+            <div>
+              <span className="field-label">حجم الخط</span>
+              <div className="settings-font-size" aria-label="حجم الخط">
+                {([
+                  ['small', 'صغير'],
+                  ['standard', 'متوسط'],
+                  ['large', 'كبير'],
+                ] as const).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className={fontSize === value ? 'is-active' : ''}
+                    aria-pressed={fontSize === value}
+                    onClick={() => updateAccessibility(value, reduceMotion)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <Toggle
+              label="تقليل الحركة والمؤثرات"
+              checked={reduceMotion}
+              onChange={(value) => updateAccessibility(fontSize, value)}
+            />
+          </div>
+
           <div className="field">
             <label htmlFor="language">اللغة المفضلة</label>
             <select id="language" value={experience.preferredLanguage} onChange={(event) => setExperience({ ...experience, preferredLanguage: event.target.value as ExperienceSettings['preferredLanguage'] })}>
@@ -238,6 +310,10 @@ export function SettingsWorkspace({
             void save('/api/settings/notifications', notifications);
           }}
         >
+          <div className="settings-form__intro">
+            <strong>الإشعارات المهمة فقط</strong>
+            <p>اختر ما يفيدك واترك الباقي مغلقاً.</p>
+          </div>
           <Toggle label="إشعارات التطبيق" checked={notifications.pushEnabled} onChange={(value) => setNotifications({ ...notifications, pushEnabled: value })} />
           <Toggle label="البريد الإلكتروني" checked={notifications.emailEnabled} onChange={(value) => setNotifications({ ...notifications, emailEnabled: value })} />
           <Toggle label="الرسائل النصية" checked={notifications.smsEnabled} onChange={(value) => setNotifications({ ...notifications, smsEnabled: value })} />
