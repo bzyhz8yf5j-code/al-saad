@@ -289,6 +289,7 @@ export function NearbyMosqueWorkspace({ initialMosques }: Props) {
           </div>
           <RasterMosqueMap
             center={mapCenter}
+            key={`${mapCenter.latitude}:${mapCenter.longitude}`}
             mosques={mosques}
             onSelect={setSelectedId}
             selectedId={selected?.publicId}
