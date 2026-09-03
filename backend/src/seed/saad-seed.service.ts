@@ -16,6 +16,7 @@ import type {
 import type { ReviewSaadSeedDto } from './dto/review-saad-seed.dto';
 
 const SUPPORT_PREFIX = 'SUPPORT_';
+const REVIEW_STATUSES = ['SUBMITTED', 'APPROVED', 'REJECTED'] as const;
 
 @Injectable()
 export class SaadSeedService {
@@ -188,13 +189,13 @@ export class SaadSeedService {
   }
 
   async listForReview(rawStatus?: string, rawLimit?: string) {
-    const status = rawStatus?.trim().toUpperCase() || 'SUBMITTED';
-    if (!['SUBMITTED', 'APPROVED', 'REJECTED'].includes(status)) {
-      throw new HttpException('status is invalid', HttpStatus.BAD_REQUEST);
-    }
+    const status = this.reviewStatus(rawStatus);
     const limit = this.limit(rawLimit, 50, 100);
     const rows = await this.prisma.saadSeed.findMany({
-      where: { status },
+      where: {
+        status,
+        NOT: { category: { startsWith: SUPPORT_PREFIX } },
+      },
       orderBy: { createdAt: 'asc' },
       take: limit,
       select: {
@@ -227,6 +228,44 @@ export class SaadSeedService {
     }));
   }
 
+  async listSupportForReview(rawStatus?: string, rawLimit?: string) {
+    const status = this.reviewStatus(rawStatus);
+    const limit = this.limit(rawLimit, 40, 100);
+    const rows = await this.prisma.saadSeed.findMany({
+      where: {
+        status,
+        category: { startsWith: SUPPORT_PREFIX },
+      },
+      orderBy: { createdAt: 'asc' },
+      take: limit,
+      select: {
+        publicId: true,
+        title: true,
+        idea: true,
+        category: true,
+        status: true,
+        moderatorNote: true,
+        createdAt: true,
+        updatedAt: true,
+        reviewedAt: true,
+        submittedBy: {
+          select: {
+            profile: { select: { displayName: true, fullName: true } },
+          },
+        },
+      },
+    });
+
+    return rows.map(({ submittedBy, ...row }) => ({
+      ...this.supportRecord(row),
+      reviewedAt: row.reviewedAt,
+      memberName:
+        submittedBy.profile?.displayName ??
+        submittedBy.profile?.fullName ??
+        'عضو السعد',
+    }));
+  }
+
   async review(
     reviewerId: string,
     publicId: string,
@@ -234,9 +273,11 @@ export class SaadSeedService {
   ) {
     const existing = await this.prisma.saadSeed.findUnique({
       where: { publicId },
-      select: { id: true, status: true },
+      select: { id: true, status: true, category: true },
     });
-    if (!existing) throw new NotFoundException('Saad seed not found');
+    if (!existing || existing.category.startsWith(SUPPORT_PREFIX)) {
+      throw new NotFoundException('Saad seed not found');
+    }
 
     const moderatorNote = dto.moderatorNote?.trim() || null;
     const row = await this.prisma.saadSeed.update({
@@ -268,6 +309,47 @@ export class SaadSeedService {
       moderatorNote: row.moderatorNote,
       reviewedAt: row.reviewedAt,
     };
+  }
+
+  async reviewSupportRequest(
+    reviewerId: string,
+    publicId: string,
+    dto: ReviewSaadSeedDto,
+  ) {
+    const existing = await this.prisma.saadSeed.findUnique({
+      where: { publicId },
+      select: { id: true, status: true, category: true },
+    });
+    if (!existing || !existing.category.startsWith(SUPPORT_PREFIX)) {
+      throw new NotFoundException('Support request not found');
+    }
+
+    const response = dto.moderatorNote?.trim() || null;
+    const row = await this.prisma.saadSeed.update({
+      where: { publicId },
+      data: {
+        status: dto.status,
+        moderatorNote: response,
+        reviewedById: reviewerId,
+        reviewedAt: new Date(),
+      },
+    });
+
+    await this.audit.write({
+      actorId: reviewerId,
+      module: 'SUPPORT',
+      action: 'SUPPORT_REQUEST_REVIEWED',
+      entityType: 'SaadSeed',
+      entityId: row.id,
+      metadata: {
+        requestPublicId: row.publicId,
+        topic: this.supportTopic(row.category),
+        previousStatus: existing.status,
+        status: row.status,
+      },
+    });
+
+    return this.supportRecord(row);
   }
 
   private async assertDailyIdeaLimit(userId: string) {
@@ -353,6 +435,14 @@ export class SaadSeedService {
       return value;
     }
     return 'OTHER';
+  }
+
+  private reviewStatus(rawStatus?: string) {
+    const status = rawStatus?.trim().toUpperCase() || 'SUBMITTED';
+    if (!REVIEW_STATUSES.includes(status as (typeof REVIEW_STATUSES)[number])) {
+      throw new HttpException('status is invalid', HttpStatus.BAD_REQUEST);
+    }
+    return status;
   }
 
   private clean(value: string) {
