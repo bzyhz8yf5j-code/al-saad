@@ -13,6 +13,12 @@ done
 
 grep -Fq 'mosques/recent' ios/AlSaad/Networking/APIClient+Nearby.swift
 grep -Fq 'mosques/nearby' ios/AlSaad/Networking/APIClient+Nearby.swift
+grep -Fq 'mosques/directory' ios/AlSaad/Networking/APIClient+Nearby.swift
+grep -Fq 'NearbyMosqueDirectoryResponse' ios/AlSaad/Nearby/NearbyMosqueModels.swift
+grep -Fq 'directoryUnavailable' ios/AlSaad/Nearby/NearbyMosqueStore.swift
+grep -Fq 'directoryWithoutDuplicates' ios/AlSaad/Nearby/NearbyMosqueStore.swift
+grep -Fq 'الدليل المفتوح' ios/AlSaad/Nearby/NearbyMosquesView.swift
+grep -Fq 'openstreetmap.org/copyright' ios/AlSaad/Nearby/NearbyMosquesView.swift
 grep -Fq 'mosques/\(publicId)/confirm' ios/AlSaad/Networking/APIClient+Nearby.swift
 grep -Fq 'isValidMosquePublicId' ios/AlSaad/Networking/APIClient+Nearby.swift
 grep -Fq 'requestWhenInUseAuthorization' ios/AlSaad/Nearby/NearbyLocationStore.swift
@@ -37,4 +43,4 @@ if grep -R -n -E 'requestAlwaysAuthorization|allowsBackgroundLocationUpdates' io
   exit 1
 fi
 
-echo "Al-Saad native Nearby mosque API, routing, validation, and one-shot location privacy gate passed."
+echo "Al-Saad native mosque directory, deduplication, Nearby API, routing, validation, and one-shot location privacy gate passed."

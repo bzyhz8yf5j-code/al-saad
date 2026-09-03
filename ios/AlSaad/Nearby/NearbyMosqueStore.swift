@@ -13,10 +13,14 @@ final class NearbyMosqueStore: ObservableObject {
     @Published private(set) var loading = false
     @Published private(set) var creating = false
     @Published private(set) var confirmingIds: Set<String> = []
+    @Published private(set) var directoryUnavailable = false
     @Published var message = ""
     @Published var errorMessage = ""
 
     private let api: APIClient
+    private var saadMosques: [NearbyMosque] = []
+    private var directoryMosques: [NearbyMosque] = []
+    private let baghdad = NearbyCoordinate(latitude: 33.315241, longitude: 44.366067)
 
     init(api: APIClient = .shared) {
         self.api = api
@@ -26,18 +30,40 @@ final class NearbyMosqueStore: ObservableObject {
         guard !loading else { return }
         loading = true
         errorMessage = ""
+        message = ""
         defer { loading = false }
 
+        async let localRequest = api.recentMosques(limit: 40)
+        async let directoryRequest = api.directoryMosques(
+            coordinate: baghdad,
+            radiusKm: 12,
+            limit: 70
+        )
+        var localError: Error?
+        var directoryError: Error?
+
         do {
-            mosques = try await api.recentMosques(limit: 40)
-            mode = .recent
-            if mosques.isEmpty {
-                message = "لا توجد مواقع مساجد منشورة بعد. يمكنك أن تكون أول من يضيف موقعاً موثوقاً."
-            } else {
-                message = ""
-            }
+            saadMosques = try await localRequest
         } catch {
-            errorMessage = error.localizedDescription
+            localError = error
+        }
+        do {
+            let response = try await directoryRequest
+            directoryMosques = response.items
+            directoryUnavailable = response.unavailable
+        } catch {
+            directoryError = error
+            directoryUnavailable = true
+        }
+
+        mode = .recent
+        rebuildMosques()
+        if localError != nil && directoryError != nil {
+            errorMessage = localError?.localizedDescription ?? "تعذر تحميل خريطة المساجد"
+        } else if mosques.isEmpty {
+            message = directoryUnavailable
+                ? "تعذر تحديث الدليل العام مؤقتاً. يمكنك إضافة مسجد تعرفه."
+                : "لا توجد مواقع ضمن النطاق الحالي. يمكنك إضافة مسجد تعرفه."
         }
     }
 
@@ -48,18 +74,39 @@ final class NearbyMosqueStore: ObservableObject {
         message = ""
         defer { loading = false }
 
+        async let localRequest = api.nearbyMosques(
+            coordinate: coordinate,
+            radiusKm: radiusKm,
+            limit: 80
+        )
+        async let directoryRequest = api.directoryMosques(
+            coordinate: coordinate,
+            radiusKm: min(radiusKm, 25),
+            limit: 70
+        )
+        var localError: Error?
+        var directoryError: Error?
+
         do {
-            mosques = try await api.nearbyMosques(
-                coordinate: coordinate,
-                radiusKm: radiusKm,
-                limit: 50
-            )
-            mode = .nearby(radiusKm: radiusKm)
-            if mosques.isEmpty {
-                message = "لم نجد مسجداً ضمن هذا النطاق حتى الآن. جرّب نطاقاً أوسع أو أضف مسجداً تعرفه."
-            }
+            saadMosques = try await localRequest
         } catch {
-            errorMessage = error.localizedDescription
+            localError = error
+        }
+        do {
+            let response = try await directoryRequest
+            directoryMosques = response.items
+            directoryUnavailable = response.unavailable
+        } catch {
+            directoryError = error
+            directoryUnavailable = true
+        }
+
+        mode = .nearby(radiusKm: radiusKm)
+        rebuildMosques()
+        if localError != nil && directoryError != nil {
+            errorMessage = localError?.localizedDescription ?? "تعذر تحميل المساجد القريبة"
+        } else if mosques.isEmpty {
+            message = "لم نجد مسجداً ضمن هذا النطاق. جرّب نطاقاً أوسع أو أضف مسجداً تعرفه."
         }
     }
 
@@ -71,8 +118,9 @@ final class NearbyMosqueStore: ObservableObject {
 
         do {
             let created = try await api.createMosque(request)
-            mosques.removeAll { $0.publicId == created.publicId }
-            mosques.insert(created, at: 0)
+            saadMosques.removeAll { $0.publicId == created.publicId }
+            saadMosques.insert(created, at: 0)
+            rebuildMosques()
             mode = .recent
             message = "تمت إضافة المسجد. يزداد توثيق الموقع مع تأكيد أعضاء آخرين."
             return true
@@ -84,6 +132,7 @@ final class NearbyMosqueStore: ObservableObject {
 
     func confirm(_ mosque: NearbyMosque) async {
         guard
+            !mosque.isDirectory,
             !mosque.ownedByViewer,
             !mosque.confirmedByViewer,
             !confirmingIds.contains(mosque.publicId)
@@ -95,8 +144,9 @@ final class NearbyMosqueStore: ObservableObject {
 
         do {
             let confirmation = try await api.confirmMosque(publicId: mosque.publicId)
-            if let index = mosques.firstIndex(where: { $0.publicId == mosque.publicId }) {
-                mosques[index] = mosques[index].applying(confirmation)
+            if let index = saadMosques.firstIndex(where: { $0.publicId == mosque.publicId }) {
+                saadMosques[index] = saadMosques[index].applying(confirmation)
+                rebuildMosques()
             }
             message = confirmation.communityVerified
                 ? "شكراً لك. أصبح موقع المسجد موثقاً مجتمعياً."
@@ -104,6 +154,42 @@ final class NearbyMosqueStore: ObservableObject {
         } catch {
             errorMessage = Self.friendlyMessage(for: error)
         }
+    }
+
+    private func rebuildMosques() {
+        let directoryWithoutDuplicates = directoryMosques.filter { directory in
+            !saadMosques.contains { saad in
+                let distance = distanceKm(saad.coordinate, directory.coordinate)
+                return distance <= 0.025 ||
+                    (distance <= 0.12 && normalizedName(saad.name) == normalizedName(directory.name))
+            }
+        }
+        mosques = (saadMosques + directoryWithoutDuplicates).sorted { first, second in
+            let firstDistance = first.distanceKm ?? .greatestFiniteMagnitude
+            let secondDistance = second.distanceKm ?? .greatestFiniteMagnitude
+            if firstDistance != secondDistance { return firstDistance < secondDistance }
+            return first.name.localizedCompare(second.name) == .orderedAscending
+        }
+    }
+
+    private func normalizedName(_ value: String) -> String {
+        value
+            .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "ar"))
+            .replacingOccurrences(of: "إ", with: "ا")
+            .replacingOccurrences(of: "أ", with: "ا")
+            .replacingOccurrences(of: "آ", with: "ا")
+            .replacingOccurrences(of: "ة", with: "ه")
+            .filter { $0.isLetter || $0.isNumber }
+    }
+
+    private func distanceKm(_ first: NearbyCoordinate, _ second: NearbyCoordinate) -> Double {
+        let radians = { (value: Double) in value * .pi / 180 }
+        let latitudeDelta = radians(second.latitude - first.latitude)
+        let longitudeDelta = radians(second.longitude - first.longitude)
+        let value = sin(latitudeDelta / 2) * sin(latitudeDelta / 2) +
+            cos(radians(first.latitude)) * cos(radians(second.latitude)) *
+            sin(longitudeDelta / 2) * sin(longitudeDelta / 2)
+        return 6_371 * 2 * atan2(sqrt(value), sqrt(1 - value))
     }
 
     private static func friendlyMessage(for error: Error) -> String {

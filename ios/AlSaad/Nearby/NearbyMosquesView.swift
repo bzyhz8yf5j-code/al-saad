@@ -30,7 +30,7 @@ struct NearbyMosquesView: View {
                 await refreshCurrentMode()
             }
         }
-        .navigationTitle("قريب منك")
+        .navigationTitle("خريطة السعد")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -72,15 +72,15 @@ struct NearbyMosquesView: View {
                     .foregroundStyle(AlSaadBrand.gold)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("أثر المكان")
+                    Text("خريطة السعد")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(AlSaadBrand.gold)
-                    Text("مساجد السعد على الخريطة")
+                    Text("المساجد حولك، في مكان واحد")
                         .font(.title3.weight(.bold))
                 }
             }
 
-            Text("اعثر على مسجد قريب أو أضف موقع مسجد تعرفه. إذن الموقع اختياري، وموقع جهازك لا يُحفظ كسجل شخصي.")
+            Text("نعرض دليل المساجد المفتوح مع إضافات مجتمع السعد. إذن الموقع اختياري، وموقع جهازك لا يُحفظ كسجل شخصي.")
                 .font(.subheadline)
                 .foregroundStyle(.white.opacity(0.86))
                 .fixedSize(horizontal: false, vertical: true)
@@ -96,7 +96,7 @@ struct NearbyMosquesView: View {
                     Text("البحث بالقرب منك")
                         .font(.headline)
                         .foregroundStyle(AlSaadBrand.emeraldDeep)
-                    Text("لا نطلب إذن الموقع إلا بعد ضغطك على الزر.")
+                    Text("الخريطة العامة تعمل مباشرة؛ نطلب الموقع فقط لترتيب الأقرب.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -173,11 +173,20 @@ struct NearbyMosquesView: View {
                             longitude: mosque.longitude
                         )
                     )
+                    .tint(mosque.isDirectory ? Color.blue : AlSaadBrand.emerald)
                 }
             }
             .frame(height: 250)
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .accessibilityLabel("خريطة مواقع المساجد")
+
+            HStack(spacing: 4) {
+                Text("علامات المساجد العامة من")
+                Link("OpenStreetMap", destination: URL(string: "https://www.openstreetmap.org/copyright")!)
+                Text("ومساهميه.")
+            }
+            .font(.caption2)
+            .foregroundStyle(.secondary)
         }
         .alSaadCard()
     }
@@ -193,6 +202,14 @@ struct NearbyMosquesView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .alSaadCard()
+        }
+
+        if store.directoryUnavailable && !store.loading {
+            Label("تعذر تحديث دليل المساجد العام مؤقتاً؛ إضافات السعد ما زالت متاحة.", systemImage: "wifi.exclamationmark")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .alSaadCard()
         }
 
         if !store.errorMessage.isEmpty {
@@ -213,7 +230,7 @@ struct NearbyMosquesView: View {
     private var mosqueList: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text(store.mode == .recent ? "أحدث المساجد" : "الأقرب إليك")
+                Text(store.mode == .recent ? "دليل المساجد" : "الأقرب إليك")
                     .font(.title3.weight(.bold))
                     .foregroundStyle(AlSaadBrand.ink)
                 Spacer()
@@ -268,9 +285,9 @@ private struct MosqueCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: mosque.communityVerified ? "checkmark.seal.fill" : "building.columns.fill")
+                Image(systemName: mosque.isDirectory ? "map.fill" : mosque.communityVerified ? "checkmark.seal.fill" : "building.columns.fill")
                     .font(.title2)
-                    .foregroundStyle(mosque.communityVerified ? AlSaadBrand.emerald : AlSaadBrand.gold)
+                    .foregroundStyle(mosque.isDirectory ? Color.blue : mosque.communityVerified ? AlSaadBrand.emerald : AlSaadBrand.gold)
                     .frame(width: 38, height: 38)
                     .background(AlSaadBrand.ivory, in: Circle())
 
@@ -291,7 +308,12 @@ private struct MosqueCard: View {
             }
 
             HStack(spacing: 8) {
-                if mosque.communityVerified {
+                if mosque.isDirectory {
+                    badge(
+                        mosque.managedBySaad == true ? "راجعه السعد" : "الدليل المفتوح",
+                        icon: mosque.managedBySaad == true ? "checkmark.shield.fill" : "map.fill"
+                    )
+                } else if mosque.communityVerified {
                     badge("موثق مجتمعياً", icon: "checkmark.shield.fill")
                 } else {
                     badge("\(mosque.confirmationCount) تأكيد", icon: "person.2.fill")
@@ -307,7 +329,7 @@ private struct MosqueCard: View {
                     .foregroundStyle(.secondary)
             }
 
-            if !mosque.ownedByViewer {
+            if !mosque.isDirectory && !mosque.ownedByViewer {
                 Button(action: onConfirm) {
                     HStack {
                         if confirming {

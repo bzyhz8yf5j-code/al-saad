@@ -16,6 +16,7 @@ type Coordinates = { latitude: number; longitude: number };
 export type MosqueMapPoint = Coordinates & {
   publicId: string;
   name: string;
+  source?: 'SAAD' | 'OPENSTREETMAP';
 };
 
 type Props = {
@@ -209,7 +210,7 @@ export function RasterMosqueMap({
       {map.markers.map((mosque) => (
         <button
           aria-label={`عرض ${mosque.name} على الخريطة`}
-          className={`nearby-map-marker${mosque.publicId === selectedId ? ' is-selected' : ''}`}
+          className={`nearby-map-marker${mosque.source === 'OPENSTREETMAP' ? ' is-directory' : ' is-saad'}${mosque.publicId === selectedId ? ' is-selected' : ''}`}
           key={mosque.publicId}
           onClick={() => onSelect(mosque.publicId)}
           style={
@@ -232,7 +233,7 @@ export function RasterMosqueMap({
         <>
           <span aria-hidden="true" className="nearby-map-center-mark">⌖</span>
           <p className="nearby-map-empty-hint">
-            هذه خريطة بغداد العامة. أضف مسجداً أو استخدم موقعك لعرض المساجد القريبة.
+            لا توجد علامات ضمن النطاق الحالي. الخريطة تعمل ويمكنك البحث أو إضافة مسجد.
           </p>
         </>
       ) : null}
