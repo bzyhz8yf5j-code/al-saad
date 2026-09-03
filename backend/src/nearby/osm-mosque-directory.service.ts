@@ -13,22 +13,22 @@ export type DirectoryMosque = {
   publicId: string;
   source: 'OPENSTREETMAP';
   sourceRef: string;
-  sourceLabel: 'OpenStreetMap';
-  managedBySaad: false;
+  sourceLabel: string;
+  managedBySaad: boolean;
   name: string;
   address: string | null;
   city: string | null;
   countryCode: string;
   latitude: number;
   longitude: number;
-  notes: null;
-  ownedByViewer: false;
-  confirmedByViewer: false;
-  confirmationCount: 0;
-  communityVerified: false;
+  notes: string | null;
+  ownedByViewer: boolean;
+  confirmedByViewer: boolean;
+  confirmationCount: number;
+  communityVerified: boolean;
   distanceKm: number;
-  createdAt: null;
-  updatedAt: null;
+  createdAt: Date | null;
+  updatedAt: Date | null;
 };
 
 type CacheEntry = {
