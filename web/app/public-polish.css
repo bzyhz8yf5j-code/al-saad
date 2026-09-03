@@ -1,0 +1,48 @@
+.public-info__section-heading {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.public-info__section-heading h2 {
+  max-width: 760px;
+  margin: 0;
+  color: var(--saad-text);
+  font-size: clamp(1.25rem, 3vw, 1.8rem);
+  line-height: 1.4;
+}
+
+:root[data-saad-theme='dark'] .public-header__mobile-panel {
+  border-top-color: var(--saad-border);
+  background: color-mix(in srgb, var(--saad-surface-strong) 96%, transparent);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.34);
+}
+
+:root[data-saad-theme='dark'] .public-header__login,
+:root[data-saad-theme='dark'] .public-header__menu-button,
+:root[data-saad-theme='dark'] .public-header__mobile-nav > a:not(.button) {
+  border-color: var(--saad-border);
+  color: var(--saad-text);
+  background: var(--saad-surface);
+}
+
+:root[data-saad-theme='dark'] .register-progress button > span {
+  border-color: var(--saad-border);
+  background: var(--saad-surface-muted);
+}
+
+:root[data-saad-theme='dark'] .register-privacy-note,
+:root[data-saad-theme='dark'] .auth-service-soft-notice {
+  border-color: var(--saad-border-gold);
+  background: color-mix(in srgb, var(--saad-gold) 8%, var(--saad-surface));
+}
+
+:root[data-saad-theme='dark'] .register-privacy-note strong {
+  color: var(--saad-gold);
+}
+
+@media (max-width: 680px) {
+  .public-info__section-heading {
+    margin-bottom: 12px;
+  }
+}
