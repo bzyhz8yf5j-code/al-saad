@@ -5,6 +5,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { SaadIcon } from '@/components/brand/saad-icon';
@@ -183,6 +184,7 @@ export function NearbyMosqueWorkspace({ initialMosques, canManage }: Props) {
   const [busy, setBusy] = useState('directory');
   const [message, setMessage] = useState('');
   const [directoryUnavailable, setDirectoryUnavailable] = useState(false);
+  const directoryRequest = useRef(0);
 
   const mosques = useMemo(
     () => mergeMosques(saadMosques, directoryMosques),
@@ -208,6 +210,7 @@ export function NearbyMosqueWorkspace({ initialMosques, canManage }: Props) {
   }, [mosques, query]);
 
   const loadDirectory = useCallback(async (coordinates: Coordinates, silent = false) => {
+    const requestId = ++directoryRequest.current;
     if (!silent) setBusy('directory');
     try {
       const params = new URLSearchParams({
@@ -221,14 +224,17 @@ export function NearbyMosqueWorkspace({ initialMosques, canManage }: Props) {
       });
       if (!response.ok) throw new Error(await responseMessage(response));
       const result = unwrap<DirectoryResponse>(await response.json());
+      if (requestId !== directoryRequest.current) return;
       const items = Array.isArray(result.items) ? result.items : [];
       setDirectoryMosques(items);
       setDirectoryUnavailable(Boolean(result.unavailable));
       setSelectedId((current) => current || items[0]?.publicId || '');
     } catch {
-      setDirectoryUnavailable(true);
+      if (requestId === directoryRequest.current) setDirectoryUnavailable(true);
     } finally {
-      setBusy((current) => (current === 'directory' ? '' : current));
+      if (requestId === directoryRequest.current) {
+        setBusy((current) => (current === 'directory' ? '' : current));
+      }
     }
   }, []);
 
@@ -240,6 +246,7 @@ export function NearbyMosqueWorkspace({ initialMosques, canManage }: Props) {
   }, [loadDirectory]);
 
   async function fetchAround(coordinates: Coordinates) {
+    const requestId = ++directoryRequest.current;
     setBusy('locate');
     setMessage('');
     const params = new URLSearchParams({
@@ -257,6 +264,7 @@ export function NearbyMosqueWorkspace({ initialMosques, canManage }: Props) {
         fetch(`/api/nearby/mosques?${params}`, { cache: 'no-store' }),
         fetch(`/api/nearby/directory?${directoryParams}`, { cache: 'no-store' }),
       ]);
+      if (requestId !== directoryRequest.current) return;
       let localItems = saadMosques;
       let directoryItems = directoryMosques;
 
@@ -284,9 +292,11 @@ export function NearbyMosqueWorkspace({ initialMosques, canManage }: Props) {
           : 'لا توجد نتيجة ضمن النطاق الحالي. يمكنك إضافة مسجد تعرفه.',
       );
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'تعذر تحميل المساجد القريبة');
+      if (requestId === directoryRequest.current) {
+        setMessage(error instanceof Error ? error.message : 'تعذر تحميل المساجد القريبة');
+      }
     } finally {
-      setBusy('');
+      if (requestId === directoryRequest.current) setBusy('');
     }
   }
 
