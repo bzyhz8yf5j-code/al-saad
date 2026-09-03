@@ -7,6 +7,10 @@ struct NearbyCoordinate: Equatable, Sendable {
 
 struct NearbyMosque: Decodable, Identifiable, Sendable {
     let publicId: String
+    let source: String?
+    let sourceRef: String?
+    let sourceLabel: String?
+    let managedBySaad: Bool?
     let name: String
     let address: String?
     let city: String?
@@ -18,11 +22,13 @@ struct NearbyMosque: Decodable, Identifiable, Sendable {
     let confirmedByViewer: Bool
     let confirmationCount: Int
     let communityVerified: Bool
-    let createdAt: String
-    let updatedAt: String
+    let createdAt: String?
+    let updatedAt: String?
     let distanceKm: Double?
 
     var id: String { publicId }
+
+    var isDirectory: Bool { source == "OPENSTREETMAP" }
 
     var coordinate: NearbyCoordinate {
         NearbyCoordinate(latitude: latitude, longitude: longitude)
@@ -47,6 +53,10 @@ struct NearbyMosque: Decodable, Identifiable, Sendable {
     func applying(_ confirmation: NearbyMosqueConfirmation) -> NearbyMosque {
         NearbyMosque(
             publicId: publicId,
+            source: source,
+            sourceRef: sourceRef,
+            sourceLabel: sourceLabel,
+            managedBySaad: managedBySaad,
             name: name,
             address: address,
             city: city,
@@ -63,6 +73,13 @@ struct NearbyMosque: Decodable, Identifiable, Sendable {
             distanceKm: distanceKm
         )
     }
+}
+
+struct NearbyMosqueDirectoryResponse: Decodable, Sendable {
+    let items: [NearbyMosque]
+    let unavailable: Bool
+    let source: String
+    let fetchedAt: String
 }
 
 struct NearbyMosqueConfirmation: Decodable, Sendable {
@@ -191,3 +208,4 @@ struct NearbyMosqueDraft: Equatable, Sendable {
         return Double(normalized)
     }
 }
+

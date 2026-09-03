@@ -1,6 +1,6 @@
 // ============================================================
 // Al-Saad Platform
-// Nearby Mosque Community Map — DB-3.0 candidate
+// Nearby Mosque Community Map — DB-3.1
 // ============================================================
 
 model MosqueLocation {
@@ -16,13 +16,17 @@ model MosqueLocation {
   longitude      Float    @db.DoublePrecision
   notes          String?  @db.VarChar(500)
   status         String   @default("ACTIVE") @db.VarChar(20)
+  source         String   @default("SAAD") @db.VarChar(24)
+  sourceRef      String?  @map("source_ref") @db.VarChar(80)
 
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   confirmations  MosqueLocationConfirmation[]
 
+  @@unique([source, sourceRef], map: "mosque_locations_source_source_ref_key")
   @@index([status, createdAt], map: "idx_mosque_locations_status_created")
+  @@index([source, status], map: "idx_mosque_locations_source_status")
   @@index([countryCode, city], map: "idx_mosque_locations_country_city")
   @@index([latitude, longitude], map: "idx_mosque_locations_coordinates")
   @@index([submittedById, createdAt], map: "idx_mosque_locations_submitter_created")

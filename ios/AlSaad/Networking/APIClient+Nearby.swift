@@ -28,6 +28,23 @@ extension APIClient {
         )
     }
 
+    func directoryMosques(
+        coordinate: NearbyCoordinate,
+        radiusKm: Int = 12,
+        limit: Int = 70
+    ) async throws -> NearbyMosqueDirectoryResponse {
+        let safeRadius = min(max(radiusKm, 1), 25)
+        let safeLimit = min(max(limit, 1), 80)
+        let latitude = String(coordinate.latitude)
+        let longitude = String(coordinate.longitude)
+        return try await request(
+            path: "mosques/directory?lat=\(latitude)&lng=\(longitude)&radiusKm=\(safeRadius)&limit=\(safeLimit)",
+            method: "GET",
+            body: nil,
+            authenticated: true
+        )
+    }
+
     func createMosque(_ requestValue: CreateNearbyMosqueRequest) async throws -> NearbyMosque {
         let body = try encoder.encode(requestValue)
         return try await request(
@@ -57,3 +74,4 @@ extension APIClient {
         ) != nil
     }
 }
+
