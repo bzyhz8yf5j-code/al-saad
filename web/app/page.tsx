@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { SaadIcon } from '@/components/brand/saad-icon';
 import { SaadMark } from '@/components/brand/saad-mark';
-import { SaadThemeToggle } from '@/components/theme/saad-theme-toggle';
+import { PublicHeader } from '@/components/public/public-header';
 
 const features = [
   { icon: 'mihrab', title: 'محراب السعد', description: 'مواقيت الصلاة والتنبيهات اليومية في مساحة هادئة مصممة لتبقى أمامك من دون تشتيت.' },
@@ -13,28 +13,15 @@ const features = [
 ];
 
 const trustItems = [
-  { icon: 'security', title: 'خصوصية من الأساس', description: 'الجلسات والصلاحيات والبيانات الحساسة محمية ضمن بنية Production فعلية.' },
-  { icon: 'noor', title: 'خفيف على الهاتف', description: 'واجهة عربية RTL محسّنة للآيفون والعمل بسلاسة حتى مع اتصال أضعف.' },
+  { icon: 'security', title: 'خصوصية من الأساس', description: 'حسابك وبياناتك وجلساتك محمية، وأنت تتحكم بما يظهر للآخرين.' },
+  { icon: 'noor', title: 'خفيف على الهاتف', description: 'واجهة عربية واضحة وسريعة، مصممة لتبقى مريحة حتى مع اتصال أضعف.' },
   { icon: 'saad-tree', title: 'منصة إسلامية وأثر مستمر', description: 'الهوية والوظائف مبنية لخدمة الناس والاستمرار، لا لزيادة التعقيد.' },
 ];
 
 export default function HomePage() {
   return (
     <>
-      <header className="site-header site-header--premium">
-        <div className="shell site-header__inner">
-          <Link href="/" aria-label="الصفحة الرئيسية للسعد"><SaadMark priority /></Link>
-          <nav className="site-nav site-nav--premium" aria-label="التنقل الرئيسي">
-            <a href="#features">أقسام السعد</a>
-            <Link href="/about">عن السعد</Link>
-            <Link href="/privacy">الخصوصية</Link>
-            <Link href="/support">الدعم</Link>
-            <SaadThemeToggle compact />
-            <Link href="/login">تسجيل الدخول</Link>
-            <Link className="button button--primary" href="/register">ابدأ بالسعد</Link>
-          </nav>
-        </div>
-      </header>
+      <PublicHeader />
 
       <main id="main-content">
         <section className="home-premium">
@@ -48,11 +35,18 @@ export default function HomePage() {
                   <Link className="button button--primary" href="/register">إنشاء حساب السعد</Link>
                   <Link className="button button--saad-gold" href="/login">لدي حساب</Link>
                 </div>
-                <div className="home-hero__microcopy" aria-label="مزايا البداية"><span>دخول آمن</span><span>واجهة عربية كاملة</span><span>مصمّم للآيفون والويب</span></div>
+                <div className="home-hero__microcopy" aria-label="مزايا البداية">
+                  <span>دخول آمن</span>
+                  <span>واجهة عربية كاملة</span>
+                  <span>مصمّم للآيفون والويب</span>
+                </div>
               </div>
 
               <div className="home-hero__visual" aria-label="هوية السعد المعتمدة">
-                <div className="home-logo-stage"><SaadMark priority /><div className="home-logo-stage__note"><span>الهوية الرسمية المعتمدة</span><span>✦ بصمة السعد</span></div></div>
+                <div className="home-logo-stage">
+                  <SaadMark priority />
+                  <div className="home-logo-stage__note"><span>الهوية الرسمية المعتمدة</span><span>✦ بصمة السعد</span></div>
+                </div>
                 <div className="home-float-card home-float-card--top"><SaadIcon name="quran" size={24} /><div><strong>وردك يبدأ من هنا</strong><small>قرآن • ذكر • متابعة هادئة</small></div></div>
                 <div className="home-float-card home-float-card--bottom"><SaadIcon name="mihrab" size={24} /><div><strong>محراب السعد</strong><small>صلاتك ويومك في مكان واحد</small></div></div>
               </div>
@@ -64,7 +58,7 @@ export default function HomePage() {
 
         <section className="home-sections" id="features">
           <div className="shell">
-            <div className="home-section-heading"><div><span className="eyebrow">الإطلاق الأول</span><h2>مساحات السعد الأساسية</h2></div><p>كل قسم له هوية واحدة وأزرار وأيقونات موحّدة، مع تركيز واضح على السرعة والخصوصية والتجربة اليومية بدل ازدحام الشاشة.</p></div>
+            <div className="home-section-heading"><div><span className="eyebrow">البداية</span><h2>مساحات السعد الأساسية</h2></div><p>كل قسم مبني ليأخذك إلى غرضه مباشرة: أقل تشتيت، أوضح أزرار، وتجربة واحدة متناسقة في الهاتف والويب.</p></div>
             <div className="home-feature-grid">{features.map((feature, index) => <article className="home-feature-card" key={feature.title}><div className="home-feature-card__top"><span className="home-feature-card__icon"><SaadIcon name={feature.icon} size={24} /></span><span className="home-feature-card__index">{String(index + 1).padStart(2, '0')}</span></div><h3>{feature.title}</h3><p>{feature.description}</p><Link className="home-feature-card__link" href="/login">دخول القسم<span aria-hidden="true">←</span></Link></article>)}</div>
           </div>
         </section>
