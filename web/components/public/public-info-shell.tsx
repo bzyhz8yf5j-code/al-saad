@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { SaadMark } from '@/components/brand/saad-mark';
-import { SaadThemeToggle } from '@/components/theme/saad-theme-toggle';
+import { PublicHeader } from '@/components/public/public-header';
 
 type PublicInfoShellProps = {
   eyebrow: string;
@@ -13,23 +12,7 @@ type PublicInfoShellProps = {
 export function PublicInfoShell({ eyebrow, title, description, children }: PublicInfoShellProps) {
   return (
     <>
-      <header className="site-header site-header--premium">
-        <div className="shell site-header__inner">
-          <Link href="/" aria-label="الصفحة الرئيسية للسعد">
-            <SaadMark priority />
-          </Link>
-          <nav className="site-nav site-nav--premium" aria-label="التنقل العام">
-            <Link href="/about">عن السعد</Link>
-            <Link href="/privacy">الخصوصية</Link>
-            <Link href="/support">الدعم</Link>
-            <SaadThemeToggle compact />
-            <Link href="/login">تسجيل الدخول</Link>
-            <Link className="button button--primary" href="/register">
-              ابدأ بالسعد
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <PublicHeader />
 
       <main className="public-info" id="main-content">
         <section className="public-info__hero">
