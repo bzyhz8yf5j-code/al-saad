@@ -27,6 +27,7 @@ import './member-approved-ux-lock.css';
 import './member-majalis-live.css';
 import './member-mobile-start-fix.css';
 import './member-account-simplified.css';
+import './member-privacy-polish.css';
 
 export const dynamic = 'force-dynamic';
 
