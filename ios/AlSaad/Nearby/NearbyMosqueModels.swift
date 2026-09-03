@@ -30,6 +30,48 @@ struct NearbyMosque: Decodable, Identifiable, Sendable {
 
     var isDirectory: Bool { source == "OPENSTREETMAP" }
 
+    init(
+        publicId: String,
+        source: String? = nil,
+        sourceRef: String? = nil,
+        sourceLabel: String? = nil,
+        managedBySaad: Bool? = nil,
+        name: String,
+        address: String?,
+        city: String?,
+        countryCode: String,
+        latitude: Double,
+        longitude: Double,
+        notes: String?,
+        ownedByViewer: Bool,
+        confirmedByViewer: Bool,
+        confirmationCount: Int,
+        communityVerified: Bool,
+        createdAt: String?,
+        updatedAt: String?,
+        distanceKm: Double?
+    ) {
+        self.publicId = publicId
+        self.source = source
+        self.sourceRef = sourceRef
+        self.sourceLabel = sourceLabel
+        self.managedBySaad = managedBySaad
+        self.name = name
+        self.address = address
+        self.city = city
+        self.countryCode = countryCode
+        self.latitude = latitude
+        self.longitude = longitude
+        self.notes = notes
+        self.ownedByViewer = ownedByViewer
+        self.confirmedByViewer = confirmedByViewer
+        self.confirmationCount = confirmationCount
+        self.communityVerified = communityVerified
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+        self.distanceKm = distanceKm
+    }
+
     var coordinate: NearbyCoordinate {
         NearbyCoordinate(latitude: latitude, longitude: longitude)
     }
@@ -208,4 +250,3 @@ struct NearbyMosqueDraft: Equatable, Sendable {
         return Double(normalized)
     }
 }
-
