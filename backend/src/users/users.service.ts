@@ -42,6 +42,7 @@ export class UsersService {
         showCountry: true,
         showCity: true,
         showBiography: true,
+        showOnlineStatus: true,
         allowDirectMessages: true,
         allowGroupInvites: true,
         personalizationEnabled: true,
@@ -103,7 +104,10 @@ export class UsersService {
     return {
       publicId: user.publicId,
       profilePublicId: profile?.publicId ?? null,
-      displayName: profile?.displayName ?? 'عضو السعد',
+      displayName:
+        profile?.displayName ??
+        (user.showFullName ? profile?.fullName : null) ??
+        'عضو السعد',
       fullName: user.showFullName ? profile?.fullName ?? null : null,
       birthDate:
         user.showBirthDate && profile?.birthDate
@@ -142,6 +146,7 @@ export class UsersService {
         showCountry: true,
         showCity: true,
         showBiography: true,
+        showOnlineStatus: true,
         allowDirectMessages: true,
         allowGroupInvites: true,
       },
@@ -333,6 +338,7 @@ export class UsersService {
         showCountry: true,
         showCity: true,
         showBiography: true,
+        showOnlineStatus: true,
         allowDirectMessages: true,
         allowGroupInvites: true,
       },
@@ -407,6 +413,7 @@ export class UsersService {
         showCountry: true,
         showCity: true,
         showBiography: true,
+        showOnlineStatus: true,
         allowDirectMessages: true,
         allowGroupInvites: true,
         profile: {

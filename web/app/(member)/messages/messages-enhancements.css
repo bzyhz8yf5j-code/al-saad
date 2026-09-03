@@ -1,0 +1,148 @@
+.messages-avatar-wrap {
+  position: relative;
+  display: inline-flex;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 auto;
+}
+
+.messages-online-dot {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #22a06b;
+  box-shadow: 0 1px 5px rgba(8, 68, 48, 0.2);
+}
+
+.messages-chat__person small.is-online {
+  color: #157a58;
+  font-weight: 800;
+}
+
+.messages-voice-player {
+  display: flex;
+  min-width: min(330px, 68vw);
+  align-items: center;
+  gap: 9px;
+}
+
+.messages-voice-player audio,
+.messages-voice-draft audio {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+}
+
+.messages-composer--voice {
+  grid-template-columns: minmax(0, 1fr) 48px auto;
+}
+
+.messages-mic {
+  display: inline-grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  border-radius: 16px;
+  color: #0f684f;
+  background: rgba(255, 255, 255, 0.94);
+  font: inherit;
+  font-size: 19px;
+  cursor: pointer;
+}
+
+.messages-mic:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.messages-recorder,
+.messages-voice-draft {
+  display: grid;
+  gap: 10px;
+  padding: 13px 16px 16px;
+  border-top: 1px solid rgba(14, 85, 68, 0.08);
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(14px);
+}
+
+.messages-recorder {
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+  color: #153f36;
+}
+
+.messages-recording-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #bd3f39;
+  box-shadow: 0 0 0 5px rgba(189, 63, 57, 0.09);
+  animation: saad-recording-pulse 1.2s ease-in-out infinite;
+}
+
+.messages-voice-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.messages-voice-cancel {
+  min-height: 42px;
+  padding: 0 15px;
+  border: 1px solid rgba(120, 133, 128, 0.22);
+  border-radius: 14px;
+  color: #5e716a;
+  background: rgba(255, 255, 255, 0.84);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+@keyframes saad-recording-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.82); opacity: 0.55; }
+}
+
+html[data-saad-theme='dark'] .messages-online-dot {
+  border-color: #0d2b22;
+}
+
+html[data-saad-theme='dark'] .messages-chat__person small.is-online {
+  color: #6ed3a6;
+}
+
+html[data-saad-theme='dark'] .messages-mic,
+html[data-saad-theme='dark'] .messages-recorder,
+html[data-saad-theme='dark'] .messages-voice-draft,
+html[data-saad-theme='dark'] .messages-voice-cancel {
+  color: rgba(255, 255, 255, 0.86);
+  background: rgba(11, 36, 29, 0.92);
+}
+
+@media (max-width: 760px) {
+  .messages-composer--voice {
+    grid-template-columns: minmax(0, 1fr) 48px;
+  }
+
+  .messages-composer--voice .messages-send {
+    grid-column: 1 / -1;
+  }
+
+  .messages-voice-player {
+    min-width: min(260px, 72vw);
+  }
+
+  .messages-recorder {
+    grid-template-columns: auto auto 1fr;
+  }
+
+  .messages-recorder .messages-voice-actions {
+    grid-column: 1 / -1;
+  }
+}

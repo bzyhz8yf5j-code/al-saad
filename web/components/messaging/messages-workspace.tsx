@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { SaadIcon } from '@/components/brand/saad-icon';
 import { csrfFetch } from '@/lib/csrf-fetch';
 
@@ -8,12 +8,16 @@ export type ConversationParticipant = {
   publicId: string;
   displayName: string;
   avatarUrl?: string | null;
+  isOnline?: boolean | null;
+  lastSeenAt?: string | null;
 };
 
 export type ConversationLastMessage = {
   publicId: string;
   sentByMe: boolean;
+  kind?: 'TEXT' | 'VOICE' | string | null;
   body?: string | null;
+  audioDurationMs?: number | null;
   readAt?: string | null;
   createdAt: string;
 };
@@ -39,7 +43,10 @@ type DirectMessage = {
   publicId: string;
   conversationPublicId?: string | null;
   sentByMe: boolean;
+  kind?: 'TEXT' | 'VOICE' | string | null;
   body?: string | null;
+  audioDurationMs?: number | null;
+  audioUrl?: string | null;
   isDeleted?: boolean | null;
   readAt?: string | null;
   editedAt?: string | null;
@@ -64,6 +71,19 @@ type MemberResult = {
 type MemberSearchPage = {
   results: MemberResult[];
   nextCursor?: string | null;
+};
+
+type PresenceResponse = {
+  publicId: string;
+  isOnline?: boolean | null;
+  lastSeenAt?: string | null;
+};
+
+type VoiceDraft = {
+  blob: Blob;
+  url: string;
+  durationMs: number;
+  mimeType: string;
 };
 
 function unwrap<T>(value: unknown): T {
@@ -107,8 +127,54 @@ function displayTime(value: string | null | undefined): string {
   ).format(date);
 }
 
+function presenceLabel(participant: ConversationParticipant): string {
+  if (participant.isOnline) return 'متصل الآن';
+  if (!participant.lastSeenAt) return 'محادثة خاصة';
+  const date = new Date(participant.lastSeenAt);
+  if (Number.isNaN(date.getTime())) return 'محادثة خاصة';
+  const now = new Date();
+  const sameDay = date.toDateString() === now.toDateString();
+  const formatted = new Intl.DateTimeFormat(
+    'ar-IQ',
+    sameDay
+      ? { hour: 'numeric', minute: '2-digit' }
+      : { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' },
+  ).format(date);
+  return `آخر ظهور ${formatted}`;
+}
+
 function initial(value: string): string {
   return value.trim().slice(0, 1) || 'س';
+}
+
+function memberDisplayName(member: MemberResult): string {
+  const shown = member.displayName.trim();
+  if (shown && shown !== 'عضو السعد') return shown;
+  return member.fullName?.trim() || shown || 'عضو السعد';
+}
+
+function memberMeta(member: MemberResult): string {
+  const location = [member.city, member.countryCode].filter(Boolean).join(' · ');
+  if (location) return location;
+  const fullName = member.fullName?.trim();
+  if (fullName && fullName !== memberDisplayName(member)) return fullName;
+  return 'عضو في السعد';
+}
+
+function voicePreview(message: ConversationLastMessage | null | undefined): string {
+  if (!message) return 'ابدأ المحادثة';
+  return message.kind === 'VOICE' ? '🎙️ رسالة صوتية' : message.body ?? 'ابدأ المحادثة';
+}
+
+function voiceFilename(mimeType: string): string {
+  if (mimeType.includes('mp4') || mimeType.includes('m4a')) return 'saad-voice.m4a';
+  if (mimeType.includes('ogg')) return 'saad-voice.ogg';
+  if (mimeType.includes('mpeg')) return 'saad-voice.mp3';
+  return 'saad-voice.webm';
+}
+
+function messageAudioUrl(conversationId: string, messageId: string): string {
+  return `/api/messages/conversations/${encodeURIComponent(conversationId)}/messages/${encodeURIComponent(messageId)}/audio`;
 }
 
 export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPage }) {
@@ -126,6 +192,15 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
   const [memberResults, setMemberResults] = useState<MemberResult[]>([]);
   const [memberSearching, setMemberSearching] = useState(false);
   const [openingMember, setOpeningMember] = useState('');
+  const [recording, setRecording] = useState(false);
+  const [recordSeconds, setRecordSeconds] = useState(0);
+  const [voiceDraft, setVoiceDraft] = useState<VoiceDraft | null>(null);
+
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const cancelRecordingRef = useRef(false);
+  const startedAtRef = useRef(0);
 
   const selected = useMemo(
     () => conversations.find((conversation) => conversation.publicId === selectedId) ?? null,
@@ -184,6 +259,70 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
     };
   }, [selectedId]);
 
+  useEffect(() => {
+    if (!selectedId) return;
+    let cancelled = false;
+
+    async function updatePresence() {
+      try {
+        void csrfFetch('/api/messages/presence/heartbeat', { method: 'PATCH' });
+        const response = await fetch(
+          `/api/messages/conversations/${encodeURIComponent(selectedId)}/presence`,
+          { cache: 'no-store' },
+        );
+        if (!response.ok) return;
+        const presence = await readJson<PresenceResponse>(response);
+        if (!presence || cancelled) return;
+        setConversations((current) =>
+          current.map((conversation) =>
+            conversation.publicId === selectedId
+              ? {
+                  ...conversation,
+                  participant: {
+                    ...conversation.participant,
+                    isOnline: presence.isOnline,
+                    lastSeenAt: presence.lastSeenAt,
+                  },
+                }
+              : conversation,
+          ),
+        );
+      } catch {
+        // Presence is supplementary and must never interrupt messaging.
+      }
+    }
+
+    void updatePresence();
+    const timer = window.setInterval(() => void updatePresence(), 30_000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [selectedId]);
+
+  useEffect(() => {
+    if (!recording) return;
+    const timer = window.setInterval(() => {
+      const elapsed = Math.floor((Date.now() - startedAtRef.current) / 1000);
+      setRecordSeconds(elapsed);
+      if (elapsed >= 300 && recorderRef.current?.state === 'recording') {
+        recorderRef.current.stop();
+      }
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [recording]);
+
+  useEffect(() => {
+    return () => {
+      if (voiceDraft) URL.revokeObjectURL(voiceDraft.url);
+      if (recorderRef.current?.state === 'recording') {
+        cancelRecordingRef.current = true;
+        recorderRef.current.stop();
+      }
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+    };
+  }, [voiceDraft]);
+
   async function refreshInbox() {
     if (refreshing) return;
     setRefreshing(true);
@@ -229,6 +368,94 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
       void refreshInbox();
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'تعذر إرسال الرسالة');
+    } finally {
+      setSending(false);
+    }
+  }
+
+  function clearVoiceDraft() {
+    setVoiceDraft((current) => {
+      if (current) URL.revokeObjectURL(current.url);
+      return null;
+    });
+  }
+
+  async function startRecording() {
+    if (recording || sending || !selected) return;
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      setStatus('التسجيل الصوتي غير مدعوم في هذا المتصفح.');
+      return;
+    }
+    clearVoiceDraft();
+    setStatus('');
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+      const candidates = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg'];
+      const mimeType = candidates.find((candidate) => MediaRecorder.isTypeSupported(candidate));
+      const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+      recorderRef.current = recorder;
+      chunksRef.current = [];
+      cancelRecordingRef.current = false;
+      startedAtRef.current = Date.now();
+      setRecordSeconds(0);
+
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) chunksRef.current.push(event.data);
+      };
+      recorder.onstop = () => {
+        const cancelled = cancelRecordingRef.current;
+        const durationMs = Math.min(Date.now() - startedAtRef.current, 300_000);
+        const actualMimeType = recorder.mimeType || mimeType || 'audio/webm';
+        const blob = new Blob(chunksRef.current, { type: actualMimeType });
+        chunksRef.current = [];
+        stream.getTracks().forEach((track) => track.stop());
+        streamRef.current = null;
+        recorderRef.current = null;
+        setRecording(false);
+        setRecordSeconds(0);
+        if (cancelled || blob.size === 0) return;
+        setVoiceDraft({
+          blob,
+          url: URL.createObjectURL(blob),
+          durationMs,
+          mimeType: actualMimeType,
+        });
+      };
+      recorder.start(250);
+      setRecording(true);
+    } catch {
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+      setStatus('تعذر تشغيل الميكروفون. تأكد من السماح للسعد باستخدامه.');
+    }
+  }
+
+  function stopRecording(cancel = false) {
+    cancelRecordingRef.current = cancel;
+    const recorder = recorderRef.current;
+    if (recorder?.state === 'recording') recorder.stop();
+  }
+
+  async function sendVoice() {
+    if (!selected || !voiceDraft || sending) return;
+    setSending(true);
+    setStatus('');
+    try {
+      const form = new FormData();
+      form.append('audio', voiceDraft.blob, voiceFilename(voiceDraft.mimeType));
+      form.append('durationMs', String(voiceDraft.durationMs));
+      const response = await csrfFetch(
+        `/api/messages/conversations/${encodeURIComponent(selected.publicId)}/voice`,
+        { method: 'POST', body: form },
+      );
+      if (!response.ok) throw new Error(await errorMessage(response));
+      const message = await readJson<DirectMessage>(response);
+      if (message) setMessages((current) => [...current, message]);
+      clearVoiceDraft();
+      void refreshInbox();
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'تعذر إرسال الرسالة الصوتية');
     } finally {
       setSending(false);
     }
@@ -336,7 +563,7 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
                 onChange={(event) => setMemberQuery(event.target.value)}
                 minLength={2}
                 maxLength={80}
-                placeholder="اسم العضو أو المعرّف"
+                placeholder="اسم العضو"
                 aria-label="البحث عن عضو"
               />
               <button
@@ -347,31 +574,31 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
               </button>
             </form>
             <div className="messages-member-results">
-              {memberResults.map((member) => (
-                <article className="messages-member-result" key={member.publicId}>
-                  <span className="messages-avatar" aria-hidden="true">
-                    {initial(member.displayName)}
-                  </span>
-                  <div>
-                    <strong>{member.displayName}</strong>
-                    <small>
-                      {[member.city, member.countryCode].filter(Boolean).join(' · ') ||
-                        member.publicId}
-                    </small>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={!member.canDirectMessage || Boolean(openingMember)}
-                    onClick={() => void openDirect(member)}
-                  >
-                    {openingMember === member.publicId
-                      ? 'جارٍ…'
-                      : member.canDirectMessage
-                        ? 'مراسلة'
-                        : 'خاص'}
-                  </button>
-                </article>
-              ))}
+              {memberResults.map((member) => {
+                const name = memberDisplayName(member);
+                return (
+                  <article className="messages-member-result" key={member.publicId}>
+                    <span className="messages-avatar" aria-hidden="true">
+                      {initial(name)}
+                    </span>
+                    <div>
+                      <strong>{name}</strong>
+                      <small>{memberMeta(member)}</small>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={!member.canDirectMessage || Boolean(openingMember)}
+                      onClick={() => void openDirect(member)}
+                    >
+                      {openingMember === member.publicId
+                        ? 'جارٍ…'
+                        : member.canDirectMessage
+                          ? 'مراسلة'
+                          : 'خاص'}
+                    </button>
+                  </article>
+                );
+              })}
             </div>
           </div>
         ) : null}
@@ -385,15 +612,20 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
                 type="button"
                 onClick={() => setSelectedId(conversation.publicId)}
               >
-                <span className="messages-avatar" aria-hidden="true">
-                  {initial(conversation.participant.displayName)}
+                <span className="messages-avatar-wrap">
+                  <span className="messages-avatar" aria-hidden="true">
+                    {initial(conversation.participant.displayName)}
+                  </span>
+                  {conversation.participant.isOnline ? (
+                    <span className="messages-online-dot" aria-label="متصل الآن" />
+                  ) : null}
                 </span>
                 <span className="messages-conversation__copy">
                   <strong>{conversation.participant.displayName}</strong>
                   <span>
                     {conversation.relationshipBlocked
                       ? 'التواصل متوقف بسبب الحظر'
-                      : conversation.lastMessage?.body ?? 'ابدأ المحادثة'}
+                      : voicePreview(conversation.lastMessage)}
                   </span>
                 </span>
                 <span className="messages-conversation__meta">
@@ -422,12 +654,19 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
         <div className="messages-chat">
           <header className="messages-chat__head">
             <div className="messages-chat__person">
-              <span className="messages-avatar" aria-hidden="true">
-                {initial(selected.participant.displayName)}
+              <span className="messages-avatar-wrap">
+                <span className="messages-avatar" aria-hidden="true">
+                  {initial(selected.participant.displayName)}
+                </span>
+                {selected.participant.isOnline ? (
+                  <span className="messages-online-dot" aria-label="متصل الآن" />
+                ) : null}
               </span>
               <div>
                 <strong>{selected.participant.displayName}</strong>
-                <small>{selected.participant.publicId}</small>
+                <small className={selected.participant.isOnline ? 'is-online' : undefined}>
+                  {presenceLabel(selected.participant)}
+                </small>
               </div>
             </div>
             <span className={`messages-chat__status${canSend ? '' : ' is-blocked'}`}>
@@ -451,7 +690,18 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
                 key={message.publicId}
               >
                 <article className="messages-bubble">
-                  <p>{message.body ?? 'تم حذف الرسالة'}</p>
+                  {message.kind === 'VOICE' && !message.isDeleted ? (
+                    <div className="messages-voice-player">
+                      <span aria-hidden="true">🎙️</span>
+                      <audio
+                        controls
+                        preload="none"
+                        src={messageAudioUrl(selected.publicId, message.publicId)}
+                      />
+                    </div>
+                  ) : (
+                    <p>{message.body ?? 'تم حذف الرسالة'}</p>
+                  )}
                   <small>
                     {displayTime(message.createdAt)}
                     {message.sentByMe && message.readAt ? ' · قُرئت' : ''}
@@ -462,23 +712,60 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
           </div>
 
           {canSend ? (
-            <form className="messages-composer" onSubmit={send}>
-              <textarea
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-                maxLength={4000}
-                rows={1}
-                placeholder="اكتب رسالة…"
-                aria-label="نص الرسالة"
-              />
-              <button
-                className="messages-send"
-                type="submit"
-                disabled={sending || !draft.trim()}
-              >
-                {sending ? 'جارٍ الإرسال…' : 'إرسال'}
-              </button>
-            </form>
+            voiceDraft ? (
+              <div className="messages-voice-draft">
+                <audio controls src={voiceDraft.url} preload="metadata" />
+                <div className="messages-voice-actions">
+                  <button type="button" className="messages-voice-cancel" onClick={clearVoiceDraft} disabled={sending}>
+                    إلغاء
+                  </button>
+                  <button type="button" className="messages-send" onClick={() => void sendVoice()} disabled={sending}>
+                    {sending ? 'جارٍ الإرسال…' : 'إرسال الصوت'}
+                  </button>
+                </div>
+              </div>
+            ) : recording ? (
+              <div className="messages-recorder" role="status">
+                <span className="messages-recording-dot" aria-hidden="true" />
+                <strong>جارٍ التسجيل</strong>
+                <span>{String(Math.floor(recordSeconds / 60)).padStart(2, '0')}:{String(recordSeconds % 60).padStart(2, '0')}</span>
+                <div className="messages-voice-actions">
+                  <button type="button" className="messages-voice-cancel" onClick={() => stopRecording(true)}>
+                    إلغاء
+                  </button>
+                  <button type="button" className="messages-send" onClick={() => stopRecording(false)}>
+                    إيقاف واستماع
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form className="messages-composer messages-composer--voice" onSubmit={send}>
+                <textarea
+                  value={draft}
+                  onChange={(event) => setDraft(event.target.value)}
+                  maxLength={4000}
+                  rows={1}
+                  placeholder="اكتب رسالة…"
+                  aria-label="نص الرسالة"
+                />
+                <button
+                  className="messages-mic"
+                  type="button"
+                  onClick={() => void startRecording()}
+                  disabled={sending}
+                  aria-label="تسجيل رسالة صوتية"
+                >
+                  🎙️
+                </button>
+                <button
+                  className="messages-send"
+                  type="submit"
+                  disabled={sending || !draft.trim()}
+                >
+                  {sending ? 'جارٍ الإرسال…' : 'إرسال'}
+                </button>
+              </form>
+            )
           ) : (
             <p className="messages-alert">إرسال الرسائل غير متاح لهذه المحادثة حالياً.</p>
           )}

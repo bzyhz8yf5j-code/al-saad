@@ -185,7 +185,12 @@ struct MessagesInboxView: View {
         HStack(spacing: 13) {
             ZStack(alignment: .bottomTrailing) {
                 MemberAvatarView(publicId: conversation.participant.publicId, size: 52)
-                if (conversation.unreadCount ?? 0) > 0 {
+                if conversation.participant.isOnline == true {
+                    Circle()
+                        .fill(Color.green)
+                        .frame(width: 13, height: 13)
+                        .overlay(Circle().stroke(colorScheme == .dark ? AlSaadBrand.nightRaised : .white, lineWidth: 2))
+                } else if (conversation.unreadCount ?? 0) > 0 {
                     Circle()
                         .fill(AlSaadBrand.gold)
                         .frame(width: 13, height: 13)
@@ -214,6 +219,9 @@ struct MessagesInboxView: View {
                     if conversation.relationshipBlocked == true {
                         Label("التواصل متوقف", systemImage: "nosign")
                             .foregroundStyle(AlSaadBrand.danger)
+                    } else if conversation.participant.isOnline == true {
+                        Label("متصل الآن", systemImage: "circle.fill")
+                            .foregroundStyle(AlSaadBrand.emerald)
                     } else {
                         Label("محادثة خاصة", systemImage: "lock.fill")
                             .foregroundStyle(.secondary)
@@ -243,6 +251,9 @@ struct MessagesInboxView: View {
     private func previewText(_ conversation: DirectConversation) -> String {
         if conversation.relationshipBlocked == true {
             return "التواصل متوقف بسبب إعدادات الحظر."
+        }
+        if conversation.lastMessage?.kind == "VOICE" {
+            return "🎙️ رسالة صوتية"
         }
         if let body = conversation.lastMessage?.body, !body.isEmpty {
             return body

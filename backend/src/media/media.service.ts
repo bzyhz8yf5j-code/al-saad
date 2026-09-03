@@ -21,6 +21,7 @@ const ALLOWED_MIME_TYPES = new Set([
   'audio/mp4',
   'audio/x-m4a',
   'audio/ogg',
+  'audio/webm',
   'video/mp4',
   'video/quicktime',
   'video/webm',
@@ -37,6 +38,14 @@ const GROUP_RECITATION_MIME_TYPES = new Set([
   'audio/mp4',
   'audio/x-m4a',
   'audio/ogg',
+]);
+
+const DIRECT_MESSAGE_AUDIO_MIME_TYPES = new Set([
+  'audio/mpeg',
+  'audio/mp4',
+  'audio/x-m4a',
+  'audio/ogg',
+  'audio/webm',
 ]);
 
 const MEMBER_STATUS_IMAGE_MIME_TYPES = new Set([
@@ -68,7 +77,7 @@ export class MediaService {
       throw new BadRequestException('A file is required');
     }
 
-    if (!ALLOWED_MIME_TYPES.has(file.mimetype)) {
+    if (!ALLOWED_MIME_TYPES.has(this.baseMimeType(file.mimetype))) {
       throw new UnsupportedMediaTypeException('Unsupported file type');
     }
 
@@ -123,6 +132,28 @@ export class MediaService {
       actorId: ownerId,
       module: 'GROUPS',
       action: 'GROUP_RECITATION_AUDIO_STORED',
+      entityType: 'StoredFile',
+      entityId: record.id,
+      metadata: {
+        mimeType: record.mimeType,
+        sizeBytes: record.sizeBytes.toString(),
+      },
+    });
+
+    return record;
+  }
+
+  async uploadDirectMessageAudio(ownerId: string, file: Express.Multer.File) {
+    this.assertDirectMessageAudio(file);
+
+    const record = await this.persist(ownerId, file, 'PROTECTED', {
+      purpose: 'DIRECT_MESSAGE_AUDIO',
+    });
+
+    await this.audit.write({
+      actorId: ownerId,
+      module: 'MESSAGING',
+      action: 'DIRECT_MESSAGE_AUDIO_STORED',
       entityType: 'StoredFile',
       entityId: record.id,
       metadata: {
@@ -247,6 +278,16 @@ export class MediaService {
       );
     }
 
+    const directMessageAudio = await this.prisma.directMessage.findUnique({
+      where: { audioFileId: file.id },
+      select: { id: true },
+    });
+    if (directMessageAudio) {
+      throw new BadRequestException(
+        'Voice message audio is managed from its conversation',
+      );
+    }
+
     await this.prisma.$transaction(async (tx) => {
       await tx.userProfile.updateMany({
         where: { userId: ownerId, avatarFileId: file.id },
@@ -309,7 +350,8 @@ export class MediaService {
     file: Express.Multer.File | undefined,
   ): void {
     if (!file) throw new BadRequestException('An audio recitation is required');
-    if (!GROUP_RECITATION_MIME_TYPES.has(file.mimetype)) {
+    const mimeType = this.baseMimeType(file.mimetype);
+    if (!GROUP_RECITATION_MIME_TYPES.has(mimeType)) {
       throw new UnsupportedMediaTypeException(
         'Recitation must be MP3, M4A/MP4, or OGG audio',
       );
@@ -317,7 +359,27 @@ export class MediaService {
     if (file.size <= 0 || file.size > 15 * 1024 * 1024) {
       throw new BadRequestException('Recitation audio must not exceed 15 MB');
     }
-    if (!this.matchesDeclaredAudioType(file.buffer, file.mimetype)) {
+    if (!this.matchesDeclaredAudioType(file.buffer, mimeType)) {
+      throw new UnsupportedMediaTypeException(
+        'File content does not match its declared audio type',
+      );
+    }
+  }
+
+  private assertDirectMessageAudio(
+    file: Express.Multer.File | undefined,
+  ): void {
+    if (!file) throw new BadRequestException('A voice message is required');
+    const mimeType = this.baseMimeType(file.mimetype);
+    if (!DIRECT_MESSAGE_AUDIO_MIME_TYPES.has(mimeType)) {
+      throw new UnsupportedMediaTypeException(
+        'Voice message must be MP3, M4A/MP4, OGG, or WebM audio',
+      );
+    }
+    if (file.size <= 0 || file.size > 10 * 1024 * 1024) {
+      throw new BadRequestException('Voice message must not exceed 10 MB');
+    }
+    if (!this.matchesDeclaredAudioType(file.buffer, mimeType)) {
       throw new UnsupportedMediaTypeException(
         'File content does not match its declared audio type',
       );
@@ -337,6 +399,15 @@ export class MediaService {
         (buffer.length >= 2 && buffer[0] === 0xff && (buffer[1] & 0xe0) === 0xe0)
       );
     }
+    if (mimeType === 'audio/webm') {
+      return (
+        buffer.length >= 4 &&
+        buffer[0] === 0x1a &&
+        buffer[1] === 0x45 &&
+        buffer[2] === 0xdf &&
+        buffer[3] === 0xa3
+      );
+    }
     return false;
   }
 
@@ -348,8 +419,9 @@ export class MediaService {
       throw new BadRequestException('Story media must not exceed 25 MB');
     }
 
-    if (MEMBER_STATUS_IMAGE_MIME_TYPES.has(file.mimetype)) {
-      if (!this.matchesDeclaredImageType(file.buffer, file.mimetype)) {
+    const mimeType = this.baseMimeType(file.mimetype);
+    if (MEMBER_STATUS_IMAGE_MIME_TYPES.has(mimeType)) {
+      if (!this.matchesDeclaredImageType(file.buffer, mimeType)) {
         throw new UnsupportedMediaTypeException(
           'File content does not match its declared image type',
         );
@@ -357,8 +429,8 @@ export class MediaService {
       return 'IMAGE';
     }
 
-    if (MEMBER_STATUS_VIDEO_MIME_TYPES.has(file.mimetype)) {
-      if (!this.matchesDeclaredVideoType(file.buffer, file.mimetype)) {
+    if (MEMBER_STATUS_VIDEO_MIME_TYPES.has(mimeType)) {
+      if (!this.matchesDeclaredVideoType(file.buffer, mimeType)) {
         throw new UnsupportedMediaTypeException(
           'File content does not match its declared video type',
         );
@@ -389,7 +461,8 @@ export class MediaService {
 
   private assertProfileAvatar(file: Express.Multer.File | undefined): void {
     if (!file) throw new BadRequestException('An avatar image is required');
-    if (!PROFILE_AVATAR_MIME_TYPES.has(file.mimetype)) {
+    const mimeType = this.baseMimeType(file.mimetype);
+    if (!PROFILE_AVATAR_MIME_TYPES.has(mimeType)) {
       throw new UnsupportedMediaTypeException(
         'Profile avatar must be JPEG, PNG, or WebP',
       );
@@ -397,7 +470,7 @@ export class MediaService {
     if (file.size <= 0 || file.size > 5 * 1024 * 1024) {
       throw new BadRequestException('Profile avatar must not exceed 5 MB');
     }
-    if (!this.matchesDeclaredImageType(file.buffer, file.mimetype)) {
+    if (!this.matchesDeclaredImageType(file.buffer, mimeType)) {
       throw new UnsupportedMediaTypeException(
         'File content does not match its declared image type',
       );
@@ -458,6 +531,10 @@ export class MediaService {
       sizeBytes: record.sizeBytes.toString(),
       uploadedAt: record.uploadedAt,
     };
+  }
+
+  private baseMimeType(value: string): string {
+    return value.split(';', 1)[0]?.trim().toLowerCase() ?? value.toLowerCase();
   }
 
   private storageRoot(): string {

@@ -66,6 +66,7 @@ export default async function SettingsPage() {
     showCountry: privacyResponse?.showCountry ?? true,
     showCity: privacyResponse?.showCity ?? true,
     showBiography: privacyResponse?.showBiography ?? true,
+    showOnlineStatus: privacyResponse?.showOnlineStatus ?? true,
     allowDirectMessages: privacyResponse?.allowDirectMessages ?? true,
     allowGroupInvites: privacyResponse?.allowGroupInvites ?? true,
   };

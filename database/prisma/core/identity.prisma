@@ -1,7 +1,7 @@
 // ============================================================
 // Al-Saad Platform
 // Foundation — Identity Models
-// Version: DB-3.1
+// Version: DB-3.2
 // ============================================================
 
 model User {
@@ -23,6 +23,7 @@ model User {
   phoneVerifiedAt       DateTime?    @map("phone_verified_at") @db.Timestamptz(6)
 
   lastLoginAt           DateTime?    @map("last_login_at") @db.Timestamptz(6)
+  lastSeenAt            DateTime?    @map("last_seen_at") @db.Timestamptz(6)
   passwordChangedAt     DateTime?    @map("password_changed_at") @db.Timestamptz(6)
 
   failedLoginCount      Int          @default(0) @map("failed_login_count")
@@ -38,6 +39,7 @@ model User {
   showCountry           Boolean      @default(true) @map("show_country")
   showCity              Boolean      @default(true) @map("show_city")
   showBiography         Boolean      @default(true) @map("show_biography")
+  showOnlineStatus      Boolean      @default(true) @map("show_online_status")
   allowDirectMessages   Boolean      @default(true) @map("allow_direct_messages")
   allowGroupInvites     Boolean      @default(true) @map("allow_group_invites")
   personalizationEnabled Boolean     @default(true) @map("personalization_enabled")
@@ -99,6 +101,7 @@ model User {
   @@index([status], map: "idx_users_status")
   @@index([createdAt], map: "idx_users_created_at")
   @@index([deletedAt], map: "idx_users_deleted_at")
+  @@index([lastSeenAt], map: "idx_users_last_seen_at")
   @@index([profileVisibility], map: "idx_users_profile_visibility")
   @@map("users")
 }

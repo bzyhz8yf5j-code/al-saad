@@ -32,6 +32,10 @@ export class UpdatePrivacyDto {
 
   @IsOptional()
   @IsBoolean()
+  showOnlineStatus?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
   allowDirectMessages?: boolean;
 
   @IsOptional()

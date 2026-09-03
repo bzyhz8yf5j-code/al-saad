@@ -5,6 +5,7 @@ import {
 } from '@/components/messaging/messages-workspace';
 import { authenticatedJson } from '@/lib/authenticated-api';
 import './messages.css';
+import './messages-enhancements.css';
 
 export const metadata: Metadata = { title: 'رسائل السعد' };
 export const dynamic = 'force-dynamic';
@@ -32,6 +33,8 @@ export default async function MessagesPage() {
           </p>
           <div className="messages-hero__chips" aria-label="خصائص الرسائل">
             <span>رسائل خاصة</span>
+            <span>رسائل صوتية</span>
+            <span>حالة اتصال باختيار العضو</span>
             <span>حظر وخصوصية محترمان</span>
             <span>حالة قراءة واضحة</span>
           </div>

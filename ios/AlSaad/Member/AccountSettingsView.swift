@@ -163,6 +163,7 @@ struct AccountSettingsView: View {
                 privacyToggle("إظهار الدولة", isOn: $store.showCountry)
                 privacyToggle("إظهار المدينة", isOn: $store.showCity)
                 privacyToggle("إظهار النبذة", isOn: $store.showBiography)
+                privacyToggle("إظهار حالة الاتصال وآخر ظهور", isOn: $store.showOnlineStatus)
                 privacyToggle("السماح بالرسائل الخاصة", isOn: $store.allowDirectMessages)
                 privacyToggle("السماح بدعوات المجموعات", isOn: $store.allowGroupInvites)
 

@@ -8,8 +8,13 @@ import {
   Post,
   Query,
   Req,
+  Res,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import type { Response } from 'express';
 import type { AuthenticatedRequest } from '../auth/jwt-auth.guard';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { InteractionRateLimitService } from '../moderation/interaction-rate-limit.service';
@@ -41,6 +46,22 @@ export class ConversationsController {
     return this.conversations.listConversations(request.auth.sub, query);
   }
 
+  @Patch('presence/heartbeat')
+  heartbeat(@Req() request: AuthenticatedRequest) {
+    return this.conversations.heartbeat(request.auth.sub);
+  }
+
+  @Get(':conversationPublicId/presence')
+  presence(
+    @Req() request: AuthenticatedRequest,
+    @Param('conversationPublicId') conversationPublicId: string,
+  ) {
+    return this.conversations.conversationPresence(
+      request.auth.sub,
+      conversationPublicId,
+    );
+  }
+
   @Get(':conversationPublicId/messages')
   messages(
     @Req() request: AuthenticatedRequest,
@@ -66,6 +87,48 @@ export class ConversationsController {
       conversationPublicId,
       dto,
     );
+  }
+
+  @Post(':conversationPublicId/voice')
+  @UseInterceptors(
+    FileInterceptor('audio', { limits: { fileSize: 10 * 1024 * 1024 } }),
+  )
+  async sendVoice(
+    @Req() request: AuthenticatedRequest,
+    @Param('conversationPublicId') conversationPublicId: string,
+    @UploadedFile() audio: Express.Multer.File,
+    @Body('durationMs') durationMs?: string,
+  ) {
+    await this.rateLimits.assertDirectMessageAllowed(request.auth.sub);
+    const parsedDuration = durationMs === undefined ? undefined : Number(durationMs);
+    return this.conversations.sendVoiceMessage(
+      request.auth.sub,
+      conversationPublicId,
+      audio,
+      Number.isFinite(parsedDuration) ? parsedDuration : undefined,
+    );
+  }
+
+  @Get(':conversationPublicId/messages/:messagePublicId/audio')
+  async voiceAudio(
+    @Req() request: AuthenticatedRequest,
+    @Param('conversationPublicId') conversationPublicId: string,
+    @Param('messagePublicId') messagePublicId: string,
+    @Res() response: Response,
+  ) {
+    const { file, buffer } = await this.conversations.readVoiceMessage(
+      request.auth.sub,
+      conversationPublicId,
+      messagePublicId,
+    );
+    response.setHeader('Content-Type', file.mimeType);
+    response.setHeader('Content-Length', buffer.length);
+    response.setHeader('Cache-Control', 'private, no-store');
+    response.setHeader(
+      'Content-Disposition',
+      `inline; filename*=UTF-8''${encodeURIComponent(file.originalName)}`,
+    );
+    response.send(buffer);
   }
 
   @Patch(':conversationPublicId/read')

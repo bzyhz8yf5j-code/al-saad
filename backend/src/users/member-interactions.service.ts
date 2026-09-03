@@ -108,7 +108,10 @@ export class MemberInteractionsService {
     return {
       results: visibleUsers.map((user) => ({
         publicId: user.publicId,
-        displayName: user.profile?.displayName ?? 'عضو السعد',
+        displayName:
+          user.profile?.displayName ??
+          (user.showFullName ? user.profile?.fullName : null) ??
+          'عضو السعد',
         fullName: user.showFullName ? user.profile?.fullName ?? null : null,
         countryCode: user.showCountry
           ? user.profile?.countryCode ?? null
