@@ -25,16 +25,6 @@ async function parseResult(response: Response): Promise<ApiResult> {
   }
 }
 
-function submitLabel(
-  busy: boolean,
-  serviceState: 'checking' | 'ready' | 'unavailable',
-): string {
-  if (busy) return 'جارٍ الدخول…';
-  if (serviceState === 'checking') return 'جارٍ تجهيز الخدمة…';
-  if (serviceState === 'unavailable') return 'الخدمة غير متاحة';
-  return 'دخول إلى السعد';
-}
-
 export function LoginForm() {
   const router = useRouter();
   const { state: serviceState, retry } = useAuthServiceStatus();
@@ -47,10 +37,7 @@ export function LoginForm() {
 
   async function submitCredentials(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (serviceState !== 'ready') {
-      setError('انتظر حتى تجهز خدمة الدخول ثم أعد المحاولة');
-      return;
-    }
+    if (busy) return;
 
     setBusy(true);
     setError(null);
@@ -89,7 +76,7 @@ export function LoginForm() {
       router.replace('/noor');
       router.refresh();
     } catch {
-      setError('تعذر الاتصال بالخادم، تحقق من الإنترنت ثم أعد المحاولة');
+      setError('تعذر الاتصال بالخادم. تحقق من الإنترنت ثم أعد المحاولة.');
     } finally {
       setBusy(false);
     }
@@ -97,7 +84,7 @@ export function LoginForm() {
 
   async function submitTwoFactor(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!challengeToken) return;
+    if (!challengeToken || busy) return;
     setBusy(true);
     setError(null);
 
@@ -121,7 +108,7 @@ export function LoginForm() {
       router.replace('/noor');
       router.refresh();
     } catch {
-      setError('تعذر الاتصال بالخادم، تحقق من الإنترنت ثم أعد المحاولة');
+      setError('تعذر الاتصال بالخادم. تحقق من الإنترنت ثم أعد المحاولة.');
     } finally {
       setBusy(false);
     }
@@ -129,9 +116,13 @@ export function LoginForm() {
 
   if (challengeToken) {
     return (
-      <form className="form-grid" onSubmit={submitTwoFactor}>
+      <form className="form-grid auth-form-refined" onSubmit={submitTwoFactor}>
+        <div className="auth-form-heading field--full">
+          <strong>خطوة أمان إضافية</strong>
+          <span>أدخل رمز تطبيق المصادقة أو أحد رموز الاسترداد.</span>
+        </div>
         <div className="field field--full">
-          <label htmlFor="code">رمز التحقق بخطوتين</label>
+          <label htmlFor="code">رمز التحقق</label>
           <input
             id="code"
             name="code"
@@ -140,12 +131,11 @@ export function LoginForm() {
             minLength={6}
             maxLength={12}
             required
-            placeholder="أدخل الرمز أو رمز الاسترداد"
+            placeholder="أدخل الرمز"
           />
-          <span className="field__hint">أدخل الرمز من تطبيق المصادقة أو أحد رموز الاسترداد.</span>
         </div>
         {error && <div className="form-message form-message--error" role="alert">{error}</div>}
-        <div className="form-actions">
+        <div className="form-actions auth-form-actions--stacked">
           <button className="button button--primary" disabled={busy} type="submit">
             {busy ? 'جارٍ التحقق…' : 'تأكيد الدخول'}
           </button>
@@ -157,7 +147,7 @@ export function LoginForm() {
               setError(null);
             }}
           >
-            العودة إلى بيانات الدخول
+            العودة
           </button>
         </div>
       </form>
@@ -166,7 +156,12 @@ export function LoginForm() {
 
   return (
     <>
-      <form className="form-grid" onSubmit={submitCredentials}>
+      <form className="form-grid auth-form-refined" onSubmit={submitCredentials}>
+        <div className="auth-form-heading field--full">
+          <strong>أهلاً بعودتك</strong>
+          <span>ادخل بالطريقة الأنسب لك، ثم نوصلك مباشرة إلى السعد.</span>
+        </div>
+
         <div className="field field--full auth-contact-choice" aria-label="طريقة تسجيل الدخول">
           <span className="auth-contact-choice__label">طريقة الدخول</span>
           <div className="auth-contact-choice__buttons">
@@ -229,6 +224,7 @@ export function LoginForm() {
           <label htmlFor="password">كلمة المرور</label>
           <input id="password" name="password" type="password" autoComplete="current-password" required maxLength={128} placeholder="أدخل كلمة المرور" />
         </div>
+
         <AuthServiceNotice
           state={serviceState}
           onRetry={async () => {
@@ -237,13 +233,10 @@ export function LoginForm() {
           }}
         />
         {error && <div className="form-message form-message--error" role="alert">{error}</div>}
+
         <div className="form-actions">
-          <button
-            className="button button--primary"
-            disabled={busy || serviceState !== 'ready'}
-            type="submit"
-          >
-            {submitLabel(busy, serviceState)}
+          <button className="button button--primary" disabled={busy} type="submit">
+            {busy ? 'جارٍ الدخول…' : 'دخول إلى السعد'}
           </button>
         </div>
       </form>
