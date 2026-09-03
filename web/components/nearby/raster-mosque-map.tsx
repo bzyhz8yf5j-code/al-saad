@@ -6,7 +6,6 @@
 import {
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
-  useEffect,
   useMemo,
   useRef,
   useState,
@@ -89,11 +88,6 @@ export function RasterMosqueMap({
   const [viewCenter, setViewCenter] = useState(center);
   const [tileError, setTileError] = useState(false);
   const dragRef = useRef<DragState | null>(null);
-
-  useEffect(() => {
-    setViewCenter(center);
-    setTileError(false);
-  }, [center.latitude, center.longitude]);
 
   const map = useMemo(() => {
     const centerWorld = project(viewCenter, zoom);
