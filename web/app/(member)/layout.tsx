@@ -1,11 +1,10 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { SaadIcon } from '@/components/brand/saad-icon';
 import { SaadMark } from '@/components/brand/saad-mark';
 import { SignOutButton } from '@/components/auth/sign-out-button';
 import { MemberNavigation } from '@/components/member/member-navigation';
-import { SaadThemeToggle } from '@/components/theme/saad-theme-toggle';
+import { MemberQuickActions } from '@/components/member/member-quick-actions';
 import { authenticatedJson } from '@/lib/authenticated-api';
 import { currentMember } from '@/lib/auth-proxy';
 import './member.css';
@@ -25,6 +24,7 @@ import './member-prelaunch-batch.css';
 import './member-ux-polish-batch.css';
 import './member-approved-ux-lock.css';
 import './member-majalis-live.css';
+import './member-mobile-start-fix.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -96,36 +96,10 @@ export default async function MemberLayout({
                 <strong>السلام عليكم، {name}</strong>
                 <p>هنا تبدأ خطواتك الهادئة نحو أثرٍ يبقى</p>
               </div>
-              <div className="member-topbar__actions">
-                <Link aria-label="نور اليوم" className="topbar-action" href="/today">
-                  <SaadIcon name="today" size={20} />
-                  <span>نور اليوم</span>
-                </Link>
-                <Link aria-label="رسائل السعد" className="topbar-action" href="/messages">
-                  <SaadIcon name="community" size={20} />
-                  <span>الرسائل</span>
-                </Link>
-                <Link aria-label="إشعارات السعد" className="topbar-action" href="/notifications">
-                  <SaadIcon name="noor" size={20} />
-                  <span>الإشعارات</span>
-                  {unreadCount > 0 ? (
-                    <span className="topbar-action__badge" aria-label={`${unreadCount} إشعار غير مقروء`}>
-                      {unreadCount > 99 ? '99+' : unreadCount}
-                    </span>
-                  ) : null}
-                </Link>
-                {showSupervision ? (
-                  <Link aria-label="لوحة الإشراف" className="topbar-action topbar-action--supervision" href="/supervision">
-                    <SaadIcon name="supervision" size={20} />
-                    <span>الإشراف</span>
-                  </Link>
-                ) : null}
-                <SaadThemeToggle compact />
-                <SignOutButton className="topbar-action" compact />
-                <Link aria-label="إعدادات الحساب" className="topbar-action topbar-action--icon" href="/settings">
-                  <SaadIcon name="settings" size={21} />
-                </Link>
-              </div>
+              <MemberQuickActions
+                showSupervision={showSupervision}
+                unreadCount={unreadCount}
+              />
             </header>
             {children}
           </div>

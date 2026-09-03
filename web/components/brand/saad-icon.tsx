@@ -7,6 +7,11 @@ type SaadIconProps = {
 };
 
 const iconPaths: Record<string, ReactNode> = {
+  menu: (
+    <>
+      <path d="M4 6.5h16M4 12h16M4 17.5h16" />
+    </>
+  ),
   home: (
     <>
       <path d="m3.5 10.8 8.5-7 8.5 7" />
