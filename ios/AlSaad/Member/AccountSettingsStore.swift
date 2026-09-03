@@ -19,6 +19,7 @@ final class AccountSettingsStore: ObservableObject {
     @Published var showCountry = true
     @Published var showCity = true
     @Published var showBiography = true
+    @Published var showOnlineStatus = true
     @Published var allowDirectMessages = true
     @Published var allowGroupInvites = true
 
@@ -119,6 +120,7 @@ final class AccountSettingsStore: ObservableObject {
                 showCountry: showCountry,
                 showCity: showCity,
                 showBiography: showBiography,
+                showOnlineStatus: showOnlineStatus,
                 allowDirectMessages: allowDirectMessages,
                 allowGroupInvites: allowGroupInvites
             )
@@ -203,6 +205,7 @@ final class AccountSettingsStore: ObservableObject {
         showCountry = privacy.showCountry
         showCity = privacy.showCity
         showBiography = privacy.showBiography
+        showOnlineStatus = privacy.showOnlineStatus
         allowDirectMessages = privacy.allowDirectMessages
         allowGroupInvites = privacy.allowGroupInvites
     }
