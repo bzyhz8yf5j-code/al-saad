@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PublicInfoShell } from '@/components/public/public-info-shell';
+import { SupportRequestPanel } from '@/components/support/support-request-panel';
 
 export const metadata: Metadata = {
   title: 'دعم السعد',
@@ -40,7 +41,7 @@ export default function SupportPage() {
     <PublicInfoShell
       eyebrow="المساعدة والدعم"
       title="حل المشكلة بأقصر طريق"
-      description="اختر الحالة الأقرب لك. كتبنا الخطوات بلغة بسيطة حتى لا تحتاج معرفة تقنية لاستخدام السعد."
+      description="ابدأ بالحل السريع، وإذا بقيت المشكلة أرسل طلب دعم خاص وتابع حالته من نفس الصفحة."
     >
       <section className="public-info__notice" role="note">
         <strong>قبل أي شيء:</strong>
@@ -61,6 +62,8 @@ export default function SupportPage() {
           ))}
         </div>
       </section>
+
+      <SupportRequestPanel />
 
       <section className="public-info__card public-info__card--featured">
         <span className="public-info__label">مسارات مباشرة</span>
