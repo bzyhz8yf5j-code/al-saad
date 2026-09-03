@@ -268,8 +268,8 @@ extension APIClient {
         )
     }
 
-    func messagingHeartbeat() async throws -> MemberPresence {
-        try await request(
+    func messagingHeartbeat() async throws {
+        _ = try await perform(
             path: "conversations/presence/heartbeat",
             method: "PATCH",
             body: nil,
