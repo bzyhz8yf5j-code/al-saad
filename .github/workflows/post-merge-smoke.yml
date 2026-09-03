@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   staging-smoke:
-    name: Exercise login, token rotation, and moderation flows
+    name: Exercise critical member, messaging, support, and moderation flows
     runs-on: ubuntu-latest
 
     services:
@@ -119,6 +119,18 @@ jobs:
         working-directory: backend
         run: npm run test:api:smoke
 
+      - name: Smoke private messaging voice and presence
+        id: messaging
+        continue-on-error: true
+        working-directory: backend
+        run: npm run test:messaging-voice-presence
+
+      - name: Smoke private support request lifecycle
+        id: support
+        continue-on-error: true
+        working-directory: backend
+        run: npm run test:support-requests
+
       - name: Smoke moderation queue and safe actions
         id: moderation
         continue-on-error: true
@@ -140,6 +152,8 @@ jobs:
             echo "| Flow | Result |"
             echo "| --- | --- |"
             echo "| Login, account protection, and refresh rotation | ${{ steps.auth.outcome }} |"
+            echo "| Direct voice, protected audio, and presence privacy | ${{ steps.messaging.outcome }} |"
+            echo "| Private support request and isolation | ${{ steps.support.outcome }} |"
             echo "| Moderation reports, queue, actions, and limits | ${{ steps.moderation.outcome }} |"
             echo "| Appeal, reversal, content restoration, and risk | ${{ steps.appeals.outcome }} |"
             echo
@@ -150,6 +164,8 @@ jobs:
         if: always()
         run: |
           if [ "${{ steps.auth.outcome }}" != "success" ] ||
+             [ "${{ steps.messaging.outcome }}" != "success" ] ||
+             [ "${{ steps.support.outcome }}" != "success" ] ||
              [ "${{ steps.moderation.outcome }}" != "success" ] ||
              [ "${{ steps.appeals.outcome }}" != "success" ]; then
             echo "One or more post-merge staging flows failed."
