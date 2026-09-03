@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { FormEvent, useState } from 'react';
+import { FormEvent, useMemo, useState } from 'react';
 import { AuthServiceNotice } from '@/components/auth/auth-service-notice';
 import { csrfFetch } from '@/lib/csrf-fetch';
 import { buildE164, looksLikeE164, PHONE_COUNTRIES, phoneCountry } from '@/lib/phone-countries';
@@ -14,6 +14,7 @@ interface ApiResult {
 }
 
 type ContactMode = 'email' | 'phone';
+type RegisterStep = 'account' | 'profile';
 
 async function parseResult(response: Response): Promise<ApiResult> {
   try {
@@ -23,71 +24,96 @@ async function parseResult(response: Response): Promise<ApiResult> {
   }
 }
 
-function submitLabel(
-  busy: boolean,
-  serviceState: 'checking' | 'ready' | 'unavailable',
-): string {
-  if (busy) return 'جارٍ إنشاء الحساب…';
-  if (serviceState === 'checking') return 'جارٍ تجهيز الخدمة…';
-  if (serviceState === 'unavailable') return 'الخدمة غير متاحة';
-  return 'إنشاء حساب السعد';
-}
-
 export function RegisterForm() {
   const router = useRouter();
   const { state: serviceState, retry } = useAuthServiceStatus();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [step, setStep] = useState<RegisterStep>('account');
   const [contactMode, setContactMode] = useState<ContactMode>('phone');
   const [phoneIso, setPhoneIso] = useState('IQ');
+  const [fullName, setFullName] = useState('');
+  const [username, setUsername] = useState('');
+  const [phoneLocal, setPhoneLocal] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [passwordConfirmation, setPasswordConfirmation] = useState('');
+  const [gender, setGender] = useState('');
+  const [birthDate, setBirthDate] = useState('');
+  const [countryCode, setCountryCode] = useState('IQ');
+  const [city, setCity] = useState('');
+
   const selectedPhoneCountry = phoneCountry(phoneIso);
+  const phone = useMemo(
+    () => buildE164(selectedPhoneCountry.dialCode, phoneLocal),
+    [phoneLocal, selectedPhoneCountry.dialCode],
+  );
+
+  function validateAccountStep(): boolean {
+    setError(null);
+    if (fullName.trim().length < 2) {
+      setError('اكتب اسمك الكامل حتى نكمل الحساب.');
+      return false;
+    }
+    if (username.trim().length < 3) {
+      setError('اسم المستخدم يجب أن يكون 3 أحرف على الأقل.');
+      return false;
+    }
+    if (contactMode === 'phone' && !looksLikeE164(phone)) {
+      setError('تأكد من رقم الهاتف بعد اختيار الدولة.');
+      return false;
+    }
+    if (contactMode === 'email' && !email.trim().includes('@')) {
+      setError('اكتب بريداً إلكترونياً صالحاً.');
+      return false;
+    }
+    if (password.length < 10) {
+      setError('كلمة المرور يجب أن تكون 10 أحرف على الأقل.');
+      return false;
+    }
+    if (password !== passwordConfirmation) {
+      setError('كلمتا المرور غير متطابقتين.');
+      return false;
+    }
+    return true;
+  }
+
+  function continueToProfile() {
+    if (!validateAccountStep()) return;
+    if (contactMode === 'phone') setCountryCode(phoneIso);
+    setStep('profile');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (serviceState !== 'ready') {
-      setError('انتظر حتى تجهز خدمة الدخول ثم أعد المحاولة');
+    if (busy) return;
+    if (!validateAccountStep()) {
+      setStep('account');
+      return;
+    }
+    if (!gender || !birthDate || !countryCode) {
+      setError('أكمل الجنس وتاريخ الميلاد والدولة حتى نخصص تجربة السعد لك.');
       return;
     }
 
     setBusy(true);
     setError(null);
 
-    const data = new FormData(event.currentTarget);
-    const password = String(data.get('password') ?? '');
-    const passwordConfirmation = String(data.get('passwordConfirmation') ?? '');
-    if (password !== passwordConfirmation) {
-      setError('كلمتا المرور غير متطابقتين');
-      setBusy(false);
-      return;
-    }
-
-    const email = contactMode === 'email'
-      ? String(data.get('email') ?? '').trim()
-      : undefined;
-    const phone = contactMode === 'phone'
-      ? buildE164(selectedPhoneCountry.dialCode, String(data.get('phoneLocal') ?? ''))
-      : undefined;
-
-    if (contactMode === 'phone' && (!phone || !looksLikeE164(phone))) {
-      setError('تأكد من رقم الهاتف؛ اختر الدولة ثم اكتب الرقم بدون مفتاح الدولة');
-      setBusy(false);
-      return;
-    }
-
     try {
       const response = await csrfFetch('/api/auth/register', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
-          fullName: String(data.get('fullName') ?? '').trim(),
-          username: String(data.get('username') ?? '').trim(),
-          email,
-          phone,
+          fullName: fullName.trim(),
+          username: username.trim(),
+          email: contactMode === 'email' ? email.trim() : undefined,
+          phone: contactMode === 'phone' ? phone : undefined,
           password,
-          gender: String(data.get('gender') ?? ''),
-          birthDate: String(data.get('birthDate') ?? ''),
-          countryCode: String(data.get('countryCode') ?? 'IQ').trim().toUpperCase(),
-          city: String(data.get('city') ?? '').trim() || undefined,
+          gender,
+          birthDate,
+          countryCode: countryCode.toUpperCase(),
+          city: city.trim() || undefined,
         }),
       });
       const result = await parseResult(response);
@@ -100,7 +126,7 @@ export function RegisterForm() {
       router.replace('/noor');
       router.refresh();
     } catch {
-      setError('تعذر الاتصال بالخادم، تحقق من الإنترنت ثم أعد المحاولة');
+      setError('تعذر الاتصال بالخادم. تحقق من الإنترنت ثم أعد المحاولة.');
     } finally {
       setBusy(false);
     }
@@ -108,129 +134,183 @@ export function RegisterForm() {
 
   return (
     <>
-      <form className="form-grid" onSubmit={submit}>
-        <div className="field field--full">
-          <label htmlFor="fullName">الاسم الكامل</label>
-          <input id="fullName" name="fullName" autoComplete="name" minLength={2} maxLength={255} required placeholder="اكتب اسمك الكامل" />
-        </div>
-        <div className="field field--full">
-          <label htmlFor="username">اسم المستخدم</label>
-          <input
-            id="username"
-            name="username"
-            type="text"
-            autoComplete="username"
-            autoCapitalize="none"
-            spellCheck={false}
-            minLength={3}
-            maxLength={30}
-            required
-            placeholder="مثال: saad_iraq"
-          />
-          <span className="field__hint">من 3 إلى 30 حرفًا أو رقمًا، ويمكن استخدام النقطة والشرطة والشرطة السفلية.</span>
-        </div>
-
-        <div className="field field--full auth-contact-choice" aria-label="طريقة إنشاء الحساب">
-          <span className="auth-contact-choice__label">أنشئ الحساب بواسطة</span>
-          <div className="auth-contact-choice__buttons">
-            <button type="button" className={contactMode === 'phone' ? 'is-active' : ''} onClick={() => setContactMode('phone')} aria-pressed={contactMode === 'phone'}>
-              رقم الهاتف
-            </button>
-            <button type="button" className={contactMode === 'email' ? 'is-active' : ''} onClick={() => setContactMode('email')} aria-pressed={contactMode === 'email'}>
-              البريد الإلكتروني
-            </button>
-          </div>
-        </div>
-
-        {contactMode === 'phone' ? (
-          <div className="field field--full">
-            <label htmlFor="phoneLocal">رقم الهاتف</label>
-            <div className="phone-entry" dir="ltr">
-              <select
-                id="phoneCountry"
-                aria-label="الدولة ومفتاح الهاتف"
-                value={phoneIso}
-                onChange={(event) => setPhoneIso(event.target.value)}
-              >
-                {PHONE_COUNTRIES.map((country) => (
-                  <option value={country.iso2} key={country.iso2}>
-                    {country.flag} {country.nameAr} {country.dialCode}
-                  </option>
-                ))}
-              </select>
-              <span className="phone-entry__prefix" aria-hidden="true">{selectedPhoneCountry.flag} {selectedPhoneCountry.dialCode}</span>
-              <input
-                id="phoneLocal"
-                name="phoneLocal"
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel-national"
-                required
-                maxLength={20}
-                placeholder="7XXXXXXXXX"
-              />
-            </div>
-            <span className="field__hint">اختر علم الدولة؛ المفتاح يضاف تلقائيًا. لا تحتاج إلى حفظ +964 أو أي مفتاح آخر.</span>
-          </div>
-        ) : (
-          <div className="field field--full">
-            <label htmlFor="email">البريد الإلكتروني</label>
-            <input id="email" name="email" type="email" autoComplete="email" required placeholder="name@example.com" />
-            <span className="field__hint">يمكن استخدام البريد للدخول والاسترجاع والأمان.</span>
-          </div>
-        )}
-
-        <div className="field">
-          <label htmlFor="gender">الجنس</label>
-          <select id="gender" name="gender" required defaultValue="">
-            <option value="" disabled>اختر</option>
-            <option value="MALE">ذكر</option>
-            <option value="FEMALE">أنثى</option>
-          </select>
-        </div>
-        <div className="field">
-          <label htmlFor="birthDate">تاريخ الميلاد</label>
-          <input id="birthDate" name="birthDate" type="date" required />
-        </div>
-        <div className="field">
-          <label htmlFor="countryCode">الدولة</label>
-          <select id="countryCode" name="countryCode" required defaultValue="IQ">
-            {PHONE_COUNTRIES.map((country) => (
-              <option value={country.iso2} key={country.iso2}>{country.flag} {country.nameAr}</option>
-            ))}
-          </select>
-        </div>
-        <div className="field">
-          <label htmlFor="city">المدينة</label>
-          <input id="city" name="city" maxLength={100} placeholder="الرمادي مثلاً" />
-        </div>
-        <div className="field">
-          <label htmlFor="password">كلمة المرور</label>
-          <input id="password" name="password" type="password" autoComplete="new-password" minLength={10} maxLength={128} required />
-          <span className="field__hint">عشرة أحرف على الأقل.</span>
-        </div>
-        <div className="field">
-          <label htmlFor="passwordConfirmation">تأكيد كلمة المرور</label>
-          <input id="passwordConfirmation" name="passwordConfirmation" type="password" autoComplete="new-password" minLength={10} maxLength={128} required />
-        </div>
-        <AuthServiceNotice
-          state={serviceState}
-          onRetry={async () => {
-            setError(null);
-            await retry();
-          }}
-        />
-        {error && <div className="form-message form-message--error" role="alert">{error}</div>}
-        <div className="form-actions">
+      <form className="form-grid auth-form-refined register-flow" onSubmit={submit}>
+        <div className="register-progress field--full" aria-label="خطوات إنشاء الحساب">
           <button
-            className="button button--primary"
-            disabled={busy || serviceState !== 'ready'}
-            type="submit"
+            type="button"
+            className={step === 'account' ? 'is-active' : 'is-complete'}
+            onClick={() => {
+              setStep('account');
+              setError(null);
+            }}
           >
-            {submitLabel(busy, serviceState)}
+            <span>1</span>
+            <strong>الحساب</strong>
+          </button>
+          <span className="register-progress__line" aria-hidden="true" />
+          <button type="button" className={step === 'profile' ? 'is-active' : ''} disabled={step === 'account'}>
+            <span>2</span>
+            <strong>التخصيص</strong>
           </button>
         </div>
+
+        {step === 'account' ? (
+          <div className="register-step field--full">
+            <div className="auth-form-heading">
+              <strong>حسابك أولاً</strong>
+              <span>أقل قدر من المعلومات حتى يكون دخولك سريعاً وواضحاً.</span>
+            </div>
+
+            <div className="field">
+              <label htmlFor="fullName">الاسم الكامل</label>
+              <input id="fullName" value={fullName} onChange={(event) => setFullName(event.target.value)} autoComplete="name" minLength={2} maxLength={255} required placeholder="اكتب اسمك الكامل" />
+            </div>
+
+            <div className="field">
+              <label htmlFor="username">اسم المستخدم</label>
+              <input
+                id="username"
+                value={username}
+                onChange={(event) => setUsername(event.target.value)}
+                type="text"
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
+                minLength={3}
+                maxLength={30}
+                required
+                placeholder="مثال: saad_iraq"
+              />
+              <span className="field__hint">سيكون هذا أسهل اسم للدخول والبحث عنك داخل السعد.</span>
+            </div>
+
+            <div className="field field--full auth-contact-choice" aria-label="طريقة إنشاء الحساب">
+              <span className="auth-contact-choice__label">أنشئ الحساب بواسطة</span>
+              <div className="auth-contact-choice__buttons">
+                <button type="button" className={contactMode === 'phone' ? 'is-active' : ''} onClick={() => setContactMode('phone')} aria-pressed={contactMode === 'phone'}>
+                  رقم الهاتف
+                </button>
+                <button type="button" className={contactMode === 'email' ? 'is-active' : ''} onClick={() => setContactMode('email')} aria-pressed={contactMode === 'email'}>
+                  البريد الإلكتروني
+                </button>
+              </div>
+            </div>
+
+            {contactMode === 'phone' ? (
+              <div className="field field--full">
+                <label htmlFor="phoneLocal">رقم الهاتف</label>
+                <div className="phone-entry" dir="ltr">
+                  <select
+                    id="phoneCountry"
+                    aria-label="الدولة ومفتاح الهاتف"
+                    value={phoneIso}
+                    onChange={(event) => {
+                      setPhoneIso(event.target.value);
+                      setCountryCode(event.target.value);
+                    }}
+                  >
+                    {PHONE_COUNTRIES.map((country) => (
+                      <option value={country.iso2} key={country.iso2}>
+                        {country.flag} {country.nameAr} {country.dialCode}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="phone-entry__prefix" aria-hidden="true">{selectedPhoneCountry.flag} {selectedPhoneCountry.dialCode}</span>
+                  <input
+                    id="phoneLocal"
+                    value={phoneLocal}
+                    onChange={(event) => setPhoneLocal(event.target.value)}
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel-national"
+                    required
+                    maxLength={20}
+                    placeholder="7XXXXXXXXX"
+                  />
+                </div>
+                <span className="field__hint">اختر الدولة مرة واحدة؛ سنستخدمها أيضاً في تخصيص الحساب.</span>
+              </div>
+            ) : (
+              <div className="field field--full">
+                <label htmlFor="email">البريد الإلكتروني</label>
+                <input id="email" value={email} onChange={(event) => setEmail(event.target.value)} type="email" autoComplete="email" required placeholder="name@example.com" />
+              </div>
+            )}
+
+            <div className="field">
+              <label htmlFor="password">كلمة المرور</label>
+              <input id="password" value={password} onChange={(event) => setPassword(event.target.value)} type="password" autoComplete="new-password" minLength={10} maxLength={128} required placeholder="10 أحرف على الأقل" />
+            </div>
+            <div className="field">
+              <label htmlFor="passwordConfirmation">تأكيد كلمة المرور</label>
+              <input id="passwordConfirmation" value={passwordConfirmation} onChange={(event) => setPasswordConfirmation(event.target.value)} type="password" autoComplete="new-password" minLength={10} maxLength={128} required placeholder="أعد كتابة كلمة المرور" />
+            </div>
+
+            {error && <div className="form-message form-message--error" role="alert">{error}</div>}
+            <div className="form-actions field--full">
+              <button className="button button--primary" type="button" onClick={continueToProfile}>
+                متابعة التخصيص
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="register-step field--full">
+            <div className="auth-form-heading">
+              <strong>نخصص السعد لك</strong>
+              <span>ثلاث معلومات فقط تساعدنا على تقديم تجربة أنسب من البداية.</span>
+            </div>
+
+            <div className="field">
+              <label htmlFor="gender">الجنس</label>
+              <select id="gender" value={gender} onChange={(event) => setGender(event.target.value)} required>
+                <option value="" disabled>اختر</option>
+                <option value="MALE">ذكر</option>
+                <option value="FEMALE">أنثى</option>
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="birthDate">تاريخ الميلاد</label>
+              <input id="birthDate" value={birthDate} onChange={(event) => setBirthDate(event.target.value)} type="date" required />
+            </div>
+            <div className="field">
+              <label htmlFor="countryCode">الدولة</label>
+              <select id="countryCode" value={countryCode} onChange={(event) => setCountryCode(event.target.value)} required>
+                {PHONE_COUNTRIES.map((country) => (
+                  <option value={country.iso2} key={country.iso2}>{country.flag} {country.nameAr}</option>
+                ))}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="city">المدينة <span className="field__optional">اختياري</span></label>
+              <input id="city" value={city} onChange={(event) => setCity(event.target.value)} maxLength={100} placeholder="مثلاً: الرمادي" />
+            </div>
+
+            <div className="register-privacy-note field--full">
+              <strong>خصوصيتك من البداية</strong>
+              <span>يمكنك لاحقاً اختيار ما يظهر للآخرين من الاسم والموقع والحالة من إعدادات الخصوصية.</span>
+            </div>
+
+            <AuthServiceNotice
+              state={serviceState}
+              onRetry={async () => {
+                setError(null);
+                await retry();
+              }}
+            />
+            {error && <div className="form-message form-message--error" role="alert">{error}</div>}
+
+            <div className="form-actions register-final-actions field--full">
+              <button className="button button--ghost" type="button" disabled={busy} onClick={() => { setStep('account'); setError(null); }}>
+                رجوع
+              </button>
+              <button className="button button--primary" disabled={busy} type="submit">
+                {busy ? 'جارٍ إنشاء الحساب…' : 'إنشاء حساب السعد'}
+              </button>
+            </div>
+          </div>
+        )}
       </form>
+
       <p className="auth-switch">
         لديك حساب؟ <Link href="/login">سجّل الدخول</Link>
       </p>
