@@ -163,25 +163,83 @@ struct AccountSettingsView: View {
     private var privacySection: some View {
         Section {
             SettingsCard {
-                SettingsSectionTitle(icon: "hand.raised.fill", title: "الخصوصية والتواصل", subtitle: "حدد ما يظهر للآخرين ومن يستطيع التواصل معك")
+                SettingsSectionTitle(
+                    icon: "hand.raised.fill",
+                    title: "الخصوصية والتواصل",
+                    subtitle: "من يشوفك، شنو يظهر، ومن يقدر يتواصل وياك"
+                )
 
-                SettingsFieldLabel("من يرى ملفك")
-                Picker("من يرى ملفك", selection: $store.profileVisibility) {
-                    Text("الجميع").tag("PUBLIC")
-                    Text("أعضاء السعد").tag("MEMBERS")
-                    Text("خاص").tag("PRIVATE")
+                PrivacySettingsGroup(
+                    index: "01",
+                    title: "من يشوف ملفك؟",
+                    subtitle: "هذا هو المفتاح الرئيسي لظهور حسابك داخل السعد"
+                ) {
+                    Picker("من يرى ملفك", selection: $store.profileVisibility) {
+                        Text("الجميع").tag("PUBLIC")
+                        Text("أعضاء السعد").tag("MEMBERS")
+                        Text("خاص").tag("PRIVATE")
+                    }
+                    .pickerStyle(.segmented)
+
+                    Text("حتى إذا كان الملف ظاهراً، التفاصيل التالية تبقى تحت سيطرتك بشكل مستقل.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineSpacing(3)
                 }
-                .pickerStyle(.segmented)
 
-                privacyToggle("إظهار الاسم الكامل", isOn: $store.showFullName)
-                privacyToggle("إظهار تاريخ الميلاد", isOn: $store.showBirthDate)
-                privacyToggle("إظهار الجنس", isOn: $store.showGender)
-                privacyToggle("إظهار الدولة", isOn: $store.showCountry)
-                privacyToggle("إظهار المدينة", isOn: $store.showCity)
-                privacyToggle("إظهار النبذة", isOn: $store.showBiography)
-                privacyToggle("إظهار حالة الاتصال وآخر ظهور", isOn: $store.showOnlineStatus)
-                privacyToggle("السماح بالرسائل الخاصة", isOn: $store.allowDirectMessages)
-                privacyToggle("السماح بدعوات المجموعات", isOn: $store.allowGroupInvites)
+                PrivacySettingsGroup(
+                    index: "02",
+                    title: "شنو يظهر عنك؟",
+                    subtitle: "فعّل فقط المعلومات اللي مرتاح تشاركها"
+                ) {
+                    privacyToggle(
+                        "الاسم الكامل",
+                        subtitle: "الاسم الظاهر يبقى هو الخيار الأخف للمجتمع.",
+                        isOn: $store.showFullName
+                    )
+                    privacyToggle("تاريخ الميلاد", isOn: $store.showBirthDate)
+                    privacyToggle("الجنس", isOn: $store.showGender)
+                    privacyToggle("الدولة", isOn: $store.showCountry)
+                    privacyToggle("المدينة", isOn: $store.showCity)
+                    privacyToggle("النبذة", isOn: $store.showBiography)
+                }
+
+                PrivacySettingsGroup(
+                    index: "03",
+                    title: "الحضور والتواصل",
+                    subtitle: "غيّر التواصل بدون ما تغيّر بقية ملفك"
+                ) {
+                    privacyToggle(
+                        "حالة الاتصال وآخر ظهور",
+                        subtitle: "عند إيقافها ما تظهر حالة اتصالك للآخرين.",
+                        isOn: $store.showOnlineStatus
+                    )
+                    privacyToggle(
+                        "الرسائل الخاصة",
+                        subtitle: "إيقافها يمنع بدء محادثات خاصة جديدة معك.",
+                        isOn: $store.allowDirectMessages
+                    )
+                    privacyToggle("دعوات المجموعات", isOn: $store.allowGroupInvites)
+                }
+
+                HStack(alignment: .top, spacing: 9) {
+                    Image(systemName: "lock.shield.fill")
+                        .foregroundStyle(AlSaadBrand.gold)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("قاعدة السعد")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(AlSaadBrand.emeraldDeep)
+                        Text("المعرّفات الداخلية تبقى خلف الواجهة، وهذه الخيارات هي اللي تتحكم بما يراه العضو.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineSpacing(3)
+                    }
+                }
+                .padding(12)
+                .background(
+                    AlSaadBrand.gold.opacity(colorScheme == .dark ? 0.07 : 0.08),
+                    in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+                )
 
                 Button {
                     Task { await store.savePrivacy() }
@@ -322,10 +380,22 @@ struct AccountSettingsView: View {
         .listRowBackground(Color.clear)
     }
 
-    private func privacyToggle(_ title: String, isOn: Binding<Bool>) -> some View {
+    private func privacyToggle(
+        _ title: String,
+        subtitle: String? = nil,
+        isOn: Binding<Bool>
+    ) -> some View {
         Toggle(isOn: isOn) {
-            Text(title)
-                .font(.subheadline.weight(.medium))
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(.subheadline.weight(.medium))
+                if let subtitle {
+                    Text(subtitle)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
         }
         .padding(.vertical, 3)
     }
@@ -358,6 +428,61 @@ private struct SettingsCard<Content: View>: View {
                 .stroke(AlSaadBrand.gold.opacity(0.18), lineWidth: 1)
         }
         .padding(.vertical, 4)
+    }
+}
+
+private struct PrivacySettingsGroup<Content: View>: View {
+    @Environment(\.colorScheme) private var colorScheme
+    let index: String
+    let title: String
+    let subtitle: String
+    let content: Content
+
+    init(
+        index: String,
+        title: String,
+        subtitle: String,
+        @ViewBuilder content: () -> Content
+    ) {
+        self.index = index
+        self.title = title
+        self.subtitle = subtitle
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 13) {
+            HStack(alignment: .top, spacing: 10) {
+                Text(index)
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(AlSaadBrand.gold)
+                    .frame(width: 30, height: 30)
+                    .background(AlSaadBrand.gold.opacity(0.09), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title)
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(colorScheme == .dark ? .white : AlSaadBrand.ink)
+                    Text(subtitle)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineSpacing(2)
+                }
+                Spacer(minLength: 0)
+            }
+
+            Divider().overlay(AlSaadBrand.gold.opacity(0.11))
+            content
+        }
+        .padding(14)
+        .background(
+            colorScheme == .dark ? AlSaadBrand.nightRaised.opacity(0.88) : AlSaadBrand.ivory.opacity(0.58),
+            in: RoundedRectangle(cornerRadius: 17, style: .continuous)
+        )
+        .overlay {
+            RoundedRectangle(cornerRadius: 17, style: .continuous)
+                .stroke(AlSaadBrand.gold.opacity(colorScheme == .dark ? 0.17 : 0.12), lineWidth: 1)
+        }
     }
 }
 
