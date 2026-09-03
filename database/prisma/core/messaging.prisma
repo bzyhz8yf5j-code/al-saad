@@ -242,5 +242,7 @@ model MemberGroupLiveSignal {
 
   @@index([sessionId, targetUserId, createdAt], map: "idx_group_live_signals_target")
   @@index([sessionId, createdAt], map: "idx_group_live_signals_session")
+  @@index([senderId], map: "idx_group_live_signals_sender")
+  @@index([targetUserId], map: "idx_group_live_signals_target_user")
   @@map("member_group_live_signals")
 }
