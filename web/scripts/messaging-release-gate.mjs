@@ -54,7 +54,9 @@ assert(
   'the selected member public identifier is being used as visible chat identity again',
 );
 assert(
-  settings.includes('showOnlineStatus') && settings.includes('إظهار حالة الاتصال وآخر ظهور'),
+  settings.includes('privacy.showOnlineStatus') &&
+    settings.includes('setPrivacy({ ...privacy, showOnlineStatus: value })') &&
+    settings.includes('حالة الاتصال وآخر ظهور'),
   'online-status privacy control is missing from settings',
 );
 
