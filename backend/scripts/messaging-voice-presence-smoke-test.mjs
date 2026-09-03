@@ -45,14 +45,17 @@ async function register(label, suffix) {
       username: `msg${label}${suffix}`.slice(0, 30),
       password: `Saad-${suffix}-${label}-Secure!`,
       fullName: `اختبار الرسائل ${label}`,
-      displayName: `عضو ${label}`,
       gender: 'MALE',
       birthDate: '1991-01-01',
       countryCode: 'IQ',
       city: 'Baghdad',
     }),
   });
-  assert(registration.response.status === 201, `${label} registration failed`, registration);
+  assert(
+    registration.response.status === 201,
+    `${label} registration failed`,
+    registration.body?.error?.message ?? registration,
+  );
   const accessToken = registration.body?.data?.accessToken;
   assert(accessToken, `${label} access token is missing`, registration.body);
 
