@@ -179,6 +179,10 @@ jobs:
         working-directory: backend
         run: npm run test:messaging-groups
 
+      - name: Run voice message, protected audio, and presence privacy smoke test
+        working-directory: backend
+        run: npm run test:messaging-voice-presence
+
       - name: Run Quran council audience and supervised recitation smoke test
         working-directory: backend
         run: npm run test:quran-majalis-recitations
