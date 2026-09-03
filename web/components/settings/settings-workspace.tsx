@@ -21,6 +21,7 @@ export interface PrivacySettings {
   showCountry: boolean;
   showCity: boolean;
   showBiography: boolean;
+  showOnlineStatus: boolean;
   allowDirectMessages: boolean;
   allowGroupInvites: boolean;
 }
@@ -195,6 +196,7 @@ export function SettingsWorkspace({
           <Toggle label="إظهار الدولة" checked={privacy.showCountry} onChange={(value) => setPrivacy({ ...privacy, showCountry: value })} />
           <Toggle label="إظهار المدينة" checked={privacy.showCity} onChange={(value) => setPrivacy({ ...privacy, showCity: value })} />
           <Toggle label="إظهار النبذة" checked={privacy.showBiography} onChange={(value) => setPrivacy({ ...privacy, showBiography: value })} />
+          <Toggle label="إظهار حالة الاتصال وآخر ظهور" checked={privacy.showOnlineStatus} onChange={(value) => setPrivacy({ ...privacy, showOnlineStatus: value })} />
           <Toggle label="السماح بالرسائل الخاصة" checked={privacy.allowDirectMessages} onChange={(value) => setPrivacy({ ...privacy, allowDirectMessages: value })} />
           <Toggle label="السماح بدعوات المجموعات" checked={privacy.allowGroupInvites} onChange={(value) => setPrivacy({ ...privacy, allowGroupInvites: value })} />
           <SettingsFooter saving={saving} message={message} />
