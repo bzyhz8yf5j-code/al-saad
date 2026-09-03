@@ -5,10 +5,15 @@ import { SecurityModule } from '../security/security.module';
 import { SaadSeedAdminController } from './saad-seed-admin.controller';
 import { SaadSeedController } from './saad-seed.controller';
 import { SaadSeedService } from './saad-seed.service';
+import { SupportController } from './support.controller';
 
 @Module({
   imports: [SecurityModule, AuditModule, RbacModule],
-  controllers: [SaadSeedController, SaadSeedAdminController],
+  controllers: [
+    SaadSeedController,
+    SaadSeedAdminController,
+    SupportController,
+  ],
   providers: [SaadSeedService],
   exports: [SaadSeedService],
 })
