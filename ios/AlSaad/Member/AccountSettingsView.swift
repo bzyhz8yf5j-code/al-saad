@@ -6,11 +6,20 @@ struct AccountSettingsView: View {
     @Environment(\.colorScheme) private var colorScheme
     @StateObject private var store = AccountSettingsStore()
     @AppStorage("alSaadAppearanceMode") private var appearanceModeRaw = AlSaadAppearanceMode.system.rawValue
+    @AppStorage("alSaadFontSize") private var fontSizeRaw = AlSaadFontSize.standard.rawValue
+    @AppStorage("alSaadReduceMotion") private var reduceMotion = false
 
     private var appearanceSelection: Binding<AlSaadAppearanceMode> {
         Binding(
             get: { AlSaadAppearanceMode(rawValue: appearanceModeRaw) ?? .system },
             set: { appearanceModeRaw = $0.rawValue }
+        )
+    }
+
+    private var fontSizeSelection: Binding<AlSaadFontSize> {
+        Binding(
+            get: { AlSaadFontSize(rawValue: fontSizeRaw) ?? .standard },
+            set: { fontSizeRaw = $0.rawValue }
         )
     }
 
@@ -54,14 +63,14 @@ struct AccountSettingsView: View {
 
     private var settingsHero: some View {
         HStack(alignment: .center, spacing: 15) {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 5) {
                 Text("أمانة السعد")
                     .font(.caption.weight(.bold))
                     .foregroundStyle(AlSaadBrand.gold)
-                Text("حسابك كما تختاره")
+                Text("حساب بسيط وواضح")
                     .font(.title2.bold())
                     .foregroundStyle(.white)
-                Text("الملف والخصوصية والمظهر والإشعارات في مكان واحد.")
+                Text("عدّل الأساسيات أولاً وافتح التفاصيل فقط عند الحاجة.")
                     .font(.subheadline)
                     .foregroundStyle(.white.opacity(0.73))
                     .lineSpacing(3)
@@ -84,48 +93,55 @@ struct AccountSettingsView: View {
     private var profileSection: some View {
         Section {
             SettingsCard {
-                SettingsSectionTitle(icon: "person.crop.circle.fill", title: "الملف الشخصي", subtitle: "بياناتك الأساسية التي تعرفك داخل السعد")
+                SettingsSectionTitle(icon: "person.crop.circle.fill", title: "الملف الشخصي", subtitle: "المعلومات التي تحتاجها داخل السعد")
 
                 SettingsFieldLabel("الاسم الكامل")
                 TextField("الاسم الكامل", text: $store.fullName)
                     .textFieldStyle(.roundedBorder)
 
                 SettingsFieldLabel("الاسم الظاهر")
-                TextField("الاسم الظاهر", text: $store.displayName)
+                TextField("الاسم الذي يراه الأعضاء", text: $store.displayName)
                     .textFieldStyle(.roundedBorder)
 
-                SettingsFieldLabel("الجنس")
-                Picker("الجنس", selection: $store.gender) {
-                    Text("ذكر").tag("MALE")
-                    Text("أنثى").tag("FEMALE")
-                    Text("غير محدد").tag("UNSPECIFIED")
-                }
-                .pickerStyle(.segmented)
-
-                Toggle("حفظ تاريخ الميلاد", isOn: $store.hasBirthDate)
-                if store.hasBirthDate {
-                    DatePicker(
-                        "تاريخ الميلاد",
-                        selection: $store.birthDate,
-                        in: ...Date(),
-                        displayedComponents: .date
-                    )
-                }
-
-                SettingsFieldLabel("الدولة والمدينة")
-                HStack(spacing: 10) {
-                    TextField("IQ", text: $store.countryCode)
-                        .textInputAutocapitalization(.characters)
-                        .autocorrectionDisabled()
-                        .textFieldStyle(.roundedBorder)
-                    TextField("المدينة", text: $store.city)
-                        .textFieldStyle(.roundedBorder)
-                }
-
-                SettingsFieldLabel("نبذة قصيرة")
-                TextField("نبذة قصيرة", text: $store.biography, axis: .vertical)
-                    .lineLimit(3...7)
+                SettingsFieldLabel("المدينة")
+                TextField("المدينة", text: $store.city)
                     .textFieldStyle(.roundedBorder)
+
+                DisclosureGroup("معلومات إضافية اختيارية") {
+                    VStack(alignment: .leading, spacing: 13) {
+                        SettingsFieldLabel("الجنس")
+                        Picker("الجنس", selection: $store.gender) {
+                            Text("ذكر").tag("MALE")
+                            Text("أنثى").tag("FEMALE")
+                            Text("غير محدد").tag("UNSPECIFIED")
+                        }
+                        .pickerStyle(.segmented)
+
+                        Toggle("حفظ تاريخ الميلاد", isOn: $store.hasBirthDate)
+                        if store.hasBirthDate {
+                            DatePicker(
+                                "تاريخ الميلاد",
+                                selection: $store.birthDate,
+                                in: ...Date(),
+                                displayedComponents: .date
+                            )
+                        }
+
+                        SettingsFieldLabel("رمز الدولة")
+                        TextField("IQ", text: $store.countryCode)
+                            .textInputAutocapitalization(.characters)
+                            .autocorrectionDisabled()
+                            .textFieldStyle(.roundedBorder)
+
+                        SettingsFieldLabel("نبذة قصيرة")
+                        TextField("نبذة قصيرة", text: $store.biography, axis: .vertical)
+                            .lineLimit(3...7)
+                            .textFieldStyle(.roundedBorder)
+                    }
+                    .padding(.top, 10)
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(AlSaadBrand.emeraldDeep)
 
                 Button {
                     Task {
@@ -183,7 +199,32 @@ struct AccountSettingsView: View {
     private var experienceSection: some View {
         Section {
             SettingsCard {
-                SettingsSectionTitle(icon: "sparkles", title: "تجربة السعد", subtitle: "المظهر واللغة والتخصيص والوضع الخفيف")
+                SettingsSectionTitle(icon: "sparkles", title: "تجربة السعد", subtitle: "القراءة والحركة والمظهر والوضع الخفيف")
+
+                VStack(alignment: .leading, spacing: 10) {
+                    Label("سهولة القراءة", systemImage: "textformat.size")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(AlSaadBrand.emerald)
+
+                    Picker("حجم الخط", selection: fontSizeSelection) {
+                        ForEach(AlSaadFontSize.allCases) { value in
+                            Text(value.title).tag(value)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+
+                    Toggle("تقليل الحركة والمؤثرات", isOn: $reduceMotion)
+                        .font(.subheadline.weight(.medium))
+
+                    Text("تُحفظ هذه الخيارات على هذا الآيفون وتُطبّق فوراً.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .padding(13)
+                .background(
+                    colorScheme == .dark ? AlSaadBrand.nightRaised : AlSaadBrand.ivory.opacity(0.7),
+                    in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+                )
 
                 VStack(alignment: .leading, spacing: 10) {
                     Label("مظهر السعد", systemImage: "circle.lefthalf.filled")
@@ -196,10 +237,6 @@ struct AccountSettingsView: View {
                         }
                     }
                     .pickerStyle(.segmented)
-
-                    Text("اختر الفاتح أو الداكن، أو اتركه تلقائياً حسب إعدادات الآيفون.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
                 }
                 .padding(13)
                 .background(
