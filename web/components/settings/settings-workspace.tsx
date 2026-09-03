@@ -87,12 +87,15 @@ export function SettingsWorkspace({
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    const storedFont = window.localStorage.getItem('alSaadFontSize');
-    const nextFont: SaadFontSize =
-      storedFont === 'small' || storedFont === 'large' ? storedFont : 'standard';
-    const nextMotion = window.localStorage.getItem('alSaadReduceMotion') === '1';
-    setFontSize(nextFont);
-    setReduceMotion(nextMotion);
+    const timer = window.setTimeout(() => {
+      const storedFont = window.localStorage.getItem('alSaadFontSize');
+      const nextFont: SaadFontSize =
+        storedFont === 'small' || storedFont === 'large' ? storedFont : 'standard';
+      const nextMotion = window.localStorage.getItem('alSaadReduceMotion') === '1';
+      setFontSize(nextFont);
+      setReduceMotion(nextMotion);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   function updateAccessibility(nextFont: SaadFontSize, nextMotion: boolean) {
