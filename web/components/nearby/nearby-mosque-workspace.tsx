@@ -2,6 +2,7 @@
 
 import { FormEvent, useMemo, useState } from 'react';
 import { SaadIcon } from '@/components/brand/saad-icon';
+import { RasterMosqueMap } from '@/components/nearby/raster-mosque-map';
 import { csrfFetch } from '@/lib/csrf-fetch';
 
 export type NearbyMosque = {
@@ -64,20 +65,9 @@ function displayDistance(value?: number) {
   return `${value.toFixed(value < 10 ? 1 : 0)} كم`;
 }
 
-function mapUrl(coordinates: Coordinates) {
-  const span = 0.018;
-  const minLng = (coordinates.longitude - span).toFixed(6);
-  const minLat = (coordinates.latitude - span * 0.7).toFixed(6);
-  const maxLng = (coordinates.longitude + span).toFixed(6);
-  const maxLat = (coordinates.latitude + span * 0.7).toFixed(6);
+function mapLink(coordinates: Coordinates) {
   const lat = coordinates.latitude.toFixed(6);
   const lng = coordinates.longitude.toFixed(6);
-  return `https://www.openstreetmap.org/export/embed.html?bbox=${minLng}%2C${minLat}%2C${maxLng}%2C${maxLat}&layer=mapnik&marker=${lat}%2C${lng}`;
-}
-
-function mapLink(mosque: NearbyMosque) {
-  const lat = mosque.latitude.toFixed(6);
-  const lng = mosque.longitude.toFixed(6);
   return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=18/${lat}/${lng}`;
 }
 
@@ -92,7 +82,7 @@ export function NearbyMosqueWorkspace({ initialMosques }: Props) {
 
   const selected = mosques.find((mosque) => mosque.publicId === selectedId) ?? mosques[0];
   // Important privacy boundary: OpenStreetMap only receives a mosque coordinate.
-  // When no mosque is selected, the iframe stays on the public Baghdad fallback;
+  // When no mosque is selected, raster tiles stay on the public Baghdad fallback;
   // the member's device coordinate is sent only to our authenticated nearby query.
   const mapCenter: Coordinates = selected
     ? { latitude: selected.latitude, longitude: selected.longitude }
@@ -295,15 +285,14 @@ export function NearbyMosqueWorkspace({ initialMosques }: Props) {
         <section className="nearby-map-card">
           <div className="nearby-map-card__heading">
             <div><span className="eyebrow">الخريطة</span><strong>{selected?.name ?? 'بغداد'}</strong>{selected?.city ? <small>{selected.city}</small> : null}</div>
-            {selected ? <a href={mapLink(selected)} target="_blank" rel="noreferrer">فتح الخريطة ↗</a> : null}
+            <a href={mapLink(mapCenter)} target="_blank" rel="noreferrer">فتح الخريطة كاملة ↗</a>
           </div>
-          <iframe
-            className="nearby-map-frame"
+          <RasterMosqueMap
+            center={mapCenter}
             key={`${mapCenter.latitude}:${mapCenter.longitude}`}
-            loading="lazy"
-            referrerPolicy="strict-origin-when-cross-origin"
-            src={mapUrl(mapCenter)}
-            title={selected ? `خريطة ${selected.name}` : 'خريطة المساجد'}
+            mosques={mosques}
+            onSelect={setSelectedId}
+            selectedId={selected?.publicId}
           />
           <p className="nearby-map-attribution">الخريطة من <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> ومساهميه.</p>
         </section>
