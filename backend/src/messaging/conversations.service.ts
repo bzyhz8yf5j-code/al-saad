@@ -5,10 +5,14 @@ import {
 } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import { AuditService } from '../audit/audit.service';
+import { MediaService } from '../media/media.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { MemberInteractionsService } from '../users/member-interactions.service';
 import { MessagingPageQueryDto } from './dto/messaging-page-query.dto';
 import { SendDirectMessageDto } from './dto/send-direct-message.dto';
+
+const ONLINE_WINDOW_MS = 90_000;
+const MAX_VOICE_DURATION_MS = 300_000;
 
 @Injectable()
 export class ConversationsService {
@@ -16,9 +20,11 @@ export class ConversationsService {
     private readonly prisma: PrismaService,
     private readonly interactions: MemberInteractionsService,
     private readonly audit: AuditService,
+    private readonly media: MediaService,
   ) {}
 
   async openDirectConversation(userId: string, targetPublicId: string) {
+    await this.touchPresence(userId);
     const target = await this.activeTarget(targetPublicId);
     if (target.id === userId) {
       throw new BadRequestException('A direct conversation requires two users');
@@ -71,6 +77,7 @@ export class ConversationsService {
   }
 
   async listConversations(userId: string, query: MessagingPageQueryDto) {
+    await this.touchPresence(userId);
     const limit = query.limit ?? 20;
     const conversations = await this.prisma.directConversation.findMany({
       where: {
@@ -91,7 +98,10 @@ export class ConversationsService {
           select: {
             id: true,
             publicId: true,
+            username: true,
             showFullName: true,
+            showOnlineStatus: true,
+            lastSeenAt: true,
             profile: {
               select: {
                 displayName: true,
@@ -105,7 +115,10 @@ export class ConversationsService {
           select: {
             id: true,
             publicId: true,
+            username: true,
             showFullName: true,
+            showOnlineStatus: true,
+            lastSeenAt: true,
             profile: {
               select: {
                 displayName: true,
@@ -123,6 +136,8 @@ export class ConversationsService {
             publicId: true,
             senderId: true,
             body: true,
+            audioFileId: true,
+            audioDurationMs: true,
             readAt: true,
             createdAt: true,
           },
@@ -166,7 +181,9 @@ export class ConversationsService {
             ? {
                 publicId: lastMessage.publicId,
                 sentByMe: lastMessage.senderId === userId,
+                kind: lastMessage.audioFileId ? 'VOICE' : 'TEXT',
                 body: lastMessage.body,
+                audioDurationMs: lastMessage.audioDurationMs,
                 readAt: lastMessage.readAt,
                 createdAt: lastMessage.createdAt,
               }
@@ -191,6 +208,7 @@ export class ConversationsService {
     conversationPublicId: string,
     query: MessagingPageQueryDto,
   ) {
+    await this.touchPresence(userId);
     const conversation = await this.conversationForUser(
       userId,
       conversationPublicId,
@@ -206,6 +224,8 @@ export class ConversationsService {
         publicId: true,
         senderId: true,
         body: true,
+        audioFileId: true,
+        audioDurationMs: true,
         readAt: true,
         editedAt: true,
         deletedAt: true,
@@ -224,8 +244,15 @@ export class ConversationsService {
       conversationPublicId,
       messages: visible.reverse().map((message) => ({
         publicId: message.publicId,
+        conversationPublicId,
         sentByMe: message.senderId === userId,
+        kind: message.audioFileId && !message.deletedAt ? 'VOICE' : 'TEXT',
         body: message.deletedAt ? null : message.body,
+        audioDurationMs: message.deletedAt ? null : message.audioDurationMs,
+        audioUrl:
+          message.audioFileId && !message.deletedAt
+            ? `/api/v1/conversations/${conversationPublicId}/messages/${message.publicId}/audio`
+            : null,
         isDeleted: Boolean(message.deletedAt),
         readAt: message.readAt,
         editedAt: message.editedAt,
@@ -240,6 +267,7 @@ export class ConversationsService {
     conversationPublicId: string,
     dto: SendDirectMessageDto,
   ) {
+    await this.touchPresence(userId);
     const body = dto.body.trim();
     if (!body) throw new BadRequestException('Message body cannot be blank');
 
@@ -290,6 +318,7 @@ export class ConversationsService {
       metadata: {
         conversationPublicId,
         targetPublicId: target.publicId,
+        kind: 'TEXT',
       },
     });
 
@@ -297,13 +326,150 @@ export class ConversationsService {
       publicId: message.publicId,
       conversationPublicId,
       sentByMe: true,
+      kind: 'TEXT',
       body: message.body,
+      audioDurationMs: null,
+      audioUrl: null,
       readAt: null,
       createdAt: message.createdAt,
     };
   }
 
+  async sendVoiceMessage(
+    userId: string,
+    conversationPublicId: string,
+    audio: Express.Multer.File,
+    durationMs?: number,
+  ) {
+    await this.touchPresence(userId);
+    const conversation = await this.conversationForUser(
+      userId,
+      conversationPublicId,
+    );
+    const target =
+      conversation.participantOneId === userId
+        ? conversation.participantTwo
+        : conversation.participantOne;
+
+    await this.interactions.assertInteractionAllowed(
+      userId,
+      target.publicId,
+      'DIRECT_MESSAGE',
+    );
+
+    const safeDuration =
+      Number.isFinite(durationMs) && durationMs !== undefined
+        ? Math.max(0, Math.min(Math.round(durationMs), MAX_VOICE_DURATION_MS))
+        : null;
+    const stored = await this.media.uploadDirectMessageAudio(userId, audio);
+    const now = new Date();
+
+    try {
+      const message = await this.prisma.$transaction(async (tx) => {
+        const created = await tx.directMessage.create({
+          data: {
+            publicId: this.publicId('msg'),
+            conversationId: conversation.id,
+            senderId: userId,
+            body: 'رسالة صوتية',
+            audioFileId: stored.id,
+            audioDurationMs: safeDuration,
+          },
+          select: {
+            id: true,
+            publicId: true,
+            body: true,
+            audioDurationMs: true,
+            createdAt: true,
+          },
+        });
+        await tx.directConversation.update({
+          where: { id: conversation.id },
+          data: { status: 'ACTIVE', lastMessageAt: now },
+        });
+        return created;
+      });
+
+      await this.audit.write({
+        actorId: userId,
+        module: 'MESSAGING',
+        action: 'DIRECT_MESSAGE_SENT',
+        entityType: 'DirectMessage',
+        entityId: message.id,
+        metadata: {
+          conversationPublicId,
+          targetPublicId: target.publicId,
+          kind: 'VOICE',
+          durationMs: safeDuration,
+        },
+      });
+
+      return {
+        publicId: message.publicId,
+        conversationPublicId,
+        sentByMe: true,
+        kind: 'VOICE',
+        body: message.body,
+        audioDurationMs: message.audioDurationMs,
+        audioUrl: `/api/v1/conversations/${conversationPublicId}/messages/${message.publicId}/audio`,
+        readAt: null,
+        createdAt: message.createdAt,
+      };
+    } catch (error) {
+      await this.media.rollbackUpload(stored.id, stored.objectKey);
+      throw error;
+    }
+  }
+
+  async readVoiceMessage(
+    userId: string,
+    conversationPublicId: string,
+    messagePublicId: string,
+  ) {
+    const conversation = await this.conversationForUser(
+      userId,
+      conversationPublicId,
+    );
+    const message = await this.prisma.directMessage.findFirst({
+      where: {
+        publicId: messagePublicId,
+        conversationId: conversation.id,
+        deletedAt: null,
+        audioFileId: { not: null },
+      },
+      select: { audioFileId: true },
+    });
+    if (!message?.audioFileId) throw new NotFoundException('Voice message not found');
+    return this.media.readStoredFile(message.audioFileId);
+  }
+
+  async heartbeat(userId: string) {
+    const lastSeenAt = new Date();
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { lastSeenAt },
+      select: { id: true },
+    });
+    return { online: true, lastSeenAt };
+  }
+
+  async conversationPresence(userId: string, conversationPublicId: string) {
+    await this.touchPresence(userId);
+    const conversation = await this.conversationForUser(userId, conversationPublicId);
+    const targetId =
+      conversation.participantOneId === userId
+        ? conversation.participantTwoId
+        : conversation.participantOneId;
+    const participant = await this.memberSummary(targetId);
+    return {
+      publicId: participant.publicId,
+      isOnline: participant.isOnline,
+      lastSeenAt: participant.lastSeenAt,
+    };
+  }
+
   async markRead(userId: string, conversationPublicId: string) {
+    await this.touchPresence(userId);
     const conversation = await this.conversationForUser(
       userId,
       conversationPublicId,
@@ -335,17 +501,33 @@ export class ConversationsService {
         conversationId: conversation.id,
         senderId: userId,
       },
-      select: { id: true, deletedAt: true },
+      select: {
+        id: true,
+        deletedAt: true,
+        audioFileId: true,
+        audioFile: { select: { objectKey: true } },
+      },
     });
     if (!message) throw new NotFoundException('Message not found');
     if (!message.deletedAt) {
-      await this.prisma.directMessage.update({
-        where: { id: message.id },
-        data: {
-          body: 'تم حذف الرسالة',
-          deletedAt: new Date(),
-        },
+      await this.prisma.$transaction(async (tx) => {
+        await tx.directMessage.update({
+          where: { id: message.id },
+          data: {
+            body: 'تم حذف الرسالة',
+            audioFileId: null,
+            audioDurationMs: null,
+            deletedAt: new Date(),
+          },
+        });
+        if (message.audioFileId) {
+          await tx.storedFile.updateMany({
+            where: { id: message.audioFileId, deletedAt: null },
+            data: { status: 'DELETED', deletedAt: new Date() },
+          });
+        }
       });
+      await this.media.deletePhysicalObject(message.audioFile?.objectKey);
       await this.audit.write({
         actorId: userId,
         module: 'MESSAGING',
@@ -396,7 +578,10 @@ export class ConversationsService {
       where: { id: userId },
       select: {
         publicId: true,
+        username: true,
         showFullName: true,
+        showOnlineStatus: true,
+        lastSeenAt: true,
         profile: {
           select: {
             displayName: true,
@@ -413,23 +598,40 @@ export class ConversationsService {
   private safeMember(member: {
     id: string;
     publicId: string;
+    username: string | null;
     showFullName: boolean;
+    showOnlineStatus: boolean;
+    lastSeenAt: Date | null;
     profile: {
       displayName: string | null;
       fullName: string;
       avatarFileId: string | null;
     } | null;
   }) {
+    const lastSeenAt = member.showOnlineStatus ? member.lastSeenAt : null;
+    const isOnline = Boolean(
+      lastSeenAt && Date.now() - lastSeenAt.getTime() <= ONLINE_WINDOW_MS,
+    );
     return {
       publicId: member.publicId,
       displayName:
         member.profile?.displayName ??
         (member.showFullName ? member.profile?.fullName : null) ??
+        member.username ??
         'عضو السعد',
       avatarUrl: member.profile?.avatarFileId
         ? `/api/v1/members/${member.publicId}/avatar`
         : null,
+      isOnline,
+      lastSeenAt,
     };
+  }
+
+  private async touchPresence(userId: string): Promise<void> {
+    await this.prisma.user.updateMany({
+      where: { id: userId, status: 'ACTIVE', deletedAt: null },
+      data: { lastSeenAt: new Date() },
+    });
   }
 
   private publicId(prefix: 'conv' | 'msg'): string {
