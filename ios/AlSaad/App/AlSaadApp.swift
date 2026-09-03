@@ -24,15 +24,6 @@ enum AlSaadFontSize: String, CaseIterable, Identifiable {
     }
 }
 
-private struct AlSaadReduceMotionPreference: ViewModifier {
-    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
-    let enabled: Bool
-
-    func body(content: Content) -> some View {
-        content.environment(\.accessibilityReduceMotion, systemReduceMotion || enabled)
-    }
-}
-
 @main
 @MainActor
 struct AlSaadApp: App {
@@ -62,7 +53,11 @@ struct AlSaadApp: App {
                 .tint(AlSaadBrand.emerald)
                 .preferredColorScheme(preferredScheme)
                 .dynamicTypeSize(fontSize.dynamicTypeSize)
-                .modifier(AlSaadReduceMotionPreference(enabled: reduceMotion))
+                .transaction { transaction in
+                    if reduceMotion {
+                        transaction.animation = nil
+                    }
+                }
                 .task {
                     connectivity.start()
                     await session.restore()
