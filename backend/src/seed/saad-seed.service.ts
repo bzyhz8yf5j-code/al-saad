@@ -9,7 +9,13 @@ import { randomBytes } from 'node:crypto';
 import { AuditService } from '../audit/audit.service';
 import { PrismaService } from '../prisma/prisma.service';
 import type { CreateSaadSeedDto } from './dto/create-saad-seed.dto';
+import type {
+  CreateSupportRequestDto,
+  SupportRequestTopic,
+} from './dto/create-support-request.dto';
 import type { ReviewSaadSeedDto } from './dto/review-saad-seed.dto';
+
+const SUPPORT_PREFIX = 'SUPPORT_';
 
 @Injectable()
 export class SaadSeedService {
@@ -21,7 +27,10 @@ export class SaadSeedService {
   async listMine(userId: string, rawLimit?: string) {
     const limit = this.limit(rawLimit, 50, 100);
     const rows = await this.prisma.saadSeed.findMany({
-      where: { submittedById: userId },
+      where: {
+        submittedById: userId,
+        NOT: { category: { startsWith: SUPPORT_PREFIX } },
+      },
       orderBy: { createdAt: 'desc' },
       take: limit,
     });
@@ -41,7 +50,10 @@ export class SaadSeedService {
   async listApproved(rawLimit?: string) {
     const limit = this.limit(rawLimit, 24, 60);
     const rows = await this.prisma.saadSeed.findMany({
-      where: { status: 'APPROVED' },
+      where: {
+        status: 'APPROVED',
+        NOT: { category: { startsWith: SUPPORT_PREFIX } },
+      },
       orderBy: [{ reviewedAt: 'desc' }, { createdAt: 'desc' }],
       take: limit,
     });
@@ -56,7 +68,7 @@ export class SaadSeedService {
   }
 
   async create(userId: string, dto: CreateSaadSeedDto) {
-    await this.assertDailyLimit(userId);
+    await this.assertDailyIdeaLimit(userId);
     const title = this.clean(dto.title);
     const idea = this.clean(dto.idea);
     const category = dto.category ?? 'GENERAL';
@@ -108,6 +120,71 @@ export class SaadSeedService {
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     };
+  }
+
+  async listSupportMine(userId: string, rawLimit?: string) {
+    const limit = this.limit(rawLimit, 20, 50);
+    const rows = await this.prisma.saadSeed.findMany({
+      where: {
+        submittedById: userId,
+        category: { startsWith: SUPPORT_PREFIX },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: limit,
+    });
+
+    return rows.map((row) => this.supportRecord(row));
+  }
+
+  async createSupportRequest(userId: string, dto: CreateSupportRequestDto) {
+    await this.assertSupportDailyLimit(userId);
+
+    const subject = this.clean(dto.subject);
+    const details = this.clean(dto.details);
+    const category = this.supportCategory(dto.topic);
+    const since = new Date(Date.now() - 24 * 60 * 60_000);
+
+    const duplicate = await this.prisma.saadSeed.findFirst({
+      where: {
+        submittedById: userId,
+        category,
+        title: subject,
+        idea: details,
+        createdAt: { gte: since },
+      },
+      select: { publicId: true },
+    });
+
+    if (duplicate) {
+      throw new ConflictException({
+        code: 'SUPPORT_REQUEST_DUPLICATE',
+        message: 'هذا الطلب وصلنا بالفعل، وتقدر تتابع حالته من سجل طلباتك',
+      });
+    }
+
+    const row = await this.prisma.saadSeed.create({
+      data: {
+        publicId: this.publicId(),
+        submittedById: userId,
+        title: subject,
+        idea: details,
+        category,
+      },
+    });
+
+    await this.audit.write({
+      actorId: userId,
+      module: 'SUPPORT',
+      action: 'SUPPORT_REQUEST_SUBMITTED',
+      entityType: 'SaadSeed',
+      entityId: row.id,
+      metadata: {
+        requestPublicId: row.publicId,
+        topic: dto.topic,
+      },
+    });
+
+    return this.supportRecord(row);
   }
 
   async listForReview(rawStatus?: string, rawLimit?: string) {
@@ -193,10 +270,14 @@ export class SaadSeedService {
     };
   }
 
-  private async assertDailyLimit(userId: string) {
+  private async assertDailyIdeaLimit(userId: string) {
     const since = new Date(Date.now() - 24 * 60 * 60_000);
     const count = await this.prisma.saadSeed.count({
-      where: { submittedById: userId, createdAt: { gte: since } },
+      where: {
+        submittedById: userId,
+        createdAt: { gte: since },
+        NOT: { category: { startsWith: SUPPORT_PREFIX } },
+      },
     });
     if (count >= 3) {
       throw new HttpException(
@@ -208,6 +289,70 @@ export class SaadSeedService {
         HttpStatus.TOO_MANY_REQUESTS,
       );
     }
+  }
+
+  private async assertSupportDailyLimit(userId: string) {
+    const since = new Date(Date.now() - 24 * 60 * 60_000);
+    const count = await this.prisma.saadSeed.count({
+      where: {
+        submittedById: userId,
+        category: { startsWith: SUPPORT_PREFIX },
+        createdAt: { gte: since },
+      },
+    });
+    if (count >= 5) {
+      throw new HttpException(
+        {
+          statusCode: HttpStatus.TOO_MANY_REQUESTS,
+          code: 'SUPPORT_REQUEST_DAILY_LIMIT',
+          message: 'عندك عدة طلبات مفتوحة اليوم. تابعها من سجل الدعم قبل إرسال طلب جديد.',
+        },
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+  }
+
+  private supportRecord(row: {
+    publicId: string;
+    title: string;
+    idea: string;
+    category: string;
+    status: string;
+    moderatorNote: string | null;
+    createdAt: Date;
+    updatedAt: Date;
+  }) {
+    return {
+      publicId: row.publicId,
+      topic: this.supportTopic(row.category),
+      subject: row.title,
+      details: row.idea,
+      status: row.status,
+      response: row.moderatorNote,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+    };
+  }
+
+  private supportCategory(topic: SupportRequestTopic) {
+    return `${SUPPORT_PREFIX}${topic}`;
+  }
+
+  private supportTopic(category: string): SupportRequestTopic {
+    const value = category.startsWith(SUPPORT_PREFIX)
+      ? category.slice(SUPPORT_PREFIX.length)
+      : 'OTHER';
+    if (
+      value === 'ACCOUNT' ||
+      value === 'MESSAGING' ||
+      value === 'PRIVACY' ||
+      value === 'LOCATION' ||
+      value === 'PERFORMANCE' ||
+      value === 'CONTENT'
+    ) {
+      return value;
+    }
+    return 'OTHER';
   }
 
   private clean(value: string) {
