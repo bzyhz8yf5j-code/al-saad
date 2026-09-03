@@ -40,9 +40,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  production-contract:
-    name: Verify Backend and Web production environment contracts
+  backend-contract:
+    name: Verify Backend production environment contract
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
@@ -54,16 +55,47 @@ jobs:
 
       - name: Install Backend dependencies
         working-directory: backend
-        run: npm install --no-package-lock
+        run: npm install --no-package-lock --no-audit --fund=false --prefer-offline
 
       - name: Run Backend production environment contract
         working-directory: backend
         run: npm run test:production-env
 
+  web-contract:
+    name: Verify Web production environment contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
       - name: Install Web dependencies
         working-directory: web
-        run: npm install --no-package-lock
+        run: npm install --no-package-lock --no-audit --fund=false --prefer-offline
 
       - name: Run Web production environment contract
         working-directory: web
         run: npm run test:production-env
+
+  production-contract:
+    name: Verify Backend and Web production environment contracts
+    needs:
+      - backend-contract
+      - web-contract
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require both production contracts
+        env:
+          BACKEND_RESULT: ${{ needs.backend-contract.result }}
+          WEB_RESULT: ${{ needs.web-contract.result }}
+        run: |
+          echo "Backend contract: ${BACKEND_RESULT}"
+          echo "Web contract: ${WEB_RESULT}"
+          test "${BACKEND_RESULT}" = "success"
+          test "${WEB_RESULT}" = "success"
