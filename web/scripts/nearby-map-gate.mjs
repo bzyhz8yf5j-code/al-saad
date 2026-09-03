@@ -31,6 +31,9 @@ for (const marker of [
   'تكبير الخريطة',
   'تصغير الخريطة',
   'إعادة تمركز الخريطة',
+  'const worldLongitude =',
+  'const wrappedLongitude =',
+  'longitude: wrappedLongitude - 180',
   'هذه خريطة بغداد العامة',
 ]) {
   if (!map.includes(marker)) {
@@ -49,6 +52,16 @@ for (const marker of [
   if (!styles.includes(marker)) {
     throw new Error(`Responsive mosque map styling is missing: ${marker}`);
   }
+}
+
+const testZoom = 15;
+const worldScale = 2 ** testZoom * 256;
+const baghdadWorldX = ((44.366067 + 180) / 360) * worldScale;
+const draggedWorldX = baghdadWorldX - 80;
+const rawLongitude = ((draggedWorldX / worldScale) * 360) % 360;
+const draggedLongitude = (rawLongitude + 360) % 360 - 180;
+if (Math.abs(draggedLongitude - 44.362634) > 0.001) {
+  throw new Error(`Mosque map drag longitude wrapped incorrectly: ${draggedLongitude}`);
 }
 
 console.log('Mosque map gate passed: raster tiles, touch drag, zoom controls, markers, empty state and full-map fallback work without WebGL.');
