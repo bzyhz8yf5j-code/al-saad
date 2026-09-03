@@ -171,7 +171,9 @@ function draftFromMosque(mosque: NearbyMosque): Draft {
 }
 
 export function NearbyMosqueWorkspace({ initialMosques, canManage }: Props) {
-  const [saadMosques, setSaadMosques] = useState(initialMosques.map(asSaadMosque));
+  const [saadMosques, setSaadMosques] = useState(() =>
+    initialMosques.map(asSaadMosque),
+  );
   const [directoryMosques, setDirectoryMosques] = useState<NearbyMosque[]>([]);
   const [selectedId, setSelectedId] = useState(initialMosques[0]?.publicId ?? '');
   const [query, setQuery] = useState('');
@@ -231,7 +233,10 @@ export function NearbyMosqueWorkspace({ initialMosques, canManage }: Props) {
   }, []);
 
   useEffect(() => {
-    void loadDirectory(BAGHDAD, true);
+    const timer = window.setTimeout(() => {
+      void loadDirectory(BAGHDAD, true);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [loadDirectory]);
 
   async function fetchAround(coordinates: Coordinates) {
