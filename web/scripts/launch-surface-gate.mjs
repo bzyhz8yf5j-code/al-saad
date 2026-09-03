@@ -33,10 +33,10 @@ const about = await text('app/about/page.tsx');
 requireAll(about, ['ميثاق السعد', 'وقف على روح الشهيد الدكتور سعدي أحمد زيدان الفهداوي', "canonical: '/about'"], 'About Al-Saad page');
 
 const privacy = await text('app/privacy/page.tsx');
-requireAll(privacy, ['الموقع الجغرافي', 'Keychain', 'HttpOnly', 'التتبع والإعلانات', "canonical: '/privacy'"], 'Public privacy summary');
+requireAll(privacy, ['حسابك', 'موقعك', 'صورك ووسائطك', 'الإعلانات والتتبع', 'تعطيل أو حذف الحساب', "canonical: '/privacy'"], 'Public privacy summary');
 
 const support = await text('app/support/page.tsx');
-requireAll(support, ['مساعدة واضحة', 'كلمة المرور', 'TestFlight', "canonical: '/support'"], 'Public support page');
+requireAll(support, ['حل المشكلة بأقصر طريق', 'كلمة المرور', 'المشكلات الأكثر شيوعاً', 'الرسائل ما تشتغل', "canonical: '/support'"], 'Public support page');
 
 const launchCss = await text('app/launch-quality.css');
 requireAll(launchCss, [':focus-visible', '@media (forced-colors: active)', '@media (prefers-reduced-motion: reduce)', 'min-block-size: 44px'], 'Launch accessibility CSS');
