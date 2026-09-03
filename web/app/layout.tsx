@@ -16,6 +16,7 @@ import './saad-theme.css';
 import './design-batch-two.css';
 import './design-mega-batch-three.css';
 import './launch-quality.css';
+import './public-polish.css';
 
 const approvedLogo = '/brand/al-saad-approved-logo-v2.png';
 const appIcon192 = '/brand/al-saad-app-icon-192.png';
