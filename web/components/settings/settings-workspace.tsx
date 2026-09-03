@@ -210,7 +210,7 @@ export function SettingsWorkspace({
 
       {tab === 'privacy' && (
         <form
-          className="settings-form"
+          className="settings-form settings-form--privacy"
           onSubmit={(event) => {
             event.preventDefault();
             void save('/api/settings/privacy', privacy);
@@ -218,25 +218,65 @@ export function SettingsWorkspace({
         >
           <div className="settings-form__intro">
             <strong>خصوصيتك بيدك</strong>
-            <p>الخيارات واضحة ومباشرة، وتقدر تغيّرها بأي وقت.</p>
+            <p>رتبنا الخيارات حسب معناها: من يشوفك، شنو يظهر، ومن يقدر يتواصل وياك.</p>
           </div>
-          <div className="field field--wide">
-            <label htmlFor="visibility">من يستطيع رؤية ملفك؟</label>
-            <select id="visibility" value={privacy.profileVisibility} onChange={(event) => setPrivacy({ ...privacy, profileVisibility: event.target.value as PrivacySettings['profileVisibility'] })}>
-              <option value="PUBLIC">الجميع</option>
-              <option value="MEMBERS">أعضاء السعد فقط</option>
-              <option value="PRIVATE">أنا فقط</option>
-            </select>
+
+          <section className="privacy-group privacy-group--visibility" aria-labelledby="privacy-visibility-title">
+            <div className="privacy-group__head">
+              <div>
+                <span>01</span>
+                <strong id="privacy-visibility-title">من يشوف ملفك؟</strong>
+              </div>
+              <p>هذا هو المفتاح الرئيسي لظهور حسابك داخل السعد.</p>
+            </div>
+            <div className="field field--wide privacy-group__visibility">
+              <label htmlFor="visibility">نطاق ظهور الملف</label>
+              <select id="visibility" value={privacy.profileVisibility} onChange={(event) => setPrivacy({ ...privacy, profileVisibility: event.target.value as PrivacySettings['profileVisibility'] })}>
+                <option value="PUBLIC">الجميع</option>
+                <option value="MEMBERS">أعضاء السعد فقط</option>
+                <option value="PRIVATE">أنا فقط</option>
+              </select>
+              <small>حتى إذا كان الملف ظاهراً، التفاصيل أدناه تبقى تحت سيطرتك بشكل مستقل.</small>
+            </div>
+          </section>
+
+          <section className="privacy-group" aria-labelledby="privacy-details-title">
+            <div className="privacy-group__head">
+              <div>
+                <span>02</span>
+                <strong id="privacy-details-title">شنو يظهر عنك؟</strong>
+              </div>
+              <p>فعّل فقط المعلومات اللي مرتاح تشاركها.</p>
+            </div>
+            <div className="privacy-group__grid">
+              <Toggle label="الاسم الكامل" hint="الاسم الظاهر يبقى هو الخيار الأخف للمجتمع." checked={privacy.showFullName} onChange={(value) => setPrivacy({ ...privacy, showFullName: value })} />
+              <Toggle label="تاريخ الميلاد" checked={privacy.showBirthDate} onChange={(value) => setPrivacy({ ...privacy, showBirthDate: value })} />
+              <Toggle label="الجنس" checked={privacy.showGender} onChange={(value) => setPrivacy({ ...privacy, showGender: value })} />
+              <Toggle label="الدولة" checked={privacy.showCountry} onChange={(value) => setPrivacy({ ...privacy, showCountry: value })} />
+              <Toggle label="المدينة" checked={privacy.showCity} onChange={(value) => setPrivacy({ ...privacy, showCity: value })} />
+              <Toggle label="النبذة" checked={privacy.showBiography} onChange={(value) => setPrivacy({ ...privacy, showBiography: value })} />
+            </div>
+          </section>
+
+          <section className="privacy-group privacy-group--communication" aria-labelledby="privacy-contact-title">
+            <div className="privacy-group__head">
+              <div>
+                <span>03</span>
+                <strong id="privacy-contact-title">الحضور والتواصل</strong>
+              </div>
+              <p>تحكم بحالة الاتصال والرسائل والدعوات بدون ما تغيّر بقية ملفك.</p>
+            </div>
+            <div className="privacy-group__grid">
+              <Toggle label="حالة الاتصال وآخر ظهور" hint="عند إيقافها ما تظهر حالة اتصالك للآخرين." checked={privacy.showOnlineStatus} onChange={(value) => setPrivacy({ ...privacy, showOnlineStatus: value })} />
+              <Toggle label="الرسائل الخاصة" hint="إيقافها يمنع بدء محادثات خاصة جديدة معك." checked={privacy.allowDirectMessages} onChange={(value) => setPrivacy({ ...privacy, allowDirectMessages: value })} />
+              <Toggle label="دعوات المجموعات" checked={privacy.allowGroupInvites} onChange={(value) => setPrivacy({ ...privacy, allowGroupInvites: value })} />
+            </div>
+          </section>
+
+          <div className="privacy-assurance" role="note">
+            <strong>قاعدة السعد:</strong>
+            <span>المعرّفات الداخلية تبقى خلف الواجهة، وخيارات الخصوصية هنا هي اللي تتحكم بما يراه العضو.</span>
           </div>
-          <Toggle label="إظهار الاسم الكامل" checked={privacy.showFullName} onChange={(value) => setPrivacy({ ...privacy, showFullName: value })} />
-          <Toggle label="إظهار تاريخ الميلاد" checked={privacy.showBirthDate} onChange={(value) => setPrivacy({ ...privacy, showBirthDate: value })} />
-          <Toggle label="إظهار الجنس" checked={privacy.showGender} onChange={(value) => setPrivacy({ ...privacy, showGender: value })} />
-          <Toggle label="إظهار الدولة" checked={privacy.showCountry} onChange={(value) => setPrivacy({ ...privacy, showCountry: value })} />
-          <Toggle label="إظهار المدينة" checked={privacy.showCity} onChange={(value) => setPrivacy({ ...privacy, showCity: value })} />
-          <Toggle label="إظهار النبذة" checked={privacy.showBiography} onChange={(value) => setPrivacy({ ...privacy, showBiography: value })} />
-          <Toggle label="إظهار حالة الاتصال وآخر ظهور" checked={privacy.showOnlineStatus} onChange={(value) => setPrivacy({ ...privacy, showOnlineStatus: value })} />
-          <Toggle label="السماح بالرسائل الخاصة" checked={privacy.allowDirectMessages} onChange={(value) => setPrivacy({ ...privacy, allowDirectMessages: value })} />
-          <Toggle label="السماح بدعوات المجموعات" checked={privacy.allowGroupInvites} onChange={(value) => setPrivacy({ ...privacy, allowGroupInvites: value })} />
           <SettingsFooter saving={saving} message={message} />
         </form>
       )}
@@ -341,10 +381,23 @@ export function SettingsWorkspace({
   );
 }
 
-function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (value: boolean) => void }) {
+function Toggle({
+  label,
+  hint,
+  checked,
+  onChange,
+}: {
+  label: string;
+  hint?: string;
+  checked: boolean;
+  onChange: (value: boolean) => void;
+}) {
   return (
     <label className="toggle-row">
-      <span>{label}</span>
+      <span className="toggle-row__copy">
+        <strong>{label}</strong>
+        {hint && <small>{hint}</small>}
+      </span>
       <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
     </label>
   );

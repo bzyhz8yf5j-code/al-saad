@@ -28,6 +28,7 @@
     "test:saad-family": "node scripts/saad-family-smoke-test.mjs",
     "test:nearby-mosques": "node scripts/nearby-mosque-map-smoke-test.mjs",
     "test:saad-seed": "node scripts/saad-seed-smoke-test.mjs",
+    "test:support-requests": "node scripts/support-request-smoke-test.mjs",
     "test:supervision-console": "node scripts/supervision-console-smoke-test.mjs",
     "test:moderation-rate-limits": "node scripts/moderation-rate-limit-smoke-test.mjs",
     "test:moderation-appeals-risk": "node scripts/moderation-appeals-risk-smoke-test.mjs",

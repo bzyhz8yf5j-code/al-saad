@@ -197,6 +197,47 @@ struct AccountView: View {
                 }
                 .buttonStyle(.plain)
             }
+
+            NavigationLink {
+                SupportRequestView()
+            } label: {
+                HStack(spacing: 14) {
+                    Image(systemName: "lifepreserver.fill")
+                        .font(.headline.weight(.semibold))
+                        .foregroundStyle(AlSaadBrand.gold)
+                        .frame(width: 46, height: 46)
+                        .background(
+                            LinearGradient(
+                                colors: [AlSaadBrand.emerald, AlSaadBrand.emeraldDeep],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ),
+                            in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        )
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("الدعم المباشر")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(colorScheme == .dark ? .white : AlSaadBrand.ink)
+                        Text("أرسل طلباً خاصاً وتابع الرد من نفس المكان")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.left")
+                        .font(.caption.bold())
+                        .foregroundStyle(AlSaadBrand.gold)
+                }
+                .padding(15)
+                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(AlSaadBrand.gold.opacity(colorScheme == .dark ? 0.23 : 0.16), lineWidth: 1)
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("يفتح مركز الدعم وطلبات المساعدة")
         }
     }
 
