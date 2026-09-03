@@ -206,6 +206,77 @@ extension APIClient {
         )
     }
 
+    func sendDirectVoiceMessage(
+        conversationPublicId: String,
+        audioData: Data,
+        mimeType: String,
+        durationMs: Int
+    ) async throws -> DirectMessage {
+        let boundary = "AlSaadVoiceBoundary\(UUID().uuidString.replacingOccurrences(of: "-", with: ""))"
+        let ext: String
+        if mimeType.contains("mp4") || mimeType.contains("m4a") {
+            ext = "m4a"
+        } else if mimeType.contains("ogg") {
+            ext = "ogg"
+        } else if mimeType.contains("mpeg") {
+            ext = "mp3"
+        } else {
+            ext = "webm"
+        }
+
+        var body = Data()
+        appendMultipartText(name: "durationMs", value: String(min(max(durationMs, 0), 300_000)), boundary: boundary, to: &body)
+        appendMultipartFile(
+            name: "audio",
+            filename: "saad-voice.\(ext)",
+            mimeType: mimeType,
+            data: audioData,
+            boundary: boundary,
+            to: &body
+        )
+        body.append(Data("--\(boundary)--\r\n".utf8))
+
+        let data = try await perform(
+            path: "conversations/\(pathComponent(conversationPublicId))/voice",
+            method: "POST",
+            body: body,
+            authenticated: true,
+            contentType: "multipart/form-data; boundary=\(boundary)"
+        )
+        guard let value = try? JSONDecoder().decode(APIEnvelope<DirectMessage>.self, from: data) else {
+            throw APIClientError.invalidResponse
+        }
+        return value.data
+    }
+
+    func directVoiceData(conversationPublicId: String, messagePublicId: String) async throws -> Data {
+        try await perform(
+            path: "conversations/\(pathComponent(conversationPublicId))/messages/\(pathComponent(messagePublicId))/audio",
+            method: "GET",
+            body: nil,
+            authenticated: true,
+            accept: "audio/*"
+        )
+    }
+
+    func conversationPresence(conversationPublicId: String) async throws -> MemberPresence {
+        try await request(
+            path: "conversations/\(pathComponent(conversationPublicId))/presence",
+            method: "GET",
+            body: nil,
+            authenticated: true
+        )
+    }
+
+    func messagingHeartbeat() async throws -> MemberPresence {
+        try await request(
+            path: "conversations/presence/heartbeat",
+            method: "PATCH",
+            body: nil,
+            authenticated: true
+        )
+    }
+
     func markConversationRead(conversationPublicId: String) async throws {
         _ = try await perform(
             path: "conversations/\(pathComponent(conversationPublicId))/read",
@@ -213,6 +284,32 @@ extension APIClient {
             body: nil,
             authenticated: true
         )
+    }
+
+    private func appendMultipartText(
+        name: String,
+        value: String,
+        boundary: String,
+        to body: inout Data
+    ) {
+        body.append(Data("--\(boundary)\r\n".utf8))
+        body.append(Data("Content-Disposition: form-data; name=\"\(name)\"\r\n\r\n".utf8))
+        body.append(Data("\(value)\r\n".utf8))
+    }
+
+    private func appendMultipartFile(
+        name: String,
+        filename: String,
+        mimeType: String,
+        data: Data,
+        boundary: String,
+        to body: inout Data
+    ) {
+        body.append(Data("--\(boundary)\r\n".utf8))
+        body.append(Data("Content-Disposition: form-data; name=\"\(name)\"; filename=\"\(filename)\"\r\n".utf8))
+        body.append(Data("Content-Type: \(mimeType)\r\n\r\n".utf8))
+        body.append(data)
+        body.append(Data("\r\n".utf8))
     }
 
     private func nullableString(_ value: String) -> Any {
