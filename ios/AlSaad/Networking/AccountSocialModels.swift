@@ -26,6 +26,7 @@ struct AccountSnapshot: Decodable, Sendable {
     let showCountry: Bool?
     let showCity: Bool?
     let showBiography: Bool?
+    let showOnlineStatus: Bool?
     let allowDirectMessages: Bool?
     let allowGroupInvites: Bool?
     let personalizationEnabled: Bool?
@@ -43,6 +44,7 @@ struct PrivacySettings: Codable, Sendable {
     let showCountry: Bool
     let showCity: Bool
     let showBiography: Bool
+    let showOnlineStatus: Bool
     let allowDirectMessages: Bool
     let allowGroupInvites: Bool
 }
@@ -130,13 +132,17 @@ struct ConversationParticipant: Decodable, Identifiable, Sendable {
     let publicId: String
     let displayName: String
     let avatarUrl: String?
+    let isOnline: Bool?
+    let lastSeenAt: String?
 }
 
 struct DirectConversation: Decodable, Identifiable, Sendable {
     struct LastMessage: Decodable, Sendable {
         let publicId: String
         let sentByMe: Bool
+        let kind: String?
         let body: String?
+        let audioDurationMs: Int?
         let readAt: String?
         let createdAt: String
     }
@@ -165,7 +171,10 @@ struct DirectMessage: Decodable, Identifiable, Sendable {
     let publicId: String
     let conversationPublicId: String?
     let sentByMe: Bool
+    let kind: String?
     let body: String?
+    let audioDurationMs: Int?
+    let audioUrl: String?
     let isDeleted: Bool?
     let readAt: String?
     let editedAt: String?
@@ -176,4 +185,10 @@ struct DirectMessagePage: Decodable, Sendable {
     let conversationPublicId: String
     let messages: [DirectMessage]
     let nextCursor: String?
+}
+
+struct MemberPresence: Decodable, Sendable {
+    let publicId: String
+    let isOnline: Bool?
+    let lastSeenAt: String?
 }
