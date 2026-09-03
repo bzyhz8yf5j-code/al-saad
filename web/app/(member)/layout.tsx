@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { SaadIcon } from '@/components/brand/saad-icon';
 import { SaadMark } from '@/components/brand/saad-mark';
 import { SignOutButton } from '@/components/auth/sign-out-button';
+import { MemberAccessibilityPreferences } from '@/components/member/member-accessibility-preferences';
 import { MemberNavigation } from '@/components/member/member-navigation';
 import { MemberQuickActions } from '@/components/member/member-quick-actions';
 import { authenticatedJson } from '@/lib/authenticated-api';
@@ -25,6 +26,7 @@ import './member-ux-polish-batch.css';
 import './member-approved-ux-lock.css';
 import './member-majalis-live.css';
 import './member-mobile-start-fix.css';
+import './member-account-simplified.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -56,6 +58,7 @@ export default async function MemberLayout({
 
   return (
     <div className="member-body">
+      <MemberAccessibilityPreferences />
       <div className="member-ambient member-ambient--one" aria-hidden="true" />
       <div className="member-ambient member-ambient--two" aria-hidden="true" />
 
