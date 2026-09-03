@@ -207,6 +207,10 @@ jobs:
         working-directory: backend
         run: npm run test:saad-seed
 
+      - name: Run private support request privacy and isolation smoke test
+        working-directory: backend
+        run: npm run test:support-requests
+
       - name: Run supervision permission and audit smoke test
         working-directory: backend
         run: npm run test:supervision-console
