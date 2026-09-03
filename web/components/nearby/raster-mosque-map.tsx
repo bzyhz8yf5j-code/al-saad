@@ -64,9 +64,12 @@ function unproject(point: WorldPoint, zoom: number): Coordinates {
   const safeY = Math.max(0, Math.min(scale - 1, point.y));
   const mercatorLatitude = Math.PI * (1 - (2 * safeY) / scale);
 
+  const worldLongitude = ((point.x / scale) * 360) % 360;
+  const wrappedLongitude = (worldLongitude + 360) % 360;
+
   return {
     latitude: (Math.atan(Math.sinh(mercatorLatitude)) * 180) / Math.PI,
-    longitude: ((point.x / scale) * 360 + 540) % 360 - 180,
+    longitude: wrappedLongitude - 180,
   };
 }
 
