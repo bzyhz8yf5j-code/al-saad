@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { SaadIcon } from '@/components/brand/saad-icon';
 import { AvatarManager } from '@/components/settings/avatar-manager';
 import {
@@ -97,40 +98,47 @@ export default async function SettingsPage() {
   };
 
   const displayName = profile?.displayName ?? profile?.fullName ?? 'عضو السعد';
+  const initial = displayName.trim().slice(0, 1) || 'س';
+  const avatarUrl =
+    profileResponse?.publicId && profile?.avatarUrl
+      ? `/api/members/${encodeURIComponent(profileResponse.publicId)}/avatar`
+      : null;
 
   return (
     <div className="settings-experience">
+      <section className="settings-profile-hero" aria-label="ملخص الحساب">
+        <div className="settings-profile-hero__identity">
+          <span
+            className="settings-profile-hero__avatar"
+            style={avatarUrl ? { backgroundImage: `url(${JSON.stringify(avatarUrl)})` } : undefined}
+            aria-hidden="true"
+          >
+            {!avatarUrl ? initial : null}
+          </span>
+          <div className="settings-profile-hero__copy">
+            <span>حساب السعد</span>
+            <h1>{displayName}</h1>
+            <p>ملفك، بطاقتك، وخصوصيتك بدون تعقيد.</p>
+          </div>
+        </div>
+        <div className="settings-profile-hero__actions">
+          <Link href="/saad-card">
+            <SaadIcon name="saad-card" size={17} />
+            بطاقة السعد
+          </Link>
+          <a href="#profile-settings">
+            <SaadIcon name="settings" size={17} />
+            تعديل الملف
+          </a>
+        </div>
+      </section>
+
       <section className="member-heading member-heading--settings">
         <div>
           <span className="eyebrow">أمانة السعد</span>
           <h1>الحساب والخصوصية</h1>
-          <p>
-            تحكم بهويتك وخصوصيتك وتجربة السعد وإشعاراتك من مساحة واحدة واضحة،
-            وكل تغيير يبقى مرتبطاً بحسابك.
-          </p>
+          <p>عدّل الأساسيات أولاً، وافتح التفاصيل فقط عندما تحتاجها.</p>
         </div>
-        <aside className="settings-heading__summary" aria-label="أقسام إعدادات الحساب">
-          <article>
-            <SaadIcon name="saad-card" size={22} />
-            <strong>الملف الشخصي</strong>
-            <small>الاسم والصورة والمدينة</small>
-          </article>
-          <article>
-            <SaadIcon name="security" size={22} />
-            <strong>الخصوصية</strong>
-            <small>من يرى بياناتك ويتواصل معك</small>
-          </article>
-          <article>
-            <SaadIcon name="settings" size={22} />
-            <strong>تجربة السعد</strong>
-            <small>اللغة والتخصيص والوضع الخفيف</small>
-          </article>
-          <article>
-            <SaadIcon name="noor" size={22} />
-            <strong>الإشعارات</strong>
-            <small>التذكيرات وساعات الهدوء</small>
-          </article>
-        </aside>
       </section>
 
       {profileResponse?.publicId && (
@@ -141,12 +149,14 @@ export default async function SettingsPage() {
         />
       )}
 
-      <SettingsWorkspace
-        initialProfile={initialProfile}
-        initialPrivacy={initialPrivacy}
-        initialExperience={initialExperience}
-        initialNotifications={initialNotifications}
-      />
+      <div id="profile-settings">
+        <SettingsWorkspace
+          initialProfile={initialProfile}
+          initialPrivacy={initialPrivacy}
+          initialExperience={initialExperience}
+          initialNotifications={initialNotifications}
+        />
+      </div>
     </div>
   );
 }
