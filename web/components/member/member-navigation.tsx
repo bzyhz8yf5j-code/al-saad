@@ -22,6 +22,7 @@ const primaryItems: readonly NavigationItem[] = [
 ];
 
 const secondaryItems: readonly NavigationItem[] = [
+  { href: '/notifications', label: 'الإشعارات', icon: 'noor' },
   { href: '/community', label: 'مجتمع السعد', icon: 'community' },
   { href: '/dua-box', label: 'صندوق الدعاء', icon: 'dua-box' },
   { href: '/lasting-light', label: 'نور باقٍ', icon: 'lasting-light' },
