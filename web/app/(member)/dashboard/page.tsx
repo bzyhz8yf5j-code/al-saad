@@ -2,61 +2,33 @@ import Link from 'next/link';
 import { SaadIcon } from '@/components/brand/saad-icon';
 import { MemberStatusRail } from '@/components/member/member-status-rail';
 import { currentMember } from '@/lib/auth-proxy';
-import {
-  getSaadSectionHref,
-  saadSectionGroups,
-  saadSections,
-} from '@/lib/saad-sections';
+import { saadSections } from '@/lib/saad-sections';
 
 export const metadata = { title: 'بيت السعد' };
 
 const quickLinks = [
   {
     href: '/quran' as const,
-    title: 'ابدأ القراءة',
-    description: 'القرآن الكريم',
+    title: 'القرآن الكريم',
+    description: 'ابدأ القراءة أو أكمل وردك.',
     icon: 'quran',
   },
   {
     href: '/mihrab' as const,
-    title: 'الصلاة القادمة',
-    description: 'محراب السعد',
+    title: 'محراب السعد',
+    description: 'الصلاة القادمة والمواقيت.',
     icon: 'mihrab',
   },
   {
     href: '/dua-box' as const,
-    title: 'أضف دعاءً',
-    description: 'صندوق الدعاء',
+    title: 'صندوق الدعاء',
+    description: 'ادعُ أو أضف طلب دعاء.',
     icon: 'dua-box',
   },
   {
     href: '/nearby' as const,
-    title: 'اكتشف القريب',
-    description: 'المساجد والمجالس',
-    icon: 'nearby',
-  },
-];
-
-const dailyLinks = [
-  {
-    href: '/today' as const,
-    eyebrow: 'نافذة اليوم',
-    title: 'نور اليوم',
-    description: 'ذكر قصير ووقفة هادئة لبداية متوازنة.',
-    icon: 'today',
-  },
-  {
-    href: '/wird' as const,
-    eyebrow: 'وردك',
-    title: 'ورد القرآن',
-    description: 'تابع من موضعك المحفوظ بخطوة واحدة.',
-    icon: 'wird',
-  },
-  {
-    href: '/nearby' as const,
-    eyebrow: 'قريب منك',
-    title: 'مسجد أو مجلس',
-    description: 'اكتشف ما يناسبك عند السماح بالموقع.',
+    title: 'قريب منك',
+    description: 'المساجد والمجالس القريبة.',
     icon: 'nearby',
   },
 ];
@@ -71,21 +43,18 @@ export default async function DashboardPage() {
 
   return (
     <>
-      <section className="dashboard-hero">
-        <div className="dashboard-hero__ornament" aria-hidden="true">
-          ✦
-        </div>
+      <section className="dashboard-hero dashboard-hero--focused">
+        <div className="dashboard-hero__ornament" aria-hidden="true">✦</div>
         <div className="dashboard-hero__content">
           <span className="dashboard-hero__eyebrow">بداية يومك في السعد</span>
           <h1>بيت السعد</h1>
           <p>
-            إذا كانت هذه أول زيارة لك، لا تحتاج أن تعرف كل الأقسام. ابدأ من قاعة النور،
-            وبعدها يقودك السعد إلى القرآن والصلاة والدعاء وبقية المساحات خطوة بخطوة.
+            لا تحتاج أن تفتح كل شيء. اختر خطوة واحدة الآن، والباقي يبقى موجوداً عندما تحتاجه.
           </p>
           <div className="dashboard-hero__actions">
-            <Link className="button button--gold" href="/noor">
-              <SaadIcon name="noor" size={20} />
-              ابدأ من قاعة النور
+            <Link className="button button--gold" href="/today">
+              <SaadIcon name="today" size={20} />
+              نور اليوم
             </Link>
             <Link className="button button--glass" href="/quran">
               <SaadIcon name="quran" size={20} />
@@ -93,14 +62,6 @@ export default async function DashboardPage() {
             </Link>
           </div>
         </div>
-
-        <aside className="dashboard-hero__summary" aria-label="ملخص أقسام السعد">
-          <span className="dashboard-hero__summary-label">الإطلاق الأول</span>
-          <strong>{saadSections.length}</strong>
-          <span>قسماً مترابطاً</span>
-          <div className="dashboard-hero__summary-line" />
-          <small>كل مساحة لها هدف واضح، ولا تحتاج فتحها كلها من أول يوم</small>
-        </aside>
       </section>
 
       <section className="dashboard-first-visit" aria-label="دليل البداية السريعة">
@@ -109,31 +70,31 @@ export default async function DashboardPage() {
         </span>
         <div>
           <strong>أول مرة تدخل السعد؟</strong>
-          <span>قاعة النور ترتب لك أول خطوة خلال أقل من دقيقة.</span>
+          <span>ابدأ من قاعة النور؛ ترتب لك أول خطوة خلال أقل من دقيقة.</span>
         </div>
-        <Link href="/noor">ابدأ الآن ←</Link>
+        <Link href="/noor">ابدأ من قاعة النور ←</Link>
       </section>
 
-      <section className="dashboard-daily" aria-label="مسارات اليوم المقترحة">
-        <div className="dashboard-daily__heading">
+      <section className="dashboard-focus" aria-labelledby="dashboard-focus-title">
+        <div className="dashboard-focus__heading">
           <div>
-            <span className="eyebrow">اليوم في السعد</span>
-            <h2>ثلاث خطوات سريعة تكفي لتبدأ</h2>
+            <span className="eyebrow">ابدأ الآن</span>
+            <h2 id="dashboard-focus-title">أربع وجهات واضحة تكفي لليوم</h2>
           </div>
-          <Link href="/noor">فتح قاعة النور ←</Link>
+          <Link href="/sections">كل الأقسام ←</Link>
         </div>
-        <div className="dashboard-daily__grid">
-          {dailyLinks.map((item) => (
-            <Link className="dashboard-daily__card" href={item.href} key={item.href}>
-              <span className="dashboard-daily__icon" aria-hidden="true">
+
+        <div className="dashboard-quick dashboard-quick--focused">
+          {quickLinks.map((item) => (
+            <Link className="dashboard-quick__item" href={item.href} key={item.href}>
+              <span className="dashboard-quick__icon">
                 <SaadIcon name={item.icon} size={23} />
               </span>
-              <span className="dashboard-daily__copy">
-                <small>{item.eyebrow}</small>
+              <span className="dashboard-quick__copy">
                 <strong>{item.title}</strong>
-                <span>{item.description}</span>
+                <small>{item.description}</small>
               </span>
-              <span className="dashboard-daily__arrow" aria-hidden="true">←</span>
+              <span className="dashboard-quick__arrow" aria-hidden="true">←</span>
             </Link>
           ))}
         </div>
@@ -145,80 +106,17 @@ export default async function DashboardPage() {
         />
       ) : null}
 
-      <section className="dashboard-quick" aria-label="اختصارات اليوم">
-        {quickLinks.map((item) => (
-          <Link className="dashboard-quick__item" href={item.href} key={item.href}>
-            <span className="dashboard-quick__icon">
-              <SaadIcon name={item.icon} size={23} />
-            </span>
-            <span className="dashboard-quick__copy">
-              <strong>{item.title}</strong>
-              <small>{item.description}</small>
-            </span>
-            <span className="dashboard-quick__arrow" aria-hidden="true">
-              ←
-            </span>
-          </Link>
-        ))}
+      <section className="dashboard-sections-cta" aria-label="دليل جميع أقسام السعد">
+        <div className="dashboard-sections-cta__icon" aria-hidden="true">
+          <SaadIcon name="dashboard" size={25} />
+        </div>
+        <div>
+          <span>تبحث عن مساحة محددة؟</span>
+          <strong>كل أقسام السعد في دليل واحد</strong>
+          <p>{saadSections.length} مساحة مرتبة حسب الغرض، بعيداً عن ازدحام الصفحة الرئيسية.</p>
+        </div>
+        <Link href="/sections">فتح دليل الأقسام ←</Link>
       </section>
-
-      <div className="dashboard-sections">
-        {saadSectionGroups.map((group, groupIndex) => (
-          <section
-            className="dashboard-section"
-            data-group={group.id}
-            key={group.id}
-          >
-            <div className="dashboard-section__heading">
-              <div className="dashboard-section__title">
-                <span>{String(groupIndex + 1).padStart(2, '0')}</span>
-                <div>
-                  <h2>{group.title}</h2>
-                  <p>{group.description}</p>
-                </div>
-              </div>
-              <span className="dashboard-section__count">
-                {group.sections.length} أقسام
-              </span>
-            </div>
-
-            <div className="dashboard-grid">
-              {group.sections.map((section) => (
-                <article className="member-card section-card" key={section.slug}>
-                  <div className="section-card__top">
-                    <div className="section-card__icon" aria-hidden="true">
-                      <SaadIcon name={section.slug} size={27} />
-                    </div>
-                    <span
-                      className={
-                        section.status === 'متاح الآن'
-                          ? 'status-chip status-chip--live'
-                          : 'status-chip'
-                      }
-                    >
-                      {section.status ?? 'الهيكل جاهز'}
-                    </span>
-                  </div>
-                  <span className="section-card__kicker">{section.kicker}</span>
-                  <h3>{section.title}</h3>
-                  <p>{section.description}</p>
-                  <Link
-                    className="section-card__link"
-                    href={getSaadSectionHref(section)}
-                  >
-                    <span>
-                      {section.status === 'متاح الآن'
-                        ? 'فتح القسم'
-                        : 'معاينة القسم'}
-                    </span>
-                    <span aria-hidden="true">←</span>
-                  </Link>
-                </article>
-              ))}
-            </div>
-          </section>
-        ))}
-      </div>
     </>
   );
 }
