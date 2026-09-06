@@ -16,7 +16,7 @@ requireAll(robots, ['AL_SAAD_PRIVATE_ROUTES', 'sitemap:', 'host: AL_SAAD_SITE_UR
 
 const publicSite = await text('lib/public-site.ts');
 for (const route of ['/api/', '/login', '/register', '/messages', '/supervision']) if (!publicSite.includes(`'${route}'`)) throw new Error(`Private route is missing from robots boundary: ${route}`);
-for (const route of ['/', '/about', '/privacy', '/support']) if (!publicSite.includes(`'${route}'`)) throw new Error(`Public route is missing from sitemap boundary: ${route}`);
+for (const route of ['/', '/about', '/privacy', '/terms', '/support']) if (!publicSite.includes(`'${route}'`)) throw new Error(`Public route is missing from sitemap boundary: ${route}`);
 
 const sitemap = await text('app/sitemap.ts');
 requireAll(sitemap, ['AL_SAAD_PUBLIC_ROUTES', "route === '/' ? 'weekly' : 'monthly'"], 'Public sitemap');
@@ -27,13 +27,25 @@ const member = await text('app/(member)/layout.tsx');
 for (const [label, source] of [['Login metadata', login], ['Register metadata', register], ['Member metadata', member]]) requireAll(source, ['robots:', 'index: false', 'follow: false', 'nocache: true'], label);
 
 const home = await text('app/page.tsx');
-requireAll(home, ['href="/about"', 'href="/privacy"', 'href="/support"', 'footer__launch'], 'Public home navigation');
+requireAll(home, ['href="/about"', 'href="/privacy"', 'href="/terms"', 'href="/support"', 'footer__launch'], 'Public home navigation');
 
 const about = await text('app/about/page.tsx');
 requireAll(about, ['ميثاق السعد', 'وقف على روح الشهيد الدكتور سعدي أحمد زيدان الفهداوي', "canonical: '/about'"], 'About Al-Saad page');
 
 const privacy = await text('app/privacy/page.tsx');
-requireAll(privacy, ['حسابك', 'موقعك', 'صورك ووسائطك', 'الإعلانات والتتبع', 'تعطيل أو حذف الحساب', "canonical: '/privacy'"], 'Public privacy summary');
+requireAll(privacy, ['حسابك', 'موقعك', 'صورك ووسائطك', 'الإعلانات والتتبع', 'حذف الحساب', 'يمكنك بدء حذف حسابك مباشرة', "canonical: '/privacy'"], 'Public privacy summary');
+
+const terms = await text('app/terms/page.tsx');
+requireAll(terms, ['شروط الاستخدام', 'حسابك مسؤوليتك', 'حذف الحساب', "canonical: '/terms'"], 'Public terms');
+
+const registerForm = await text('components/auth/register-form.tsx');
+requireAll(registerForm, ['agreedToTerms', 'href="/terms"', 'href="/privacy"', 'قرأت وأوافق'], 'Registration consent');
+
+const deletion = await text('components/settings/account-danger-zone.tsx');
+requireAll(deletion, ["csrfFetch('/api/settings/account'", "method: 'DELETE'", 'حذف حسابي نهائياً'], 'Web account deletion');
+
+const deletionProxy = await text('app/api/settings/account/route.ts');
+requireAll(deletionProxy, ['requireCsrf', "authenticatedRequest('/users/me'", "method: 'DELETE'", 'clearAuthCookies'], 'Account deletion proxy');
 
 const support = await text('app/support/page.tsx');
 requireAll(support, ['حل المشكلة بأقصر طريق', 'كلمة المرور', 'المشكلات الأكثر شيوعاً', 'الرسائل ما تشتغل', "canonical: '/support'"], 'Public support page');
@@ -41,4 +53,4 @@ requireAll(support, ['حل المشكلة بأقصر طريق', 'كلمة الم
 const launchCss = await text('app/launch-quality.css');
 requireAll(launchCss, [':focus-visible', '@media (forced-colors: active)', '@media (prefers-reduced-motion: reduce)', 'min-block-size: 44px'], 'Launch accessibility CSS');
 
-console.log('Al-Saad public metadata, indexing, privacy, support, and accessibility launch-surface gate passed.');
+console.log('Al-Saad public metadata, indexing, consent, deletion, privacy, support, and accessibility launch-surface gate passed.');
