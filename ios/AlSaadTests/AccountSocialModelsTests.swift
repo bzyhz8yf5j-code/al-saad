@@ -33,7 +33,7 @@ final class AccountSocialModelsTests: XCTestCase {
         XCTAssertTrue(envelope.data.results.first?.canDirectMessage == true)
     }
 
-    func testConversationAndMessagesDecodeBackendContract() throws {
+    func testConversationAndVoiceMessagesDecodeBackendContract() throws {
         let conversationJSON = #"""
         {
           "data": {
@@ -43,7 +43,9 @@ final class AccountSocialModelsTests: XCTestCase {
               "participant": {
                 "publicId": "usr_friend",
                 "displayName": "صديق السعد",
-                "avatarUrl": null
+                "avatarUrl": null,
+                "isOnline": true,
+                "lastSeenAt": "2026-09-04T00:01:00.000Z"
               },
               "canSend": true,
               "relationshipBlocked": false,
@@ -51,11 +53,13 @@ final class AccountSocialModelsTests: XCTestCase {
               "lastMessage": {
                 "publicId": "msg_last",
                 "sentByMe": false,
-                "body": "السلام عليكم",
+                "kind": "VOICE",
+                "body": "رسالة صوتية",
+                "audioDurationMs": 12345,
                 "readAt": null,
-                "createdAt": "2026-08-07T07:00:00.000Z"
+                "createdAt": "2026-09-04T00:01:00.000Z"
               },
-              "lastMessageAt": "2026-08-07T07:00:00.000Z",
+              "lastMessageAt": "2026-09-04T00:01:00.000Z",
               "createdAt": "2026-08-06T07:00:00.000Z"
             }],
             "nextCursor": null
@@ -69,12 +73,16 @@ final class AccountSocialModelsTests: XCTestCase {
             "conversationPublicId": "conv_123",
             "messages": [{
               "publicId": "msg_1",
-              "sentByMe": true,
-              "body": "وعليكم السلام",
+              "conversationPublicId": "conv_123",
+              "sentByMe": false,
+              "kind": "VOICE",
+              "body": "رسالة صوتية",
+              "audioDurationMs": 12345,
+              "audioUrl": "/api/v1/conversations/conv_123/messages/msg_1/audio",
               "isDeleted": false,
               "readAt": null,
               "editedAt": null,
-              "createdAt": "2026-08-07T07:01:00.000Z"
+              "createdAt": "2026-09-04T00:01:00.000Z"
             }],
             "nextCursor": null
           }
@@ -91,10 +99,42 @@ final class AccountSocialModelsTests: XCTestCase {
         ).data
 
         XCTAssertEqual(conversation?.participant.displayName, "صديق السعد")
+        XCTAssertTrue(conversation?.participant.isOnline == true)
+        XCTAssertEqual(conversation?.participant.lastSeenAt, "2026-09-04T00:01:00.000Z")
         XCTAssertEqual(conversation?.unreadCount, 2)
         XCTAssertFalse(conversation?.relationshipBlocked ?? true)
-        XCTAssertEqual(messages.messages.first?.body, "وعليكم السلام")
-        XCTAssertTrue(messages.messages.first?.sentByMe == true)
+        XCTAssertEqual(conversation?.lastMessage?.kind, "VOICE")
+        XCTAssertEqual(conversation?.lastMessage?.audioDurationMs, 12345)
+
+        XCTAssertEqual(messages.messages.first?.kind, "VOICE")
+        XCTAssertEqual(messages.messages.first?.body, "رسالة صوتية")
+        XCTAssertEqual(messages.messages.first?.audioDurationMs, 12345)
+        XCTAssertEqual(
+            messages.messages.first?.audioUrl,
+            "/api/v1/conversations/conv_123/messages/msg_1/audio"
+        )
+        XCTAssertTrue(messages.messages.first?.sentByMe == false)
+    }
+
+    func testMemberPresenceDecodesPrivacyHiddenState() throws {
+        let json = #"""
+        {
+          "data": {
+            "publicId": "usr_friend",
+            "isOnline": false,
+            "lastSeenAt": null
+          }
+        }
+        """#
+
+        let presence = try JSONDecoder().decode(
+            APIEnvelope<MemberPresence>.self,
+            from: Data(json.utf8)
+        ).data
+
+        XCTAssertEqual(presence.publicId, "usr_friend")
+        XCTAssertTrue(presence.isOnline == false)
+        XCTAssertNil(presence.lastSeenAt)
     }
 
     func testNotificationPreferencesDecodeQuietHours() throws {
