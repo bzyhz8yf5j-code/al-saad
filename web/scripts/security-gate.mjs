@@ -5,6 +5,7 @@ const requiredCsrfRoutes = [
   'app/api/auth/register/route.ts',
   'app/api/auth/two-factor/route.ts',
   'app/api/auth/logout/route.ts',
+  'app/api/settings/account/route.ts',
   'app/api/settings/profile/route.ts',
   'app/api/settings/privacy/route.ts',
   'app/api/settings/preferences/route.ts',
@@ -76,4 +77,4 @@ for (const path of sensitiveFiles) {
   }
 }
 
-console.log('Al-Saad Web session refresh, CSRF, avatar, nearby mosque, Saad Seed, and device-management gate passed.');
+console.log('Al-Saad Web session refresh, CSRF, account deletion, avatar, nearby mosque, Saad Seed, and device-management gate passed.');
