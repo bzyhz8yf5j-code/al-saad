@@ -14,6 +14,7 @@
     "test": "jest --runInBand",
     "test:api:smoke": "node scripts/api-smoke-test.mjs && node scripts/username-login-smoke-test.mjs",
     "test:username-login": "node scripts/username-login-smoke-test.mjs",
+    "test:account-deletion": "node scripts/account-deletion-smoke-test.mjs",
     "test:security-management": "node scripts/security-management-smoke-test.mjs",
     "test:profile-preferences": "node scripts/profile-preferences-smoke-test.mjs",
     "test:notification-delivery": "node scripts/notification-delivery-smoke-test.mjs",
