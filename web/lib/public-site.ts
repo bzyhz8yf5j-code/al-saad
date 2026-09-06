@@ -11,6 +11,7 @@ export const AL_SAAD_PRIVATE_ROUTES = [
   '/login',
   '/register',
   '/dashboard',
+  '/sections',
   '/today',
   '/settings',
   '/security',
