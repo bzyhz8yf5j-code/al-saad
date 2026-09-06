@@ -66,7 +66,7 @@ export default function HomePage() {
         <section className="home-final-cta"><div className="shell home-final-cta__card"><div><h2>ابدأ بالسعد بهدوء</h2><p>بعد إنشاء الحساب تبدأ من قاعة النور بخطوات قصيرة وواضحة: ورد، ذكر، مجلس مناسب، ومحرابك اليومي من دون قوائم مربكة.</p></div><div className="home-final-cta__actions"><Link className="button button--saad-gold" href="/register">إنشاء حساب</Link><Link className="button button--ghost" href="/about">تعرف على رسالة السعد</Link></div></div></section>
       </main>
 
-      <footer className="footer"><div className="shell footer__launch"><span>منصة السعد — أثرٌ باقٍ</span><nav aria-label="روابط معلومات السعد"><Link href="/about">عن السعد</Link><Link href="/privacy">الخصوصية</Link><Link href="/support">الدعم</Link><Link href="/login">تسجيل الدخول</Link></nav></div></footer>
+      <footer className="footer"><div className="shell footer__launch"><span>منصة السعد — أثرٌ باقٍ</span><nav aria-label="روابط معلومات السعد"><Link href="/about">عن السعد</Link><Link href="/privacy">الخصوصية</Link><Link href="/terms">الشروط</Link><Link href="/support">الدعم</Link><Link href="/login">تسجيل الدخول</Link></nav></div></footer>
     </>
   );
 }
