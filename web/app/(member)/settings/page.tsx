@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SaadIcon } from '@/components/brand/saad-icon';
+import { AccountDangerZone } from '@/components/settings/account-danger-zone';
 import { AvatarManager } from '@/components/settings/avatar-manager';
 import {
   SettingsWorkspace,
@@ -157,6 +158,8 @@ export default async function SettingsPage() {
           initialNotifications={initialNotifications}
         />
       </div>
+
+      <AccountDangerZone />
     </div>
   );
 }

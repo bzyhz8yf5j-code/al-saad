@@ -79,8 +79,13 @@ export function SettingsWorkspace({
   const [tab, setTab] = useState<Tab>('profile');
   const [profile, setProfile] = useState(initialProfile);
   const [privacy, setPrivacy] = useState(initialPrivacy);
-  const [experience, setExperience] = useState(initialExperience);
-  const [notifications, setNotifications] = useState(initialNotifications);
+  const [experience, setExperience] = useState({ ...initialExperience, preferredLanguage: 'ar' as const });
+  const [notifications, setNotifications] = useState({
+    ...initialNotifications,
+    pushEnabled: false,
+    emailEnabled: false,
+    smsEnabled: false,
+  });
   const [fontSize, setFontSize] = useState<SaadFontSize>('standard');
   const [reduceMotion, setReduceMotion] = useState(false);
   const [message, setMessage] = useState('');
@@ -192,7 +197,7 @@ export function SettingsWorkspace({
               </div>
               <div className="field">
                 <label htmlFor="birthDate">تاريخ الميلاد</label>
-                <input id="birthDate" type="date" value={profile.birthDate} onChange={(event) => setProfile({ ...profile, birthDate: event.target.value })} />
+                <input id="birthDate" type="date" max={new Date().toISOString().slice(0, 10)} value={profile.birthDate} onChange={(event) => setProfile({ ...profile, birthDate: event.target.value })} />
               </div>
               <div className="field">
                 <label htmlFor="countryCode">رمز الدولة</label>
@@ -286,7 +291,7 @@ export function SettingsWorkspace({
           className="settings-form"
           onSubmit={(event) => {
             event.preventDefault();
-            void save('/api/settings/preferences', experience);
+            void save('/api/settings/preferences', { ...experience, preferredLanguage: 'ar' });
           }}
         >
           <div className="settings-form__intro">
@@ -326,12 +331,9 @@ export function SettingsWorkspace({
             />
           </div>
 
-          <div className="field">
-            <label htmlFor="language">اللغة المفضلة</label>
-            <select id="language" value={experience.preferredLanguage} onChange={(event) => setExperience({ ...experience, preferredLanguage: event.target.value as ExperienceSettings['preferredLanguage'] })}>
-              <option value="ar">العربية</option>
-              <option value="en">English</option>
-            </select>
+          <div className="settings-availability-note" role="note">
+            <strong>لغة الإطلاق: العربية</strong>
+            <span>واجهة English مخفية إلى أن تكتمل ترجمة السعد كاملة حتى ما يظهر خيار غير مكتمل.</span>
           </div>
           <div className="field">
             <label htmlFor="timezone">المنطقة الزمنية</label>
@@ -350,29 +352,36 @@ export function SettingsWorkspace({
           className="settings-form"
           onSubmit={(event) => {
             event.preventDefault();
-            void save('/api/settings/notifications', notifications);
+            void save('/api/settings/notifications', {
+              ...notifications,
+              pushEnabled: false,
+              emailEnabled: false,
+              smsEnabled: false,
+            });
           }}
         >
           <div className="settings-form__intro">
             <strong>الإشعارات المهمة فقط</strong>
-            <p>اختر ما يفيدك واترك الباقي مغلقاً.</p>
+            <p>حالياً نعرض فقط القنوات التي تعمل فعلياً داخل السعد.</p>
           </div>
-          <Toggle label="إشعارات التطبيق" checked={notifications.pushEnabled} onChange={(value) => setNotifications({ ...notifications, pushEnabled: value })} />
-          <Toggle label="البريد الإلكتروني" checked={notifications.emailEnabled} onChange={(value) => setNotifications({ ...notifications, emailEnabled: value })} />
-          <Toggle label="الرسائل النصية" checked={notifications.smsEnabled} onChange={(value) => setNotifications({ ...notifications, smsEnabled: value })} />
-          <Toggle label="الإشعارات داخل المنصة" checked={notifications.inAppEnabled} onChange={(value) => setNotifications({ ...notifications, inAppEnabled: value })} />
+          <div className="settings-availability-note" role="note">
+            <strong>إشعارات الجهاز والبريد وSMS</strong>
+            <span>مؤجلة إلى مرحلة التفعيل الخارجي بعد اعتماد مزودات الإرسال. لن نعرض مفاتيح تشغيل وهمية قبل جاهزيتها.</span>
+          </div>
+          <Toggle label="الإشعارات داخل السعد" checked={notifications.inAppEnabled} onChange={(value) => setNotifications({ ...notifications, inAppEnabled: value })} />
           <Toggle label="تذكيرات القرآن" checked={notifications.quranReminders} onChange={(value) => setNotifications({ ...notifications, quranReminders: value })} />
           <Toggle label="تذكيرات الحفظ" checked={notifications.memorizationReminders} onChange={(value) => setNotifications({ ...notifications, memorizationReminders: value })} />
+          <Toggle label="تذكيرات الختمة" checked={notifications.khatmahReminders} onChange={(value) => setNotifications({ ...notifications, khatmahReminders: value })} />
           <Toggle label="تنبيهات الأمان" checked={notifications.securityAlerts} onChange={(value) => setNotifications({ ...notifications, securityAlerts: value })} />
-          <Toggle label="إعلانات المنصة" checked={notifications.announcements} onChange={(value) => setNotifications({ ...notifications, announcements: value })} />
+          <Toggle label="إعلانات السعد" checked={notifications.announcements} onChange={(value) => setNotifications({ ...notifications, announcements: value })} />
           <Toggle label="ساعات الهدوء" checked={notifications.quietHoursEnabled} onChange={(value) => setNotifications({ ...notifications, quietHoursEnabled: value })} />
           <div className="field">
             <label htmlFor="quietStart">بداية الهدوء</label>
-            <input id="quietStart" type="time" value={notifications.quietHoursStart} onChange={(event) => setNotifications({ ...notifications, quietHoursStart: event.target.value })} />
+            <input id="quietStart" type="time" value={notifications.quietHoursStart} disabled={!notifications.quietHoursEnabled} onChange={(event) => setNotifications({ ...notifications, quietHoursStart: event.target.value })} />
           </div>
           <div className="field">
             <label htmlFor="quietEnd">نهاية الهدوء</label>
-            <input id="quietEnd" type="time" value={notifications.quietHoursEnd} onChange={(event) => setNotifications({ ...notifications, quietHoursEnd: event.target.value })} />
+            <input id="quietEnd" type="time" value={notifications.quietHoursEnd} disabled={!notifications.quietHoursEnabled} onChange={(event) => setNotifications({ ...notifications, quietHoursEnd: event.target.value })} />
           </div>
           <SettingsFooter saving={saving} message={message} />
         </form>

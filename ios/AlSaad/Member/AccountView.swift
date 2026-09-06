@@ -26,6 +26,7 @@ struct AccountView: View {
                         impactCard
                         accountDestinations
                         securityCard
+                        accountDeletionCard
                         logoutCard
                     }
                     .padding(.horizontal, 18)
@@ -286,6 +287,37 @@ struct AccountView: View {
         .alSaadCard()
     }
 
+    private var accountDeletionCard: some View {
+        NavigationLink {
+            AccountDeletionView()
+        } label: {
+            HStack(spacing: 13) {
+                Image(systemName: "trash.fill")
+                    .font(.headline)
+                    .foregroundStyle(.red)
+                    .frame(width: 42, height: 42)
+                    .background(Color.red.opacity(0.08), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("حذف حساب السعد")
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(.red)
+                    Text("حذف نهائي للبيانات والجلسات والملفات")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.left")
+                    .font(.caption.bold())
+                    .foregroundStyle(.red.opacity(0.8))
+            }
+            .alSaadCard()
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("يفتح خطوات حذف الحساب نهائياً")
+    }
+
     private var logoutCard: some View {
         VStack(alignment: .leading, spacing: 11) {
             Text("إنهاء الجلسة")
@@ -308,6 +340,100 @@ struct AccountView: View {
             .disabled(session.busy)
         }
         .alSaadCard()
+    }
+}
+
+private struct AccountDeletionView: View {
+    @EnvironmentObject private var session: SessionStore
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var password = ""
+    @State private var confirmation = ""
+    @State private var busy = false
+    @State private var message = ""
+    @State private var showingFinalConfirmation = false
+
+    private var canDelete: Bool {
+        password.count >= 10 && confirmation == "حذف حسابي" && !busy
+    }
+
+    var body: some View {
+        Form {
+            Section {
+                VStack(alignment: .leading, spacing: 9) {
+                    Label("حذف نهائي", systemImage: "exclamationmark.triangle.fill")
+                        .font(.headline)
+                        .foregroundStyle(.red)
+                    Text("سيتم إلغاء كل جلساتك وأجهزتك وإزالة بيانات الاتصال والملف الشخصي والملفات المرفوعة. لا يمكن التراجع عن الحذف من داخل السعد.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .lineSpacing(4)
+                }
+                .padding(.vertical, 4)
+            }
+
+            Section("التأكيد") {
+                SecureField("كلمة المرور الحالية", text: $password)
+                    .textContentType(.password)
+
+                TextField("اكتب: حذف حسابي", text: $confirmation)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+
+                Text("للحماية، نطلب كلمة المرور وعبارة التأكيد قبل تنفيذ الحذف.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            if !message.isEmpty {
+                Section {
+                    Text(message)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.red)
+                }
+            }
+
+            Section {
+                Button(role: .destructive) {
+                    showingFinalConfirmation = true
+                } label: {
+                    HStack {
+                        Spacer()
+                        if busy { ProgressView().tint(.red) }
+                        Text(busy ? "جارٍ حذف الحساب…" : "حذف حسابي نهائياً")
+                            .font(.headline)
+                        Spacer()
+                    }
+                }
+                .disabled(!canDelete)
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(AlSaadScreenBackground())
+        .navigationTitle("حذف الحساب")
+        .navigationBarTitleDisplayMode(.inline)
+        .alert("حذف الحساب نهائياً؟", isPresented: $showingFinalConfirmation) {
+            Button("إلغاء", role: .cancel) {}
+            Button("حذف نهائياً", role: .destructive) {
+                Task { await deleteAccount() }
+            }
+        } message: {
+            Text("سيبدأ الحذف فوراً ولن يمكن استعادة الحساب من داخل السعد.")
+        }
+    }
+
+    @MainActor
+    private func deleteAccount() async {
+        guard canDelete else { return }
+        busy = true
+        message = ""
+        defer { busy = false }
+
+        do {
+            try await APIClient.shared.deleteOwnAccount(password: password)
+            await session.logout()
+        } catch {
+            message = error.localizedDescription
+        }
     }
 }
 

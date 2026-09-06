@@ -279,6 +279,87 @@ html.saad-reduce-motion *::after {
   background: #0b5d49;
 }
 
+.account-danger-zone {
+  display: grid;
+  gap: 16px;
+  margin-top: 14px;
+  padding: 18px;
+  border: 1px solid rgba(145, 46, 46, 0.18);
+  border-radius: 22px;
+  background: rgba(255, 250, 248, 0.9);
+}
+
+.account-danger-zone__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.account-danger-zone__head span {
+  color: #996c36;
+  font-size: 0.74rem;
+  font-weight: 900;
+}
+
+.account-danger-zone__head h2 {
+  margin: 4px 0;
+  color: #6e2525;
+  font-size: 1.05rem;
+}
+
+.account-danger-zone__head p {
+  max-width: 720px;
+  margin: 0;
+  color: #786c67;
+  font-size: 0.8rem;
+  line-height: 1.7;
+}
+
+.account-danger-zone__open,
+.account-danger-zone__delete {
+  min-height: 42px;
+  padding: 0 15px;
+  border: 1px solid rgba(145, 46, 46, 0.25);
+  border-radius: 13px;
+  color: #8a2929;
+  background: #fff;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.account-danger-zone__delete {
+  color: #fff;
+  background: #8f3030;
+}
+
+.account-danger-zone__delete:disabled,
+.account-danger-zone__open:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.account-danger-zone__form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(145, 46, 46, 0.12);
+}
+
+.account-danger-zone__actions,
+.account-danger-zone__form .form-message {
+  grid-column: 1 / -1;
+}
+
+.account-danger-zone__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 @media (max-width: 760px) {
   .settings-profile-hero {
     align-items: flex-start;
@@ -307,8 +388,23 @@ html.saad-reduce-motion *::after {
     padding: 15px;
   }
 
-  .settings-advanced__grid {
+  .settings-advanced__grid,
+  .account-danger-zone__form {
     grid-template-columns: 1fr;
+  }
+
+  .account-danger-zone__head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .account-danger-zone__open {
+    width: 100%;
+  }
+
+  .account-danger-zone__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
   }
 }
 

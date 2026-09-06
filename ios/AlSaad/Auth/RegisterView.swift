@@ -37,6 +37,7 @@ struct RegisterView: View {
     @State private var city = ""
     @State private var password = ""
     @State private var confirmation = ""
+    @State private var agreedToTerms = false
     @State private var localMessage = ""
 
     private var normalizedPhone: String {
@@ -221,6 +222,20 @@ struct RegisterView: View {
                 .textContentType(.addressCity)
                 .textFieldStyle(.roundedBorder)
 
+            VStack(alignment: .leading, spacing: 8) {
+                Toggle("قرأت وأوافق على شروط السعد والخصوصية", isOn: $agreedToTerms)
+                    .font(.subheadline.weight(.semibold))
+
+                HStack(spacing: 14) {
+                    Link("شروط الاستخدام", destination: URL(string: "https://alsaad.app/terms")!)
+                    Link("سياسة الخصوصية", destination: URL(string: "https://alsaad.app/privacy")!)
+                }
+                .font(.caption.weight(.bold))
+                .foregroundStyle(AlSaadBrand.emerald)
+            }
+            .padding(12)
+            .background(AlSaadBrand.ivory, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+
             HStack(spacing: 10) {
                 Button("رجوع") {
                     localMessage = ""
@@ -242,7 +257,7 @@ struct RegisterView: View {
                     .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(AlSaadPrimaryButtonStyle())
-                .disabled(session.busy)
+                .disabled(session.busy || !agreedToTerms)
             }
 
             messageView
@@ -363,6 +378,10 @@ struct RegisterView: View {
     private func submit() {
         guard validateAccount() else {
             step = .account
+            return
+        }
+        guard agreedToTerms else {
+            localMessage = "اقرأ شروط الاستخدام وسياسة الخصوصية ووافق عليهما لإكمال إنشاء الحساب."
             return
         }
 

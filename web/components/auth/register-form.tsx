@@ -42,6 +42,7 @@ export function RegisterForm() {
   const [birthDate, setBirthDate] = useState('');
   const [countryCode, setCountryCode] = useState('IQ');
   const [city, setCity] = useState('');
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
 
   const selectedPhoneCountry = phoneCountry(phoneIso);
   const phone = useMemo(
@@ -94,6 +95,10 @@ export function RegisterForm() {
     }
     if (!gender || !birthDate || !countryCode) {
       setError('أكمل الجنس وتاريخ الميلاد والدولة حتى نخصص تجربة السعد لك.');
+      return;
+    }
+    if (!agreedToTerms) {
+      setError('اقرأ شروط الاستخدام وسياسة الخصوصية ووافق عليهما لإكمال إنشاء الحساب.');
       return;
     }
 
@@ -270,7 +275,7 @@ export function RegisterForm() {
             </div>
             <div className="field">
               <label htmlFor="birthDate">تاريخ الميلاد</label>
-              <input id="birthDate" value={birthDate} onChange={(event) => setBirthDate(event.target.value)} type="date" required />
+              <input id="birthDate" value={birthDate} onChange={(event) => setBirthDate(event.target.value)} type="date" max={new Date().toISOString().slice(0, 10)} required />
             </div>
             <div className="field">
               <label htmlFor="countryCode">الدولة</label>
@@ -290,6 +295,18 @@ export function RegisterForm() {
               <span>يمكنك لاحقاً اختيار ما يظهر للآخرين من الاسم والموقع والحالة من إعدادات الخصوصية.</span>
             </div>
 
+            <label className="register-consent field--full">
+              <input
+                type="checkbox"
+                checked={agreedToTerms}
+                onChange={(event) => setAgreedToTerms(event.target.checked)}
+                required
+              />
+              <span>
+                قرأت وأوافق على <Link href="/terms" target="_blank">شروط الاستخدام</Link> و<Link href="/privacy" target="_blank">سياسة الخصوصية</Link>.
+              </span>
+            </label>
+
             <AuthServiceNotice
               state={serviceState}
               onRetry={async () => {
@@ -303,7 +320,7 @@ export function RegisterForm() {
               <button className="button button--ghost" type="button" disabled={busy} onClick={() => { setStep('account'); setError(null); }}>
                 رجوع
               </button>
-              <button className="button button--primary" disabled={busy} type="submit">
+              <button className="button button--primary" disabled={busy || !agreedToTerms} type="submit">
                 {busy ? 'جارٍ إنشاء الحساب…' : 'إنشاء حساب السعد'}
               </button>
             </div>

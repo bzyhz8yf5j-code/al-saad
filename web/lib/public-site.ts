@@ -4,7 +4,7 @@ export const AL_SAAD_SITE_TITLE = 'السعد | وقف رقمي وأثرٌ با�
 export const AL_SAAD_SITE_DESCRIPTION =
   'منصة إسلامية عربية تجمع القرآن والصلاة والذكر والدعاء والصحبة النافعة وخدمة المجتمع في تجربة خفيفة تحترم الخصوصية.';
 
-export const AL_SAAD_PUBLIC_ROUTES = ['/', '/about', '/privacy', '/support'] as const;
+export const AL_SAAD_PUBLIC_ROUTES = ['/', '/about', '/privacy', '/terms', '/support'] as const;
 
 export const AL_SAAD_PRIVATE_ROUTES = [
   '/api/',

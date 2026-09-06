@@ -110,6 +110,34 @@
   white-space: nowrap;
 }
 
+.register-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 13px;
+  border: 1px solid rgba(18, 84, 70, 0.12);
+  border-radius: 15px;
+  color: #48645d;
+  background: rgba(247, 250, 248, 0.9);
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.register-consent input {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  margin-top: 2px;
+  accent-color: #0e5b4d;
+}
+
+.register-consent a {
+  color: #0e5b4d;
+  font-weight: 850;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
 @media (max-width: 760px) {
   .auth-benefits {
     margin-top: 20px;

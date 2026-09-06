@@ -13,6 +13,8 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { AuthenticatedRequest } from '../auth/jwt-auth.guard';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { AccountDeletionService } from './account-deletion.service';
+import { DeleteAccountDto } from './dto/delete-account.dto';
 import { UpdateAccountPreferencesDto } from './dto/update-account-preferences.dto';
 import { UpdatePrivacyDto } from './dto/update-privacy.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
@@ -21,11 +23,22 @@ import { UsersService } from './users.service';
 @UseGuards(JwtAuthGuard)
 @Controller('users')
 export class UsersController {
-  constructor(private readonly users: UsersService) {}
+  constructor(
+    private readonly users: UsersService,
+    private readonly accountDeletion: AccountDeletionService,
+  ) {}
 
   @Get('me')
   me(@Req() request: AuthenticatedRequest) {
     return this.users.findPublicById(request.auth.sub);
+  }
+
+  @Delete('me')
+  deleteMe(
+    @Req() request: AuthenticatedRequest,
+    @Body() dto: DeleteAccountDto,
+  ) {
+    return this.accountDeletion.deleteOwnAccount(request.auth.sub, dto);
   }
 
   @Get('me/profile')
