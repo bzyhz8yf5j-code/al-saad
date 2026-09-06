@@ -1,0 +1,83 @@
+import { readFile } from 'node:fs/promises';
+
+function requireAll(source, markers, label) {
+  for (const marker of markers) {
+    if (!source.includes(marker)) throw new Error(`${label} is missing: ${marker}`);
+  }
+}
+
+const layout = await readFile('app/(member)/layout.tsx', 'utf8');
+requireAll(layout, [
+  "import './member-shell-v2.css'",
+  'اختر خطوتك التالية فقط',
+  '<MemberNavigation showSupervision={showSupervision} />',
+], 'Focused member shell');
+
+const navigation = await readFile('components/member/member-navigation.tsx', 'utf8');
+requireAll(navigation, [
+  "{ href: '/dashboard', label: 'الرئيسية'",
+  "{ href: '/today', label: 'نور اليوم'",
+  "{ href: '/quran', label: 'القرآن الكريم'",
+  "{ href: '/messages', label: 'الرسائل'",
+  "{ href: '/sections', label: 'كل الأقسام'",
+  'className="member-nav-more"',
+  'مساحات أخرى',
+], 'Simplified desktop navigation');
+
+const mobileBlock = navigation.slice(
+  navigation.indexOf('const mobileItems'),
+  navigation.indexOf('function matchesPath'),
+);
+const mobileHrefCount = [...mobileBlock.matchAll(/href: '\/[^']+'/g)].length;
+if (mobileHrefCount !== 5) {
+  throw new Error(`Mobile navigation must stay at five items, found ${mobileHrefCount}`);
+}
+for (const href of ['/dashboard', '/today', '/quran', '/messages', '/settings']) {
+  if (!mobileBlock.includes(`href: '${href}'`)) {
+    throw new Error(`Mobile navigation is missing ${href}`);
+  }
+}
+
+const dashboard = await readFile('app/(member)/dashboard/page.tsx', 'utf8');
+requireAll(dashboard, [
+  'dashboard-hero--focused',
+  'أربع وجهات واضحة تكفي لليوم',
+  'dashboard-sections-cta',
+  'href="/sections"',
+  '<MemberStatusRail',
+], 'Focused dashboard');
+for (const crowdedMarker of ['saadSectionGroups.map', 'dashboard-sections">']) {
+  if (dashboard.includes(crowdedMarker)) {
+    throw new Error(`Dashboard became crowded again: ${crowdedMarker}`);
+  }
+}
+
+const sections = await readFile('app/(member)/sections/page.tsx', 'utf8');
+requireAll(sections, [
+  'saadSectionGroups.map',
+  'getSaadSectionHref',
+  'sections-directory-nav',
+  'كل الأقسام',
+], 'Sections directory');
+
+const proxy = await readFile('proxy.ts', 'utf8');
+if (!proxy.includes("'/sections/:path*'")) {
+  throw new Error('Sections directory is missing protected refresh routing');
+}
+
+const publicSite = await readFile('lib/public-site.ts', 'utf8');
+if (!publicSite.includes("'/sections'")) {
+  throw new Error('Sections directory is missing from private indexing boundary');
+}
+
+const shellStyles = await readFile('app/(member)/member-shell-v2.css', 'utf8');
+requireAll(shellStyles, [
+  '.member-nav-more',
+  '.dashboard-hero--focused',
+  '.dashboard-quick--focused',
+  '.dashboard-sections-cta',
+  '.sections-directory-nav',
+  'grid-template-columns: repeat(5, minmax(0, 1fr)) !important',
+], 'Member shell v2 styling');
+
+console.log('Al-Saad focused member shell, five-item mobile navigation, compact dashboard and sections directory gate passed.');
