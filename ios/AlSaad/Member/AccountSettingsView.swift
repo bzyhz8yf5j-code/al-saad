@@ -302,12 +302,11 @@ struct AccountSettingsView: View {
                     in: RoundedRectangle(cornerRadius: 16, style: .continuous)
                 )
 
-                SettingsFieldLabel("اللغة")
-                Picker("اللغة", selection: $store.preferredLanguage) {
-                    Text("العربية").tag("ar")
-                    Text("English").tag("en")
-                }
-                .pickerStyle(.segmented)
+                SettingsAvailabilityNote(
+                    icon: "globe",
+                    title: "لغة الإطلاق: العربية",
+                    text: "واجهة English مخفية إلى أن تكتمل ترجمة السعد كاملة حتى ما يظهر خيار غير مكتمل."
+                )
 
                 SettingsFieldLabel("المنطقة الزمنية")
                 TextField("Asia/Baghdad", text: $store.timezone)
@@ -336,18 +335,20 @@ struct AccountSettingsView: View {
     private var notificationsSection: some View {
         Section {
             SettingsCard {
-                SettingsSectionTitle(icon: "bell.badge.fill", title: "الإشعارات", subtitle: "اختر التذكيرات المناسبة وحدد ساعات الهدوء")
+                SettingsSectionTitle(icon: "bell.badge.fill", title: "الإشعارات", subtitle: "التذكيرات التي تعمل فعلياً داخل السعد")
+
+                SettingsAvailabilityNote(
+                    icon: "bell.slash.fill",
+                    title: "Push والبريد وSMS مؤجلة",
+                    text: "لن نعرض مفاتيح تشغيل لقنوات خارجية قبل اكتمال مزودات الإرسال واختبارها واعتمادها."
+                )
 
                 privacyToggle("داخل التطبيق", isOn: $store.inAppEnabled)
-                privacyToggle("Push", isOn: $store.pushEnabled)
-                privacyToggle("البريد الإلكتروني", isOn: $store.emailEnabled)
-                privacyToggle("SMS", isOn: $store.smsEnabled)
                 privacyToggle("تذكير القرآن", isOn: $store.quranReminders)
                 privacyToggle("تذكير الحفظ", isOn: $store.memorizationReminders)
                 privacyToggle("تذكير الختمة", isOn: $store.khatmahReminders)
                 privacyToggle("تنبيهات الأمان", isOn: $store.securityAlerts)
                 privacyToggle("إعلانات السعد", isOn: $store.announcements)
-                privacyToggle("رسائل تعريفية", isOn: $store.marketingMessages)
                 privacyToggle("ساعات الهدوء", isOn: $store.quietHoursEnabled)
 
                 if store.quietHoursEnabled {
@@ -407,6 +408,38 @@ struct AccountSettingsView: View {
             Text(title)
                 .fontWeight(.semibold)
         }
+    }
+}
+
+private struct SettingsAvailabilityNote: View {
+    @Environment(\.colorScheme) private var colorScheme
+    let icon: String
+    let title: String
+    let text: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: icon)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(AlSaadBrand.gold)
+                .frame(width: 34, height: 34)
+                .background(AlSaadBrand.gold.opacity(0.09), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(colorScheme == .dark ? .white : AlSaadBrand.ink)
+                Text(text)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineSpacing(3)
+            }
+        }
+        .padding(12)
+        .background(
+            colorScheme == .dark ? AlSaadBrand.nightRaised.opacity(0.8) : AlSaadBrand.ivory.opacity(0.65),
+            in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+        )
     }
 }
 
