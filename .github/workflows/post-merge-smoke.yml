@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   staging-smoke:
-    name: Exercise critical member, messaging, support, and moderation flows
+    name: Exercise full release member, Quran, community, support, and safety flows
     runs-on: ubuntu-latest
 
     services:
@@ -119,17 +119,113 @@ jobs:
         working-directory: backend
         run: npm run test:api:smoke
 
+      - name: Smoke account security, devices, sessions, and notification privacy
+        id: security
+        continue-on-error: true
+        working-directory: backend
+        run: npm run test:security-management
+
+      - name: Smoke profile and preference persistence
+        id: profile
+        continue-on-error: true
+        working-directory: backend
+        run: npm run test:profile-preferences
+
+      - name: Smoke profile avatar upload and protection
+        id: avatar
+        continue-on-error: true
+        working-directory: backend
+        run: npm run test:member-profile-avatar
+
+      - name: Smoke member search, blocking, and isolation
+        id: blocking
+        continue-on-error: true
+        working-directory: backend
+        run: npm run test:member-search-blocking
+
+      - name: Smoke notification delivery lifecycle
+        id: notifications
+        continue-on-error: true
+        working-directory: backend
+        run: npm run test:notification-delivery
+
+      - name: Smoke member statuses and visibility
+        id: statuses
+        continue-on-error: true
+        working-directory: backend
+        run: npm run test:member-status
+
       - name: Smoke private messaging voice and presence
         id: messaging
         continue-on-error: true
         working-directory: backend
         run: npm run test:messaging-voice-presence
 
+      - name: Smoke direct messaging groups and permissions
+        id: groups
+        continue-on-error: true
+        working-directory: backend
+        run: npm run test:messaging-groups
+
+      - name: Smoke Quran majalis, recitations, and supervision
+        id: quran
+        continue-on-error: true
+        working-directory: backend
+        run: npm run test:quran-majalis-recitations
+
+      - name: Smoke majalis creation recovery path
+        id: majalis_recovery
+        continue-on-error: true
+        working-directory: backend
+        run: npm run test:majalis-create-recovery
+
+      - name: Smoke dua box lifecycle and privacy
+        id: dua
+        continue-on-error: true
+        working-directory: backend
+        run: npm run test:dua-box
+
+      - name: Smoke Noor Baaq memorial and Fatiha flows
+        id: lasting_light
+        continue-on-error: true
+        working-directory: backend
+        run: npm run test:lasting-light
+
+      - name: Smoke Saad family spaces and wirds
+        id: family
+        continue-on-error: true
+        working-directory: backend
+        run: npm run test:saad-family
+
+      - name: Smoke nearby mosque map and member confirmations
+        id: mosques
+        continue-on-error: true
+        working-directory: backend
+        run: npm run test:nearby-mosques
+
+      - name: Smoke Saad Seed submission and review
+        id: seed
+        continue-on-error: true
+        working-directory: backend
+        run: npm run test:saad-seed
+
+      - name: Smoke prayer times and saved location settings
+        id: prayer
+        continue-on-error: true
+        working-directory: backend
+        run: npm run test:prayer-times
+
       - name: Smoke private support request lifecycle
         id: support
         continue-on-error: true
         working-directory: backend
         run: npm run test:support-requests
+
+      - name: Smoke supervision console access and operations
+        id: supervision
+        continue-on-error: true
+        working-directory: backend
+        run: npm run test:supervision-console
 
       - name: Smoke moderation queue and safe actions
         id: moderation
@@ -147,13 +243,29 @@ jobs:
         if: always()
         run: |
           {
-            echo "## Al-Saad post-merge staging smoke"
+            echo "## Al-Saad release batch 2 end-to-end smoke"
             echo
             echo "| Flow | Result |"
             echo "| --- | --- |"
             echo "| Login, account protection, and refresh rotation | ${{ steps.auth.outcome }} |"
+            echo "| Security devices, sessions, and privacy controls | ${{ steps.security.outcome }} |"
+            echo "| Profile and preference persistence | ${{ steps.profile.outcome }} |"
+            echo "| Profile avatar upload and protection | ${{ steps.avatar.outcome }} |"
+            echo "| Member search, blocking, and isolation | ${{ steps.blocking.outcome }} |"
+            echo "| Notification delivery lifecycle | ${{ steps.notifications.outcome }} |"
+            echo "| Member statuses and visibility | ${{ steps.statuses.outcome }} |"
             echo "| Direct voice, protected audio, and presence privacy | ${{ steps.messaging.outcome }} |"
+            echo "| Messaging groups and permissions | ${{ steps.groups.outcome }} |"
+            echo "| Quran majalis, recitations, and supervision | ${{ steps.quran.outcome }} |"
+            echo "| Majalis creation recovery | ${{ steps.majalis_recovery.outcome }} |"
+            echo "| Dua box lifecycle and privacy | ${{ steps.dua.outcome }} |"
+            echo "| Noor Baaq memorial and Fatiha flows | ${{ steps.lasting_light.outcome }} |"
+            echo "| Saad family spaces and wirds | ${{ steps.family.outcome }} |"
+            echo "| Nearby mosque map and confirmations | ${{ steps.mosques.outcome }} |"
+            echo "| Saad Seed submission and review | ${{ steps.seed.outcome }} |"
+            echo "| Prayer times and saved location settings | ${{ steps.prayer.outcome }} |"
             echo "| Private support request and isolation | ${{ steps.support.outcome }} |"
+            echo "| Supervision console access and operations | ${{ steps.supervision.outcome }} |"
             echo "| Moderation reports, queue, actions, and limits | ${{ steps.moderation.outcome }} |"
             echo "| Appeal, reversal, content restoration, and risk | ${{ steps.appeals.outcome }} |"
             echo
@@ -163,14 +275,44 @@ jobs:
       - name: Enforce smoke-test result
         if: always()
         run: |
-          if [ "${{ steps.auth.outcome }}" != "success" ] ||
-             [ "${{ steps.messaging.outcome }}" != "success" ] ||
-             [ "${{ steps.support.outcome }}" != "success" ] ||
-             [ "${{ steps.moderation.outcome }}" != "success" ] ||
-             [ "${{ steps.appeals.outcome }}" != "success" ]; then
-            echo "One or more post-merge staging flows failed."
+          failures=0
+          check() {
+            label="$1"
+            result="$2"
+            if [ "$result" != "success" ]; then
+              echo "FAILED: $label ($result)"
+              failures=$((failures + 1))
+            fi
+          }
+
+          check "auth" "${{ steps.auth.outcome }}"
+          check "security" "${{ steps.security.outcome }}"
+          check "profile" "${{ steps.profile.outcome }}"
+          check "avatar" "${{ steps.avatar.outcome }}"
+          check "blocking" "${{ steps.blocking.outcome }}"
+          check "notifications" "${{ steps.notifications.outcome }}"
+          check "statuses" "${{ steps.statuses.outcome }}"
+          check "messaging" "${{ steps.messaging.outcome }}"
+          check "groups" "${{ steps.groups.outcome }}"
+          check "quran" "${{ steps.quran.outcome }}"
+          check "majalis-recovery" "${{ steps.majalis_recovery.outcome }}"
+          check "dua" "${{ steps.dua.outcome }}"
+          check "lasting-light" "${{ steps.lasting_light.outcome }}"
+          check "family" "${{ steps.family.outcome }}"
+          check "mosques" "${{ steps.mosques.outcome }}"
+          check "seed" "${{ steps.seed.outcome }}"
+          check "prayer" "${{ steps.prayer.outcome }}"
+          check "support" "${{ steps.support.outcome }}"
+          check "supervision" "${{ steps.supervision.outcome }}"
+          check "moderation" "${{ steps.moderation.outcome }}"
+          check "appeals" "${{ steps.appeals.outcome }}"
+
+          if [ "$failures" -ne 0 ]; then
+            echo "$failures release flow(s) failed."
             exit 1
           fi
+
+          echo "All release batch 2 end-to-end flows passed."
 
       - name: Upload diagnostic log on failure
         if: failure()
