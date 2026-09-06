@@ -133,21 +133,32 @@ export class AccountDeletionService {
       });
     });
 
+    let removedPhysicalFiles = 0;
     for (const file of user.storedFiles) {
-      await this.media.deletePhysicalObject(file.objectKey);
+      try {
+        await this.media.deletePhysicalObject(file.objectKey);
+        removedPhysicalFiles += 1;
+      } catch {
+        // Account deletion must still complete. Orphan cleanup can safely retry later.
+      }
     }
 
-    await this.audit.write({
-      actorId: userId,
-      module: 'ACCOUNT',
-      action: 'ACCOUNT_DELETED',
-      entityType: 'User',
-      entityId: userId,
-      metadata: {
-        selfService: true,
-        storedFilesRemoved: user.storedFiles.length,
-      },
-    });
+    try {
+      await this.audit.write({
+        actorId: userId,
+        module: 'ACCOUNT',
+        action: 'ACCOUNT_DELETED',
+        entityType: 'User',
+        entityId: userId,
+        metadata: {
+          selfService: true,
+          storedFilesMarkedDeleted: user.storedFiles.length,
+          physicalFilesRemoved: removedPhysicalFiles,
+        },
+      });
+    } catch {
+      // Never report a failed deletion after the irreversible transaction completed.
+    }
 
     return { deleted: true };
   }
