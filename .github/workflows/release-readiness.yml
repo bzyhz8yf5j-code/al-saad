@@ -31,5 +31,18 @@ jobs:
       - name: Verify operational release hardening contract
         run: node scripts/operational-release-gate.mjs
 
-      - name: Verify native security boundary for release candidate
-        run: bash ios/scripts/foundation-gate.sh
+      - name: Verify Web release contracts across critical member surfaces
+        working-directory: web
+        run: |
+          node scripts/messaging-release-gate.mjs
+          node scripts/social-notifications-gate.mjs
+          node scripts/member-status-gate.mjs
+          node scripts/nearby-map-gate.mjs
+          node scripts/release-readiness-gate.mjs
+
+      - name: Verify native iPhone release contracts across critical member surfaces
+        run: |
+          bash ios/scripts/foundation-gate.sh
+          bash ios/scripts/member-status-gate.sh
+          bash ios/scripts/nearby-gate.sh
+          bash ios/scripts/testflight-readiness-gate.sh
