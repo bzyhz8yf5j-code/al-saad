@@ -17,6 +17,20 @@ extension APIClient {
         try await request(path: "notifications/preferences/me", method: "GET", body: nil, authenticated: true)
     }
 
+    func deleteOwnAccount(password: String) async throws {
+        let payload: [String: Any] = [
+            "password": password,
+            "confirmation": "حذف حسابي"
+        ]
+        let body = try JSONSerialization.data(withJSONObject: payload)
+        _ = try await perform(
+            path: "users/me",
+            method: "DELETE",
+            body: body,
+            authenticated: true
+        )
+    }
+
     func updateProfile(
         fullName: String,
         displayName: String,
