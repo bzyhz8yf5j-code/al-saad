@@ -85,7 +85,7 @@ export function MemberNavigation({
           <NavigationLink item={item} key={item.href} pathname={pathname} />
         ))}
 
-        <details className="member-nav-more" defaultOpen={secondaryActive}>
+        <details className="member-nav-more" open={secondaryActive || undefined}>
           <summary>
             <SaadIcon name="menu" size={20} />
             <span>مساحات أخرى</span>
