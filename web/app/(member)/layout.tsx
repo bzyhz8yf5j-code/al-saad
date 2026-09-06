@@ -28,6 +28,7 @@ import './member-majalis-live.css';
 import './member-mobile-start-fix.css';
 import './member-account-simplified.css';
 import './member-privacy-polish.css';
+import './member-shell-v2.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -98,7 +99,7 @@ export default async function MemberLayout({
                   </span>
                 </div>
                 <strong>السلام عليكم، {name}</strong>
-                <p>هنا تبدأ خطواتك الهادئة نحو أثرٍ يبقى</p>
+                <p>اختر خطوتك التالية فقط، والباقي يبقى موجوداً عندما تحتاجه.</p>
               </div>
               <MemberQuickActions
                 showSupervision={showSupervision}
