@@ -50,7 +50,7 @@ for (const marker of ['grid-template-columns: repeat(5, minmax(0, 1fr)) !importa
 }
 
 const dashboard = await readFile('app/(member)/dashboard/page.tsx', 'utf8');
-const heroIndex = dashboard.indexOf('<section className="dashboard-hero">');
+const heroIndex = dashboard.indexOf('<section className="dashboard-hero');
 const statusIndex = dashboard.indexOf('<MemberStatusRail');
 if (heroIndex < 0 || statusIndex < 0 || heroIndex > statusIndex) {
   throw new Error('Dashboard must explain the product before showing member stories.');
