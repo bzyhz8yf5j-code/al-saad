@@ -30,8 +30,8 @@ final class AccountSettingsStore: ObservableObject {
     @Published var lightModeEnabled = false
     @Published var contentSuggestionsEnabled = true
 
-    @Published var pushEnabled = true
-    @Published var emailEnabled = true
+    @Published var pushEnabled = false
+    @Published var emailEnabled = false
     @Published var smsEnabled = false
     @Published var inAppEnabled = true
     @Published var quranReminders = true
@@ -137,7 +137,7 @@ final class AccountSettingsStore: ObservableObject {
         defer { savingSection = nil }
         do {
             let next = AccountPreferences(
-                preferredLanguage: preferredLanguage,
+                preferredLanguage: "ar",
                 timezone: timezone,
                 personalizationEnabled: personalizationEnabled,
                 nearbyMosqueSuggestions: nearbyMosqueSuggestions,
@@ -161,16 +161,16 @@ final class AccountSettingsStore: ObservableObject {
         defer { savingSection = nil }
         do {
             let next = try await api.updateNotificationPreferences(
-                pushEnabled: pushEnabled,
-                emailEnabled: emailEnabled,
-                smsEnabled: smsEnabled,
+                pushEnabled: false,
+                emailEnabled: false,
+                smsEnabled: false,
                 inAppEnabled: inAppEnabled,
                 quranReminders: quranReminders,
                 memorizationReminders: memorizationReminders,
                 khatmahReminders: khatmahReminders,
                 securityAlerts: securityAlerts,
                 announcements: announcements,
-                marketingMessages: marketingMessages,
+                marketingMessages: false,
                 quietHoursEnabled: quietHoursEnabled,
                 quietHoursStart: quietHoursStart,
                 quietHoursEnd: quietHoursEnd
@@ -211,7 +211,7 @@ final class AccountSettingsStore: ObservableObject {
     }
 
     private func apply(preferences: AccountPreferences) {
-        preferredLanguage = preferences.preferredLanguage
+        preferredLanguage = "ar"
         timezone = preferences.timezone
         personalizationEnabled = preferences.personalizationEnabled
         nearbyMosqueSuggestions = preferences.nearbyMosqueSuggestions
@@ -220,16 +220,16 @@ final class AccountSettingsStore: ObservableObject {
     }
 
     private func apply(notifications: NotificationPreferences) {
-        pushEnabled = notifications.pushEnabled
-        emailEnabled = notifications.emailEnabled
-        smsEnabled = notifications.smsEnabled
+        pushEnabled = false
+        emailEnabled = false
+        smsEnabled = false
         inAppEnabled = notifications.inAppEnabled
         quranReminders = notifications.quranReminders
         memorizationReminders = notifications.memorizationReminders
         khatmahReminders = notifications.khatmahReminders
         securityAlerts = notifications.securityAlerts
         announcements = notifications.announcements
-        marketingMessages = notifications.marketingMessages
+        marketingMessages = false
         quietHoursEnabled = notifications.quietHoursEnabled
         quietHoursStart = Self.hhmm(notifications.quietHoursStart) ?? quietHoursStart
         quietHoursEnd = Self.hhmm(notifications.quietHoursEnd) ?? quietHoursEnd
