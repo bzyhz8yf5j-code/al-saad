@@ -37,6 +37,7 @@ export function proxy(request: NextRequest): NextResponse {
 export const config = {
   matcher: [
     '/dashboard/:path*',
+    '/sections/:path*',
     '/noor/:path*',
     '/settings/:path*',
     '/security/:path*',

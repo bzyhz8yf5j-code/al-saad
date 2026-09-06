@@ -75,14 +75,6 @@ export function MemberQuickActions({
         className="member-topbar__actions member-quick-actions__panel"
         id={panelId}
       >
-        <Link className="topbar-action" href="/today" onClick={closeMenu}>
-          <SaadIcon name="today" size={20} />
-          <span>نور اليوم</span>
-        </Link>
-        <Link className="topbar-action" href="/messages" onClick={closeMenu}>
-          <SaadIcon name="community" size={20} />
-          <span>الرسائل</span>
-        </Link>
         <Link className="topbar-action" href="/notifications" onClick={closeMenu}>
           <SaadIcon name="noor" size={20} />
           <span>الإشعارات</span>
@@ -95,6 +87,22 @@ export function MemberQuickActions({
             </span>
           ) : null}
         </Link>
+        <Link className="topbar-action" href="/community" onClick={closeMenu}>
+          <SaadIcon name="community" size={20} />
+          <span>المجتمع</span>
+        </Link>
+        <Link className="topbar-action" href="/nearby" onClick={closeMenu}>
+          <SaadIcon name="nearby" size={20} />
+          <span>قريب منك</span>
+        </Link>
+        <Link className="topbar-action" href="/saad-card" onClick={closeMenu}>
+          <SaadIcon name="saad-card" size={20} />
+          <span>بطاقة السعد</span>
+        </Link>
+        <Link className="topbar-action" href="/sections" onClick={closeMenu}>
+          <SaadIcon name="dashboard" size={20} />
+          <span>كل الأقسام</span>
+        </Link>
         {showSupervision ? (
           <Link
             className="topbar-action topbar-action--supervision"
@@ -105,10 +113,6 @@ export function MemberQuickActions({
             <span>الإشراف</span>
           </Link>
         ) : null}
-        <Link className="topbar-action" href="/settings" onClick={closeMenu}>
-          <SaadIcon name="settings" size={20} />
-          <span>الإعدادات</span>
-        </Link>
         <Link
           className="topbar-action member-quick-actions__mobile-only"
           href="/security"
