@@ -33,6 +33,7 @@ export class PermissionsGuard implements CanActivate {
       select: {
         role: {
           select: {
+            code: true,
             permissions: {
               select: { permission: { select: { code: true } } },
             },
@@ -50,6 +51,22 @@ export class PermissionsGuard implements CanActivate {
     if (!required.every((permission) => granted.has(permission))) {
       throw new ForbiddenException('Insufficient permissions');
     }
+
+    const isPlatformAdmin = roles.some(
+      (entry) => entry.role.code === 'PLATFORM_ADMIN',
+    );
+    if (isPlatformAdmin) {
+      const twoFactor = await this.prisma.twoFactorAuthentication.findUnique({
+        where: { userId: request.auth.sub },
+        select: { isEnabled: true },
+      });
+      if (!twoFactor?.isEnabled) {
+        throw new ForbiddenException(
+          'Two-factor authentication is required for platform administration',
+        );
+      }
+    }
+
     return true;
   }
 }

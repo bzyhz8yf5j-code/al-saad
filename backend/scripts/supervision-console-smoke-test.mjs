@@ -100,6 +100,27 @@ try {
      ON CONFLICT (user_id, role_id) DO NOTHING`,
     [supervisor.id, role.rows[0].id],
   );
+
+  const withoutTwoFactor = await request('/admin/dashboard', {
+    headers: bearer(supervisor.accessToken),
+  });
+  assert(
+    withoutTwoFactor.response.status === 403,
+    'Platform administrator accessed supervision without mandatory two-factor authentication',
+    withoutTwoFactor,
+  );
+
+  await database.query(
+    `INSERT INTO two_factor_authentication
+       (id, public_id, user_id, secret_encrypted, is_enabled, enabled_at, updated_at)
+     VALUES ($1, $2, $3, $4, true, NOW(), NOW())
+     ON CONFLICT (user_id) DO UPDATE SET
+       is_enabled = true,
+       enabled_at = NOW(),
+       disabled_at = NULL,
+       updated_at = NOW()`,
+    [randomUUID(), `tfa_${suffix}`, supervisor.id, 'ci-supervision-two-factor-enabled'],
+  );
 } finally {
   await database.end();
 }
@@ -107,7 +128,7 @@ try {
 const dashboard = await request('/admin/dashboard', {
   headers: bearer(supervisor.accessToken),
 });
-assert(dashboard.response.status === 200, 'Supervisor dashboard access failed', dashboard);
+assert(dashboard.response.status === 200, 'Supervisor dashboard access failed after 2FA enablement', dashboard);
 assert(
   Number.isInteger(dashboard.body?.data?.users) &&
     dashboard.body.data.users >= 2 &&
@@ -239,5 +260,5 @@ assert(
 );
 
 console.log(
-  'Al-Saad supervision dashboard, guarded role assignment, self-protection, user status, and audit smoke test passed.',
+  'Al-Saad supervision dashboard, mandatory admin 2FA, guarded role assignment, self-protection, user status, and audit smoke test passed.',
 );

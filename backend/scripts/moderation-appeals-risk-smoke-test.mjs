@@ -70,6 +70,24 @@ async function grantRole(userId, roleCode) {
        ON CONFLICT (user_id, role_id) DO NOTHING`,
       [userId, roleCode],
     );
+    if (roleCode === 'PLATFORM_ADMIN') {
+      await pool.query(
+        `INSERT INTO two_factor_authentication
+           (id, public_id, user_id, secret_encrypted, is_enabled, enabled_at, updated_at)
+         VALUES ($1, $2, $3, $4, true, NOW(), NOW())
+         ON CONFLICT (user_id) DO UPDATE SET
+           is_enabled = true,
+           enabled_at = NOW(),
+           disabled_at = NULL,
+           updated_at = NOW()`,
+        [
+          randomUUID(),
+          `tfa_${randomUUID().replaceAll('-', '').slice(0, 10)}`,
+          userId,
+          'ci-moderation-two-factor-enabled',
+        ],
+      );
+    }
   } finally {
     await pool.end();
   }

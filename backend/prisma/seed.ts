@@ -117,35 +117,37 @@ async function main(): Promise<void> {
     skipDuplicates: true,
   });
 
-  // Keep the founder/supervision account recoverable across deployments even if
-  // the profile display name changes later. The username is the stable identity.
-  const primaryAdminUsername = process.env.PRIMARY_ADMIN_USERNAME?.trim() || 'm.s';
-  const primaryAdminUser = await prisma.user.findFirst({
-    where: {
-      username: primaryAdminUsername,
-      status: 'ACTIVE',
-      deletedAt: null,
-    },
-    select: { id: true },
-  });
-
-  if (primaryAdminUser) {
-    await prisma.userRole.upsert({
+  // Admin bootstrap must always be explicit. Never fall back to a claimable
+  // username in production or recovery environments.
+  const primaryAdminUsername = process.env.PRIMARY_ADMIN_USERNAME?.trim();
+  if (primaryAdminUsername) {
+    const primaryAdminUser = await prisma.user.findFirst({
       where: {
-        userId_roleId: {
+        username: primaryAdminUsername,
+        status: 'ACTIVE',
+        deletedAt: null,
+      },
+      select: { id: true },
+    });
+
+    if (primaryAdminUser) {
+      await prisma.userRole.upsert({
+        where: {
+          userId_roleId: {
+            userId: primaryAdminUser.id,
+            roleId: admin.id,
+          },
+        },
+        create: {
           userId: primaryAdminUser.id,
           roleId: admin.id,
+          assignedBy: primaryAdminUser.id,
         },
-      },
-      create: {
-        userId: primaryAdminUser.id,
-        roleId: admin.id,
-        assignedBy: primaryAdminUser.id,
-      },
-      update: {
-        expiresAt: null,
-      },
-    });
+        update: {
+          expiresAt: null,
+        },
+      });
+    }
   }
 }
 

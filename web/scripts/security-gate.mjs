@@ -5,6 +5,8 @@ const requiredCsrfRoutes = [
   'app/api/auth/register/route.ts',
   'app/api/auth/two-factor/route.ts',
   'app/api/auth/logout/route.ts',
+  'app/api/auth/password/request/route.ts',
+  'app/api/auth/password/reset/route.ts',
   'app/api/settings/account/route.ts',
   'app/api/settings/profile/route.ts',
   'app/api/settings/privacy/route.ts',
@@ -49,6 +51,30 @@ for (const required of [
   }
 }
 
+const nextConfig = await readFile('next.config.ts', 'utf8');
+if (!nextConfig.includes('microphone=(self)') || nextConfig.includes('microphone=()')) {
+  throw new Error('Microphone security policy blocks same-origin voice features');
+}
+if (!nextConfig.includes('camera=()') || !nextConfig.includes('geolocation=(self)')) {
+  throw new Error('Permissions-Policy lost camera/geolocation hardening');
+}
+
+const loginForm = await readFile('components/auth/login-form.tsx', 'utf8');
+if (!loginForm.includes('/forgot-password')) {
+  throw new Error('Login screen does not expose account recovery');
+}
+const recoveryForm = await readFile('components/auth/password-recovery-form.tsx', 'utf8');
+for (const marker of [
+  '/api/auth/password/request',
+  '/api/auth/password/reset',
+  'اسم المستخدم / البريد',
+  'رقم الهاتف',
+]) {
+  if (!recoveryForm.includes(marker)) {
+    throw new Error(`Password recovery UI is incomplete: ${marker}`);
+  }
+}
+
 const routeProxy = await readFile('proxy.ts', 'utf8');
 if (!routeProxy.includes('REFRESH_COOKIE') || !routeProxy.includes("'/security/:path*'")) {
   throw new Error('Protected-page refresh proxy or security matcher is missing');
@@ -69,6 +95,7 @@ const sensitiveFiles = [
   'lib/authenticated-api.ts',
   'components/auth/login-form.tsx',
   'components/auth/register-form.tsx',
+  'components/auth/password-recovery-form.tsx',
 ];
 for (const path of sensitiveFiles) {
   const content = await readFile(path, 'utf8');
@@ -77,4 +104,4 @@ for (const path of sensitiveFiles) {
   }
 }
 
-console.log('Al-Saad Web session refresh, CSRF, account deletion, avatar, nearby mosque, Saad Seed, and device-management gate passed.');
+console.log('Al-Saad Web session refresh, CSRF, recovery, voice permissions, account deletion, avatar, nearby mosque, Saad Seed, and device-management gate passed.');

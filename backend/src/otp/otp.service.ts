@@ -6,7 +6,6 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { hash } from 'bcryptjs';
 import {
   createHash,
   randomBytes,
@@ -20,7 +19,6 @@ import { SmsService } from '../messaging/sms.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { RequestOtpDto } from './dto/request-otp.dto';
 import { RequestPhoneOtpDto } from './dto/request-phone-otp.dto';
-import { ResetPasswordDto } from './dto/reset-password.dto';
 import { VerifyOtpDto } from './dto/verify-otp.dto';
 import { VerifyPhoneOtpDto } from './dto/verify-phone-otp.dto';
 
@@ -159,63 +157,6 @@ export class OtpService {
     });
 
     return { verified: true };
-  }
-
-  async resetPassword(dto: ResetPasswordDto) {
-    const target = this.normalizeEmail(dto.email);
-    const user = await this.prisma.user.findUnique({
-      where: { normalizedEmail: target },
-      select: { id: true },
-    });
-
-    if (!user) throw new BadRequestException('Invalid or expired OTP');
-
-    const token = await this.validateCode(
-      target,
-      SecurityTokenType.PASSWORD_RESET,
-      dto.code,
-    );
-    if (token.userId !== user.id) {
-      throw new BadRequestException('Invalid or expired OTP');
-    }
-
-    const passwordHash = await hash(dto.newPassword, 12);
-    const changedAt = new Date();
-
-    await this.prisma.$transaction(async (tx) => {
-      await tx.user.update({
-        where: { id: user.id },
-        data: {
-          passwordHash,
-          passwordChangedAt: changedAt,
-          failedLoginCount: 0,
-          lockedUntil: null,
-        },
-      });
-      await tx.userSession.updateMany({
-        where: { userId: user.id, status: 'ACTIVE' },
-        data: {
-          status: 'REVOKED',
-          revokedAt: changedAt,
-          revokeReason: 'PASSWORD_RESET',
-        },
-      });
-      await tx.securityToken.update({
-        where: { id: token.id },
-        data: { status: 'USED', usedAt: changedAt },
-      });
-    });
-
-    await this.audit.write({
-      actorId: user.id,
-      module: 'AUTH',
-      action: 'PASSWORD_RESET_COMPLETED',
-      entityType: 'User',
-      entityId: user.id,
-      metadata: { sessionsRevoked: true },
-    });
-
-    return { reset: true };
   }
 
   private async issueCode(
