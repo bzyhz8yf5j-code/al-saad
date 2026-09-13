@@ -148,8 +148,6 @@ assert(repeated.body?.data?.duplicate === true, 'Repeated confirmation was not i
 assert(repeated.body?.data?.confirmationCount === 3, 'Repeated confirmation changed count', repeated.body);
 assert(repeated.body?.data?.communityVerified === true, 'Three confirmations did not verify location', repeated.body);
 
-
-
 const directoryWithoutAuth = await request(
   '/mosques/directory?lat=33.3152&lng=44.3660&radiusKm=5&limit=20',
 );
@@ -198,6 +196,21 @@ try {
      VALUES ($1, $2, $1)
      ON CONFLICT (user_id, role_id) DO NOTHING`,
     [ownerId, role.rows[0].id],
+  );
+  await database.query(
+    `INSERT INTO two_factor_authentication
+       (id, public_id, user_id, secret_encrypted, is_enabled, enabled_at)
+     VALUES ($1, $2, $3, $4, true, NOW())
+     ON CONFLICT (user_id) DO UPDATE SET
+       is_enabled = true,
+       enabled_at = NOW(),
+       disabled_at = NULL`,
+    [
+      randomUUID(),
+      `tfa_${randomUUID().replaceAll('-', '').slice(0, 10)}`,
+      ownerId,
+      'ci-nearby-two-factor-enabled',
+    ],
   );
 
   const overridden = await request('/mosques/directory/override', {
@@ -268,5 +281,4 @@ try {
   await database.end();
 }
 
-console.log('Nearby mosque map, OSM provenance, supervision, validation, proximity, duplicate, and community confirmation smoke test passed.');
-
+console.log('Nearby mosque map, OSM provenance, mandatory admin 2FA, supervision, validation, proximity, duplicate, and community confirmation smoke test passed.');
