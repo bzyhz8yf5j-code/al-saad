@@ -65,6 +65,15 @@ struct LoginView: View {
                             .textContentType(.password)
                             .textFieldStyle(.roundedBorder)
 
+                        NavigationLink {
+                            PasswordRecoveryView()
+                        } label: {
+                            Text("نسيت كلمة المرور؟ استعد حسابك")
+                                .font(.footnote.bold())
+                                .foregroundStyle(AlSaadBrand.emerald)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+
                         if !session.message.isEmpty {
                             Text(session.message)
                                 .font(.footnote)
