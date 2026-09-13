@@ -16,10 +16,14 @@ import { ResetPasswordDto } from './dto/reset-password.dto';
 import { VerifyOtpDto } from './dto/verify-otp.dto';
 import { VerifyPhoneOtpDto } from './dto/verify-phone-otp.dto';
 import { OtpService } from './otp.service';
+import { PasswordRecoveryService } from './password-recovery.service';
 
 @Controller('otp')
 export class OtpController {
-  constructor(private readonly otp: OtpService) {}
+  constructor(
+    private readonly otp: OtpService,
+    private readonly recovery: PasswordRecoveryService,
+  ) {}
 
   @Post('request')
   request(@Body() dto: RequestOtpDto) {
@@ -54,12 +58,12 @@ export class OtpController {
   @HttpCode(HttpStatus.OK)
   @Post('password/request')
   requestPasswordReset(@Body() dto: RequestPasswordResetDto) {
-    return this.otp.requestPasswordReset(dto);
+    return this.recovery.request(dto);
   }
 
   @HttpCode(HttpStatus.OK)
   @Post('password/reset')
   resetPassword(@Body() dto: ResetPasswordDto) {
-    return this.otp.resetPassword(dto);
+    return this.recovery.reset(dto);
   }
 }
