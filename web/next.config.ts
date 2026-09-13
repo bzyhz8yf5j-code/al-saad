@@ -10,7 +10,9 @@ const securityHeaders = [
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   {
     key: 'Permissions-Policy',
-    value: 'camera=(), microphone=(), geolocation=(self)',
+    // Al-Saad voice messages and live Qur'an councils need microphone access,
+    // but only for the same-origin application. Camera remains disabled.
+    value: 'camera=(), microphone=(self), geolocation=(self)',
   },
 ];
 
