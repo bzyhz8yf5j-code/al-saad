@@ -1,0 +1,59 @@
+name: Dependency Security Audit
+
+on:
+  push:
+    branches:
+      - hardening/dependency-audit-20260913
+  pull_request:
+    paths:
+      - 'backend/package.json'
+      - 'web/package.json'
+      - '.github/workflows/dependency-security-audit.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  backend-runtime-audit:
+    name: Audit Backend runtime dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve Backend dependency graph without lifecycle scripts
+        run: npm install --include=dev --package-lock-only --ignore-scripts --no-fund
+      - name: Audit Backend runtime dependencies
+        run: npm audit --omit=dev --audit-level=high
+      - name: Print full Backend audit for diagnosis
+        if: failure()
+        run: npm audit --audit-level=moderate || true
+
+  web-runtime-audit:
+    name: Audit Web runtime dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve Web dependency graph without lifecycle scripts
+        run: npm install --include=dev --package-lock-only --ignore-scripts --no-fund
+      - name: Audit Web runtime dependencies
+        run: npm audit --omit=dev --audit-level=high
+      - name: Print full Web audit for diagnosis
+        if: failure()
+        run: npm audit --audit-level=moderate || true
