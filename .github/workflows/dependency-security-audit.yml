@@ -28,13 +28,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Resolve Backend dependency graph without lifecycle scripts
-        run: npm install --include=dev --package-lock-only --ignore-scripts --no-fund
+      - name: Resolve isolated Backend production dependency graph
+        run: npm install --omit=dev --package-lock-only --ignore-scripts --no-fund
       - name: Audit Backend runtime dependencies
         run: npm audit --omit=dev --audit-level=high
-      - name: Print full Backend audit for diagnosis
-        if: failure()
-        run: npm audit --audit-level=moderate || true
 
   web-runtime-audit:
     name: Audit Web runtime dependencies
@@ -50,10 +47,30 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Resolve Web dependency graph without lifecycle scripts
-        run: npm install --include=dev --package-lock-only --ignore-scripts --no-fund
+      - name: Resolve isolated Web production dependency graph
+        run: npm install --omit=dev --package-lock-only --ignore-scripts --no-fund
       - name: Audit Web runtime dependencies
         run: npm audit --omit=dev --audit-level=high
-      - name: Print full Web audit for diagnosis
-        if: failure()
+
+  development-audit-report:
+    name: Report development dependency findings
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [backend, web]
+    defaults:
+      run:
+        working-directory: ${{ matrix.app }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve full dependency graph
+        run: npm install --include=dev --package-lock-only --ignore-scripts --no-fund
+      - name: Report full audit without blocking runtime release gate
         run: npm audit --audit-level=moderate || true
