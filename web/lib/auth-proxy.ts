@@ -79,7 +79,9 @@ function errorMessage(value: unknown): string {
     'Invalid credentials': 'اسم المستخدم أو البريد الإلكتروني أو كلمة المرور غير صحيحة',
     'Email is already registered': 'هذا البريد مسجل مسبقاً؛ استخدم تسجيل الدخول',
     'Email or username is unavailable': 'البريد الإلكتروني أو اسم المستخدم غير متاح',
+    'Email, phone, or username is unavailable': 'البريد أو الهاتف أو اسم المستخدم غير متاح',
     'Account is not available': 'الحساب غير متاح حالياً',
+    'Phone registration is temporarily unavailable; use email': 'إنشاء الحساب برقم الهاتف غير متاح مؤقتاً؛ استخدم البريد الإلكتروني الآن.',
     'Internal server error': 'خدمة الدخول غير متاحة مؤقتاً، حاول مرة أخرى',
     'Too Many Requests': 'محاولات كثيرة؛ انتظر قليلاً ثم أعد المحاولة',
   };
