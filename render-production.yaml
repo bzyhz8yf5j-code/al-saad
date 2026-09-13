@@ -57,6 +57,8 @@ services:
         value: "30"
       - key: TWO_FACTOR_ENCRYPTION_KEY
         generateValue: true
+      - key: PRIMARY_ADMIN_USERNAME
+        sync: false
       - key: AL_SAAD_WEB_HOSTNAME
         value: alsaad.app
       - key: LOCAL_STORAGE_PATH
