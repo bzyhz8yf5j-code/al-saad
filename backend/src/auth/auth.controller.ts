@@ -31,12 +31,22 @@ export class AuthController {
   @Post('register')
   register(@Body() dto: RegisterDto) {
     const production = this.config.get<string>('DEPLOYMENT_ENV') === 'production';
-    const phoneOnly = Boolean(dto.phone && !dto.email);
-    const smsConfigured = Boolean(this.config.get<string>('SMS_WEBHOOK_URL'));
-    if (production && phoneOnly && !smsConfigured) {
-      throw new ServiceUnavailableException(
-        'Phone registration is temporarily unavailable; use email',
-      );
+    if (production) {
+      const emailOnly = Boolean(dto.email && !dto.phone);
+      const phoneOnly = Boolean(dto.phone && !dto.email);
+      const emailConfigured = Boolean(this.config.get<string>('SMTP_HOST'));
+      const smsConfigured = Boolean(this.config.get<string>('SMS_WEBHOOK_URL'));
+
+      if (emailOnly && !emailConfigured) {
+        throw new ServiceUnavailableException(
+          'Email registration is temporarily unavailable; try again later',
+        );
+      }
+      if (phoneOnly && !smsConfigured) {
+        throw new ServiceUnavailableException(
+          'Phone registration is temporarily unavailable; use email',
+        );
+      }
     }
     return this.auth.register(dto);
   }
