@@ -112,13 +112,13 @@ try {
 
   await database.query(
     `INSERT INTO two_factor_authentication
-       (public_id, user_id, secret_encrypted, is_enabled, enabled_at)
-     VALUES ($1, $2, $3, true, NOW())
+       (id, public_id, user_id, secret_encrypted, is_enabled, enabled_at)
+     VALUES ($1, $2, $3, $4, true, NOW())
      ON CONFLICT (user_id) DO UPDATE SET
        is_enabled = true,
        enabled_at = NOW(),
        disabled_at = NULL`,
-    [`tfa_${suffix}`, supervisor.id, 'ci-supervision-two-factor-enabled'],
+    [randomUUID(), `tfa_${suffix}`, supervisor.id, 'ci-supervision-two-factor-enabled'],
   );
 } finally {
   await database.end();
