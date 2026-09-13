@@ -6,8 +6,10 @@ import {
   HttpStatus,
   Post,
   Req,
+  ServiceUnavailableException,
   UseGuards,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import type { Request } from 'express';
 import { UsersService } from '../users/users.service';
 import { AuthService } from './auth.service';
@@ -23,10 +25,19 @@ export class AuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly users: UsersService,
+    private readonly config: ConfigService,
   ) {}
 
   @Post('register')
   register(@Body() dto: RegisterDto) {
+    const production = this.config.get<string>('DEPLOYMENT_ENV') === 'production';
+    const phoneOnly = Boolean(dto.phone && !dto.email);
+    const smsConfigured = Boolean(this.config.get<string>('SMS_WEBHOOK_URL'));
+    if (production && phoneOnly && !smsConfigured) {
+      throw new ServiceUnavailableException(
+        'Phone registration is temporarily unavailable; use email',
+      );
+    }
     return this.auth.register(dto);
   }
 
