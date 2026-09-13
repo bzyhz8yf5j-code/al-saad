@@ -223,6 +223,7 @@ export function LoginForm() {
         <div className="field field--full">
           <label htmlFor="password">كلمة المرور</label>
           <input id="password" name="password" type="password" autoComplete="current-password" required maxLength={128} placeholder="أدخل كلمة المرور" />
+          <span className="field__hint"><Link href="/forgot-password">نسيت كلمة المرور؟ استعد حسابك</Link></span>
         </div>
 
         <AuthServiceNotice
