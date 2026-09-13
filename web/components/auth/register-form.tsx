@@ -46,14 +46,32 @@ export function RegisterForm() {
     [phoneLocal, selectedPhoneCountry.dialCode],
   );
 
-  function validateAccountStep() {
+  function validateAccountStep(): boolean {
     setError(null);
-    if (fullName.trim().length < 2) return setError('اكتب اسمك الكامل حتى نكمل الحساب.'), false;
-    if (username.trim().length < 3) return setError('اسم المستخدم يجب أن يكون 3 أحرف على الأقل.'), false;
-    if (contactMode === 'phone' && !looksLikeE164(phone)) return setError('تأكد من رقم الهاتف بعد اختيار الدولة.'), false;
-    if (contactMode === 'email' && !email.trim().includes('@')) return setError('اكتب بريداً إلكترونياً صالحاً.'), false;
-    if (password.length < 10) return setError('كلمة المرور يجب أن تكون 10 أحرف على الأقل.'), false;
-    if (password !== passwordConfirmation) return setError('كلمتا المرور غير متطابقتين.'), false;
+    if (fullName.trim().length < 2) {
+      setError('اكتب اسمك الكامل حتى نكمل الحساب.');
+      return false;
+    }
+    if (username.trim().length < 3) {
+      setError('اسم المستخدم يجب أن يكون 3 أحرف على الأقل.');
+      return false;
+    }
+    if (contactMode === 'phone' && !looksLikeE164(phone)) {
+      setError('تأكد من رقم الهاتف بعد اختيار الدولة.');
+      return false;
+    }
+    if (contactMode === 'email' && !email.trim().includes('@')) {
+      setError('اكتب بريداً إلكترونياً صالحاً.');
+      return false;
+    }
+    if (password.length < 10) {
+      setError('كلمة المرور يجب أن تكون 10 أحرف على الأقل.');
+      return false;
+    }
+    if (password !== passwordConfirmation) {
+      setError('كلمتا المرور غير متطابقتين.');
+      return false;
+    }
     return true;
   }
 
@@ -67,7 +85,10 @@ export function RegisterForm() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
-    if (!validateAccountStep()) return setStep('account');
+    if (!validateAccountStep()) {
+      setStep('account');
+      return;
+    }
     if (!gender || !birthDate || !countryCode) {
       setError('أكمل الجنس وتاريخ الميلاد والدولة حتى نخصص تجربة السعد لك.');
       return;
