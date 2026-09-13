@@ -28,10 +28,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Remove development dependencies from ephemeral audit manifest
+        run: node -e "const fs=require('fs'); const p=require('./package.json'); delete p.devDependencies; fs.writeFileSync('package.json', JSON.stringify(p, null, 2) + '\n')"
       - name: Resolve isolated Backend production dependency graph
-        run: npm install --omit=dev --package-lock-only --ignore-scripts --no-fund
+        run: npm install --package-lock-only --ignore-scripts --no-fund
       - name: Audit Backend runtime dependencies
-        run: npm audit --omit=dev --audit-level=high
+        run: npm audit --audit-level=high
 
   web-runtime-audit:
     name: Audit Web runtime dependencies
@@ -47,10 +49,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Remove development dependencies from ephemeral audit manifest
+        run: node -e "const fs=require('fs'); const p=require('./package.json'); delete p.devDependencies; fs.writeFileSync('package.json', JSON.stringify(p, null, 2) + '\n')"
       - name: Resolve isolated Web production dependency graph
-        run: npm install --omit=dev --package-lock-only --ignore-scripts --no-fund
+        run: npm install --package-lock-only --ignore-scripts --no-fund
       - name: Audit Web runtime dependencies
-        run: npm audit --omit=dev --audit-level=high
+        run: npm audit --audit-level=high
 
   development-audit-report:
     name: Report development dependency findings
