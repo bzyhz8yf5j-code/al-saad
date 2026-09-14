@@ -56,6 +56,7 @@ async function backendPath(
       'lower-hand',
       'archive',
       'signals',
+      'sfu-credentials',
     ].includes(action[0])
   ) {
     return base + '/' + action[0];
