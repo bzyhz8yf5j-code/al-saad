@@ -1,7 +1,6 @@
 -- Al-Saad DB-2.4 — Majalis Voice V2
 -- Extends the existing live-session tables in-place so V1 signaling remains compatible.
-
-ALTER TYPE "MemberGroupLiveSessionStatus" ADD VALUE IF NOT EXISTS 'ARCHIVED';
+-- Archived sessions remain ENDED and are distinguished by archived_at/archive_reason.
 
 DO $$ BEGIN
   CREATE TYPE "MemberGroupLiveParticipantRole" AS ENUM ('LISTENER', 'SPEAKER', 'MODERATOR', 'HOST', 'SAAD_ADMIN');
