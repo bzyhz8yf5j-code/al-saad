@@ -99,8 +99,6 @@ export class MajalisLiveV2Service {
     const sfuUrl = process.env.MAJALIS_SFU_URL?.trim() || null;
 
     return {
-      // V2 currently keeps Mesh as the runtime fallback until an SFU client adapter
-      // is connected. Merely configuring an endpoint must never disable working audio.
       mode: 'MESH' as const,
       targetMode: requested === 'sfu' ? ('SFU' as const) : ('MESH' as const),
       iceServers,
@@ -622,17 +620,20 @@ export class MajalisLiveV2Service {
       data: { lastSeenAt: new Date() },
     });
 
-    const parsed = after ? new Date(after) : new Date(Date.now() - 30_000);
+    const windowEnd = new Date();
+    const parsed = after ? new Date(after) : new Date(windowEnd.getTime() - 30_000);
     const parsedTime = Number.isNaN(parsed.getTime())
-      ? Date.now() - 30_000
+      ? windowEnd.getTime() - 30_000
       : parsed.getTime();
-    const from = new Date(Math.max(parsedTime, Date.now() - 60_000));
+    const from = new Date(
+      Math.max(parsedTime, windowEnd.getTime() - 60_000),
+    );
 
     const signals = await this.prisma.memberGroupLiveSignal.findMany({
       where: {
         sessionId: session.id,
         targetUserId: actorId,
-        createdAt: { gte: from },
+        createdAt: { gte: from, lte: windowEnd },
       },
       orderBy: { createdAt: 'asc' },
       take: 100,
@@ -655,7 +656,7 @@ export class MajalisLiveV2Service {
         senderMemberPublicId: senderPublicId.get(signal.senderId),
         createdAt: signal.createdAt,
       })),
-      cursor: new Date().toISOString(),
+      cursor: windowEnd.toISOString(),
     };
   }
 
