@@ -5,12 +5,19 @@ on:
     inputs:
       api_url:
         description: "Public production API base URL ending in /api/v1"
-        required: true
+        required: false
+        default: "https://al-saad-api-production.onrender.com/api/v1"
         type: string
       web_url:
         description: "Public production Web origin"
-        required: true
+        required: false
+        default: "https://alsaad.app"
         type: string
+  push:
+    branches:
+      - main
+    paths:
+      - "release/production-smoke-trigger.txt"
 
 concurrency:
   group: production-live-smoke
@@ -32,14 +39,22 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Run read-only production smoke
+      - name: Resolve production targets
+        shell: bash
         env:
-          AL_SAAD_LIVE_API_URL: ${{ inputs.api_url }}
-          AL_SAAD_LIVE_WEB_URL: ${{ inputs.web_url }}
+          INPUT_API_URL: ${{ github.event.inputs.api_url }}
+          INPUT_WEB_URL: ${{ github.event.inputs.web_url }}
+        run: |
+          set -euo pipefail
+          api_url="${INPUT_API_URL:-https://al-saad-api-production.onrender.com/api/v1}"
+          web_url="${INPUT_WEB_URL:-https://alsaad.app}"
+          echo "AL_SAAD_LIVE_API_URL=$api_url" >> "$GITHUB_ENV"
+          echo "AL_SAAD_LIVE_WEB_URL=$web_url" >> "$GITHUB_ENV"
+
+      - name: Run read-only production smoke
         run: node deploy/production-smoke.mjs
 
       - name: Run final public launch-surface review
         env:
-          AL_SAAD_LIVE_WEB_URL: ${{ inputs.web_url }}
           AL_SAAD_EXPECTED_CANONICAL_ORIGIN: https://alsaad.app
         run: node deploy/final-production-review.mjs
