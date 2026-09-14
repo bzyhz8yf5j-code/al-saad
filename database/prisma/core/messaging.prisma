@@ -193,7 +193,6 @@ model MemberGroupRecitation {
 enum MemberGroupLiveSessionStatus {
   LIVE
   ENDED
-  ARCHIVED
 }
 
 enum MemberGroupLiveSignalKind {
