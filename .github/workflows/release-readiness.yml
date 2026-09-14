@@ -25,6 +25,44 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Audit Backend runtime dependencies in required gate
+        working-directory: backend
+        shell: bash
+        run: |
+          set -euo pipefail
+          audit_dir="$(mktemp -d)"
+          node - "$PWD/package.json" "$audit_dir/package.json" <<'NODE'
+          const fs = require('fs');
+          const [source, destination] = process.argv.slice(2);
+          const manifest = JSON.parse(fs.readFileSync(source, 'utf8'));
+          delete manifest.devDependencies;
+          fs.writeFileSync(destination, `${JSON.stringify(manifest, null, 2)}\n`);
+          NODE
+          (
+            cd "$audit_dir"
+            npm install --package-lock-only --ignore-scripts --no-fund
+            npm audit --audit-level=high
+          )
+
+      - name: Audit Web runtime dependencies in required gate
+        working-directory: web
+        shell: bash
+        run: |
+          set -euo pipefail
+          audit_dir="$(mktemp -d)"
+          node - "$PWD/package.json" "$audit_dir/package.json" <<'NODE'
+          const fs = require('fs');
+          const [source, destination] = process.argv.slice(2);
+          const manifest = JSON.parse(fs.readFileSync(source, 'utf8'));
+          delete manifest.devDependencies;
+          fs.writeFileSync(destination, `${JSON.stringify(manifest, null, 2)}\n`);
+          NODE
+          (
+            cd "$audit_dir"
+            npm install --package-lock-only --ignore-scripts --no-fund
+            npm audit --audit-level=high
+          )
+
       - name: Verify repository-wide 1.0 readiness contract
         run: node scripts/release-readiness-gate.mjs
 
