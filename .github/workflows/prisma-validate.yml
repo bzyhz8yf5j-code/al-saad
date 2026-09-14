@@ -191,6 +191,10 @@ jobs:
         working-directory: backend
         run: npm run test:majalis-create-recovery
 
+      - name: Run Majalis live V2 roles queue moderation and archive smoke test
+        working-directory: backend
+        run: npm run test:majalis-live-v2
+
       - name: Run Dua Box privacy prayer and moderation smoke test
         working-directory: backend
         run: npm run test:dua-box
