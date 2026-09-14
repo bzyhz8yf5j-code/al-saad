@@ -130,17 +130,14 @@ export class MajalisLiveV2Controller {
     @Param('groupPublicId') groupPublicId: string,
   ) {
     const state = await this.live.state(request.auth.sub, groupPublicId);
-    if (
-      state?.joined &&
-      state.selfRole !== 'HOST' &&
-      state.selfMemberPublicId
-    ) {
+    const result = await this.live.leave(request.auth.sub, groupPublicId);
+    if (state?.joined && state.selfMemberPublicId) {
       await this.sfu.removeParticipant(
         state.publicId,
         state.selfMemberPublicId,
       );
     }
-    return this.live.leave(request.auth.sub, groupPublicId);
+    return result;
   }
 
   @Post('raise-hand')
@@ -166,6 +163,11 @@ export class MajalisLiveV2Controller {
     @Body() dto: MajalisLiveMicDto,
   ) {
     if (!dto.enabled) {
+      const result = await this.live.setSelfMic(
+        request.auth.sub,
+        groupPublicId,
+        dto,
+      );
       const state = await this.live.state(request.auth.sub, groupPublicId);
       if (state?.joined && state.selfMemberPublicId) {
         await this.sfu.setPublishPermission(
@@ -174,7 +176,7 @@ export class MajalisLiveV2Controller {
           false,
         );
       }
-      return this.live.setSelfMic(request.auth.sub, groupPublicId, dto);
+      return result;
     }
 
     const result = await this.live.setSelfMic(
@@ -207,6 +209,12 @@ export class MajalisLiveV2Controller {
     @Param('memberPublicId') memberPublicId: string,
     @Body() dto: MajalisLiveRoleDto,
   ) {
+    const result = await this.live.setRole(
+      request.auth.sub,
+      groupPublicId,
+      memberPublicId,
+      dto,
+    );
     const state = await this.live.state(request.auth.sub, groupPublicId);
     if (state) {
       await this.sfu.setPublishPermission(
@@ -215,12 +223,7 @@ export class MajalisLiveV2Controller {
         false,
       );
     }
-    return this.live.setRole(
-      request.auth.sub,
-      groupPublicId,
-      memberPublicId,
-      dto,
-    );
+    return result;
   }
 
   @Post('participants/:memberPublicId/mute')
@@ -229,6 +232,11 @@ export class MajalisLiveV2Controller {
     @Param('groupPublicId') groupPublicId: string,
     @Param('memberPublicId') memberPublicId: string,
   ) {
+    const result = await this.live.forceMute(
+      request.auth.sub,
+      groupPublicId,
+      memberPublicId,
+    );
     const state = await this.live.state(request.auth.sub, groupPublicId);
     if (state) {
       await this.sfu.setPublishPermission(
@@ -237,11 +245,7 @@ export class MajalisLiveV2Controller {
         false,
       );
     }
-    return this.live.forceMute(
-      request.auth.sub,
-      groupPublicId,
-      memberPublicId,
-    );
+    return result;
   }
 
   @Post('participants/:memberPublicId/kick')
@@ -251,16 +255,17 @@ export class MajalisLiveV2Controller {
     @Param('memberPublicId') memberPublicId: string,
     @Body() dto: MajalisLiveReasonDto,
   ) {
-    const state = await this.live.state(request.auth.sub, groupPublicId);
-    if (state) {
-      await this.sfu.removeParticipant(state.publicId, memberPublicId);
-    }
-    return this.live.kick(
+    const result = await this.live.kick(
       request.auth.sub,
       groupPublicId,
       memberPublicId,
       dto,
     );
+    const state = await this.live.state(request.auth.sub, groupPublicId);
+    if (state) {
+      await this.sfu.removeParticipant(state.publicId, memberPublicId);
+    }
+    return result;
   }
 
   @Post('participants/:memberPublicId/ban')
@@ -270,16 +275,17 @@ export class MajalisLiveV2Controller {
     @Param('memberPublicId') memberPublicId: string,
     @Body() dto: MajalisLiveReasonDto,
   ) {
-    const state = await this.live.state(request.auth.sub, groupPublicId);
-    if (state) {
-      await this.sfu.removeParticipant(state.publicId, memberPublicId);
-    }
-    return this.live.ban(
+    const result = await this.live.ban(
       request.auth.sub,
       groupPublicId,
       memberPublicId,
       dto,
     );
+    const state = await this.live.state(request.auth.sub, groupPublicId);
+    if (state) {
+      await this.sfu.removeParticipant(state.publicId, memberPublicId);
+    }
+    return result;
   }
 
   @Post('transfer-host/:memberPublicId')
@@ -288,26 +294,29 @@ export class MajalisLiveV2Controller {
     @Param('groupPublicId') groupPublicId: string,
     @Param('memberPublicId') memberPublicId: string,
   ) {
-    const state = await this.live.state(request.auth.sub, groupPublicId);
-    if (state) {
-      if (state.hostMemberPublicId) {
-        await this.sfu.setPublishPermission(
-          state.publicId,
-          state.hostMemberPublicId,
-          false,
-        );
-      }
-      await this.sfu.setPublishPermission(
-        state.publicId,
-        memberPublicId,
-        false,
-      );
-    }
-    return this.live.transferHost(
+    const before = await this.live.state(request.auth.sub, groupPublicId);
+    const result = await this.live.transferHost(
       request.auth.sub,
       groupPublicId,
       memberPublicId,
     );
+    const after = await this.live.state(request.auth.sub, groupPublicId);
+    const sessionPublicId = after?.publicId ?? before?.publicId;
+    if (sessionPublicId) {
+      if (before?.hostMemberPublicId) {
+        await this.sfu.setPublishPermission(
+          sessionPublicId,
+          before.hostMemberPublicId,
+          false,
+        );
+      }
+      await this.sfu.setPublishPermission(
+        sessionPublicId,
+        memberPublicId,
+        false,
+      );
+    }
+    return result;
   }
 
   @Post('archive')
@@ -317,7 +326,12 @@ export class MajalisLiveV2Controller {
     @Body() dto: MajalisLiveReasonDto,
   ) {
     const state = await this.live.state(request.auth.sub, groupPublicId);
+    const result = await this.live.archive(
+      request.auth.sub,
+      groupPublicId,
+      dto,
+    );
     if (state) await this.sfu.closeRoom(state.publicId);
-    return this.live.archive(request.auth.sub, groupPublicId, dto);
+    return result;
   }
 }
