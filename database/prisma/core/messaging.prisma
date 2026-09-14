@@ -1,7 +1,7 @@
 // ============================================================
 // Al-Saad Platform
 // Foundation — Messaging and Group Invitation Models
-// Version: DB-2.2
+// Version: DB-2.4
 // ============================================================
 
 enum DirectConversationStatus {
@@ -97,24 +97,24 @@ model DirectMessage {
 }
 
 model MemberGroup {
-  id          String            @id @default(uuid()) @db.Uuid
-  publicId    String            @unique @map("public_id") @db.VarChar(20)
-  ownerId     String            @map("owner_id") @db.Uuid
-  name        String            @db.VarChar(150)
-  description   String?                 @db.Text
-  kind          MemberGroupKind         @default(QURAN_MEMORIZATION)
+  id            String                @id @default(uuid()) @db.Uuid
+  publicId      String                @unique @map("public_id") @db.VarChar(20)
+  ownerId       String                @map("owner_id") @db.Uuid
+  name          String                @db.VarChar(150)
+  description   String?               @db.Text
+  kind          MemberGroupKind       @default(QURAN_MEMORIZATION)
   audience      MemberGroupAudience
-  joinMode      MemberGroupJoinMode     @default(INVITE_ONLY) @map("join_mode")
-  capacity      Int                     @default(30)
-  scheduleLabel String?                 @map("schedule_label") @db.VarChar(150)
-  status        MemberGroupStatus       @default(ACTIVE)
-  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  joinMode      MemberGroupJoinMode   @default(INVITE_ONLY) @map("join_mode")
+  capacity      Int                   @default(30)
+  scheduleLabel String?               @map("schedule_label") @db.VarChar(150)
+  status        MemberGroupStatus     @default(ACTIVE)
+  createdAt     DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  owner       User                    @relation("MemberGroupOwner", fields: [ownerId], references: [id], onDelete: Cascade)
-  memberships MemberGroupMembership[]
-  invitations MemberGroupInvitation[]
-  recitations MemberGroupRecitation[]
+  owner        User                    @relation("MemberGroupOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  memberships  MemberGroupMembership[]
+  invitations  MemberGroupInvitation[]
+  recitations  MemberGroupRecitation[]
   abuseReports AbuseReport[]
 
   @@index([ownerId, status], map: "idx_member_groups_owner_status")
@@ -193,6 +193,7 @@ model MemberGroupRecitation {
 enum MemberGroupLiveSessionStatus {
   LIVE
   ENDED
+  ARCHIVED
 }
 
 enum MemberGroupLiveSignalKind {
@@ -201,31 +202,58 @@ enum MemberGroupLiveSignalKind {
   ICE_CANDIDATE
 }
 
+enum MemberGroupLiveParticipantRole {
+  LISTENER
+  SPEAKER
+  MODERATOR
+  HOST
+  SAAD_ADMIN
+}
+
+enum MemberGroupLiveMicState {
+  MUTED
+  UNMUTED
+  FORCED_MUTED
+}
+
 model MemberGroupLiveSession {
-  id        String                       @id @default(uuid()) @db.Uuid
-  publicId  String                       @unique @map("public_id") @db.VarChar(21)
-  groupId   String                       @map("group_id") @db.Uuid
-  hostId    String                       @map("host_id") @db.Uuid
-  status    MemberGroupLiveSessionStatus @default(LIVE)
-  startedAt DateTime                     @default(now()) @map("started_at") @db.Timestamptz(6)
-  endedAt   DateTime?                    @map("ended_at") @db.Timestamptz(6)
-  createdAt DateTime                     @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt DateTime                     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id            String                       @id @default(uuid()) @db.Uuid
+  publicId      String                       @unique @map("public_id") @db.VarChar(21)
+  groupId       String                       @map("group_id") @db.Uuid
+  hostId        String                       @map("host_id") @db.Uuid
+  status        MemberGroupLiveSessionStatus @default(LIVE)
+  startedAt     DateTime                     @default(now()) @map("started_at") @db.Timestamptz(6)
+  endedAt       DateTime?                    @map("ended_at") @db.Timestamptz(6)
+  archivedAt    DateTime?                    @map("archived_at") @db.Timestamptz(6)
+  archiveReason String?                      @map("archive_reason") @db.VarChar(500)
+  createdAt     DateTime                     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime                     @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   @@index([groupId, status, startedAt], map: "idx_group_live_sessions_active")
   @@index([hostId, startedAt], map: "idx_group_live_sessions_host")
+  @@index([status, archivedAt], map: "idx_group_live_sessions_archive")
   @@map("member_group_live_sessions")
 }
 
 model MemberGroupLiveParticipant {
-  sessionId  String    @map("session_id") @db.Uuid
-  userId     String    @map("user_id") @db.Uuid
-  joinedAt   DateTime  @default(now()) @map("joined_at") @db.Timestamptz(6)
-  leftAt     DateTime? @map("left_at") @db.Timestamptz(6)
-  lastSeenAt DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(6)
+  sessionId    String                         @map("session_id") @db.Uuid
+  userId       String                         @map("user_id") @db.Uuid
+  role         MemberGroupLiveParticipantRole @default(LISTENER)
+  micState     MemberGroupLiveMicState        @default(MUTED) @map("mic_state")
+  handRaisedAt DateTime?                      @map("hand_raised_at") @db.Timestamptz(6)
+  promotedAt   DateTime?                      @map("promoted_at") @db.Timestamptz(6)
+  kickedAt     DateTime?                      @map("kicked_at") @db.Timestamptz(6)
+  bannedAt     DateTime?                      @map("banned_at") @db.Timestamptz(6)
+  banReason    String?                        @map("ban_reason") @db.VarChar(500)
+  joinedAt     DateTime                       @default(now()) @map("joined_at") @db.Timestamptz(6)
+  leftAt       DateTime?                      @map("left_at") @db.Timestamptz(6)
+  lastSeenAt   DateTime                       @default(now()) @map("last_seen_at") @db.Timestamptz(6)
 
   @@id([sessionId, userId])
   @@index([sessionId, leftAt, lastSeenAt], map: "idx_group_live_participants_active")
+  @@index([sessionId, role, leftAt], map: "idx_group_live_participants_role")
+  @@index([sessionId, handRaisedAt], map: "idx_group_live_participants_queue")
+  @@index([sessionId, bannedAt], map: "idx_group_live_participants_ban")
   @@index([userId, joinedAt], map: "idx_group_live_participants_user")
   @@map("member_group_live_participants")
 }
