@@ -4,7 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SaadIcon } from '@/components/brand/saad-icon';
 import { csrfFetch } from '@/lib/csrf-fetch';
 
-type LiveRole = 'LISTENER' | 'SPEAKER' | 'MODERATOR' | 'HOST' | 'SAAD_ADMIN';
+type LiveRole =
+  | 'LISTENER'
+  | 'SPEAKER'
+  | 'MODERATOR'
+  | 'HOST'
+  | 'SAAD_ADMIN';
 type MicState = 'MUTED' | 'UNMUTED' | 'FORCED_MUTED';
 
 type LiveParticipant = {
@@ -32,10 +37,17 @@ type LiveSession = {
 };
 
 type TransportConfig = {
-  mode: 'MESH' | 'SFU';
+  mode: 'MESH';
+  targetMode: 'MESH' | 'SFU';
   iceServers: RTCIceServer[];
-  sfu: { prepared: boolean; endpoint: string | null };
   turnConfigured: boolean;
+  turnCredentialMode: 'NONE' | 'STATIC' | 'EPHEMERAL';
+  turnCredentialExpiresAt: string | null;
+  sfu: {
+    prepared: boolean;
+    active: boolean;
+    endpoint: string | null;
+  };
 };
 
 type LiveSignal = {
@@ -46,17 +58,34 @@ type LiveSignal = {
   createdAt: string;
 };
 
+const speakingRoles: LiveRole[] = [
+  'SPEAKER',
+  'MODERATOR',
+  'HOST',
+  'SAAD_ADMIN',
+];
+
 function unwrapData<T>(value: unknown): T | null {
   if (!value || typeof value !== 'object') return null;
-  if (Object.prototype.hasOwnProperty.call(value, 'data')) return (value as { data: T }).data;
+  if (Object.prototype.hasOwnProperty.call(value, 'data')) {
+    return (value as { data: T }).data;
+  }
   return value as T;
 }
 
 function messageOf(value: unknown): string {
-  if (!value || typeof value !== 'object') return 'تعذر إكمال الطلب حالياً';
+  if (!value || typeof value !== 'object') {
+    return 'تعذر إكمال الطلب حالياً';
+  }
   const message = (value as { message?: unknown }).message;
-  if (Array.isArray(message)) return message.filter((item): item is string => typeof item === 'string').join('، ');
-  return typeof message === 'string' ? message : 'تعذر إكمال الطلب حالياً';
+  if (Array.isArray(message)) {
+    return message
+      .filter((item): item is string => typeof item === 'string')
+      .join('، ');
+  }
+  return typeof message === 'string'
+    ? message
+    : 'تعذر إكمال الطلب حالياً';
 }
 
 function roleLabel(role: LiveRole) {
@@ -68,19 +97,31 @@ function roleLabel(role: LiveRole) {
 }
 
 function canModerate(role: LiveRole | null) {
-  return role === 'MODERATOR' || role === 'HOST' || role === 'SAAD_ADMIN';
+  return (
+    role === 'MODERATOR' ||
+    role === 'HOST' ||
+    role === 'SAAD_ADMIN'
+  );
 }
 
 function canManageModerators(role: LiveRole | null) {
   return role === 'HOST' || role === 'SAAD_ADMIN';
 }
 
-export function MajlisLiveAudioRoomV2({ groupPublicId, canManage }: Readonly<{ groupPublicId: string; canManage: boolean }>) {
+export function MajlisLiveAudioRoomV2({
+  groupPublicId,
+  canManage,
+}: Readonly<{
+  groupPublicId: string;
+  canManage: boolean;
+}>) {
   const [session, setSession] = useState<LiveSession | null>(null);
   const [transport, setTransport] = useState<TransportConfig | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState('');
-  const [remoteStreams, setRemoteStreams] = useState<Array<{ id: string; stream: MediaStream }>>([]);
+  const [remoteStreams, setRemoteStreams] = useState<
+    Array<{ id: string; stream: MediaStream }>
+  >([]);
   const localStreamRef = useRef<MediaStream | null>(null);
   const peersRef = useRef(new Map<string, RTCPeerConnection>());
   const processedSignalsRef = useRef(new Set<string>());
@@ -90,139 +131,56 @@ export function MajlisLiveAudioRoomV2({ groupPublicId, canManage }: Readonly<{ g
   const joined = Boolean(session?.joined);
   const selfRole = session?.selfRole ?? null;
   const selfParticipant = useMemo(
-    () => session?.participants.find((participant) => participant.publicId === session.selfMemberPublicId) ?? null,
+    () =>
+      session?.participants.find(
+        (participant) =>
+          participant.publicId === session.selfMemberPublicId,
+      ) ?? null,
     [session],
   );
   const queue = useMemo(
-    () => (session?.participants ?? [])
-      .filter((participant) => participant.queuePosition !== null)
-      .sort((a, b) => (a.queuePosition ?? 0) - (b.queuePosition ?? 0)),
+    () =>
+      (session?.participants ?? [])
+        .filter((participant) => participant.queuePosition !== null)
+        .sort(
+          (a, b) =>
+            (a.queuePosition ?? 0) - (b.queuePosition ?? 0),
+        ),
     [session],
   );
 
-  const api = useCallback((suffix = '') => `/api/majalis/live-v2/${groupPublicId}${suffix}`, [groupPublicId]);
+  const api = useCallback(
+    (suffix = '') => `/api/majalis/live-v2/${groupPublicId}${suffix}`,
+    [groupPublicId],
+  );
 
-  const sendSignal = useCallback(async (
-    targetMemberPublicId: string,
-    kind: LiveSignal['kind'],
-    payload: Record<string, unknown>,
-  ) => {
-    const response = await csrfFetch(`/api/majalis/groups/${groupPublicId}/live-session/signals`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ targetMemberPublicId, kind, payload }),
-    });
-    if (!response.ok) throw new Error(messageOf(await response.json().catch(() => null)));
-  }, [groupPublicId]);
+  const sendSignal = useCallback(
+    async (
+      targetMemberPublicId: string,
+      kind: LiveSignal['kind'],
+      payload: Record<string, unknown>,
+    ) => {
+      const response = await csrfFetch(api('/signals'), {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ targetMemberPublicId, kind, payload }),
+      });
+      if (!response.ok) {
+        throw new Error(
+          messageOf(await response.json().catch(() => null)),
+        );
+      }
+    },
+    [api],
+  );
 
   const removePeer = useCallback((memberPublicId: string) => {
     peersRef.current.get(memberPublicId)?.close();
     peersRef.current.delete(memberPublicId);
-    setRemoteStreams((current) => current.filter((item) => item.id !== memberPublicId));
+    setRemoteStreams((current) =>
+      current.filter((item) => item.id !== memberPublicId),
+    );
   }, []);
-
-  const createPeer = useCallback((memberPublicId: string) => {
-    const current = peersRef.current.get(memberPublicId);
-    if (current) return current;
-    const peer = new RTCPeerConnection({ iceServers: transport?.iceServers ?? [{ urls: 'stun:stun.cloudflare.com:3478' }] });
-    const stream = localStreamRef.current;
-    if (stream?.getAudioTracks().length) {
-      stream.getAudioTracks().forEach((track) => peer.addTrack(track, stream));
-    } else {
-      peer.addTransceiver('audio', { direction: 'recvonly' });
-    }
-    peer.onicecandidate = (event) => {
-      if (!event.candidate) return;
-      void sendSignal(memberPublicId, 'ICE_CANDIDATE', event.candidate.toJSON() as unknown as Record<string, unknown>)
-        .catch(() => setMessage('تعذر تثبيت الاتصال الصوتي مع أحد الحاضرين.'));
-    };
-    peer.ontrack = (event) => {
-      const remote = event.streams[0];
-      if (!remote) return;
-      setRemoteStreams((currentStreams) => [
-        ...currentStreams.filter((item) => item.id !== memberPublicId),
-        { id: memberPublicId, stream: remote },
-      ]);
-    };
-    peer.onconnectionstatechange = () => {
-      if (['failed', 'closed'].includes(peer.connectionState)) removePeer(memberPublicId);
-    };
-    peersRef.current.set(memberPublicId, peer);
-    return peer;
-  }, [removePeer, sendSignal, transport]);
-
-  const offerPeer = useCallback(async (memberPublicId: string) => {
-    if (peersRef.current.has(memberPublicId)) return;
-    const peer = createPeer(memberPublicId);
-    const offer = await peer.createOffer();
-    await peer.setLocalDescription(offer);
-    await sendSignal(memberPublicId, 'OFFER', offer as unknown as Record<string, unknown>);
-  }, [createPeer, sendSignal]);
-
-  const syncConnections = useCallback((next: LiveSession) => {
-    const selfId = next.selfMemberPublicId;
-    if (!next.joined || !selfId || transport?.mode !== 'MESH') return;
-    const activeIds = new Set(next.participants.map((participant) => participant.publicId));
-    for (const participant of next.participants) {
-      if (participant.publicId !== selfId && selfId.localeCompare(participant.publicId) < 0) {
-        void offerPeer(participant.publicId).catch(() => setMessage('تعذر بدء الصوت مع أحد الحاضرين.'));
-      }
-    }
-    for (const peerId of peersRef.current.keys()) if (!activeIds.has(peerId)) removePeer(peerId);
-  }, [offerPeer, removePeer, transport?.mode]);
-
-  const loadTransport = useCallback(async () => {
-    const response = await fetch(api('/transport'), { cache: 'no-store', credentials: 'same-origin' });
-    const payload = await response.json().catch(() => null) as unknown;
-    if (!response.ok) throw new Error(messageOf(payload));
-    setTransport(unwrapData<TransportConfig>(payload));
-  }, [api]);
-
-  const loadSession = useCallback(async () => {
-    const response = await fetch(api(), { cache: 'no-store', credentials: 'same-origin' });
-    const payload = await response.json().catch(() => null) as unknown;
-    if (!response.ok) throw new Error(messageOf(payload));
-    const next = unwrapData<LiveSession>(payload);
-    setSession(next);
-    selfIdRef.current = next?.selfMemberPublicId ?? null;
-    if (next) syncConnections(next);
-    if (next?.participants.find((item) => item.publicId === next.selfMemberPublicId)?.micState === 'FORCED_MUTED') {
-      localStreamRef.current?.getAudioTracks().forEach((track) => { track.enabled = false; });
-    }
-  }, [api, syncConnections]);
-
-  const processSignal = useCallback(async (signal: LiveSignal) => {
-    if (processedSignalsRef.current.has(signal.publicId)) return;
-    processedSignalsRef.current.add(signal.publicId);
-    const sender = signal.senderMemberPublicId;
-    if (!sender) return;
-    if (signal.kind === 'OFFER') {
-      const peer = createPeer(sender);
-      await peer.setRemoteDescription(signal.payload as unknown as RTCSessionDescriptionInit);
-      const answer = await peer.createAnswer();
-      await peer.setLocalDescription(answer);
-      await sendSignal(sender, 'ANSWER', answer as unknown as Record<string, unknown>);
-      return;
-    }
-    const peer = peersRef.current.get(sender);
-    if (!peer) return;
-    if (signal.kind === 'ANSWER') {
-      await peer.setRemoteDescription(signal.payload as unknown as RTCSessionDescriptionInit);
-    } else {
-      await peer.addIceCandidate(signal.payload as unknown as RTCIceCandidateInit);
-    }
-  }, [createPeer, sendSignal]);
-
-  const pollSignals = useCallback(async () => {
-    const query = cursorRef.current ? `?after=${encodeURIComponent(cursorRef.current)}` : '';
-    const response = await fetch(`/api/majalis/groups/${groupPublicId}/live-session/signals${query}`, { cache: 'no-store', credentials: 'same-origin' });
-    const payload = await response.json().catch(() => null) as unknown;
-    if (!response.ok) throw new Error(messageOf(payload));
-    const page = unwrapData<{ signals: LiveSignal[]; cursor: string }>(payload);
-    if (!page) return;
-    for (const signal of page.signals) await processSignal(signal);
-    cursorRef.current = page.cursor;
-  }, [groupPublicId, processSignal]);
 
   const resetPeers = useCallback(() => {
     for (const peer of peersRef.current.values()) peer.close();
@@ -237,56 +195,322 @@ export function MajlisLiveAudioRoomV2({ groupPublicId, canManage }: Readonly<{ g
     localStreamRef.current = null;
   }, []);
 
-  useEffect(() => {
-    void Promise.all([loadTransport(), loadSession()]).catch((error: unknown) => {
-      setMessage(error instanceof Error ? error.message : 'تعذر تحميل المجلس الصوتي');
+  const createPeer = useCallback(
+    (memberPublicId: string) => {
+      const current = peersRef.current.get(memberPublicId);
+      if (current) return current;
+
+      const peer = new RTCPeerConnection({
+        iceServers: transport?.iceServers ?? [
+          { urls: 'stun:stun.cloudflare.com:3478' },
+        ],
+      });
+      const stream = localStreamRef.current;
+      if (stream?.getAudioTracks().length) {
+        stream
+          .getAudioTracks()
+          .forEach((track) => peer.addTrack(track, stream));
+      } else {
+        peer.addTransceiver('audio', { direction: 'recvonly' });
+      }
+
+      peer.onicecandidate = (event) => {
+        if (!event.candidate) return;
+        void sendSignal(
+          memberPublicId,
+          'ICE_CANDIDATE',
+          event.candidate.toJSON() as unknown as Record<string, unknown>,
+        ).catch(() =>
+          setMessage(
+            'تعذر تثبيت الاتصال الصوتي مع أحد الحاضرين.',
+          ),
+        );
+      };
+      peer.ontrack = (event) => {
+        const remote = event.streams[0];
+        if (!remote) return;
+        setRemoteStreams((currentStreams) => [
+          ...currentStreams.filter(
+            (item) => item.id !== memberPublicId,
+          ),
+          { id: memberPublicId, stream: remote },
+        ]);
+      };
+      peer.onconnectionstatechange = () => {
+        if (['failed', 'closed'].includes(peer.connectionState)) {
+          removePeer(memberPublicId);
+        }
+      };
+      peersRef.current.set(memberPublicId, peer);
+      return peer;
+    },
+    [removePeer, sendSignal, transport],
+  );
+
+  const offerPeer = useCallback(
+    async (memberPublicId: string) => {
+      if (peersRef.current.has(memberPublicId)) return;
+      const peer = createPeer(memberPublicId);
+      const offer = await peer.createOffer();
+      await peer.setLocalDescription(offer);
+      await sendSignal(
+        memberPublicId,
+        'OFFER',
+        offer as unknown as Record<string, unknown>,
+      );
+    },
+    [createPeer, sendSignal],
+  );
+
+  const syncConnections = useCallback(
+    (next: LiveSession) => {
+      const selfId = next.selfMemberPublicId;
+      if (!next.joined || !selfId || transport?.mode !== 'MESH') {
+        return;
+      }
+
+      const activeIds = new Set(
+        next.participants.map((participant) => participant.publicId),
+      );
+      for (const peerId of peersRef.current.keys()) {
+        if (!activeIds.has(peerId)) removePeer(peerId);
+      }
+
+      const self = next.participants.find(
+        (participant) => participant.publicId === selfId,
+      );
+      const canPublish = Boolean(
+        self &&
+          speakingRoles.includes(self.role) &&
+          self.micState === 'UNMUTED' &&
+          localStreamRef.current,
+      );
+      if (!canPublish) return;
+
+      for (const participant of next.participants) {
+        if (participant.publicId === selfId) continue;
+        const targetIsPublishing =
+          speakingRoles.includes(participant.role) &&
+          participant.micState === 'UNMUTED';
+        const shouldOffer =
+          !targetIsPublishing ||
+          selfId.localeCompare(participant.publicId) < 0;
+        if (shouldOffer) {
+          void offerPeer(participant.publicId).catch(() =>
+            setMessage(
+              'تعذر بدء الصوت مع أحد الحاضرين.',
+            ),
+          );
+        }
+      }
+    },
+    [offerPeer, removePeer, transport?.mode],
+  );
+
+  const loadTransport = useCallback(async () => {
+    const response = await fetch(api('/transport'), {
+      cache: 'no-store',
+      credentials: 'same-origin',
     });
+    const payload = (await response.json().catch(() => null)) as unknown;
+    if (!response.ok) throw new Error(messageOf(payload));
+    setTransport(unwrapData<TransportConfig>(payload));
+  }, [api]);
+
+  const loadSession = useCallback(async () => {
+    const response = await fetch(api(), {
+      cache: 'no-store',
+      credentials: 'same-origin',
+    });
+    const payload = (await response.json().catch(() => null)) as unknown;
+    if (!response.ok) throw new Error(messageOf(payload));
+    const next = unwrapData<LiveSession>(payload);
+    setSession(next);
+    selfIdRef.current = next?.selfMemberPublicId ?? null;
+
+    if (!next) {
+      stopMic();
+      resetPeers();
+      return;
+    }
+
+    const self = next.participants.find(
+      (participant) =>
+        participant.publicId === next.selfMemberPublicId,
+    );
+    if (
+      localStreamRef.current &&
+      (!self ||
+        !speakingRoles.includes(self.role) ||
+        self.micState !== 'UNMUTED')
+    ) {
+      stopMic();
+    }
+    syncConnections(next);
+  }, [api, resetPeers, stopMic, syncConnections]);
+
+  const processSignal = useCallback(
+    async (signal: LiveSignal) => {
+      if (processedSignalsRef.current.has(signal.publicId)) return;
+      processedSignalsRef.current.add(signal.publicId);
+      const sender = signal.senderMemberPublicId;
+      if (!sender) return;
+
+      if (signal.kind === 'OFFER') {
+        const peer = createPeer(sender);
+        await peer.setRemoteDescription(
+          signal.payload as unknown as RTCSessionDescriptionInit,
+        );
+        const answer = await peer.createAnswer();
+        await peer.setLocalDescription(answer);
+        await sendSignal(
+          sender,
+          'ANSWER',
+          answer as unknown as Record<string, unknown>,
+        );
+        return;
+      }
+
+      const peer = peersRef.current.get(sender);
+      if (!peer) return;
+      if (signal.kind === 'ANSWER') {
+        await peer.setRemoteDescription(
+          signal.payload as unknown as RTCSessionDescriptionInit,
+        );
+      } else {
+        await peer.addIceCandidate(
+          signal.payload as unknown as RTCIceCandidateInit,
+        );
+      }
+    },
+    [createPeer, sendSignal],
+  );
+
+  const pollSignals = useCallback(async () => {
+    const query = cursorRef.current
+      ? `?after=${encodeURIComponent(cursorRef.current)}`
+      : '';
+    const response = await fetch(api(`/signals${query}`), {
+      cache: 'no-store',
+      credentials: 'same-origin',
+    });
+    const payload = (await response.json().catch(() => null)) as unknown;
+    if (!response.ok) throw new Error(messageOf(payload));
+    const page = unwrapData<{
+      signals: LiveSignal[];
+      cursor: string;
+    }>(payload);
+    if (!page) return;
+    for (const signal of page.signals) await processSignal(signal);
+    cursorRef.current = page.cursor;
+  }, [api, processSignal]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void Promise.all([loadTransport(), loadSession()]).catch(
+        (error: unknown) => {
+          setMessage(
+            error instanceof Error
+              ? error.message
+              : 'تعذر تحميل المجلس الصوتي',
+          );
+        },
+      );
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [loadSession, loadTransport]);
 
   useEffect(() => {
     if (!joined) return;
-    const stateTimer = window.setInterval(() => void loadSession().catch(() => setMessage('انقطع تحديث المجلس مؤقتاً.')), 3000);
-    const signalTimer = window.setInterval(() => void pollSignals().catch(() => setMessage('انقطع الاتصال الصوتي مؤقتاً.')), 1000);
-    return () => { window.clearInterval(stateTimer); window.clearInterval(signalTimer); };
+    const stateTimer = window.setInterval(
+      () =>
+        void loadSession().catch(() =>
+          setMessage('انقطع تحديث المجلس مؤقتاً.'),
+        ),
+      3000,
+    );
+    const signalTimer = window.setInterval(
+      () =>
+        void pollSignals().catch(() =>
+          setMessage('انقطع الاتصال الصوتي مؤقتاً.'),
+        ),
+      1000,
+    );
+    return () => {
+      window.clearInterval(stateTimer);
+      window.clearInterval(signalTimer);
+    };
   }, [joined, loadSession, pollSignals]);
 
-  useEffect(() => () => { stopMic(); resetPeers(); }, [resetPeers, stopMic]);
+  useEffect(
+    () => () => {
+      stopMic();
+      for (const peer of peersRef.current.values()) peer.close();
+      peersRef.current.clear();
+    },
+    [stopMic],
+  );
 
   async function mutate(suffix: string, options: RequestInit = {}) {
     const response = await csrfFetch(api(suffix), options);
-    const payload = await response.json().catch(() => null) as unknown;
+    const payload = (await response.json().catch(() => null)) as unknown;
     if (!response.ok) throw new Error(messageOf(payload));
     return payload;
   }
 
   async function startSession() {
-    setBusy('start'); setMessage('');
+    setBusy('start');
+    setMessage('');
     try {
       const payload = await mutate('/start', { method: 'POST' });
       setSession(unwrapData<LiveSession>(payload));
-      setMessage('بدأ المجلس الصوتي. يمكن للحاضرين الدخول كمستمعين بلا طلب للميكروفون.');
-    } catch (error) { setMessage(error instanceof Error ? error.message : 'تعذر بدء المجلس'); }
-    finally { setBusy(null); }
+      setMessage(
+        'بدأ المجلس الصوتي. يمكن للحاضرين الدخول كمستمعين بلا طلب للميكروفون.',
+      );
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : 'تعذر بدء المجلس',
+      );
+    } finally {
+      setBusy(null);
+    }
   }
 
   async function joinAsListener() {
-    setBusy('join'); setMessage('');
+    setBusy('join');
+    setMessage('');
     try {
       const payload = await mutate('/join', { method: 'POST' });
       const next = unwrapData<LiveSession>(payload);
-      setSession(next); selfIdRef.current = next?.selfMemberPublicId ?? null;
+      setSession(next);
+      selfIdRef.current = next?.selfMemberPublicId ?? null;
       setMessage('دخلت كمستمع. لم نطلب إذن الميكروفون.');
-      if (next) window.setTimeout(() => syncConnections(next), 0);
-    } catch (error) { setMessage(error instanceof Error ? error.message : 'تعذر دخول المجلس'); }
-    finally { setBusy(null); }
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : 'تعذر دخول المجلس',
+      );
+    } finally {
+      setBusy(null);
+    }
   }
 
   async function leaveSession() {
     setBusy('leave');
-    try { await mutate('/leave', { method: 'POST' }); }
-    catch (error) { setMessage(error instanceof Error ? error.message : 'تعذر الخروج'); return; }
-    finally { setBusy(null); }
-    stopMic(); resetPeers(); setSession((current) => current ? { ...current, joined: false } : current);
+    try {
+      await mutate('/leave', { method: 'POST' });
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : 'تعذر الخروج',
+      );
+      return;
+    } finally {
+      setBusy(null);
+    }
+    stopMic();
+    resetPeers();
+    setSession((current) =>
+      current ? { ...current, joined: false } : current,
+    );
     setMessage('خرجت من المجلس الصوتي.');
   }
 
@@ -294,133 +518,444 @@ export function MajlisLiveAudioRoomV2({ groupPublicId, canManage }: Readonly<{ g
     const raised = Boolean(selfParticipant?.handRaisedAt);
     setBusy('hand');
     try {
-      await mutate(raised ? '/lower-hand' : '/raise-hand', { method: 'POST' });
+      await mutate(raised ? '/lower-hand' : '/raise-hand', {
+        method: 'POST',
+      });
       await loadSession();
-      setMessage(raised ? 'تم سحب طلب الكلام.' : 'تم رفع يدك وإضافتك لطابور التسميع.');
-    } catch (error) { setMessage(error instanceof Error ? error.message : 'تعذر تحديث طلب الكلام'); }
-    finally { setBusy(null); }
+      setMessage(
+        raised
+          ? 'تم سحب طلب الكلام.'
+          : 'تم رفع يدك وإضافتك لطابور التسميع.',
+      );
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : 'تعذر تحديث طلب الكلام',
+      );
+    } finally {
+      setBusy(null);
+    }
   }
 
   async function enableMicrophone() {
-    if (!['SPEAKER', 'MODERATOR', 'HOST', 'SAAD_ADMIN'].includes(selfRole ?? '')) {
-      setMessage('ارفع يدك أولاً، وبعد أن يرفعك المشرف لمتحدث يمكنك فتح الميكروفون.');
+    if (!speakingRoles.includes(selfRole ?? 'LISTENER')) {
+      setMessage(
+        'ارفع يدك أولاً، وبعد أن يرفعك المشرف لمتحدث يمكنك فتح الميكروفون.',
+      );
       return;
     }
     if (selfParticipant?.micState === 'FORCED_MUTED') {
       setMessage('الميكروفون مكتوم من المشرف حالياً.');
       return;
     }
-    if (!navigator.mediaDevices?.getUserMedia) { setMessage('هذا المتصفح لا يدعم الميكروفون المباشر.'); return; }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setMessage('هذا المتصفح لا يدعم الميكروفون المباشر.');
+      return;
+    }
+
     setBusy('mic');
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+        video: false,
+      });
       localStreamRef.current = stream;
-      await mutate('/mic', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ enabled: true }) });
-      resetPeers(); await loadSession();
+      await mutate('/mic', {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ enabled: true }),
+      });
+      resetPeers();
+      await loadSession();
       setMessage('الميكروفون مفتوح الآن.');
     } catch (error) {
       stopMic();
-      setMessage(error instanceof DOMException && error.name === 'NotAllowedError' ? 'لم يتم منح إذن الميكروفون.' : error instanceof Error ? error.message : 'تعذر فتح الميكروفون');
-    } finally { setBusy(null); }
+      setMessage(
+        error instanceof DOMException && error.name === 'NotAllowedError'
+          ? 'لم يتم منح إذن الميكروفون.'
+          : error instanceof Error
+            ? error.message
+            : 'تعذر فتح الميكروفون',
+      );
+    } finally {
+      setBusy(null);
+    }
   }
 
   async function muteSelf() {
     setBusy('mic');
     try {
-      await mutate('/mic', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ enabled: false }) });
-      stopMic(); resetPeers(); await loadSession(); setMessage('الميكروفون مكتوم.');
-    } catch (error) { setMessage(error instanceof Error ? error.message : 'تعذر كتم الميكروفون'); }
-    finally { setBusy(null); }
+      await mutate('/mic', {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ enabled: false }),
+      });
+      stopMic();
+      resetPeers();
+      await loadSession();
+      setMessage('الميكروفون مكتوم.');
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : 'تعذر كتم الميكروفون',
+      );
+    } finally {
+      setBusy(null);
+    }
   }
 
-  async function moderation(memberPublicId: string, action: 'mute' | 'kick' | 'ban') {
+  async function moderation(
+    memberPublicId: string,
+    action: 'mute' | 'kick' | 'ban',
+  ) {
     setBusy(`${action}-${memberPublicId}`);
     try {
-      await mutate(`/participants/${memberPublicId}/${action}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({}) });
+      await mutate(`/participants/${memberPublicId}/${action}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({}),
+      });
       await loadSession();
-      setMessage(action === 'mute' ? 'تم كتم المتحدث.' : action === 'kick' ? 'تم إخراج العضو من الجلسة.' : 'تم حظر العضو من هذه الجلسة.');
-    } catch (error) { setMessage(error instanceof Error ? error.message : 'تعذر تنفيذ الإجراء'); }
-    finally { setBusy(null); }
+      setMessage(
+        action === 'mute'
+          ? 'تم كتم المتحدث.'
+          : action === 'kick'
+            ? 'تم إخراج العضو من الجلسة.'
+            : 'تم حظر العضو من هذه الجلسة.',
+      );
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : 'تعذر تنفيذ الإجراء',
+      );
+    } finally {
+      setBusy(null);
+    }
   }
 
-  async function setRole(memberPublicId: string, role: 'LISTENER' | 'SPEAKER' | 'MODERATOR') {
+  async function setRole(
+    memberPublicId: string,
+    role: 'LISTENER' | 'SPEAKER' | 'MODERATOR',
+  ) {
     setBusy(`role-${memberPublicId}`);
     try {
-      await mutate(`/participants/${memberPublicId}/role`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ role }) });
+      await mutate(`/participants/${memberPublicId}/role`, {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ role }),
+      });
       await loadSession();
-      setMessage(role === 'SPEAKER' ? 'تمت ترقية العضو لمتحدث.' : role === 'MODERATOR' ? 'تم تعيين مشرف إضافي.' : 'تمت إعادة العضو إلى مستمع.');
-    } catch (error) { setMessage(error instanceof Error ? error.message : 'تعذر تغيير الدور'); }
-    finally { setBusy(null); }
+      setMessage(
+        role === 'SPEAKER'
+          ? 'تمت ترقية العضو لمتحدث.'
+          : role === 'MODERATOR'
+            ? 'تم تعيين مشرف إضافي.'
+            : 'تمت إعادة العضو إلى مستمع.',
+      );
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : 'تعذر تغيير الدور',
+      );
+    } finally {
+      setBusy(null);
+    }
   }
 
   async function transferHost(memberPublicId: string) {
     setBusy(`host-${memberPublicId}`);
-    try { await mutate(`/transfer-host/${memberPublicId}`, { method: 'POST' }); await loadSession(); setMessage('تم نقل استضافة المجلس.'); }
-    catch (error) { setMessage(error instanceof Error ? error.message : 'تعذر نقل الاستضافة'); }
-    finally { setBusy(null); }
+    try {
+      await mutate(`/transfer-host/${memberPublicId}`, {
+        method: 'POST',
+      });
+      await loadSession();
+      setMessage('تم نقل استضافة المجلس.');
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : 'تعذر نقل الاستضافة',
+      );
+    } finally {
+      setBusy(null);
+    }
   }
 
   async function archiveSession() {
     setBusy('archive');
     try {
-      await mutate('/archive', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({}) });
-      stopMic(); resetPeers(); setSession(null); setMessage('تمت أرشفة المجلس الصوتي بأمان.');
-    } catch (error) { setMessage(error instanceof Error ? error.message : 'تعذر أرشفة المجلس'); }
-    finally { setBusy(null); }
+      await mutate('/archive', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      stopMic();
+      resetPeers();
+      setSession(null);
+      setMessage('تمت أرشفة المجلس الصوتي بأمان.');
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : 'تعذر أرشفة المجلس',
+      );
+    } finally {
+      setBusy(null);
+    }
   }
 
   return (
-    <section className="majlis-live-room" aria-labelledby="live-majlis-title">
+    <section
+      className="majlis-live-room"
+      aria-labelledby="live-majlis-title"
+    >
       <div className="majalis-section-heading">
         <div>
           <span className="eyebrow">المجلس الصوتي V2</span>
           <h2 id="live-majlis-title">المجلس الحي</h2>
-          <p>استماع مباشر أولاً، والميكروفون يُطلب فقط عند الترقية لمتحدث وفتحه.</p>
+          <p>
+            استماع مباشر أولاً، والميكروفون يُطلب فقط عند الترقية
+            لمتحدث وفتحه.
+          </p>
         </div>
-        <span className={session ? 'live-room-badge is-live' : 'live-room-badge'}>{session ? 'مباشر الآن' : 'غير مباشر'}</span>
+        <span
+          className={
+            session ? 'live-room-badge is-live' : 'live-room-badge'
+          }
+        >
+          {session ? 'مباشر الآن' : 'غير مباشر'}
+        </span>
       </div>
 
       <div className="majlis-live-room__stage">
-        <div className="majlis-live-room__signal" aria-hidden="true"><SaadIcon name="community" size={38} /><span className={selfParticipant?.micState === 'UNMUTED' ? 'is-speaking' : undefined} /></div>
+        <div className="majlis-live-room__signal" aria-hidden="true">
+          <SaadIcon name="community" size={38} />
+          <span
+            className={
+              selfParticipant?.micState === 'UNMUTED'
+                ? 'is-speaking'
+                : undefined
+            }
+          />
+        </div>
         <div>
-          <strong>{session ? `أنت: ${selfRole ? roleLabel(selfRole) : 'خارج المجلس'}` : 'بانتظار بدء المجلس'}</strong>
-          <p>{joined ? `الحضور ${session?.participants.length ?? 0} • طابور التسميع ${session?.queueLength ?? 0}` : 'الدخول كمستمع لا يحتاج إذن الميكروفون.'}</p>
-          {transport ? <small>{transport.turnConfigured ? 'TURN جاهز' : 'STUN حالياً'} • {transport.sfu.prepared ? 'SFU مهيأ للبنية' : 'SFU بانتظار المزود'}</small> : null}
+          <strong>
+            {session
+              ? `أنت: ${selfRole ? roleLabel(selfRole) : 'خارج المجلس'}`
+              : 'بانتظار بدء المجلس'}
+          </strong>
+          <p>
+            {joined
+              ? `الحضور ${session?.participants.length ?? 0} • طابور التسميع ${session?.queueLength ?? 0}`
+              : 'الدخول كمستمع لا يحتاج إذن الميكروفون.'}
+          </p>
+          {transport ? (
+            <small>
+              {transport.turnConfigured
+                ? transport.turnCredentialMode === 'EPHEMERAL'
+                  ? 'TURN آمن قصير العمر'
+                  : 'TURN جاهز'
+                : 'STUN حالياً'}
+              {' • '}
+              {transport.sfu.prepared
+                ? 'SFU مهيأ للربط ويعمل Mesh كاحتياط حالياً'
+                : 'SFU بانتظار المزود'}
+            </small>
+          ) : null}
         </div>
       </div>
 
       <div className="majlis-live-room__controls">
-        {!session && canManage ? <button type="button" disabled={busy !== null} onClick={startSession}>بدء المجلس</button> : null}
-        {session && !joined ? <button type="button" disabled={busy !== null} onClick={joinAsListener}>دخول كمستمع</button> : null}
-        {joined && selfRole === 'LISTENER' ? <button type="button" disabled={busy !== null} onClick={toggleHand}>{selfParticipant?.handRaisedAt ? 'سحب اليد' : 'رفع اليد للتسميع'}</button> : null}
-        {joined && ['SPEAKER', 'MODERATOR', 'HOST', 'SAAD_ADMIN'].includes(selfRole ?? '') ? (
-          selfParticipant?.micState === 'UNMUTED'
-            ? <button type="button" disabled={busy !== null} onClick={muteSelf}>كتم الميكروفون</button>
-            : <button type="button" disabled={busy !== null || selfParticipant?.micState === 'FORCED_MUTED'} onClick={enableMicrophone}>فتح الميكروفون</button>
+        {!session && canManage ? (
+          <button
+            type="button"
+            disabled={busy !== null}
+            onClick={startSession}
+          >
+            بدء المجلس
+          </button>
         ) : null}
-        {joined && selfRole !== 'HOST' ? <button type="button" disabled={busy !== null} onClick={leaveSession}>خروج</button> : null}
-        {session && (selfRole === 'HOST' || selfRole === 'SAAD_ADMIN') ? <button type="button" disabled={busy !== null} onClick={archiveSession}>أرشفة المجلس</button> : null}
+        {session && !joined ? (
+          <button
+            type="button"
+            disabled={busy !== null}
+            onClick={joinAsListener}
+          >
+            دخول كمستمع
+          </button>
+        ) : null}
+        {joined && selfRole === 'LISTENER' ? (
+          <button
+            type="button"
+            disabled={busy !== null}
+            onClick={toggleHand}
+          >
+            {selfParticipant?.handRaisedAt
+              ? 'سحب اليد'
+              : 'رفع اليد للتسميع'}
+          </button>
+        ) : null}
+        {joined && speakingRoles.includes(selfRole ?? 'LISTENER') ? (
+          selfParticipant?.micState === 'UNMUTED' ? (
+            <button
+              type="button"
+              disabled={busy !== null}
+              onClick={muteSelf}
+            >
+              كتم الميكروفون
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={
+                busy !== null ||
+                selfParticipant?.micState === 'FORCED_MUTED'
+              }
+              onClick={enableMicrophone}
+            >
+              فتح الميكروفون
+            </button>
+          )
+        ) : null}
+        {joined && selfRole !== 'HOST' ? (
+          <button
+            type="button"
+            disabled={busy !== null}
+            onClick={leaveSession}
+          >
+            خروج
+          </button>
+        ) : null}
+        {session &&
+        (selfRole === 'HOST' || selfRole === 'SAAD_ADMIN') ? (
+          <button
+            type="button"
+            disabled={busy !== null}
+            onClick={archiveSession}
+          >
+            أرشفة المجلس
+          </button>
+        ) : null}
       </div>
 
       {queue.length ? (
-        <div className="majlis-live-room__participants"><strong>طابور التسميع</strong>{queue.map((participant) => <span key={participant.publicId}>#{participant.queuePosition} {participant.displayName}</span>)}</div>
+        <div className="majlis-live-room__participants">
+          <strong>طابور التسميع</strong>
+          {queue.map((participant) => (
+            <span key={participant.publicId}>
+              #{participant.queuePosition} {participant.displayName}
+            </span>
+          ))}
+        </div>
       ) : null}
 
       {session?.participants.length ? (
         <div className="majlis-live-room__participants">
           {session.participants.map((participant) => (
             <article key={participant.publicId}>
-              <span className="majalis-avatar" aria-hidden="true">{participant.displayName.trim().charAt(0) || 'س'}</span>
-              <div><strong>{participant.displayName}</strong><small>{roleLabel(participant.role)}{participant.micState === 'UNMUTED' ? ' • يتحدث' : ''}</small></div>
-              {canModerate(selfRole) && participant.publicId !== session.selfMemberPublicId && participant.role !== 'HOST' && participant.role !== 'SAAD_ADMIN' ? (
+              <span className="majalis-avatar" aria-hidden="true">
+                {participant.displayName.trim().charAt(0) || 'س'}
+              </span>
+              <div>
+                <strong>{participant.displayName}</strong>
+                <small>
+                  {roleLabel(participant.role)}
+                  {participant.micState === 'UNMUTED'
+                    ? ' • يتحدث'
+                    : ''}
+                </small>
+              </div>
+              {canModerate(selfRole) &&
+              participant.publicId !== session.selfMemberPublicId &&
+              participant.role !== 'HOST' &&
+              participant.role !== 'SAAD_ADMIN' ? (
                 <div className="council-role-actions">
-                  {participant.role === 'LISTENER' ? <button type="button" disabled={busy !== null} onClick={() => setRole(participant.publicId, 'SPEAKER')}>رفع لمتحدث</button> : null}
-                  {participant.role === 'SPEAKER' ? <><button type="button" disabled={busy !== null} onClick={() => moderation(participant.publicId, 'mute')}>كتم</button><button type="button" disabled={busy !== null} onClick={() => setRole(participant.publicId, 'LISTENER')}>إنزال</button></> : null}
-                  {canManageModerators(selfRole) && participant.role !== 'MODERATOR' ? <button type="button" disabled={busy !== null} onClick={() => setRole(participant.publicId, 'MODERATOR')}>تعيين مشرف</button> : null}
-                  {canManageModerators(selfRole) && participant.role === 'MODERATOR' ? <button type="button" disabled={busy !== null} onClick={() => setRole(participant.publicId, 'LISTENER')}>إلغاء الإشراف</button> : null}
-                  {(selfRole === 'HOST' || selfRole === 'SAAD_ADMIN') ? <button type="button" disabled={busy !== null} onClick={() => transferHost(participant.publicId)}>نقل الاستضافة</button> : null}
-                  <button type="button" disabled={busy !== null} onClick={() => moderation(participant.publicId, 'kick')}>إخراج</button>
-                  <button type="button" disabled={busy !== null} onClick={() => moderation(participant.publicId, 'ban')}>حظر الجلسة</button>
+                  {participant.role === 'LISTENER' ? (
+                    <button
+                      type="button"
+                      disabled={busy !== null}
+                      onClick={() =>
+                        setRole(participant.publicId, 'SPEAKER')
+                      }
+                    >
+                      رفع لمتحدث
+                    </button>
+                  ) : null}
+                  {participant.role === 'SPEAKER' ? (
+                    <>
+                      <button
+                        type="button"
+                        disabled={busy !== null}
+                        onClick={() =>
+                          moderation(participant.publicId, 'mute')
+                        }
+                      >
+                        كتم
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy !== null}
+                        onClick={() =>
+                          setRole(participant.publicId, 'LISTENER')
+                        }
+                      >
+                        إنزال
+                      </button>
+                    </>
+                  ) : null}
+                  {canManageModerators(selfRole) &&
+                  participant.role !== 'MODERATOR' ? (
+                    <button
+                      type="button"
+                      disabled={busy !== null}
+                      onClick={() =>
+                        setRole(participant.publicId, 'MODERATOR')
+                      }
+                    >
+                      تعيين مشرف
+                    </button>
+                  ) : null}
+                  {canManageModerators(selfRole) &&
+                  participant.role === 'MODERATOR' ? (
+                    <button
+                      type="button"
+                      disabled={busy !== null}
+                      onClick={() =>
+                        setRole(participant.publicId, 'LISTENER')
+                      }
+                    >
+                      إلغاء الإشراف
+                    </button>
+                  ) : null}
+                  {selfRole === 'HOST' || selfRole === 'SAAD_ADMIN' ? (
+                    <button
+                      type="button"
+                      disabled={busy !== null}
+                      onClick={() =>
+                        transferHost(participant.publicId)
+                      }
+                    >
+                      نقل الاستضافة
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    disabled={busy !== null}
+                    onClick={() =>
+                      moderation(participant.publicId, 'kick')
+                    }
+                  >
+                    إخراج
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy !== null}
+                    onClick={() =>
+                      moderation(participant.publicId, 'ban')
+                    }
+                  >
+                    حظر الجلسة
+                  </button>
                 </div>
               ) : null}
             </article>
@@ -428,13 +963,26 @@ export function MajlisLiveAudioRoomV2({ groupPublicId, canManage }: Readonly<{ g
         </div>
       ) : null}
 
-      {remoteStreams.map(({ id, stream }) => <RemoteAudio key={id} stream={stream} />)}
-      <p className="majalis-message" aria-live="polite">{message}</p>
+      {remoteStreams.map(({ id, stream }) => (
+        <RemoteAudio key={id} stream={stream} />
+      ))}
+      <p className="majalis-message" aria-live="polite">
+        {message}
+      </p>
     </section>
   );
 }
 
-function RemoteAudio({ stream }: Readonly<{ stream: MediaStream }>) {
-  const ref = useCallback((element: HTMLAudioElement | null) => { if (element && element.srcObject !== stream) element.srcObject = stream; }, [stream]);
+function RemoteAudio({
+  stream,
+}: Readonly<{ stream: MediaStream }>) {
+  const ref = useCallback(
+    (element: HTMLAudioElement | null) => {
+      if (element && element.srcObject !== stream) {
+        element.srcObject = stream;
+      }
+    },
+    [stream],
+  );
   return <audio ref={ref} autoPlay playsInline className="sr-only" />;
 }
