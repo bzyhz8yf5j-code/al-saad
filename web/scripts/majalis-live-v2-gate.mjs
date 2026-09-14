@@ -1,9 +1,21 @@
 import { readFile } from 'node:fs/promises';
 
-const room = await readFile('components/majalis/majlis-live-audio-room-v2.tsx', 'utf8');
-const proxy = await readFile('app/api/majalis/live-v2/[groupPublicId]/[[...action]]/route.ts', 'utf8');
-const service = await readFile('../backend/src/messaging/majalis-live-v2.service.ts', 'utf8');
-const policy = await readFile('../backend/src/messaging/majalis-live-v2.policy.ts', 'utf8');
+const room = await readFile(
+  'components/majalis/majlis-live-audio-room-v2.tsx',
+  'utf8',
+);
+const proxy = await readFile(
+  'app/api/majalis/live-v2/[groupPublicId]/[[...action]]/route.ts',
+  'utf8',
+);
+const service = await readFile(
+  '../backend/src/messaging/majalis-live-v2.service.ts',
+  'utf8',
+);
+const policy = await readFile(
+  '../backend/src/messaging/majalis-live-v2.policy.ts',
+  'utf8',
+);
 
 for (const required of [
   'joinAsListener',
@@ -17,8 +29,11 @@ for (const required of [
   'archive',
   'turnConfigured',
   'sfu.prepared',
+  "api('/signals')",
 ]) {
-  if (!room.includes(required)) throw new Error(`Majalis V2 room is missing: ${required}`);
+  if (!room.includes(required)) {
+    throw new Error(`Majalis V2 room is missing: ${required}`);
+  }
 }
 
 const joinStart = room.indexOf('async function joinAsListener()');
@@ -31,12 +46,24 @@ if (joinStart < 0 || joinBody.includes('getUserMedia')) {
 const micStart = room.indexOf('async function enableMicrophone()');
 const micEnd = room.indexOf('async function muteSelf()', micStart);
 const micBody = room.slice(micStart, micEnd);
-if (!micBody.includes('getUserMedia') || !micBody.includes("'SPEAKER'")) {
-  throw new Error('Microphone permission must be deferred to an allowed speaking role');
+if (!micBody.includes('getUserMedia') || !micBody.includes('speakingRoles')) {
+  throw new Error(
+    'Microphone permission must be deferred to an allowed speaking role',
+  );
 }
 
-for (const required of ['requireCsrf', 'GROUP_ID.test', 'MEMBER_ID.test', "'raise-hand'", "'ban'", "'role'"]) {
-  if (!proxy.includes(required)) throw new Error(`Majalis V2 proxy is missing: ${required}`);
+for (const required of [
+  'requireCsrf',
+  'GROUP_ID.test',
+  'MEMBER_ID.test',
+  "'raise-hand'",
+  "'ban'",
+  "'role'",
+  "'signals'",
+]) {
+  if (!proxy.includes(required)) {
+    throw new Error(`Majalis V2 proxy is missing: ${required}`);
+  }
 }
 
 for (const required of [
@@ -45,9 +72,16 @@ for (const required of [
   'handRaisedAt',
   'FORCED_MUTED',
   'transferHost',
-  "status: 'ARCHIVED'",
+  "status: 'ENDED'",
+  'archivedAt: now',
   'MAJALIS_TURN_URLS',
+  'MAJALIS_TURN_SHARED_SECRET',
   'MAJALIS_SFU_URL',
+  "mode: 'MESH'",
+  'targetMode',
+  'sendSignal',
+  'listSignals',
+  "dto.kind === 'OFFER'",
 ]) {
   if (!service.includes(required) && !policy.includes(required)) {
     throw new Error(`Majalis V2 backend contract is missing: ${required}`);
@@ -56,6 +90,12 @@ for (const required of [
 
 if (!policy.includes("RAISE_HAND: ['LISTENER']")) {
   throw new Error('Only listeners should enter the speaking queue');
+}
+
+if (service.includes("status: 'ARCHIVED'")) {
+  throw new Error(
+    'Archive must preserve V1 status compatibility with ENDED + archivedAt',
+  );
 }
 
 console.log('Majalis live V2 gate passed');
