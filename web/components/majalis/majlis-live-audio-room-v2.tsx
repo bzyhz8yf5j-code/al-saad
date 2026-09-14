@@ -2,6 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SaadIcon } from '@/components/brand/saad-icon';
+import {
+  MajalisLiveKitClient,
+  type MajalisSfuCredentials,
+} from '@/components/majalis/majalis-livekit-client';
 import { csrfFetch } from '@/lib/csrf-fetch';
 
 type LiveRole =
@@ -37,13 +41,14 @@ type LiveSession = {
 };
 
 type TransportConfig = {
-  mode: 'MESH';
+  mode: 'MESH' | 'SFU';
   targetMode: 'MESH' | 'SFU';
   iceServers: RTCIceServer[];
   turnConfigured: boolean;
   turnCredentialMode: 'NONE' | 'STATIC' | 'EPHEMERAL';
   turnCredentialExpiresAt: string | null;
   sfu: {
+    provider?: 'LIVEKIT' | 'NONE';
     prepared: boolean;
     active: boolean;
     endpoint: string | null;
@@ -119,9 +124,14 @@ export function MajlisLiveAudioRoomV2({
   const [transport, setTransport] = useState<TransportConfig | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState('');
+  const [audioBlocked, setAudioBlocked] = useState(false);
   const [remoteStreams, setRemoteStreams] = useState<
     Array<{ id: string; stream: MediaStream }>
   >([]);
+
+  const sessionRef = useRef<LiveSession | null>(null);
+  const transportRef = useRef<TransportConfig | null>(null);
+  const liveKitRef = useRef<MajalisLiveKitClient | null>(null);
   const localStreamRef = useRef<MediaStream | null>(null);
   const peersRef = useRef(new Map<string, RTCPeerConnection>());
   const pendingIceRef = useRef(
@@ -129,7 +139,6 @@ export function MajlisLiveAudioRoomV2({
   );
   const processedSignalsRef = useRef(new Set<string>());
   const cursorRef = useRef('');
-  const selfIdRef = useRef<string | null>(null);
 
   const joined = Boolean(session?.joined);
   const selfRole = session?.selfRole ?? null;
@@ -157,6 +166,71 @@ export function MajlisLiveAudioRoomV2({
     [groupPublicId],
   );
 
+  const getLiveKit = useCallback(() => {
+    if (!liveKitRef.current) {
+      liveKitRef.current = new MajalisLiveKitClient(setAudioBlocked);
+    }
+    return liveKitRef.current;
+  }, []);
+
+  const disconnectSfu = useCallback(async () => {
+    const client = liveKitRef.current;
+    liveKitRef.current = null;
+    if (client) await client.disconnect();
+  }, []);
+
+  const stopMic = useCallback(() => {
+    localStreamRef.current?.getTracks().forEach((track) => track.stop());
+    localStreamRef.current = null;
+  }, []);
+
+  const removePeer = useCallback((memberPublicId: string) => {
+    peersRef.current.get(memberPublicId)?.close();
+    peersRef.current.delete(memberPublicId);
+    pendingIceRef.current.delete(memberPublicId);
+    setRemoteStreams((current) =>
+      current.filter((item) => item.id !== memberPublicId),
+    );
+  }, []);
+
+  const resetPeers = useCallback(() => {
+    for (const peer of peersRef.current.values()) peer.close();
+    peersRef.current.clear();
+    pendingIceRef.current.clear();
+    setRemoteStreams([]);
+    cursorRef.current = '';
+    processedSignalsRef.current.clear();
+  }, []);
+
+  const fetchSfuCredentials = useCallback(async () => {
+    const response = await csrfFetch(api('/sfu-credentials'), {
+      method: 'POST',
+    });
+    const payload = (await response.json().catch(() => null)) as unknown;
+    if (!response.ok) throw new Error(messageOf(payload));
+    const credentials = unwrapData<MajalisSfuCredentials>(payload);
+    if (!credentials) throw new Error('تعذر تجهيز الاتصال الصوتي المركزي');
+    return credentials;
+  }, [api]);
+
+  const connectSfu = useCallback(
+    async (
+      nextSession: LiveSession | null,
+      nextTransport: TransportConfig | null,
+    ) => {
+      if (
+        !nextSession?.joined ||
+        nextTransport?.mode !== 'SFU' ||
+        !nextTransport.sfu.active
+      ) {
+        return;
+      }
+      const credentials = await fetchSfuCredentials();
+      await getLiveKit().connect(credentials);
+    },
+    [fetchSfuCredentials, getLiveKit],
+  );
+
   const sendSignal = useCallback(
     async (
       targetMemberPublicId: string,
@@ -177,36 +251,13 @@ export function MajlisLiveAudioRoomV2({
     [api],
   );
 
-  const removePeer = useCallback((memberPublicId: string) => {
-    peersRef.current.get(memberPublicId)?.close();
-    peersRef.current.delete(memberPublicId);
-    pendingIceRef.current.delete(memberPublicId);
-    setRemoteStreams((current) =>
-      current.filter((item) => item.id !== memberPublicId),
-    );
-  }, []);
-
-  const resetPeers = useCallback(() => {
-    for (const peer of peersRef.current.values()) peer.close();
-    peersRef.current.clear();
-    pendingIceRef.current.clear();
-    setRemoteStreams([]);
-    cursorRef.current = '';
-    processedSignalsRef.current.clear();
-  }, []);
-
-  const stopMic = useCallback(() => {
-    localStreamRef.current?.getTracks().forEach((track) => track.stop());
-    localStreamRef.current = null;
-  }, []);
-
   const createPeer = useCallback(
     (memberPublicId: string) => {
       const current = peersRef.current.get(memberPublicId);
       if (current) return current;
 
       const peer = new RTCPeerConnection({
-        iceServers: transport?.iceServers ?? [
+        iceServers: transportRef.current?.iceServers ?? [
           { urls: 'stun:stun.cloudflare.com:3478' },
         ],
       });
@@ -249,7 +300,7 @@ export function MajlisLiveAudioRoomV2({
       peersRef.current.set(memberPublicId, peer);
       return peer;
     },
-    [removePeer, sendSignal, transport],
+    [removePeer, sendSignal],
   );
 
   const offerPeer = useCallback(
@@ -270,7 +321,11 @@ export function MajlisLiveAudioRoomV2({
   const syncConnections = useCallback(
     (next: LiveSession) => {
       const selfId = next.selfMemberPublicId;
-      if (!next.joined || !selfId || transport?.mode !== 'MESH') {
+      if (
+        !next.joined ||
+        !selfId ||
+        transportRef.current?.mode !== 'MESH'
+      ) {
         return;
       }
 
@@ -302,57 +357,13 @@ export function MajlisLiveAudioRoomV2({
           selfId.localeCompare(participant.publicId) < 0;
         if (shouldOffer) {
           void offerPeer(participant.publicId).catch(() =>
-            setMessage(
-              'تعذر بدء الصوت مع أحد الحاضرين.',
-            ),
+            setMessage('تعذر بدء الصوت مع أحد الحاضرين.'),
           );
         }
       }
     },
-    [offerPeer, removePeer, transport?.mode],
+    [offerPeer, removePeer],
   );
-
-  const loadTransport = useCallback(async () => {
-    const response = await fetch(api('/transport'), {
-      cache: 'no-store',
-      credentials: 'same-origin',
-    });
-    const payload = (await response.json().catch(() => null)) as unknown;
-    if (!response.ok) throw new Error(messageOf(payload));
-    setTransport(unwrapData<TransportConfig>(payload));
-  }, [api]);
-
-  const loadSession = useCallback(async () => {
-    const response = await fetch(api(), {
-      cache: 'no-store',
-      credentials: 'same-origin',
-    });
-    const payload = (await response.json().catch(() => null)) as unknown;
-    if (!response.ok) throw new Error(messageOf(payload));
-    const next = unwrapData<LiveSession>(payload);
-    setSession(next);
-    selfIdRef.current = next?.selfMemberPublicId ?? null;
-
-    if (!next) {
-      stopMic();
-      resetPeers();
-      return;
-    }
-
-    const self = next.participants.find(
-      (participant) =>
-        participant.publicId === next.selfMemberPublicId,
-    );
-    if (
-      localStreamRef.current &&
-      (!self ||
-        !speakingRoles.includes(self.role) ||
-        self.micState !== 'UNMUTED')
-    ) {
-      stopMic();
-    }
-    syncConnections(next);
-  }, [api, resetPeers, stopMic, syncConnections]);
 
   const processSignal = useCallback(
     async (signal: LiveSignal) => {
@@ -409,6 +420,7 @@ export function MajlisLiveAudioRoomV2({
   );
 
   const pollSignals = useCallback(async () => {
+    if (transportRef.current?.mode !== 'MESH') return;
     const query = cursorRef.current
       ? `?after=${encodeURIComponent(cursorRef.current)}`
       : '';
@@ -427,17 +439,89 @@ export function MajlisLiveAudioRoomV2({
     cursorRef.current = page.cursor;
   }, [api, processSignal]);
 
+  const loadTransport = useCallback(async () => {
+    const response = await fetch(api('/transport'), {
+      cache: 'no-store',
+      credentials: 'same-origin',
+    });
+    const payload = (await response.json().catch(() => null)) as unknown;
+    if (!response.ok) throw new Error(messageOf(payload));
+    const next = unwrapData<TransportConfig>(payload);
+    transportRef.current = next;
+    setTransport(next);
+    if (next?.mode === 'SFU') resetPeers();
+    else await disconnectSfu();
+    return next;
+  }, [api, disconnectSfu, resetPeers]);
+
+  const loadSession = useCallback(async () => {
+    const response = await fetch(api(), {
+      cache: 'no-store',
+      credentials: 'same-origin',
+    });
+    const payload = (await response.json().catch(() => null)) as unknown;
+    if (!response.ok) throw new Error(messageOf(payload));
+    const next = unwrapData<LiveSession>(payload);
+    sessionRef.current = next;
+    setSession(next);
+
+    if (!next) {
+      stopMic();
+      resetPeers();
+      await disconnectSfu();
+      return null;
+    }
+
+    const self = next.participants.find(
+      (participant) =>
+        participant.publicId === next.selfMemberPublicId,
+    );
+    const shouldPublish = Boolean(
+      self &&
+        speakingRoles.includes(self.role) &&
+        self.micState === 'UNMUTED',
+    );
+
+    if (transportRef.current?.mode === 'SFU') {
+      stopMic();
+      resetPeers();
+      if (next.joined) {
+        await connectSfu(next, transportRef.current);
+        if (!shouldPublish && liveKitRef.current?.connected) {
+          await liveKitRef.current
+            .setMicrophoneEnabled(false)
+            .catch(() => undefined);
+        }
+      }
+    } else {
+      await disconnectSfu();
+      if (localStreamRef.current && !shouldPublish) stopMic();
+      syncConnections(next);
+    }
+    return next;
+  }, [
+    api,
+    connectSfu,
+    disconnectSfu,
+    resetPeers,
+    stopMic,
+    syncConnections,
+  ]);
+
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      void Promise.all([loadTransport(), loadSession()]).catch(
-        (error: unknown) => {
+      void (async () => {
+        try {
+          await loadTransport();
+          await loadSession();
+        } catch (error) {
           setMessage(
             error instanceof Error
               ? error.message
               : 'تعذر تحميل المجلس الصوتي',
           );
-        },
-      );
+        }
+      })();
     }, 0);
     return () => window.clearTimeout(timer);
   }, [loadSession, loadTransport]);
@@ -470,6 +554,9 @@ export function MajlisLiveAudioRoomV2({
       for (const peer of peersRef.current.values()) peer.close();
       peersRef.current.clear();
       pendingIceRef.current.clear();
+      const client = liveKitRef.current;
+      liveKitRef.current = null;
+      if (client) void client.disconnect();
     },
     [stopMic],
   );
@@ -486,7 +573,10 @@ export function MajlisLiveAudioRoomV2({
     setMessage('');
     try {
       const payload = await mutate('/start', { method: 'POST' });
-      setSession(unwrapData<LiveSession>(payload));
+      const next = unwrapData<LiveSession>(payload);
+      sessionRef.current = next;
+      setSession(next);
+      await connectSfu(next, transportRef.current);
       setMessage(
         'بدأ المجلس الصوتي. يمكن للحاضرين الدخول كمستمعين بلا طلب للميكروفون.',
       );
@@ -505,8 +595,12 @@ export function MajlisLiveAudioRoomV2({
     try {
       const payload = await mutate('/join', { method: 'POST' });
       const next = unwrapData<LiveSession>(payload);
+      sessionRef.current = next;
       setSession(next);
-      selfIdRef.current = next?.selfMemberPublicId ?? null;
+      await connectSfu(next, transportRef.current);
+      if (transportRef.current?.mode === 'SFU') {
+        await liveKitRef.current?.startAudio().catch(() => undefined);
+      }
       setMessage('دخلت كمستمع. لم نطلب إذن الميكروفون.');
     } catch (error) {
       setMessage(
@@ -521,20 +615,23 @@ export function MajlisLiveAudioRoomV2({
     setBusy('leave');
     try {
       await mutate('/leave', { method: 'POST' });
+      stopMic();
+      resetPeers();
+      await disconnectSfu();
+      sessionRef.current = sessionRef.current
+        ? { ...sessionRef.current, joined: false }
+        : null;
+      setSession((current) =>
+        current ? { ...current, joined: false } : current,
+      );
+      setMessage('خرجت من المجلس الصوتي.');
     } catch (error) {
       setMessage(
         error instanceof Error ? error.message : 'تعذر الخروج',
       );
-      return;
     } finally {
       setBusy(null);
     }
-    stopMic();
-    resetPeers();
-    setSession((current) =>
-      current ? { ...current, joined: false } : current,
-    );
-    setMessage('خرجت من المجلس الصوتي.');
   }
 
   async function toggleHand() {
@@ -572,28 +669,46 @@ export function MajlisLiveAudioRoomV2({
       setMessage('الميكروفون مكتوم من المشرف حالياً.');
       return;
     }
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setMessage('هذا المتصفح لا يدعم الميكروفون المباشر.');
-      return;
-    }
 
     setBusy('mic');
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-        },
-        video: false,
-      });
-      localStreamRef.current = stream;
-      await mutate('/mic', {
-        method: 'PATCH',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ enabled: true }),
-      });
-      resetPeers();
+      if (transportRef.current?.mode === 'SFU') {
+        await connectSfu(sessionRef.current, transportRef.current);
+        await mutate('/mic', {
+          method: 'PATCH',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ enabled: true }),
+        });
+        try {
+          await getLiveKit().setMicrophoneEnabled(true);
+        } catch (error) {
+          await mutate('/mic', {
+            method: 'PATCH',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ enabled: false }),
+          }).catch(() => undefined);
+          throw error;
+        }
+      } else {
+        if (!navigator.mediaDevices?.getUserMedia) {
+          throw new Error('هذا المتصفح لا يدعم الميكروفون المباشر.');
+        }
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true,
+          },
+          video: false,
+        });
+        localStreamRef.current = stream;
+        await mutate('/mic', {
+          method: 'PATCH',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ enabled: true }),
+        });
+        resetPeers();
+      }
       await loadSession();
       setMessage('الميكروفون مفتوح الآن.');
     } catch (error) {
@@ -613,12 +728,19 @@ export function MajlisLiveAudioRoomV2({
   async function muteSelf() {
     setBusy('mic');
     try {
+      if (transportRef.current?.mode === 'SFU') {
+        await liveKitRef.current
+          ?.setMicrophoneEnabled(false)
+          .catch(() => undefined);
+      } else {
+        stopMic();
+        resetPeers();
+      }
       await mutate('/mic', {
         method: 'PATCH',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ enabled: false }),
       });
-      stopMic();
       await loadSession();
       setMessage('الميكروفون مكتوم.');
     } catch (error) {
@@ -627,6 +749,18 @@ export function MajlisLiveAudioRoomV2({
           ? error.message
           : 'تعذر كتم الميكروفون',
       );
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function startSfuAudio() {
+    setBusy('audio');
+    try {
+      await liveKitRef.current?.startAudio();
+      setMessage('تم تشغيل صوت المجلس.');
+    } catch {
+      setMessage('تعذر تشغيل الصوت تلقائياً. اضغط مرة أخرى.');
     } finally {
       setBusy(null);
     }
@@ -715,6 +849,8 @@ export function MajlisLiveAudioRoomV2({
       });
       stopMic();
       resetPeers();
+      await disconnectSfu();
+      sessionRef.current = null;
       setSession(null);
       setMessage('تمت أرشفة المجلس الصوتي بأمان.');
     } catch (error) {
@@ -773,15 +909,19 @@ export function MajlisLiveAudioRoomV2({
           </p>
           {transport ? (
             <small>
-              {transport.turnConfigured
-                ? transport.turnCredentialMode === 'EPHEMERAL'
-                  ? 'TURN آمن قصير العمر'
-                  : 'TURN جاهز'
-                : 'STUN حالياً'}
+              {transport.mode === 'SFU' && transport.sfu.active
+                ? 'SFU LiveKit نشط'
+                : transport.turnConfigured
+                  ? transport.turnCredentialMode === 'EPHEMERAL'
+                    ? 'Mesh + TURN آمن قصير العمر'
+                    : 'Mesh + TURN جاهز'
+                  : 'Mesh + STUN حالياً'}
               {' • '}
-              {transport.sfu.prepared
-                ? 'SFU مهيأ للربط ويعمل Mesh كاحتياط حالياً'
-                : 'SFU بانتظار المزود'}
+              {transport.mode === 'SFU'
+                ? 'Mesh/TURN احتياط تلقائي عند تعطيل المزود'
+                : transport.sfu.prepared
+                  ? 'SFU مهيأ ويمكن تفعيله من الإعدادات'
+                  : 'SFU بانتظار المزود'}
             </small>
           ) : null}
         </div>
@@ -804,6 +944,15 @@ export function MajlisLiveAudioRoomV2({
             onClick={joinAsListener}
           >
             دخول كمستمع
+          </button>
+        ) : null}
+        {audioBlocked && joined && transport?.mode === 'SFU' ? (
+          <button
+            type="button"
+            disabled={busy !== null}
+            onClick={startSfuAudio}
+          >
+            تشغيل صوت المجلس
           </button>
         ) : null}
         {joined && selfRole === 'LISTENER' ? (
@@ -839,7 +988,7 @@ export function MajlisLiveAudioRoomV2({
             </button>
           )
         ) : null}
-        {joined && selfRole !== 'HOST' ? (
+        {joined && session?.selfMemberPublicId !== session?.hostMemberPublicId ? (
           <button
             type="button"
             disabled={busy !== null}
@@ -985,9 +1134,11 @@ export function MajlisLiveAudioRoomV2({
         </div>
       ) : null}
 
-      {remoteStreams.map(({ id, stream }) => (
-        <RemoteAudio key={id} stream={stream} />
-      ))}
+      {transport?.mode === 'MESH'
+        ? remoteStreams.map(({ id, stream }) => (
+            <RemoteAudio key={id} stream={stream} />
+          ))
+        : null}
       <p className="majalis-message" aria-live="polite">
         {message}
       </p>
