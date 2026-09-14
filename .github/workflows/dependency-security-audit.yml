@@ -3,12 +3,13 @@ name: Dependency Security Audit
 on:
   push:
     branches:
-      - hardening/dependency-audit-20260913
+      - main
   pull_request:
     paths:
       - 'backend/package.json'
       - 'web/package.json'
       - '.github/workflows/dependency-security-audit.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
