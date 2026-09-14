@@ -25,6 +25,7 @@
     "test:messaging-voice-presence": "node scripts/messaging-voice-presence-smoke-test.mjs",
     "test:quran-majalis-recitations": "node scripts/quran-majalis-recitation-smoke-test.mjs",
     "test:majalis-create-recovery": "node scripts/majalis-create-recovery-smoke-test.mjs",
+    "test:majalis-live-v2": "node scripts/majalis-live-v2-smoke-test.mjs",
     "test:dua-box": "node scripts/dua-box-smoke-test.mjs",
     "test:lasting-light": "node scripts/lasting-light-smoke-test.mjs",
     "test:saad-family": "node scripts/saad-family-smoke-test.mjs",
