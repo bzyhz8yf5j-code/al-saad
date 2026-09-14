@@ -1,0 +1,4 @@
+Al-Saad Production Live Smoke trigger
+Requested: 2026-09-14
+Deployed application candidate: 91ad37fc5010ef016074e9e4226e16d8a1e5f3c7
+Purpose: read-only Production Live Smoke + Final Production Review after verified Render live deploy.
