@@ -30,6 +30,8 @@ for (const required of [
   'turnConfigured',
   'sfu.prepared',
   "api('/signals')",
+  'pendingIceRef',
+  'pendingCandidates',
 ]) {
   if (!room.includes(required)) {
     throw new Error(`Majalis V2 room is missing: ${required}`);
@@ -82,6 +84,9 @@ for (const required of [
   'sendSignal',
   'listSignals',
   "dto.kind === 'OFFER'",
+  'const windowEnd = new Date()',
+  'createdAt: { gte: from, lte: windowEnd }',
+  'cursor: windowEnd.toISOString()',
 ]) {
   if (!service.includes(required) && !policy.includes(required)) {
     throw new Error(`Majalis V2 backend contract is missing: ${required}`);
