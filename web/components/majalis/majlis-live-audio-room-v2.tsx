@@ -124,6 +124,9 @@ export function MajlisLiveAudioRoomV2({
   >([]);
   const localStreamRef = useRef<MediaStream | null>(null);
   const peersRef = useRef(new Map<string, RTCPeerConnection>());
+  const pendingIceRef = useRef(
+    new Map<string, RTCIceCandidateInit[]>(),
+  );
   const processedSignalsRef = useRef(new Set<string>());
   const cursorRef = useRef('');
   const selfIdRef = useRef<string | null>(null);
@@ -177,6 +180,7 @@ export function MajlisLiveAudioRoomV2({
   const removePeer = useCallback((memberPublicId: string) => {
     peersRef.current.get(memberPublicId)?.close();
     peersRef.current.delete(memberPublicId);
+    pendingIceRef.current.delete(memberPublicId);
     setRemoteStreams((current) =>
       current.filter((item) => item.id !== memberPublicId),
     );
@@ -185,6 +189,7 @@ export function MajlisLiveAudioRoomV2({
   const resetPeers = useCallback(() => {
     for (const peer of peersRef.current.values()) peer.close();
     peersRef.current.clear();
+    pendingIceRef.current.clear();
     setRemoteStreams([]);
     cursorRef.current = '';
     processedSignalsRef.current.clear();
@@ -361,6 +366,11 @@ export function MajlisLiveAudioRoomV2({
         await peer.setRemoteDescription(
           signal.payload as unknown as RTCSessionDescriptionInit,
         );
+        const pendingCandidates = pendingIceRef.current.get(sender) ?? [];
+        for (const candidate of pendingCandidates) {
+          await peer.addIceCandidate(candidate);
+        }
+        pendingIceRef.current.delete(sender);
         const answer = await peer.createAnswer();
         await peer.setLocalDescription(answer);
         await sendSignal(
@@ -372,11 +382,23 @@ export function MajlisLiveAudioRoomV2({
       }
 
       const peer = peersRef.current.get(sender);
+      if (signal.kind === 'ICE_CANDIDATE' && !peer) {
+        const pending = pendingIceRef.current.get(sender) ?? [];
+        pending.push(signal.payload as unknown as RTCIceCandidateInit);
+        pendingIceRef.current.set(sender, pending.slice(-64));
+        return;
+      }
       if (!peer) return;
+
       if (signal.kind === 'ANSWER') {
         await peer.setRemoteDescription(
           signal.payload as unknown as RTCSessionDescriptionInit,
         );
+        const pendingCandidates = pendingIceRef.current.get(sender) ?? [];
+        for (const candidate of pendingCandidates) {
+          await peer.addIceCandidate(candidate);
+        }
+        pendingIceRef.current.delete(sender);
       } else {
         await peer.addIceCandidate(
           signal.payload as unknown as RTCIceCandidateInit,
@@ -447,6 +469,7 @@ export function MajlisLiveAudioRoomV2({
       stopMic();
       for (const peer of peersRef.current.values()) peer.close();
       peersRef.current.clear();
+      pendingIceRef.current.clear();
     },
     [stopMic],
   );
@@ -596,7 +619,6 @@ export function MajlisLiveAudioRoomV2({
         body: JSON.stringify({ enabled: false }),
       });
       stopMic();
-      resetPeers();
       await loadSession();
       setMessage('الميكروفون مكتوم.');
     } catch (error) {
