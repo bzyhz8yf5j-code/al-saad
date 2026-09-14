@@ -12,6 +12,7 @@ import { GroupsController } from './groups.controller';
 import { GroupsService } from './groups.service';
 import { MajalisLiveV2Controller } from './majalis-live-v2.controller';
 import { MajalisLiveV2Service } from './majalis-live-v2.service';
+import { MajalisSfuService } from './majalis-sfu.service';
 import { PushService } from './push.service';
 import { SmsService } from './sms.service';
 
@@ -35,6 +36,7 @@ import { SmsService } from './sms.service';
     PushService,
     ConversationsService,
     GroupsService,
+    MajalisSfuService,
     MajalisLiveV2Service,
   ],
   exports: [
@@ -43,6 +45,7 @@ import { SmsService } from './sms.service';
     PushService,
     ConversationsService,
     GroupsService,
+    MajalisSfuService,
     MajalisLiveV2Service,
   ],
 })
