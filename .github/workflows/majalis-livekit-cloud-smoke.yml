@@ -1,0 +1,68 @@
+name: Majalis LiveKit Cloud Media Smoke
+
+on:
+  pull_request:
+    paths:
+      - "backend/scripts/majalis-livekit-cloud-smoke.mjs"
+      - ".github/workflows/majalis-livekit-cloud-smoke.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: majalis-livekit-cloud-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  livekit-media-smoke:
+    name: Publish and receive real LiveKit audio
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      MAJALIS_SFU_URL: ${{ secrets.MAJALIS_SFU_URL }}
+      MAJALIS_SFU_API_KEY: ${{ secrets.MAJALIS_SFU_API_KEY }}
+      MAJALIS_SFU_API_SECRET: ${{ secrets.MAJALIS_SFU_API_SECRET }}
+      MAJALIS_SFU_API_URL: ${{ secrets.MAJALIS_SFU_API_URL }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Detect LiveKit secret configuration
+        id: config
+        shell: bash
+        run: |
+          if [ -n "$MAJALIS_SFU_URL" ] && [ -n "$MAJALIS_SFU_API_KEY" ] && [ -n "$MAJALIS_SFU_API_SECRET" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "LiveKit Cloud secrets are configured; real media smoke will run."
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "LiveKit Cloud secrets are not configured yet; media smoke is safely skipped."
+          fi
+
+      - name: Install backend and LiveKit realtime test dependencies
+        if: steps.config.outputs.enabled == 'true'
+        working-directory: backend
+        run: |
+          npm install --include=dev --no-package-lock
+          npm install --no-save --no-package-lock @livekit/rtc-node@1.0.0
+
+      - name: Publish and receive real audio through LiveKit Cloud
+        if: steps.config.outputs.enabled == 'true'
+        working-directory: backend
+        run: node scripts/majalis-livekit-cloud-smoke.mjs
+
+      - name: Publish result summary
+        if: always()
+        shell: bash
+        run: |
+          if [ "${{ steps.config.outputs.enabled }}" = "true" ]; then
+            echo "## Majalis LiveKit Cloud media smoke" >> "$GITHUB_STEP_SUMMARY"
+            echo "Real SFU/WebRTC audio test was enabled for this run." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "## Majalis LiveKit Cloud media smoke" >> "$GITHUB_STEP_SUMMARY"
+            echo "Skipped safely because one or more LiveKit repository secrets are not configured." >> "$GITHUB_STEP_SUMMARY"
+          fi
