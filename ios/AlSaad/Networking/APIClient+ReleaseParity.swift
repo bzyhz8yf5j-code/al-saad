@@ -124,6 +124,40 @@ extension APIClient {
         )
     }
 
+    func updateMemorial(
+        publicId: String,
+        fullName: String,
+        deathDate: String?,
+        relationship: String,
+        city: String,
+        biography: String,
+        photoPublicId: String?
+    ) async throws -> MemorialProfile {
+        var payload: [String: Any] = [
+            "fullName": fullName.trimmingCharacters(in: .whitespacesAndNewlines),
+            "relationship": relationship.trimmingCharacters(in: .whitespacesAndNewlines),
+            "city": city.trimmingCharacters(in: .whitespacesAndNewlines),
+            "biography": biography.trimmingCharacters(in: .whitespacesAndNewlines)
+        ]
+        if let deathDate, !deathDate.isEmpty { payload["deathDate"] = deathDate }
+        if let photoPublicId { payload["photoPublicId"] = photoPublicId }
+        return try await request(
+            path: "memorials/\(releasePath(publicId))",
+            method: "PATCH",
+            body: try JSONSerialization.data(withJSONObject: payload),
+            authenticated: true
+        )
+    }
+
+    func deleteMemorial(publicId: String) async throws {
+        _ = try await perform(
+            path: "memorials/\(releasePath(publicId))",
+            method: "DELETE",
+            body: nil,
+            authenticated: true
+        )
+    }
+
     func readMemorialFatiha(publicId: String) async throws -> MemorialFatihaResult {
         try await request(
             path: "memorials/\(releasePath(publicId))/fatiha",
