@@ -5,42 +5,12 @@ import { currentMember } from '@/lib/auth-proxy';
 export const metadata = { title: 'الرئيسية' };
 
 const mainDestinations = [
-  {
-    href: '/majalis' as const,
-    title: 'المجالس',
-    description: 'مجالس القرآن والصوت في مكان واحد.',
-    icon: 'majalis',
-  },
-  {
-    href: '/quran' as const,
-    title: 'القرآن الكريم',
-    description: 'اقرأ أو أكمل من موضعك المحفوظ.',
-    icon: 'quran',
-  },
-  {
-    href: '/rahmat' as const,
-    title: 'رحمات السعد',
-    description: 'الدعاء و«نور باقٍ» من بوابة واحدة.',
-    icon: 'rahmat',
-  },
-  {
-    href: '/family' as const,
-    title: 'سعد الأسرة',
-    description: 'مساحة الأسرة والورد المشترك.',
-    icon: 'family',
-  },
-  {
-    href: '/messages' as const,
-    title: 'الرسائل',
-    description: 'محادثاتك في مكان واضح.',
-    icon: 'community',
-  },
-  {
-    href: '/settings' as const,
-    title: 'حسابي',
-    description: 'ملفك وخصوصيتك وإعداداتك.',
-    icon: 'settings',
-  },
+  { href: '/majalis' as const, title: 'المجالس', description: 'مجالس القرآن والصوت في مكان واحد.', icon: 'majalis' },
+  { href: '/quran' as const, title: 'القرآن الكريم', description: 'اقرأ أو أكمل من موضعك المحفوظ.', icon: 'quran' },
+  { href: '/rahmat' as const, title: 'رحمات السعد', description: 'الدعاء و«نور باقٍ» من بوابة واحدة.', icon: 'rahmat' },
+  { href: '/family' as const, title: 'سعد الأسرة', description: 'مساحة الأسرة والورد المشترك.', icon: 'family' },
+  { href: '/messages' as const, title: 'الرسائل', description: 'محادثاتك في مكان واضح.', icon: 'community' },
+  { href: '/settings' as const, title: 'حسابي', description: 'ملفك وخصوصيتك وإعداداتك.', icon: 'settings' },
 ];
 
 export default async function DashboardPage() {
