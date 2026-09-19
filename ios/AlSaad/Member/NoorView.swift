@@ -99,6 +99,36 @@ struct NoorView: View {
 
                         MemberStatusStripView()
                             .padding(.top, 4)
+
+                        NavigationLink {
+                            CommunityHubView()
+                        } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: "person.3.fill")
+                                    .foregroundStyle(AlSaadBrand.gold)
+                                    .frame(width: 40, height: 40)
+                                    .background(AlSaadBrand.navy.opacity(0.08), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text("مجتمع السعد وقريب منك")
+                                        .font(.subheadline.bold())
+                                        .foregroundStyle(colorScheme == .dark ? .white : AlSaadBrand.ink)
+                                    Text("الأعضاء، المساجد القريبة، وبذرة السعد")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.left")
+                                    .font(.caption.bold())
+                                    .foregroundStyle(AlSaadBrand.gold)
+                            }
+                            .padding(14)
+                            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                    .stroke(AlSaadBrand.gold.opacity(colorScheme == .dark ? 0.24 : 0.15), lineWidth: 1)
+                            }
+                        }
+                        .buttonStyle(.plain)
                     }
                     .padding(.horizontal, 18)
                     .padding(.top, 18)
@@ -113,7 +143,7 @@ struct NoorView: View {
                         NotificationCenterView()
                     } label: {
                         Image(systemName: "bell.fill")
-                            .foregroundStyle(AlSaadBrand.emerald)
+                            .foregroundStyle(AlSaadBrand.gold)
                             .frame(width: 36, height: 36)
                             .background(.thinMaterial, in: Circle())
                     }
@@ -134,7 +164,7 @@ private struct HomeDestinationCard: View {
         VStack(spacing: 12) {
             Image(systemName: icon)
                 .font(.title2.weight(.semibold))
-                .foregroundStyle(AlSaadBrand.emeraldDeep)
+                .foregroundStyle(colorScheme == .dark ? AlSaadBrand.goldLight : AlSaadBrand.navy)
                 .frame(width: 52, height: 52)
                 .background(AlSaadBrand.gold.opacity(0.18), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
 
