@@ -24,8 +24,8 @@ const primaryItems: readonly NavigationItem[] = [
 const secondaryItems: readonly NavigationItem[] = [
   { href: '/notifications', label: 'الإشعارات', icon: 'noor' },
   { href: '/community', label: 'مجتمع السعد', icon: 'community' },
-  { href: '/dua-box', label: 'صندوق الدعاء', icon: 'dua-box' },
-  { href: '/lasting-light', label: 'نور باقٍ', icon: 'lasting-light' },
+  { href: '/rahmat', label: 'رحمات السعد', icon: 'rahmat' },
+  { href: '/dar', label: 'دار السعد', icon: 'dar' },
   { href: '/family', label: 'سعد الأسرة', icon: 'family' },
   { href: '/nearby', label: 'قريب منك', icon: 'nearby' },
   { href: '/saad-card', label: 'بطاقة السعد', icon: 'saad-card' },
