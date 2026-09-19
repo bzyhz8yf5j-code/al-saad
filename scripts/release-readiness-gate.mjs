@@ -312,7 +312,19 @@ const iosProject = await text('ios/project.yml');
 const iosParityClient = await text('ios/AlSaad/Networking/APIClient+ReleaseParity.swift');
 requireAll(
   iosParityClient,
-  ['families/invitations', 'wird/today', 'memorials/feed', 'memorials/photos', 'PROTECTED'],
+  [
+    'families/invitations',
+    'wird/today',
+    'dua-requests/feed',
+    'dua-requests/me',
+    'createDuaRequest',
+    'prayForDua',
+    'memorials/feed',
+    'updateMemorial',
+    'deleteMemorial',
+    'memorials/photos',
+    'PROTECTED',
+  ],
   'iOS parity API contract',
 );
 if (iosParityClient.includes('.urlPathAllowed')) {
@@ -320,7 +332,9 @@ if (iosParityClient.includes('.urlPathAllowed')) {
 }
 
 const communityHub = await text('ios/AlSaad/Community/CommunityHubView.swift');
-requireAll(communityHub, ['FamilyView()', 'LastingLightView()'], 'iOS parity navigation');
+requireAll(communityHub, ['FamilyView()', 'RahmatView()'], 'iOS parity navigation');
+const rahmatView = await text('ios/AlSaad/Rahmat/RahmatView.swift');
+requireAll(rahmatView, ['DuaView()', 'LastingLightView()'], 'iOS Rahmat navigation');
 
 const parityTests = await text('ios/AlSaadTests/ReleaseParityModelsTests.swift');
 requireAll(
@@ -329,6 +343,8 @@ requireAll(
     'testFamilyDetailDecodesPrivateMembersAndDailyWird',
     'testMemorialProfileDecodesPrivacySafeFeedContract',
     'testFatihaResponseTracksIdempotency',
+    'testDuaRequestDecodesUnifiedRahmatContract',
+    'testMemorialDeleteResultDecodes',
   ],
   'iOS parity model tests',
 );
