@@ -167,9 +167,12 @@ export function MajlisResourceReader() {
               </>
             ) : null}
           </div>
-          <small className="majlis-quran-source">
-            النص العثماني الموثّق المستخدم في مصحف السعد — Tanzil Project 1.1
-          </small>
+          <details className="majlis-quran-source">
+            <summary>مصدر النص</summary>
+            <span>
+              النص العثماني من <a href="https://tanzil.net" target="_blank" rel="noreferrer">Tanzil Project</a>، الإصدار 1.1.
+            </span>
+          </details>
         </>
       ) : (
         <div className="majlis-books-empty">
