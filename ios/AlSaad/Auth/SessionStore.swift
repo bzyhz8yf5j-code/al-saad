@@ -66,6 +66,7 @@ final class SessionStore: ObservableObject, SessionExpirationHandling {
             let outcome = try await api.registerAccount(registration)
             try await accept(outcome)
         } catch {
+            onboardingAfterAuthentication = false
             message = error.localizedDescription
         }
     }
