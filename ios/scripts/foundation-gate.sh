@@ -78,6 +78,7 @@ grep -q 'reports/messages' ios/AlSaad/Networking/APIClient+Community.swift
 grep -q 'reports/groups' ios/AlSaad/Networking/APIClient+Community.swift
 grep -q 'NotificationCenterView' ios/AlSaad/Member/NoorView.swift
 grep -q 'CommunityHubView' ios/AlSaad/Member/NoorView.swift
+grep -q 'MihrabView()' ios/AlSaad/Member/NoorView.swift
 grep -q 'GroupsView' ios/AlSaad/Member/NoorView.swift
 grep -q 'MemberDirectoryView' ios/AlSaad/Community/CommunityHubView.swift
 if grep -Eq 'GroupsView|FamilyView|RahmatView' ios/AlSaad/Community/CommunityHubView.swift; then
