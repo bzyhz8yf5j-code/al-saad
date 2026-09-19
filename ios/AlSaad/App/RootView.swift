@@ -67,7 +67,7 @@ private struct MemberTabView: View {
     var body: some View {
         TabView {
             NoorView()
-                .tabItem { Label("قاعة النور", systemImage: "sparkles") }
+                .tabItem { Label("الرئيسية", systemImage: "house.fill") }
 
             MihrabView()
                 .tabItem { Label("محراب السعد", systemImage: "moon.stars") }
