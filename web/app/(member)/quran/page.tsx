@@ -107,10 +107,12 @@ export default async function QuranPage() {
         </article>
       </section>
 
-      <section className="quran-source-note" aria-label="مصدر النص القرآني">
-        <span>النص العثماني: Tanzil Project، الإصدار 1.1</span>
-        <a href="https://tanzil.net" target="_blank" rel="noreferrer">المصدر والتحديثات</a>
-      </section>
+      <details className="quran-source-note quran-source-note--compact">
+        <summary>مصدر النص</summary>
+        <span>
+          النص العثماني من <a href="https://tanzil.net" target="_blank" rel="noreferrer">Tanzil Project</a>، الإصدار 1.1.
+        </span>
+      </details>
 
       <section id="quran-surahs" className="quran-directory-section quran-directory-section--release">
         <div className="member-card__heading quran-directory-heading">
