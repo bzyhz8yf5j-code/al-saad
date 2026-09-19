@@ -2,18 +2,18 @@
    Keeps the approved emerald / gold identity and changes presentation only. */
 
 :root {
-  --saad-page: #f7f1e6;
+  --saad-page: #f7f3ea;
   --saad-page-soft: #fbf8f1;
   --saad-surface: rgba(255, 255, 255, 0.84);
   --saad-surface-strong: #ffffff;
   --saad-surface-muted: rgba(239, 244, 240, 0.88);
-  --saad-text: #082b35;
-  --saad-text-soft: #66736f;
-  --saad-border: rgba(11, 91, 67, 0.13);
+  --saad-text: #14263f;
+  --saad-text-soft: #5b6675;
+  --saad-border: rgba(10, 35, 66, 0.13);
   --saad-border-gold: rgba(212, 175, 55, 0.27);
-  --saad-emerald: #0f684f;
-  --saad-emerald-deep: #0b3d2e;
-  --saad-gold: #d4af37;
+  --saad-emerald: #0a2342;
+  --saad-emerald-deep: #06172d;
+  --saad-gold: #d4a646;
   --saad-shadow: 0 20px 54px rgba(7, 28, 40, 0.08);
   --saad-field: rgba(255, 255, 255, 0.9);
 }
@@ -24,11 +24,11 @@
 
 :root[data-saad-theme='dark'] {
   color-scheme: dark;
-  --saad-page: #06130f;
-  --saad-page-soft: #091a16;
-  --saad-surface: rgba(12, 31, 27, 0.88);
-  --saad-surface-strong: #0c211c;
-  --saad-surface-muted: rgba(17, 45, 38, 0.86);
+  --saad-page: #06172d;
+  --saad-page-soft: #081d35;
+  --saad-surface: rgba(13, 44, 80, 0.78);
+  --saad-surface-strong: #0d2c50;
+  --saad-surface-muted: rgba(13, 44, 80, 0.68);
   --saad-text: #f4efe5;
   --saad-text-soft: #a8b8b0;
   --saad-border: rgba(219, 232, 225, 0.11);
@@ -37,7 +37,7 @@
   --saad-emerald-deep: #0f5e47;
   --saad-gold: #e2bf58;
   --saad-shadow: 0 24px 66px rgba(0, 0, 0, 0.28);
-  --saad-field: rgba(5, 19, 16, 0.78);
+  --saad-field: rgba(6, 23, 45, 0.82);
 }
 
 html {
