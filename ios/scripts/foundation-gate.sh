@@ -102,7 +102,7 @@ grep -q 'dua-requests/me' ios/AlSaad/Networking/APIClient+ReleaseParity.swift
 grep -q 'createDuaRequest' ios/AlSaad/Networking/APIClient+ReleaseParity.swift
 grep -q 'prayForDua' ios/AlSaad/Networking/APIClient+ReleaseParity.swift
 grep -q 'updateDuaStatus' ios/AlSaad/Networking/APIClient+ReleaseParity.swift
-grep -q 'RahmatView' ios/AlSaad/Community/CommunityHubView.swift
+grep -q 'RahmatView' ios/AlSaad/Member/NoorView.swift
 grep -q 'DuaView' ios/AlSaad/Rahmat/RahmatView.swift
 grep -q 'سحابة الدعاء' ios/AlSaad/Rahmat/DuaView.swift
 grep -q 'أضف دعاء' ios/AlSaad/Rahmat/DuaView.swift
@@ -116,7 +116,7 @@ grep -q 'updateMemorial' ios/AlSaad/Networking/APIClient+ReleaseParity.swift
 grep -q 'deleteMemorial' ios/AlSaad/Networking/APIClient+ReleaseParity.swift
 grep -q 'تعديل البطاقة' ios/AlSaad/LastingLight/LastingLightView.swift
 grep -q 'حذف البطاقة' ios/AlSaad/LastingLight/LastingLightView.swift
-grep -q 'FamilyView' ios/AlSaad/Community/CommunityHubView.swift
+grep -q 'FamilyView' ios/AlSaad/Member/NoorView.swift
 grep -q 'LastingLightView' ios/AlSaad/Rahmat/RahmatView.swift
 grep -q 'testFamilyDetailDecodesPrivateMembersAndDailyWird' ios/AlSaadTests/ReleaseParityModelsTests.swift
 grep -q 'testMemorialProfileDecodesPrivacySafeFeedContract' ios/AlSaadTests/ReleaseParityModelsTests.swift
