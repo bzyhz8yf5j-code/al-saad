@@ -40,7 +40,6 @@ for (const required of [
   'transfer-host',
   'archive',
   'turnConfigured',
-  'sfu.prepared',
   "api('/signals')",
   "api('/sfu-credentials')",
   'pendingIceRef',
