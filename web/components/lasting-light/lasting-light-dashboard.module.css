@@ -483,3 +483,27 @@
     animation: none;
   }
 }
+
+
+/* Owner edit/delete controls */
+.mineItem > .form {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
+.mineItem .actions {
+  justify-content: flex-start;
+}
+
+@media (max-width: 700px) {
+  .mineItem .actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .mineItem .actions button {
+    width: 100%;
+    min-height: 48px;
+  }
+}
+
