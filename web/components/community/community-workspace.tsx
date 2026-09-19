@@ -16,7 +16,7 @@ export type CommunityGroup = {
   joinedAt?: string | null;
   createdAt: string;
   kind?: 'QURAN_MEMORIZATION' | 'QURAN_RECITATION' | 'QURAN_TAFSIR' | null;
-  audience?: 'MEN' | 'WOMEN' | null;
+  audience?: 'MEN' | 'WOMEN' | 'MIXED' | null;
   joinMode?: 'INVITE_ONLY' | 'OPEN' | null;
   capacity?: number | null;
   scheduleLabel?: string | null;
@@ -51,7 +51,7 @@ type NewGroup = {
   name: string;
   description: string;
   kind: 'QURAN_MEMORIZATION' | 'QURAN_RECITATION' | 'QURAN_TAFSIR';
-  audience: 'MEN' | 'WOMEN';
+  audience: 'MEN' | 'WOMEN' | 'MIXED';
   joinMode: 'INVITE_ONLY' | 'OPEN';
   capacity: number;
   scheduleLabel: string;
@@ -229,7 +229,7 @@ export function CommunityWorkspace({
           <label><span>اسم المجموعة</span><input maxLength={150} minLength={2} required value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} /></label>
           <label className="community-create__wide"><span>وصف مختصر</span><textarea maxLength={2000} rows={3} value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} /></label>
           <label><span>نوع المجموعة</span><select value={draft.kind} onChange={(event) => setDraft({ ...draft, kind: event.target.value as NewGroup['kind'] })}><option value="QURAN_RECITATION">تلاوة وتسميع</option><option value="QURAN_MEMORIZATION">حفظ القرآن</option><option value="QURAN_TAFSIR">تدبر وتفسير</option></select></label>
-          <label><span>المجموعة</span><select value={draft.audience} onChange={(event) => setDraft({ ...draft, audience: event.target.value as NewGroup['audience'] })}><option value="MEN">رجال</option><option value="WOMEN">نساء</option></select></label>
+          <label><span>المجموعة</span><select value={draft.audience} onChange={(event) => setDraft({ ...draft, audience: event.target.value as NewGroup['audience'] })}><option value="MEN">رجال</option><option value="WOMEN">نساء</option><option value="MIXED">مختلط</option></select></label>
           <label><span>طريقة الانضمام</span><select value={draft.joinMode} onChange={(event) => setDraft({ ...draft, joinMode: event.target.value as NewGroup['joinMode'] })}><option value="OPEN">مفتوحة</option><option value="INVITE_ONLY">بالدعوة فقط</option></select></label>
           <label><span>السعة</span><input min={2} max={100} type="number" value={draft.capacity} onChange={(event) => setDraft({ ...draft, capacity: Number(event.target.value) || 2 })} /></label>
           <label className="community-create__wide"><span>موعد مختصر — اختياري</span><input maxLength={150} placeholder="مثال: بعد المغرب أيام الأحد والثلاثاء" value={draft.scheduleLabel} onChange={(event) => setDraft({ ...draft, scheduleLabel: event.target.value })} /></label>
@@ -282,7 +282,7 @@ function GroupCard({ group, joined, onJoin, busy = false }: { group: CommunityGr
     <article className="community-group-card">
       <div className="community-group-card__top"><span className="community-group-card__mark"><SaadIcon name="community" size={20} /></span><div><strong>{group.name}</strong><small>{kindLabels[group.kind ?? ''] ?? 'مجموعة قرآنية'} · {group.memberCount} عضو</small></div><span className="community-group-card__role">{joined ? roleLabels[group.myRole ?? 'MEMBER'] ?? 'عضو' : group.joinMode === 'INVITE_ONLY' ? 'بالدعوة' : 'مفتوحة'}</span></div>
       {group.description ? <p>{group.description}</p> : <p>مساحة هادئة للصحبة والقرآن داخل السعد.</p>}
-      <div className="community-group-card__meta"><span>{group.audience === 'WOMEN' ? 'نساء' : group.audience === 'MEN' ? 'رجال' : 'مجموعة مخصصة'}</span>{group.scheduleLabel ? <span>{group.scheduleLabel}</span> : null}{group.owner?.displayName ? <span>بإشراف {group.owner.displayName}</span> : null}</div>
+      <div className="community-group-card__meta"><span>{group.audience === 'WOMEN' ? 'نساء' : group.audience === 'MEN' ? 'رجال' : group.audience === 'MIXED' ? 'مختلط' : 'مجموعة مخصصة'}</span>{group.scheduleLabel ? <span>{group.scheduleLabel}</span> : null}{group.owner?.displayName ? <span>بإشراف {group.owner.displayName}</span> : null}</div>
       <div className="community-group-card__actions">{joined ? <Link href="/majalis">متابعة في المجالس</Link> : group.joinMode === 'INVITE_ONLY' ? <span>تحتاج دعوة للانضمام</span> : <button disabled={busy} onClick={onJoin} type="button">{busy ? 'جارٍ الانضمام…' : 'انضم للمجموعة'}</button>}</div>
     </article>
   );
