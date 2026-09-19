@@ -105,7 +105,7 @@ struct AccountView: View {
             SaadImpactView()
         } label: {
             HStack(spacing: 15) {
-                Image(systemName: "leaf.fill")
+                Image(systemName: "chart.line.uptrend.xyaxis")
                     .font(.title2.weight(.semibold))
                     .foregroundStyle(AlSaadBrand.gold)
                     .frame(width: 54, height: 54)
