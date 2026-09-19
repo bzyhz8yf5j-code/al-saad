@@ -13,7 +13,6 @@ for (const marker of ['root.dataset.saadTheme = resolved', 'root.dataset.theme =
 const memberLayout = await readFile('app/(member)/layout.tsx', 'utf8');
 for (const marker of [
   "import './member-ux-polish-batch.css'",
-  "import './member-approved-ux-lock.css'",
   "import './member-mobile-start-fix.css'",
   '✦ منصة السعد',
   '<MemberNavigation showSupervision={showSupervision} />',
@@ -37,7 +36,7 @@ for (const marker of ['member-quick-actions__trigger', 'aria-expanded={open}', '
 }
 
 const noorPage = await readFile('app/(member)/noor/page.tsx', 'utf8');
-for (const marker of ['ابدأ اليوم بصفحة واحدة', 'ابدأ ورد اليوم', 'خطوات اختيارية', 'noor-options__grid']) {
+for (const marker of ['أهلاً بك في قاعة النور', 'ابدأ ورد اليوم', 'الدخول إلى الرئيسية', 'خطوات اختيارية', 'noor-options__grid']) {
   if (!noorPage.includes(marker)) throw new Error(`Simplified Noor start marker missing: ${marker}`);
 }
 for (const legacy of ['أربع خطوات لبداية هادئة', 'noor-hero__chips', 'noor-hero__aside', 'noor-progress']) {
@@ -86,17 +85,6 @@ for (const legacy of ['className={styles.headerAdd}', 'className={styles.plus}']
   if (statusRail.includes(legacy)) throw new Error(`Legacy story control returned: ${legacy}`);
 }
 
-const approvedUx = await readFile('app/(member)/member-approved-ux-lock.css', 'utf8');
-for (const marker of [
-  'launch visibility locks only',
-  'a[href="/saad-tree"]',
-]) {
-  if (!approvedUx.includes(marker)) throw new Error(`Approved UX lock marker missing: ${marker}`);
-}
-for (const legacy of ['member-status-rail-v2_headerAdd', 'member-status-rail-v2_plus']) {
-  if (approvedUx.includes(legacy)) throw new Error(`Fragile story override returned: ${legacy}`);
-}
-
 const statusStyles = await readFile('components/member/member-status-rail-v2.module.css', 'utf8');
 for (const marker of [
   '.addTile',
@@ -113,4 +101,4 @@ for (const legacy of ['.headerAdd', '.plus']) {
   if (statusStyles.includes(legacy)) throw new Error(`Legacy story styling returned: ${legacy}`);
 }
 
-console.log('Al-Saad approved naming, simplified mobile start, compact member actions, five-item navigation, story rail, Saad Tree visibility and theme compatibility gate passed.');
+console.log('Al-Saad approved naming, onboarding flow, compact member actions, five-item navigation, story rail and theme compatibility gate passed.');
