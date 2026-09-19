@@ -1490,3 +1490,36 @@
     transform: none;
   }
 }
+
+
+/* Unified Rahmat/Dua navigation */
+.dua-box-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 22px;
+}
+
+.dua-box-tabs .button {
+  min-height: 46px;
+}
+
+.majalis-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+@media (max-width: 700px) {
+  .dua-box-tabs {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .dua-box-tabs .button {
+    width: 100%;
+    min-height: 52px;
+  }
+}
+
