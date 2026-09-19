@@ -100,6 +100,34 @@ if (!layout.includes("import './member-final-spaces-batch.css';")) {
   throw new Error('Final member spaces stylesheet is not loaded by member layout');
 }
 
+const avatarComponent = await readFile('components/member/member-avatar.tsx', 'utf8');
+for (const marker of [
+  '/brand/al-saad-app-icon-192.png',
+  '/api/members/',
+  'onError={() => setFailed(true)}',
+]) {
+  if (!avatarComponent.includes(marker)) {
+    throw new Error(`Member avatar fallback contract is missing: ${marker}`);
+  }
+}
+
+for (const path of [
+  'app/(member)/layout.tsx',
+  'app/(member)/saad-card/page.tsx',
+  'app/(member)/settings/page.tsx',
+  'components/settings/avatar-manager.tsx',
+  'components/member/member-status-rail.tsx',
+  'components/family/family-dashboard.tsx',
+  'components/messaging/messages-workspace.tsx',
+]) {
+  const content = await readFile(path, 'utf8');
+  for (const legacy of ['charAt(0)', 'slice(0, 1)', 'function initial(']) {
+    if (content.includes(legacy)) {
+      throw new Error(`Legacy first-letter avatar returned in ${path}: ${legacy}`);
+    }
+  }
+}
+
 const styles = await readFile('app/(member)/member-final-spaces-batch.css', 'utf8');
 for (const marker of [
   '.final-space-hero',

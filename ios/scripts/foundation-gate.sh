@@ -24,6 +24,13 @@ grep -q 'NSLocationWhenInUseUsageDescription' ios/project.yml
 grep -q 'security/sessions' ios/AlSaad/Networking/APIClient.swift
 grep -q 'SecurityCenterView' ios/AlSaad/Member/AccountView.swift
 grep -q 'PhotosPicker' ios/AlSaad/Member/ProfileAvatarEditor.swift
+grep -q 'AlSaadAvatarFallback' ios/AlSaad/Member/MemberAvatarView.swift
+grep -q 'Image("AlSaadApprovedLogo")' ios/AlSaad/Member/MemberAvatarView.swift
+grep -q 'AlSaadAvatarFallback(size: 104)' ios/AlSaad/Member/ProfileAvatarEditor.swift
+if grep -q 'person.crop.circle.fill' ios/AlSaad/Member/MemberAvatarView.swift ios/AlSaad/Member/ProfileAvatarEditor.swift; then
+  echo "Native member avatar fallback must use the approved Al-Saad logo" >&2
+  exit 1
+fi
 grep -q 'members/.*avatar' ios/AlSaad/Networking/APIClient.swift
 grep -q 'scenePhase' ios/AlSaad/App/AlSaadApp.swift
 

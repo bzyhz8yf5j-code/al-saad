@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { ChangeEvent, useState } from 'react';
 import { csrfFetch } from '@/lib/csrf-fetch';
 
@@ -79,7 +80,15 @@ export function AvatarManager({ publicId, displayName, initialHasAvatar }: Props
         role="img"
         aria-label={hasAvatar ? `الصورة الشخصية لـ${displayName}` : 'لا توجد صورة شخصية'}
       >
-        {!hasAvatar && <span>{displayName.trim().slice(0, 1) || 'س'}</span>}
+        {!hasAvatar && (
+          <Image
+            alt=""
+            height={112}
+            src="/brand/al-saad-app-icon-192.png"
+            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+            width={112}
+          />
+        )}
       </div>
       <div className="avatar-manager__content">
         <h2 id="avatar-title">الصورة الشخصية</h2>

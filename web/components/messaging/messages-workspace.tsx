@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { SaadIcon } from '@/components/brand/saad-icon';
+import { MemberAvatar } from '@/components/member/member-avatar';
 import { csrfFetch } from '@/lib/csrf-fetch';
 
 export type ConversationParticipant = {
@@ -141,10 +142,6 @@ function presenceLabel(participant: ConversationParticipant): string {
       : { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' },
   ).format(date);
   return `آخر ظهور ${formatted}`;
-}
-
-function initial(value: string): string {
-  return value.trim().slice(0, 1) || 'س';
 }
 
 function memberDisplayName(member: MemberResult): string {
@@ -578,9 +575,12 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
                 const name = memberDisplayName(member);
                 return (
                   <article className="messages-member-result" key={member.publicId}>
-                    <span className="messages-avatar" aria-hidden="true">
-                      {initial(name)}
-                    </span>
+                    <MemberAvatar
+                      className="messages-avatar"
+                      displayName={name}
+                      publicId={member.publicId}
+                      size={44}
+                    />
                     <div>
                       <strong>{name}</strong>
                       <small>{memberMeta(member)}</small>
@@ -613,9 +613,12 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
                 onClick={() => setSelectedId(conversation.publicId)}
               >
                 <span className="messages-avatar-wrap">
-                  <span className="messages-avatar" aria-hidden="true">
-                    {initial(conversation.participant.displayName)}
-                  </span>
+                  <MemberAvatar
+                    className="messages-avatar"
+                    displayName={conversation.participant.displayName}
+                    publicId={conversation.participant.publicId}
+                    size={44}
+                  />
                   {conversation.participant.isOnline ? (
                     <span className="messages-online-dot" aria-label="متصل الآن" />
                   ) : null}
@@ -655,9 +658,12 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
           <header className="messages-chat__head">
             <div className="messages-chat__person">
               <span className="messages-avatar-wrap">
-                <span className="messages-avatar" aria-hidden="true">
-                  {initial(selected.participant.displayName)}
-                </span>
+                <MemberAvatar
+                  className="messages-avatar"
+                  displayName={selected.participant.displayName}
+                  publicId={selected.participant.publicId}
+                  size={44}
+                />
                 {selected.participant.isOnline ? (
                   <span className="messages-online-dot" aria-label="متصل الآن" />
                 ) : null}

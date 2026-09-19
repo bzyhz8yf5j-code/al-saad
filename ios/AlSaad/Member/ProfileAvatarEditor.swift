@@ -17,11 +17,7 @@ struct ProfileAvatarEditor: View {
                         .resizable()
                         .scaledToFill()
                 } else {
-                    Image(systemName: "person.crop.circle.fill")
-                        .resizable()
-                        .scaledToFit()
-                        .foregroundStyle(.secondary)
-                        .padding(8)
+                    AlSaadAvatarFallback(size: 104)
                 }
             }
             .frame(width: 104, height: 104)
