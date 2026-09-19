@@ -69,7 +69,7 @@
   min-height: 300px;
   place-items: center;
   padding: 24px 18px 18px;
-  border: 1px solid rgba(244, 220, 174, .2);
+  border: 1px solid rgba(231, 196, 106, .2);
   border-radius: 28px;
   background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.035));
   backdrop-filter: blur(14px);
@@ -209,7 +209,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #0b5b43, #c49a4d);
+  background: linear-gradient(90deg, #0a2342, #c49a4d);
 }
 
 .impact-progress--small { height: 7px; margin-top: 10px; }
@@ -228,7 +228,7 @@
 }
 .impact-stage-list article.is-reached { border-color: rgba(188,145,66,.22); background: rgba(250,245,230,.8); }
 .impact-stage-list article.is-current { box-shadow: inset 4px 0 0 #c1984c; }
-.impact-stage-list__mark { display:grid; width:34px; height:34px; place-items:center; border-radius:50%; background:#e8f1ec; color:#0b5b43; font-weight:900; }
+.impact-stage-list__mark { display:grid; width:34px; height:34px; place-items:center; border-radius:50%; background:#e8f1ec; color:#0a2342; font-weight:900; }
 .impact-stage-list strong { color:#174f40; }
 .impact-stage-list p { margin:4px 0 0; color:#778079; font-size:12px; }
 .impact-stage-list small { color:#9b762f; font-weight:900; }
@@ -283,7 +283,7 @@
 .impact-report-hero aside small { color:rgba(255,255,255,.68); }
 
 .impact-report-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:22px; }
-.impact-report-card--primary { background:linear-gradient(145deg,#0b5b43,#0a4436); color:#fff; }
+.impact-report-card--primary { background:linear-gradient(145deg,#0a2342,#0a4436); color:#fff; }
 .impact-report-card--primary span,
 .impact-report-card--primary p { color:rgba(255,255,255,.68); }
 .impact-report-card--primary strong { color:#f1d89f; font-size:22px; }
@@ -292,7 +292,7 @@
 .impact-report-activity-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
 .impact-report-activity-list > div { display:flex; justify-content:space-between; gap:18px; padding:14px 16px; border-radius:16px; background:#f8f8f3; }
 .impact-report-activity-list span { color:#68726c; }
-.impact-report-activity-list strong { color:#0b5b43; }
+.impact-report-activity-list strong { color:#0a2342; }
 .impact-report-note > div { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
 .impact-report-note > p { color:#717a74; }
 
