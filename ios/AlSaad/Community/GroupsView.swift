@@ -16,7 +16,7 @@ struct GroupsView: View {
             }
 
             if !store.invitations.isEmpty {
-                Section("دعوات المجموعات") {
+                Section("دعوات المجالس") {
                     ForEach(store.invitations) { invitation in
                         VStack(alignment: .leading, spacing: 10) {
                             HStack(spacing: 12) {
@@ -57,9 +57,9 @@ struct GroupsView: View {
                 }
             }
 
-            Section("مجموعاتي") {
+            Section("مجالسي") {
                 if store.groups.isEmpty && !store.loading {
-                    Text("لا توجد مجموعات بعد. أنشئ مجموعة أو اقبل دعوة للانضمام.")
+                    Text("لا توجد مجالس بعد. أنشئ مجلساً أو اقبل دعوة للانضمام.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -100,7 +100,7 @@ struct GroupsView: View {
                 }
             }
         }
-        .navigationTitle("المجموعات")
+        .navigationTitle("المجالس")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -108,7 +108,7 @@ struct GroupsView: View {
                 } label: {
                     Image(systemName: "plus")
                 }
-                .accessibilityLabel("إنشاء مجموعة")
+                .accessibilityLabel("إنشاء مجلس")
             }
         }
         .task { await store.load() }
@@ -138,19 +138,19 @@ private struct CreateGroupView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("المجموعة") {
-                    TextField("اسم المجموعة", text: $name)
+                Section("المجلس") {
+                    TextField("اسم المجلس", text: $name)
                     TextField("وصف اختياري", text: $description, axis: .vertical)
                         .lineLimit(3...6)
                 }
 
                 Section {
-                    Text("المجموعات خاصة بالأعضاء، والانضمام إليها يتم بالدعوات وفق إعدادات الخصوصية والحظر.")
+                    Text("المجالس خاصة بالأعضاء، والانضمام إليها يتم بالدعوات وفق إعدادات الخصوصية والحظر.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
             }
-            .navigationTitle("مجموعة جديدة")
+            .navigationTitle("مجلس جديد")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
