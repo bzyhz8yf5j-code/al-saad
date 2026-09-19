@@ -34,6 +34,12 @@ fi
 grep -q 'members/.*avatar' ios/AlSaad/Networking/APIClient.swift
 grep -q 'scenePhase' ios/AlSaad/App/AlSaadApp.swift
 
+# Approved navy + gold identity gate.
+grep -q 'static let navy = Color(red: 10 / 255, green: 35 / 255, blue: 66 / 255)' ios/AlSaad/DesignSystem/AlSaadBrand.swift
+grep -q 'static let navyDeep = Color(red: 6 / 255, green: 23 / 255, blue: 45 / 255)' ios/AlSaad/DesignSystem/AlSaadBrand.swift
+grep -q 'static let gold = Color(red: 212 / 255, green: 166 / 255, blue: 70 / 255)' ios/AlSaad/DesignSystem/AlSaadBrand.swift
+grep -q '.tint(AlSaadBrand.gold)' ios/AlSaad/App/AlSaadApp.swift
+
 # Prelaunch resilience: native reachability is informational only and never queues/replays mutations.
 grep -q 'NWPathMonitor' ios/AlSaad/Infrastructure/ConnectivityStore.swift
 grep -q '@Published private(set) var isConnected' ios/AlSaad/Infrastructure/ConnectivityStore.swift
