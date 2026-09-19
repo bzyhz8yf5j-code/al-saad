@@ -292,6 +292,36 @@ assert(
   forcedMutedMicDenied,
 );
 
+const releaseMute = await request(
+  `/groups/${groupPublicId}/live-session/v2/participants/${listener.publicId}/unmute`,
+  {
+    method: 'POST',
+    headers: bearer(host.accessToken),
+  },
+);
+assert(
+  releaseMute.response.status === 201 &&
+    releaseMute.body?.data?.released === true &&
+    releaseMute.body?.data?.muted === false,
+  'Host failed to release forced mute',
+  releaseMute,
+);
+
+const reopenedAfterRelease = await request(
+  `/groups/${groupPublicId}/live-session/v2/mic`,
+  {
+    method: 'PATCH',
+    headers: bearer(listener.accessToken),
+    body: JSON.stringify({ enabled: true }),
+  },
+);
+assert(
+  reopenedAfterRelease.response.status === 200 &&
+    reopenedAfterRelease.body?.data?.enabled === true,
+  'Speaker could not reopen microphone after forced mute was released',
+  reopenedAfterRelease,
+);
+
 const demoteListener = await request(
   `/groups/${groupPublicId}/live-session/v2/participants/${listener.publicId}/role`,
   {
