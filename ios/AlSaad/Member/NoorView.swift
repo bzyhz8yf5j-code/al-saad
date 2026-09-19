@@ -96,6 +96,9 @@ struct NoorView: View {
                                 )
                             }
                         }
+
+                        MemberStatusStripView()
+                            .padding(.top, 4)
                     }
                     .padding(.horizontal, 18)
                     .padding(.top, 18)
