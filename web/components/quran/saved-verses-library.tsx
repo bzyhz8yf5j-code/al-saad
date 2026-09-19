@@ -162,11 +162,14 @@ export function SavedVersesLibrary({
         </div>
       </section>
 
-      <section className="verse-source-note" aria-label="خصوصية ومصدر الآيات">
-        <span>ملاحظاتك خاصة بحسابك · النص العثماني من Tanzil Project 1.1</span>
-        <a href="https://tanzil.net" target="_blank" rel="noreferrer">
-          المصدر
-        </a>
+      <section className="verse-source-note" aria-label="خصوصية الآيات المحفوظة">
+        <span>ملاحظاتك خاصة بحسابك.</span>
+        <details>
+          <summary>مصدر النص</summary>
+          <span>
+            النص العثماني من <a href="https://tanzil.net" target="_blank" rel="noreferrer">Tanzil Project</a>، الإصدار 1.1.
+          </span>
+        </details>
       </section>
 
       <section id="saved-verses" className="verse-library">
