@@ -45,10 +45,10 @@ export default function NoorPage() {
         </div>
         <div className="noor-hero__copy">
           <span className="eyebrow">قاعة النور</span>
-          <h1>ابدأ اليوم بصفحة واحدة</h1>
+          <h1>أهلاً بك في قاعة النور</h1>
           <p>
-            وردك محفوظ من آخر موضع وصلت إليه. افتحه الآن، وبعده اختر ما يناسب
-            وقتك من دون أن تحتاج لإكمال كل شيء.
+            هذه بداية قصيرة بعد إنشاء الحساب. ابدأ بخطوة واحدة، وبعدها انتقل إلى
+            الرئيسية؛ كل خدمة تبقى في مكانها الواضح.
           </p>
           <div className="noor-hero__actions">
             <Link className="button button--gold" href="/wird">
@@ -56,7 +56,7 @@ export default function NoorPage() {
               ابدأ ورد اليوم
             </Link>
             <Link className="noor-hero__all-sections" href="/dashboard">
-              كل الأقسام
+              الدخول إلى الرئيسية
               <SaadIcon name="dashboard" size={18} />
             </Link>
           </div>
