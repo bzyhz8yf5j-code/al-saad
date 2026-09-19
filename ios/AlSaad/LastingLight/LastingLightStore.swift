@@ -91,6 +91,15 @@ final class LastingLightStore: ObservableObject {
             message = "اسم المتوفى يجب أن يكون بين حرفين و200 حرف."
             return false
         }
+        guard relationship.count <= 100, city.count <= 100, biography.count <= 1500 else {
+            message = "أحد حقول بطاقة الذكرى أطول من الحد المسموح."
+            return false
+        }
+        if let jpegData, jpegData.count > 5 * 1024 * 1024 {
+            message = "صورة الذكرى يجب ألا تتجاوز 5MB."
+            return false
+        }
+
         do {
             let photoPublicId: String?
             if let jpegData {
@@ -119,67 +128,17 @@ final class LastingLightStore: ObservableObject {
     func delete(_ memorial: MemorialProfile) async -> Bool {
         guard memorial.ownedByViewer else { return false }
         do {
-            try await api.deleteMemorial(publicId: memorial.publicId)
+            let result = try await api.deleteMemorial(publicId: memorial.publicId)
+            guard result.deleted else {
+                message = "تعذر حذف بطاقة الذكرى."
+                return false
+            }
             await load()
             message = "تم حذف بطاقة الذكرى."
             return true
         } catch {
             message = error.localizedDescription
             return false
-        }
-    }
-
-    func update(
-        _ memorial: MemorialProfile,
-        fullName: String,
-        deathDate: String?,
-        relationship: String,
-        city: String,
-        biography: String,
-        jpegData: Data?
-    ) async -> Bool {
-        guard memorial.ownedByViewer else { return false }
-        let cleanName = fullName.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard (2...200).contains(cleanName.count) else {
-            message = "اسم المتوفى يجب أن يكون بين حرفين و200 حرف."
-            return false
-        }
-
-        do {
-            let photoPublicId: String?
-            if let jpegData {
-                photoPublicId = try await api.uploadMemorialPhoto(jpegData: jpegData).publicId
-            } else {
-                photoPublicId = nil
-            }
-            _ = try await api.updateMemorial(
-                publicId: memorial.publicId,
-                fullName: cleanName,
-                deathDate: deathDate,
-                relationship: relationship,
-                city: city,
-                biography: biography,
-                photoPublicId: photoPublicId
-            )
-            await load()
-            message = "تم تحديث بطاقة الذكرى."
-            return true
-        } catch {
-            message = error.localizedDescription
-            return false
-        }
-    }
-
-    func delete(_ memorial: MemorialProfile) async {
-        guard memorial.ownedByViewer else { return }
-        do {
-            let result = try await api.deleteMemorial(publicId: memorial.publicId)
-            if result.deleted {
-                await load()
-                message = "تم حذف بطاقة الذكرى."
-            }
-        } catch {
-            message = error.localizedDescription
         }
     }
 
