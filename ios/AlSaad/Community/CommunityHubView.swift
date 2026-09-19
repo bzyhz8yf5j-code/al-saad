@@ -47,8 +47,10 @@ struct CommunityHubView: View {
                                     .foregroundStyle(colorScheme == .dark ? .white : AlSaadBrand.ink)
 
                                 Picker("مجتمع السعد", selection: $section) {
-                                    Text("الأعضاء").tag(0)
-                                    Text("المجالس").tag(1)
+                                    Text("أعضاء").tag(0)
+                                    Text("مجالس").tag(1)
+                                    Text("الأسرة").tag(2)
+                                    Text("رحمات").tag(3)
                                 }
                                 .pickerStyle(.segmented)
                             }
@@ -74,8 +76,10 @@ struct CommunityHubView: View {
                             MemberDirectoryView()
                         case 1:
                             GroupsView()
+                        case 2:
+                            FamilyView()
                         default:
-                            GroupsView()
+                            RahmatView()
                         }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -95,7 +99,7 @@ struct CommunityHubView: View {
                 Text("صحبة نافعة، بأمان")
                     .font(.title3.bold())
                     .foregroundStyle(.white)
-                Text("الأعضاء والمجالس وقريب منك ضمن خصوصية واضحة.")
+                Text("أعضاء ومجالس وأسرة ورحمات السعد ضمن خصوصية واضحة.")
                     .font(.subheadline)
                     .foregroundStyle(.white.opacity(0.74))
                     .lineSpacing(3)
