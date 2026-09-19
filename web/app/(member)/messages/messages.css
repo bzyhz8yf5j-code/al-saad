@@ -15,7 +15,7 @@
   color: #fff;
   background:
     radial-gradient(circle at 82% 14%, rgba(222, 184, 80, 0.18), transparent 28%),
-    linear-gradient(135deg, #0f684f 0%, #0b3d2e 56%, #0b1d2a 100%);
+    linear-gradient(135deg, #0a2342 0%, #06172d 56%, #0b1d2a 100%);
   box-shadow: 0 24px 56px rgba(9, 44, 35, 0.16);
 }
 
@@ -57,7 +57,7 @@
 
 .messages-hero__chips span {
   padding: 7px 11px;
-  border: 1px solid rgba(244, 220, 174, 0.16);
+  border: 1px solid rgba(231, 196, 106, 0.16);
   border-radius: 999px;
   color: rgba(255, 255, 255, 0.82);
   background: rgba(255, 255, 255, 0.06);
@@ -73,7 +73,7 @@
   gap: 10px;
   align-self: center;
   padding: 14px;
-  border: 1px solid rgba(244, 220, 174, 0.16);
+  border: 1px solid rgba(231, 196, 106, 0.16);
   border-radius: 22px;
   background: rgba(255, 255, 255, 0.065);
   backdrop-filter: blur(14px);
@@ -168,7 +168,7 @@
 
 .messages-icon-button:hover {
   transform: translateY(-1px);
-  border-color: rgba(212, 175, 55, 0.48);
+  border-color: rgba(212, 166, 70, 0.48);
 }
 
 .messages-filter {
@@ -195,8 +195,8 @@
 .messages-filter input:focus,
 .messages-member-search input:focus,
 .messages-composer textarea:focus {
-  border-color: rgba(15, 104, 79, 0.5);
-  box-shadow: 0 0 0 3px rgba(15, 104, 79, 0.08);
+  border-color: rgba(10, 35, 66, 0.5);
+  box-shadow: 0 0 0 3px rgba(10, 35, 66, 0.08);
 }
 
 .messages-conversation-list {
@@ -228,7 +228,7 @@
 }
 
 .messages-conversation.is-active {
-  border-color: rgba(212, 175, 55, 0.28);
+  border-color: rgba(212, 166, 70, 0.28);
   background: rgba(255, 255, 255, 0.96);
   box-shadow: 0 9px 20px rgba(15, 78, 63, 0.06);
 }
@@ -238,7 +238,7 @@
   width: 46px;
   height: 46px;
   place-items: center;
-  border: 1px solid rgba(212, 175, 55, 0.38);
+  border: 1px solid rgba(212, 166, 70, 0.38);
   border-radius: 15px;
   color: #f0d58d;
   background: linear-gradient(135deg, #136b55, #0b3d35);
@@ -282,7 +282,7 @@
   padding: 0 6px;
   border-radius: 999px;
   color: #fff;
-  background: #0f684f;
+  background: #0a2342;
   font-size: 10px;
   font-weight: 900;
 }
@@ -299,7 +299,7 @@
   min-width: 0;
   grid-template-rows: auto minmax(0, 1fr) auto;
   background:
-    radial-gradient(circle at 90% 8%, rgba(212, 175, 55, 0.07), transparent 28%),
+    radial-gradient(circle at 90% 8%, rgba(212, 166, 70, 0.07), transparent 28%),
     rgba(253, 254, 253, 0.76);
 }
 
@@ -345,7 +345,7 @@
   padding: 6px 9px;
   border-radius: 999px;
   color: #19614f;
-  background: rgba(15, 104, 79, 0.08);
+  background: rgba(10, 35, 66, 0.08);
   font-size: 10px;
   font-weight: 850;
 }
@@ -397,8 +397,8 @@
 }
 
 .messages-bubble-row.is-mine .messages-bubble {
-  border-color: rgba(212, 175, 55, 0.18);
-  background: linear-gradient(135deg, rgba(15, 104, 79, 0.12), rgba(212, 175, 55, 0.08));
+  border-color: rgba(212, 166, 70, 0.18);
+  background: linear-gradient(135deg, rgba(10, 35, 66, 0.12), rgba(212, 166, 70, 0.08));
 }
 
 .messages-bubble p {
@@ -436,7 +436,7 @@
 .messages-send {
   min-width: 92px;
   min-height: 48px;
-  border: 1px solid rgba(212, 175, 55, 0.42);
+  border: 1px solid rgba(212, 166, 70, 0.42);
   border-radius: 16px;
   color: #fff;
   background: linear-gradient(135deg, #116b55, #0b3d35);
@@ -480,10 +480,10 @@
   width: 66px;
   height: 66px;
   place-items: center;
-  border: 1px solid rgba(212, 175, 55, 0.3);
+  border: 1px solid rgba(212, 166, 70, 0.3);
   border-radius: 22px;
-  color: #d4af37;
-  background: linear-gradient(135deg, #0f684f, #0b3d35);
+  color: #d4a646;
+  background: linear-gradient(135deg, #0a2342, #0b3d35);
   font-size: 27px;
 }
 
@@ -503,7 +503,7 @@
   gap: 12px;
   margin: 0 12px 12px;
   padding: 13px;
-  border: 1px solid rgba(212, 175, 55, 0.22);
+  border: 1px solid rgba(212, 166, 70, 0.22);
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.94);
   box-shadow: 0 12px 28px rgba(12, 62, 50, 0.06);
@@ -526,7 +526,7 @@
   border: 0;
   border-radius: 13px;
   color: #fff;
-  background: #0f684f;
+  background: #0a2342;
   font: inherit;
   font-size: 11px;
   font-weight: 850;
@@ -579,7 +579,7 @@
   border-radius: 11px;
   padding: 7px 9px;
   color: #0e5e4b;
-  background: rgba(15, 104, 79, 0.09);
+  background: rgba(10, 35, 66, 0.09);
   font: inherit;
   font-size: 10px;
   font-weight: 900;
@@ -622,7 +622,7 @@ html[data-saad-theme='dark'] .messages-conversation:hover {
 
 html[data-saad-theme='dark'] .messages-chat {
   background:
-    radial-gradient(circle at 90% 8%, rgba(212, 175, 55, 0.07), transparent 28%),
+    radial-gradient(circle at 90% 8%, rgba(212, 166, 70, 0.07), transparent 28%),
     rgba(6, 19, 15, 0.45);
 }
 
