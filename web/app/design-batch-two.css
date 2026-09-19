@@ -70,7 +70,7 @@
   min-height: min(810px, calc(100svh - 78px));
   padding-block: 54px 42px;
   background:
-    radial-gradient(circle at 84% 14%, rgba(212, 175, 55, 0.16), transparent 24rem),
+    radial-gradient(circle at 84% 14%, rgba(212, 166, 70, 0.16), transparent 24rem),
     radial-gradient(circle at 11% 82%, rgba(10, 35, 66, 0.11), transparent 26rem),
     linear-gradient(180deg, rgba(250, 247, 239, 0.96), rgba(247, 241, 230, 0.78));
 }
@@ -91,7 +91,7 @@
   align-items: center;
   gap: 8px;
   padding: 7px 13px;
-  border: 1px solid rgba(212, 175, 55, 0.28);
+  border: 1px solid rgba(212, 166, 70, 0.28);
   border-radius: 999px;
   color: #9a6b1e;
   background: rgba(255, 250, 237, 0.76);
@@ -144,10 +144,10 @@
 .home-logo-stage {
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(212, 175, 55, 0.26);
+  border: 1px solid rgba(212, 166, 70, 0.26);
   border-radius: 36px;
   background:
-    radial-gradient(circle at 90% 4%, rgba(244, 220, 174, 0.22), transparent 15rem),
+    radial-gradient(circle at 90% 4%, rgba(231, 196, 106, 0.22), transparent 15rem),
     linear-gradient(145deg, rgba(10, 35, 66, 0.97), rgba(11, 61, 46, 0.98) 48%, rgba(7, 29, 41, 0.99));
   box-shadow: var(--saad-b2-shadow-deep);
 }
@@ -157,18 +157,18 @@
   inset: auto -8rem -9rem auto;
   width: 19rem;
   height: 19rem;
-  border: 1px solid rgba(244, 220, 174, 0.14);
+  border: 1px solid rgba(231, 196, 106, 0.14);
   border-radius: 999px;
   content: '';
   pointer-events: none;
 }
 
 .home-logo-stage__note {
-  border-top-color: rgba(244, 220, 174, 0.16);
+  border-top-color: rgba(231, 196, 106, 0.16);
 }
 
 .home-float-card {
-  border-color: rgba(212, 175, 55, 0.22);
+  border-color: rgba(212, 166, 70, 0.22);
   background: rgba(255, 253, 247, 0.9);
   box-shadow: 0 22px 50px rgba(7, 28, 40, 0.13);
   backdrop-filter: blur(18px);
@@ -214,7 +214,7 @@
   width: 10rem;
   height: 10rem;
   border-radius: 999px;
-  background: radial-gradient(circle, rgba(212, 175, 55, 0.09), transparent 66%);
+  background: radial-gradient(circle, rgba(212, 166, 70, 0.09), transparent 66%);
   content: '';
   pointer-events: none;
 }
@@ -234,13 +234,13 @@
 .home-final-cta__card {
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(212, 175, 55, 0.23);
+  border: 1px solid rgba(212, 166, 70, 0.23);
   box-shadow: var(--saad-b2-shadow-deep);
 }
 
 .auth-page--premium {
   background:
-    radial-gradient(circle at 70% 10%, rgba(212, 175, 55, 0.08), transparent 24rem),
+    radial-gradient(circle at 70% 10%, rgba(212, 166, 70, 0.08), transparent 24rem),
     linear-gradient(180deg, #fbfaf6, #f7f3ea);
 }
 
@@ -274,12 +274,12 @@
 .auth-card input:focus,
 .auth-card select:focus,
 .auth-card textarea:focus {
-  border-color: rgba(212, 175, 55, 0.58);
-  box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.1);
+  border-color: rgba(212, 166, 70, 0.58);
+  box-shadow: 0 0 0 4px rgba(212, 166, 70, 0.1);
 }
 
 html[data-saad-theme='dark'] .site-header--premium {
-  border-bottom-color: rgba(244, 220, 174, 0.11);
+  border-bottom-color: rgba(231, 196, 106, 0.11);
   background: rgba(6, 19, 15, 0.84);
   box-shadow: 0 12px 35px rgba(0, 0, 0, 0.26);
 }
@@ -287,25 +287,25 @@ html[data-saad-theme='dark'] .site-header--premium {
 html[data-saad-theme='dark'] .site-nav--premium > a:not(.button):hover,
 html[data-saad-theme='dark'] .site-nav--premium > a:not(.button):focus-visible {
   color: #e7c46a;
-  background: rgba(244, 220, 174, 0.08);
+  background: rgba(231, 196, 106, 0.08);
 }
 
 html[data-saad-theme='dark'] .home-premium {
   background:
-    radial-gradient(circle at 84% 12%, rgba(212, 175, 55, 0.1), transparent 25rem),
+    radial-gradient(circle at 84% 12%, rgba(212, 166, 70, 0.1), transparent 25rem),
     radial-gradient(circle at 10% 82%, rgba(10, 35, 66, 0.14), transparent 27rem),
     linear-gradient(180deg, #06130f, #0a1f19);
 }
 
 html[data-saad-theme='dark'] .home-hero__kicker {
   color: #e7c46a;
-  background: rgba(244, 220, 174, 0.06);
+  background: rgba(231, 196, 106, 0.06);
 }
 
 html[data-saad-theme='dark'] .home-float-card,
 html[data-saad-theme='dark'] .home-trust__item,
 html[data-saad-theme='dark'] .home-feature-card {
-  border-color: rgba(244, 220, 174, 0.14);
+  border-color: rgba(231, 196, 106, 0.14);
   background: rgba(12, 33, 28, 0.82);
   box-shadow: 0 20px 58px rgba(0, 0, 0, 0.22);
 }
@@ -318,14 +318,14 @@ html[data-saad-theme='dark'] .home-sections {
 
 html[data-saad-theme='dark'] .auth-page--premium {
   background:
-    radial-gradient(circle at 68% 9%, rgba(212, 175, 55, 0.07), transparent 25rem),
+    radial-gradient(circle at 68% 9%, rgba(212, 166, 70, 0.07), transparent 25rem),
     #06130f;
 }
 
 html[data-saad-theme='dark'] .auth-card input,
 html[data-saad-theme='dark'] .auth-card select,
 html[data-saad-theme='dark'] .auth-card textarea {
-  border-color: rgba(244, 220, 174, 0.13);
+  border-color: rgba(231, 196, 106, 0.13);
   background: rgba(12, 33, 28, 0.78);
   box-shadow: none;
 }
