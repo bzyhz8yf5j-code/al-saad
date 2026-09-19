@@ -97,8 +97,12 @@ export class LastingLightService {
     if (!memorial) throw new NotFoundException('Memorial not found');
 
     const deathDate =
-      dto.deathDate !== undefined ? new Date(dto.deathDate) : undefined;
-    if (deathDate && deathDate.getTime() > Date.now()) {
+      dto.deathDate === undefined
+        ? undefined
+        : dto.deathDate === null
+          ? null
+          : new Date(dto.deathDate);
+    if (deathDate instanceof Date && deathDate.getTime() > Date.now()) {
       throw new BadRequestException('Death date cannot be in the future');
     }
     const photo = dto.photoPublicId
