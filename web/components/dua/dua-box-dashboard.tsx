@@ -532,7 +532,7 @@ export function DuaBoxDashboard({
         )}
       </section>
 
-      <section className="my-duas">
+      <section className="my-duas" id="my-duas">
         <div className="dua-box-heading">
           <div>
             <span className="eyebrow">تحت سيطرتك</span>
