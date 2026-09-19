@@ -13,33 +13,30 @@ type NavigationItem = {
 
 const primaryItems: readonly NavigationItem[] = [
   { href: '/dashboard', label: 'الرئيسية', icon: 'home' },
-  { href: '/today', label: 'نور اليوم', icon: 'today' },
+  { href: '/majalis', label: 'المجالس', icon: 'majalis' },
   { href: '/quran', label: 'القرآن الكريم', icon: 'quran' },
-  { href: '/mihrab', label: 'محراب السعد', icon: 'mihrab' },
-  { href: '/majalis', label: 'مجالس السعد', icon: 'majalis' },
+  { href: '/rahmat', label: 'رحمات السعد', icon: 'rahmat' },
+  { href: '/family', label: 'سعد الأسرة', icon: 'family' },
   { href: '/messages', label: 'الرسائل', icon: 'community' },
-  { href: '/sections', label: 'كل الأقسام', icon: 'dashboard' },
 ];
 
 const secondaryItems: readonly NavigationItem[] = [
-  { href: '/notifications', label: 'الإشعارات', icon: 'noor' },
+  { href: '/today', label: 'نور اليوم', icon: 'today' },
+  { href: '/mihrab', label: 'محراب السعد', icon: 'mihrab' },
   { href: '/community', label: 'مجتمع السعد', icon: 'community' },
-  { href: '/rahmat', label: 'رحمات السعد', icon: 'rahmat' },
-  { href: '/dar', label: 'دار السعد', icon: 'dar' },
-  { href: '/family', label: 'سعد الأسرة', icon: 'family' },
   { href: '/nearby', label: 'قريب منك', icon: 'nearby' },
-  { href: '/saad-card', label: 'بطاقة السعد', icon: 'saad-card' },
-  { href: '/noor', label: 'قاعة النور', icon: 'noor' },
+  { href: '/notifications', label: 'الإشعارات', icon: 'noor' },
+  { href: '/sections', label: 'خدمات أخرى', icon: 'dashboard' },
 ];
 
 const accountItems: readonly NavigationItem[] = [
-  { href: '/settings', label: 'الحساب والخصوصية', icon: 'settings' },
-  { href: '/security', label: 'الأجهزة والأمان', icon: 'security' },
+  { href: '/settings', label: 'حسابي والخصوصية', icon: 'settings' },
+  { href: '/security', label: 'الأمان والأجهزة', icon: 'security' },
 ];
 
 const mobileItems: readonly NavigationItem[] = [
   { href: '/dashboard', label: 'الرئيسية', icon: 'home' },
-  { href: '/today', label: 'اليوم', icon: 'today' },
+  { href: '/majalis', label: 'المجالس', icon: 'majalis' },
   { href: '/quran', label: 'القرآن', icon: 'quran' },
   { href: '/messages', label: 'الرسائل', icon: 'community' },
   { href: '/settings', label: 'حسابي', icon: 'settings' },
@@ -80,7 +77,7 @@ export function MemberNavigation({
   return (
     <>
       <nav className="member-nav" aria-label="أقسام السعد">
-        <span className="member-nav__label">خطوتك التالية</span>
+        <span className="member-nav__label">الرئيسية</span>
         {primaryItems.map((item) => (
           <NavigationLink item={item} key={item.href} pathname={pathname} />
         ))}
@@ -88,7 +85,7 @@ export function MemberNavigation({
         <details className="member-nav-more" open={secondaryActive || undefined}>
           <summary>
             <SaadIcon name="menu" size={20} />
-            <span>مساحات أخرى</span>
+            <span>خدمات أخرى</span>
           </summary>
           <div className="member-nav-more__items">
             {secondaryItems.map((item) => (
