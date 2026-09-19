@@ -156,6 +156,19 @@ export class MajalisLiveV2Controller {
     return this.live.lowerHand(request.auth.sub, groupPublicId);
   }
 
+  @Post('participants/:memberPublicId/dismiss-hand')
+  dismissHand(
+    @Req() request: AuthenticatedRequest,
+    @Param('groupPublicId') groupPublicId: string,
+    @Param('memberPublicId') memberPublicId: string,
+  ) {
+    return this.live.dismissHand(
+      request.auth.sub,
+      groupPublicId,
+      memberPublicId,
+    );
+  }
+
   @Patch('mic')
   async mic(
     @Req() request: AuthenticatedRequest,
