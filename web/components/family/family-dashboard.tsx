@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { SaadIcon } from '@/components/brand/saad-icon';
+import { MemberAvatar } from '@/components/member/member-avatar';
 import { csrfFetch } from '@/lib/csrf-fetch';
 import styles from './family-dashboard.module.css';
 
@@ -522,7 +523,12 @@ export function FamilyDashboard({
                 <div className={styles.memberGrid}>
                   {detail.members.map((member, index) => (
                     <article key={member.publicId ?? index}>
-                      <div className={styles.avatar}>{member.displayName.slice(0, 1)}</div>
+                      <MemberAvatar
+                        className={styles.avatar}
+                        displayName={member.displayName}
+                        publicId={member.publicId}
+                        size={38}
+                      />
                       <div><strong>{member.displayName}</strong><small>{member.role === 'OWNER' ? 'مؤسس الأسرة' : 'عضو الأسرة'}</small></div>
                       <span className={member.completedToday ? styles.done : styles.pending}>
                         {member.completedToday ? 'أكمل اليوم' : 'لم يسجل بعد'}
