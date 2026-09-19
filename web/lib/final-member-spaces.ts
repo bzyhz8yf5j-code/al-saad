@@ -72,7 +72,6 @@ export const SAAD_LIBRARY_LINKS: readonly MemberSpaceLink[] = [
   { title: 'رحمات السعد', description: 'بوابة واحدة للدعاء العام والخاص و«نور باقٍ».', href: '/rahmat', icon: 'rahmat', category: 'دعاء' },
   { title: 'مجالس السعد', description: 'مجالس خاصة ودعوات آمنة وقائمة أعضاء.', href: '/majalis', icon: 'majalis', category: 'مجتمع' },
   { title: 'سعد الأسرة', description: 'مساحة الأسرة والورد المشترك والتنبيهات.', href: '/family', icon: 'family', category: 'مجتمع' },
-  { title: 'مجتمع السعد', description: 'المجموعات والحالات والدعوات والانضمام.', href: '/community', icon: 'community', category: 'مجتمع' },
   { title: 'قريب منك', description: 'المساجد القريبة والخريطة والتأكيد المجتمعي.', href: '/nearby', icon: 'nearby', category: 'مجتمع' },
   { title: 'بطاقة السعد', description: 'ملخص مرئي لتقدم العضو وأثره.', href: '/saad-card', icon: 'saad-card', category: 'أثر' },
   { title: 'لوحة الإنجازات', description: 'إنجازاتك المفتوحة وقيد التقدم بلا منافسة.', href: '/achievements', icon: 'achievements', category: 'أثر' },
@@ -84,7 +83,6 @@ export const DAR_LINKS: readonly MemberSpaceLink[] = [
   { title: 'القرآن الكريم', description: 'المصحف الكامل والآيات وحفظ موضع القراءة.', href: '/quran', icon: 'quran', category: 'قرآن' },
   { title: 'نور اليوم', description: 'نافذة اليوم التي تجمع الفجر والنية والذكر والورد.', href: '/today', icon: 'today', category: 'يومي' },
   { title: 'مجالس السعد', description: 'مجالس خاصة ودعوات آمنة وقائمة أعضاء.', href: '/majalis', icon: 'majalis', category: 'مجتمع' },
-  { title: 'مجتمع السعد', description: 'المجموعات والحالات والدعوات والانضمام.', href: '/community', icon: 'community', category: 'مجتمع' },
   { title: 'مكتبة السعد', description: 'فهرس موحد للوصول السريع إلى مساحات السعد الفعلية.', href: '/library', icon: 'library', category: 'أثر' },
 ] as const;
 
