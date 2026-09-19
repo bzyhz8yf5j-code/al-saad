@@ -247,6 +247,37 @@ export class MajalisLiveV2Service {
     return { raised: false };
   }
 
+  async dismissHand(
+    actorId: string,
+    groupPublicId: string,
+    memberPublicId: string,
+  ) {
+    const target = await this.moderationTarget(
+      actorId,
+      groupPublicId,
+      memberPublicId,
+      'DISMISS_HAND',
+    );
+    await this.prisma.memberGroupLiveParticipant.update({
+      where: {
+        sessionId_userId: {
+          sessionId: target.session.id,
+          userId: target.targetUserId,
+        },
+      },
+      data: { handRaisedAt: null },
+    });
+    await this.writeAudit(
+      actorId,
+      'MAJALIS_LIVE_V2_HAND_DISMISSED',
+      target.session.id,
+      groupPublicId,
+      target.session.publicId,
+      { targetMemberPublicId: memberPublicId },
+    );
+    return { raised: false, dismissed: true };
+  }
+
   async setSelfMic(
     actorId: string,
     groupPublicId: string,
