@@ -10,7 +10,7 @@
   overflow: hidden;
   background:
     radial-gradient(circle at 88% 8%, rgba(212, 175, 55, 0.12), transparent 31rem),
-    radial-gradient(circle at 8% 92%, rgba(15, 104, 79, 0.11), transparent 34rem),
+    radial-gradient(circle at 8% 92%, rgba(10, 35, 66, 0.11), transparent 34rem),
     linear-gradient(145deg, #f7f3e9, #f4f8f5 48%, #eef5f1);
 }
 
@@ -47,8 +47,8 @@
   color: #fffdf8;
   background:
     radial-gradient(circle at 15% 9%, rgba(244, 220, 174, 0.22), transparent 22rem),
-    radial-gradient(circle at 92% 78%, rgba(23, 139, 101, 0.26), transparent 26rem),
-    linear-gradient(155deg, #0b664d 0%, #073d32 47%, #071d29 100%);
+    radial-gradient(circle at 92% 78%, rgba(13, 44, 80, 0.26), transparent 26rem),
+    linear-gradient(155deg, #0a2342 0%, #081d35 47%, #06172d 100%);
   box-shadow: 24px 0 70px rgba(7, 28, 40, 0.15);
 }
 
@@ -92,7 +92,7 @@
 }
 
 .auth-aside__content .eyebrow {
-  color: #f4dcae;
+  color: #e7c46a;
   letter-spacing: 0.02em;
 }
 
@@ -182,7 +182,7 @@
   max-height: calc(100svh - 72px);
   overflow: auto;
   padding: clamp(25px, 4vw, 42px);
-  border: 1px solid rgba(11, 91, 67, 0.12);
+  border: 1px solid rgba(10, 35, 66, 0.12);
   border-radius: 34px;
   background:
     radial-gradient(circle at 100% 0%, rgba(212, 175, 55, 0.08), transparent 21rem),
@@ -198,7 +198,7 @@
   position: relative;
   margin-bottom: 27px;
   padding-bottom: 22px;
-  border-bottom: 1px solid rgba(11, 91, 67, 0.09);
+  border-bottom: 1px solid rgba(10, 35, 66, 0.09);
 }
 
 .auth-card__heading::after {
@@ -207,7 +207,7 @@
   width: 82px;
   height: 2px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #d4af37, rgba(212, 175, 55, 0));
+  background: linear-gradient(90deg, #d4a646, rgba(212, 175, 55, 0));
   content: '';
 }
 
@@ -250,7 +250,7 @@
 .auth-page--premium .field select,
 .auth-page--premium .field textarea {
   min-height: 53px;
-  border: 1px solid rgba(11, 91, 67, 0.14);
+  border: 1px solid rgba(10, 35, 66, 0.14);
   border-radius: 16px;
   color: #123d34;
   background: rgba(252, 253, 251, 0.96);
@@ -280,7 +280,7 @@
 
 .auth-contact-choice {
   padding: 13px;
-  border: 1px solid rgba(11, 91, 67, 0.1);
+  border: 1px solid rgba(10, 35, 66, 0.1);
   border-radius: 19px;
   background: linear-gradient(145deg, rgba(244, 249, 246, 0.94), rgba(250, 247, 238, 0.9));
 }
@@ -314,7 +314,7 @@
   min-width: 98px;
   border-color: rgba(212, 175, 55, 0.19);
   border-radius: 16px;
-  color: #153f36;
+  color: #14263f;
   background: linear-gradient(145deg, #fffdf7, #f3f8f5);
 }
 
@@ -357,7 +357,7 @@
 .auth-switch {
   margin-top: 23px;
   padding-top: 19px;
-  border-top: 1px solid rgba(11, 91, 67, 0.08);
+  border-top: 1px solid rgba(10, 35, 66, 0.08);
   color: #70807a;
   text-align: center;
 }
