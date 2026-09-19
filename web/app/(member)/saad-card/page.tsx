@@ -85,7 +85,6 @@ export default async function SaadCardPage() {
       </section>
 
       <nav className="impact-journey-shortcuts" aria-label="رحلة الأثر">
-        <Link href="/saad-tree"><span>♜</span><strong>شجرة السعد</strong><small>شاهد مرحلة نمو الأثر</small></Link>
         <Link href="/achievements"><span>★</span><strong>الإنجازات</strong><small>تقدمك الشخصي الهادئ</small></Link>
         <Link href="/impact-report"><span>◈</span><strong>تقرير الأثر</strong><small>ملخص خاص من بياناتك</small></Link>
       </nav>

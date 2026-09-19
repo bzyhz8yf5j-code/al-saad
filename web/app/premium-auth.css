@@ -10,7 +10,7 @@
   align-items: center;
   gap: 11px;
   padding: 10px 13px;
-  border: 1px solid rgba(244, 220, 174, 0.14);
+  border: 1px solid rgba(231, 196, 106, 0.14);
   border-radius: 16px;
   color: rgba(255, 255, 255, 0.82);
   background: rgba(255, 255, 255, 0.055);
@@ -24,8 +24,8 @@
   flex: 0 0 auto;
   place-items: center;
   border-radius: 12px;
-  color: #f4dcae;
-  background: rgba(244, 220, 174, 0.08);
+  color: #e7c46a;
+  background: rgba(231, 196, 106, 0.08);
 }
 
 .auth-benefit strong {
@@ -39,7 +39,7 @@
   padding: 5px 9px;
   border-radius: 999px;
   color: #8b6729;
-  background: rgba(244, 232, 199, 0.5);
+  background: rgba(243, 230, 194, 0.5);
   font-size: 10px;
   font-weight: 900;
 }
@@ -52,7 +52,7 @@
 .auth-contact-choice__label {
   font-size: 13px;
   font-weight: 850;
-  color: #163f36;
+  color: #14263f;
 }
 
 .auth-contact-choice__buttons {
@@ -60,7 +60,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   padding: 5px;
-  border: 1px solid rgba(18, 84, 70, 0.12);
+  border: 1px solid rgba(10, 35, 66, 0.12);
   border-radius: 16px;
   background: rgba(238, 244, 240, 0.72);
 }
@@ -69,7 +69,7 @@
   min-height: 43px;
   border: 0;
   border-radius: 12px;
-  color: #41645d;
+  color: #5b6675;
   background: transparent;
   font: inherit;
   font-size: 12px;
@@ -79,7 +79,7 @@
 
 .auth-contact-choice__buttons button.is-active {
   color: #fff;
-  background: linear-gradient(135deg, #0e5b4d, #0b3d35);
+  background: linear-gradient(135deg, #0a2342, #06172d);
   box-shadow: 0 8px 18px rgba(9, 64, 53, 0.16);
 }
 
@@ -102,9 +102,9 @@
   gap: 5px;
   min-width: 92px;
   padding: 0 10px;
-  border: 1px solid rgba(18, 84, 70, 0.14);
+  border: 1px solid rgba(10, 35, 66, 0.14);
   border-radius: 14px;
-  color: #153f36;
+  color: #14263f;
   background: rgba(247, 250, 248, 0.92);
   font-weight: 850;
   white-space: nowrap;
@@ -115,9 +115,9 @@
   align-items: flex-start;
   gap: 10px;
   padding: 12px 13px;
-  border: 1px solid rgba(18, 84, 70, 0.12);
+  border: 1px solid rgba(10, 35, 66, 0.12);
   border-radius: 15px;
-  color: #48645d;
+  color: #5b6675;
   background: rgba(247, 250, 248, 0.9);
   font-size: 12px;
   line-height: 1.75;
@@ -128,11 +128,11 @@
   height: 18px;
   flex: 0 0 auto;
   margin-top: 2px;
-  accent-color: #0e5b4d;
+  accent-color: #0a2342;
 }
 
 .register-consent a {
-  color: #0e5b4d;
+  color: #0a2342;
   font-weight: 850;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;

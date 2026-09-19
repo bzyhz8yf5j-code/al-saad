@@ -3,7 +3,6 @@ import SwiftUI
 @MainActor
 struct CommunityHubView: View {
     @Environment(\.colorScheme) private var colorScheme
-    @State private var section = 0
 
     var body: some View {
         NavigationStack {
@@ -40,49 +39,18 @@ struct CommunityHubView: View {
                                 .buttonStyle(.plain)
                                 .accessibilityHint("يفتح مساحة بذرة السعد")
                             }
-
-                            VStack(alignment: .leading, spacing: 9) {
-                                Text("مساحات المجتمع")
-                                    .font(.headline)
-                                    .foregroundStyle(colorScheme == .dark ? .white : AlSaadBrand.ink)
-
-                                Picker("مجتمع السعد", selection: $section) {
-                                    Text("أعضاء").tag(0)
-                                    Text("مجالس").tag(1)
-                                    Text("الأسرة").tag(2)
-                                    Text("رحمات").tag(3)
-                                }
-                                .pickerStyle(.segmented)
-                            }
-                            .padding(14)
-                            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                    .stroke(AlSaadBrand.gold.opacity(colorScheme == .dark ? 0.22 : 0.14), lineWidth: 1)
-                            }
                         }
                         .padding(.horizontal, 14)
                         .padding(.top, 12)
                         .padding(.bottom, 10)
                     }
-                    .frame(maxHeight: 315)
+                    .frame(maxHeight: 270)
 
                     Divider()
                         .overlay(AlSaadBrand.gold.opacity(0.12))
 
-                    Group {
-                        switch section {
-                        case 0:
-                            MemberDirectoryView()
-                        case 1:
-                            GroupsView()
-                        case 2:
-                            FamilyView()
-                        default:
-                            RahmatView()
-                        }
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    MemberDirectoryView()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
             .navigationTitle("مجتمع السعد")
@@ -96,10 +64,10 @@ struct CommunityHubView: View {
                 Text("مجتمع السعد")
                     .font(.caption.weight(.bold))
                     .foregroundStyle(AlSaadBrand.gold)
-                Text("صحبة نافعة، بأمان")
+                Text("الأعضاء، بدون تكرار الخدمات")
                     .font(.title3.bold())
                     .foregroundStyle(.white)
-                Text("أعضاء ومجالس وأسرة ورحمات السعد ضمن خصوصية واضحة.")
+                Text("ابحث عن الأعضاء وتواصل بأمان. المجالس ورحمات السعد وسعد الأسرة تبقى في أماكنها الأصلية.")
                     .font(.subheadline)
                     .foregroundStyle(.white.opacity(0.74))
                     .lineSpacing(3)

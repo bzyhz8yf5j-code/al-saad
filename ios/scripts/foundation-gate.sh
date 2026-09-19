@@ -34,6 +34,12 @@ fi
 grep -q 'members/.*avatar' ios/AlSaad/Networking/APIClient.swift
 grep -q 'scenePhase' ios/AlSaad/App/AlSaadApp.swift
 
+# Approved navy + gold identity gate.
+grep -q 'static let navy = Color(red: 10 / 255, green: 35 / 255, blue: 66 / 255)' ios/AlSaad/DesignSystem/AlSaadBrand.swift
+grep -q 'static let navyDeep = Color(red: 6 / 255, green: 23 / 255, blue: 45 / 255)' ios/AlSaad/DesignSystem/AlSaadBrand.swift
+grep -q 'static let gold = Color(red: 212 / 255, green: 166 / 255, blue: 70 / 255)' ios/AlSaad/DesignSystem/AlSaadBrand.swift
+grep -q '.tint(AlSaadBrand.gold)' ios/AlSaad/App/AlSaadApp.swift
+
 # Prelaunch resilience: native reachability is informational only and never queues/replays mutations.
 grep -q 'NWPathMonitor' ios/AlSaad/Infrastructure/ConnectivityStore.swift
 grep -q '@Published private(set) var isConnected' ios/AlSaad/Infrastructure/ConnectivityStore.swift
@@ -60,6 +66,8 @@ grep -q 'sendDirectMessage' ios/AlSaad/Networking/APIClient+AccountSocial.swift
 grep -q 'AccountSettingsView' ios/AlSaad/Member/AccountView.swift
 grep -q 'BlockedMembersView' ios/AlSaad/Member/AccountView.swift
 grep -q 'MessagesInboxView' ios/AlSaad/App/RootView.swift
+grep -q 'GroupsView()' ios/AlSaad/App/RootView.swift
+grep -q 'MushafView()' ios/AlSaad/App/RootView.swift
 
 grep -q 'notifications/unread-count' ios/AlSaad/Networking/APIClient+Community.swift
 grep -q 'notifications/read-all' ios/AlSaad/Networking/APIClient+Community.swift
@@ -69,8 +77,22 @@ grep -q 'reports/users' ios/AlSaad/Networking/APIClient+Community.swift
 grep -q 'reports/messages' ios/AlSaad/Networking/APIClient+Community.swift
 grep -q 'reports/groups' ios/AlSaad/Networking/APIClient+Community.swift
 grep -q 'NotificationCenterView' ios/AlSaad/Member/NoorView.swift
-grep -q 'CommunityHubView' ios/AlSaad/App/RootView.swift
-grep -q 'GroupsView' ios/AlSaad/Community/CommunityHubView.swift
+grep -q 'CommunityHubView' ios/AlSaad/Member/NoorView.swift
+grep -q 'MihrabView()' ios/AlSaad/Member/NoorView.swift
+grep -q 'GroupsView' ios/AlSaad/Member/NoorView.swift
+grep -q 'MemberDirectoryView' ios/AlSaad/Community/CommunityHubView.swift
+if grep -Eq 'GroupsView|FamilyView|RahmatView' ios/AlSaad/Community/CommunityHubView.swift; then
+  echo "CommunityHub must not duplicate councils, family or Rahmat destinations" >&2
+  exit 1
+fi
+if grep -Eq 'الشجرة|SaadTreeGraphic|case tree' ios/AlSaad/Member/AccountView.swift ios/AlSaad/Member/SaadImpactView.swift; then
+  echo "Saad Tree must stay out of the current iPhone UI" >&2
+  exit 1
+fi
+if grep -q 'Text(initial)' ios/AlSaad/Member/AccountView.swift; then
+  echo "Account hero must not return to a first-letter avatar fallback" >&2
+  exit 1
+fi
 grep -q 'ReportSheet' ios/AlSaad/Member/MemberProfileView.swift
 grep -q 'ReportSheet' ios/AlSaad/Messaging/ChatView.swift
 grep -q 'ReportSheet' ios/AlSaad/Community/GroupDetailView.swift
@@ -102,7 +124,7 @@ grep -q 'dua-requests/me' ios/AlSaad/Networking/APIClient+ReleaseParity.swift
 grep -q 'createDuaRequest' ios/AlSaad/Networking/APIClient+ReleaseParity.swift
 grep -q 'prayForDua' ios/AlSaad/Networking/APIClient+ReleaseParity.swift
 grep -q 'updateDuaStatus' ios/AlSaad/Networking/APIClient+ReleaseParity.swift
-grep -q 'RahmatView' ios/AlSaad/Community/CommunityHubView.swift
+grep -q 'RahmatView' ios/AlSaad/Member/NoorView.swift
 grep -q 'DuaView' ios/AlSaad/Rahmat/RahmatView.swift
 grep -q 'سحابة الدعاء' ios/AlSaad/Rahmat/DuaView.swift
 grep -q 'أضف دعاء' ios/AlSaad/Rahmat/DuaView.swift
@@ -116,7 +138,7 @@ grep -q 'updateMemorial' ios/AlSaad/Networking/APIClient+ReleaseParity.swift
 grep -q 'deleteMemorial' ios/AlSaad/Networking/APIClient+ReleaseParity.swift
 grep -q 'تعديل البطاقة' ios/AlSaad/LastingLight/LastingLightView.swift
 grep -q 'حذف البطاقة' ios/AlSaad/LastingLight/LastingLightView.swift
-grep -q 'FamilyView' ios/AlSaad/Community/CommunityHubView.swift
+grep -q 'FamilyView' ios/AlSaad/Member/NoorView.swift
 grep -q 'LastingLightView' ios/AlSaad/Rahmat/RahmatView.swift
 grep -q 'testFamilyDetailDecodesPrivateMembersAndDailyWird' ios/AlSaadTests/ReleaseParityModelsTests.swift
 grep -q 'testMemorialProfileDecodesPrivacySafeFeedContract' ios/AlSaadTests/ReleaseParityModelsTests.swift

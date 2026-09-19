@@ -50,7 +50,7 @@ struct AlSaadApp: App {
                 .environmentObject(prayer)
                 .environmentObject(connectivity)
                 .environment(\.layoutDirection, .rightToLeft)
-                .tint(AlSaadBrand.emerald)
+                .tint(AlSaadBrand.gold)
                 .preferredColorScheme(preferredScheme)
                 .dynamicTypeSize(fontSize.dynamicTypeSize)
                 .transaction { transaction in

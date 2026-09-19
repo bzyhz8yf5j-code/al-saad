@@ -4,8 +4,8 @@
 .member-body {
   --mega-surface: rgba(255, 255, 255, 0.9);
   --mega-surface-soft: rgba(250, 248, 241, 0.82);
-  --mega-border: rgba(15, 104, 79, 0.12);
-  --mega-border-gold: rgba(212, 175, 55, 0.24);
+  --mega-border: rgba(10, 35, 66, 0.12);
+  --mega-border-gold: rgba(212, 166, 70, 0.24);
   --mega-ink: #102d27;
   --mega-muted: #6a7975;
   --mega-shadow: 0 18px 46px rgba(7, 31, 35, 0.07);
@@ -16,13 +16,13 @@
 }
 
 .member-content :where(a, button, input, textarea, select):focus-visible {
-  outline: 3px solid rgba(212, 175, 55, 0.42);
+  outline: 3px solid rgba(212, 166, 70, 0.42);
   outline-offset: 3px;
 }
 
 .member-content :where(input, textarea, select) {
   min-height: 46px;
-  border-color: rgba(15, 104, 79, 0.16);
+  border-color: rgba(10, 35, 66, 0.16);
   border-radius: 15px;
   background: rgba(255, 255, 255, 0.92);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
@@ -34,8 +34,8 @@
 }
 
 .member-content :where(input, textarea, select):focus {
-  border-color: rgba(212, 175, 55, 0.58);
-  box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.09);
+  border-color: rgba(212, 166, 70, 0.58);
+  box-shadow: 0 0 0 4px rgba(212, 166, 70, 0.09);
 }
 
 .member-content :where(button, .button) {
@@ -92,7 +92,7 @@
 .nearby-panel {
   border-color: var(--mega-border);
   background:
-    radial-gradient(circle at 100% 0%, rgba(212, 175, 55, 0.065), transparent 14rem),
+    radial-gradient(circle at 100% 0%, rgba(212, 166, 70, 0.065), transparent 14rem),
     var(--mega-surface);
   box-shadow: var(--mega-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.76);
 }
@@ -114,7 +114,7 @@
   .dua-card:hover,
   .final-space-card:hover {
     transform: translateY(-3px);
-    border-color: rgba(212, 175, 55, 0.36);
+    border-color: rgba(212, 166, 70, 0.36);
     box-shadow: 0 22px 48px rgba(7, 31, 35, 0.1);
   }
 }
@@ -131,7 +131,7 @@
 .mihrab-hero,
 .qibla-hero,
 .impact-hero {
-  border-color: rgba(244, 220, 174, 0.3);
+  border-color: rgba(231, 196, 106, 0.3);
   box-shadow: 0 28px 74px rgba(6, 27, 34, 0.17);
 }
 
@@ -174,7 +174,7 @@
   inset: auto -32px -46px auto;
   width: 108px;
   height: 108px;
-  border: 1px solid rgba(212, 175, 55, 0.09);
+  border: 1px solid rgba(212, 166, 70, 0.09);
   border-radius: 50%;
   content: "";
 }
@@ -185,7 +185,7 @@
 
 .dashboard-section__heading {
   padding-bottom: 14px;
-  border-bottom: 1px solid rgba(15, 104, 79, 0.08);
+  border-bottom: 1px solid rgba(10, 35, 66, 0.08);
 }
 
 .section-card__icon,
@@ -230,13 +230,13 @@
 .saved-verse-card,
 .khatma-card,
 .wird-card {
-  border-color: rgba(15, 104, 79, 0.11);
+  border-color: rgba(10, 35, 66, 0.11);
   box-shadow: 0 16px 38px rgba(7, 31, 35, 0.06);
 }
 
 .mushaf-page {
   background:
-    radial-gradient(circle at 50% -5%, rgba(212, 175, 55, 0.07), transparent 22rem),
+    radial-gradient(circle at 50% -5%, rgba(212, 166, 70, 0.07), transparent 22rem),
     #fffdf8;
 }
 
@@ -323,9 +323,9 @@
 .achievement-card[aria-current='true'],
 .achievement-card.is-unlocked,
 .tree-card.is-active {
-  border-color: rgba(212, 175, 55, 0.34);
+  border-color: rgba(212, 166, 70, 0.34);
   background:
-    radial-gradient(circle at 100% 0%, rgba(212, 175, 55, 0.14), transparent 14rem),
+    radial-gradient(circle at 100% 0%, rgba(212, 166, 70, 0.14), transparent 14rem),
     rgba(255, 253, 247, 0.96);
 }
 
@@ -346,7 +346,7 @@
 
 .final-space-card__icon,
 .final-space-icon {
-  border: 1px solid rgba(212, 175, 55, 0.24);
+  border: 1px solid rgba(212, 166, 70, 0.24);
   box-shadow: 0 10px 24px rgba(7, 46, 36, 0.12);
 }
 
@@ -394,11 +394,11 @@
 
 .member-content th {
   color: #31544b;
-  background: rgba(15, 104, 79, 0.045);
+  background: rgba(10, 35, 66, 0.045);
 }
 
 .member-content :where(th, td) {
-  border-bottom-color: rgba(15, 104, 79, 0.08);
+  border-bottom-color: rgba(10, 35, 66, 0.08);
 }
 
 /* Empty, loading and message states feel intentional. */
@@ -413,7 +413,7 @@
 .member-empty,
 .empty-state,
 .loading-state {
-  border: 1px dashed rgba(15, 104, 79, 0.2);
+  border: 1px dashed rgba(10, 35, 66, 0.2);
   background: rgba(255, 255, 255, 0.62);
 }
 
@@ -423,16 +423,16 @@
 }
 
 .success-state {
-  border-color: rgba(15, 104, 79, 0.18);
-  background: rgba(15, 104, 79, 0.055);
+  border-color: rgba(10, 35, 66, 0.18);
+  background: rgba(10, 35, 66, 0.055);
 }
 
 /* Dark mode — explicit protected-area surface tuning. */
 [data-saad-theme='dark'] .member-body {
   --mega-surface: rgba(12, 33, 28, 0.88);
   --mega-surface-soft: rgba(10, 29, 25, 0.82);
-  --mega-border: rgba(244, 220, 174, 0.13);
-  --mega-border-gold: rgba(212, 175, 55, 0.25);
+  --mega-border: rgba(231, 196, 106, 0.13);
+  --mega-border-gold: rgba(212, 166, 70, 0.25);
   --mega-ink: #f5f0e7;
   --mega-muted: #aab8b3;
   --mega-shadow: 0 18px 46px rgba(0, 0, 0, 0.2);
@@ -440,7 +440,7 @@
 
 [data-saad-theme='dark'] .member-content :where(input, textarea, select) {
   color: #f7f2e8;
-  border-color: rgba(244, 220, 174, 0.14);
+  border-color: rgba(231, 196, 106, 0.14);
   background: rgba(7, 25, 21, 0.82);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
 }
@@ -471,7 +471,7 @@
 [data-saad-theme='dark'] .final-space-panel {
   border-color: var(--mega-border);
   background:
-    radial-gradient(circle at 100% 0%, rgba(212, 175, 55, 0.075), transparent 14rem),
+    radial-gradient(circle at 100% 0%, rgba(212, 166, 70, 0.075), transparent 14rem),
     var(--mega-surface);
   box-shadow: var(--mega-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.025);
 }
@@ -481,15 +481,15 @@
 [data-saad-theme='dark'] .khatma-actions,
 [data-saad-theme='dark'] .wird-actions,
 [data-saad-theme='dark'] .saved-verses-toolbar {
-  border-color: rgba(244, 220, 174, 0.12);
+  border-color: rgba(231, 196, 106, 0.12);
   background: rgba(8, 28, 23, 0.82);
 }
 
 [data-saad-theme='dark'] .mushaf-page {
   color: #eae2d4;
-  border-color: rgba(212, 175, 55, 0.18);
+  border-color: rgba(212, 166, 70, 0.18);
   background:
-    radial-gradient(circle at 50% -5%, rgba(212, 175, 55, 0.075), transparent 22rem),
+    radial-gradient(circle at 50% -5%, rgba(212, 166, 70, 0.075), transparent 22rem),
     #0b211c;
 }
 
@@ -515,13 +515,13 @@
 
 [data-saad-theme='dark'] .member-content th {
   color: #d9e4de;
-  background: rgba(212, 175, 55, 0.045);
+  background: rgba(212, 166, 70, 0.045);
 }
 
 [data-saad-theme='dark'] .member-empty,
 [data-saad-theme='dark'] .empty-state,
 [data-saad-theme='dark'] .loading-state {
-  border-color: rgba(244, 220, 174, 0.15);
+  border-color: rgba(231, 196, 106, 0.15);
   background: rgba(9, 28, 23, 0.7);
 }
 

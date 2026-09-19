@@ -18,11 +18,11 @@
   gap: clamp(26px, 5vw, 58px);
   min-height: 300px;
   padding: clamp(30px, 5vw, 52px);
-  border: 1px solid rgba(244, 220, 174, 0.25);
+  border: 1px solid rgba(231, 196, 106, 0.25);
   border-radius: 34px;
   color: #fffdf7;
   background:
-    radial-gradient(circle at 8% 10%, rgba(244, 220, 174, 0.23), transparent 26rem),
+    radial-gradient(circle at 8% 10%, rgba(231, 196, 106, 0.23), transparent 26rem),
     radial-gradient(circle at 91% 88%, rgba(24, 139, 101, 0.25), transparent 27rem),
     linear-gradient(145deg, #0d6850, #073f34 50%, #071f2b);
   box-shadow: 0 28px 70px rgba(8, 31, 42, 0.16);
@@ -38,7 +38,7 @@
 }
 
 .member-heading--settings .eyebrow {
-  color: #f4dcae;
+  color: #e7c46a;
 }
 
 .member-heading--settings h1 {
@@ -71,7 +71,7 @@
   align-content: start;
   gap: 7px;
   padding: 17px;
-  border: 1px solid rgba(244, 220, 174, 0.15);
+  border: 1px solid rgba(231, 196, 106, 0.15);
   border-radius: 21px;
   background: rgba(255, 255, 255, 0.055);
   backdrop-filter: blur(12px);
@@ -82,13 +82,13 @@
   inset: auto -28px -35px auto;
   width: 86px;
   height: 86px;
-  border: 1px solid rgba(244, 220, 174, 0.11);
+  border: 1px solid rgba(231, 196, 106, 0.11);
   border-radius: 50%;
   content: '';
 }
 
 .settings-heading__summary svg {
-  color: #f4dcae;
+  color: #e7c46a;
 }
 
 .settings-heading__summary strong {
@@ -108,10 +108,10 @@
   align-items: center;
   gap: clamp(22px, 4vw, 38px);
   padding: clamp(22px, 4vw, 34px);
-  border: 1px solid rgba(11, 91, 67, 0.11);
+  border: 1px solid rgba(10, 35, 66, 0.11);
   border-radius: 28px;
   background:
-    radial-gradient(circle at 100% 0%, rgba(212, 175, 55, 0.09), transparent 20rem),
+    radial-gradient(circle at 100% 0%, rgba(212, 166, 70, 0.09), transparent 20rem),
     rgba(255, 255, 255, 0.88);
   box-shadow: 0 16px 38px rgba(8, 31, 42, 0.055);
 }
@@ -120,7 +120,7 @@
   width: 118px;
   height: 118px;
   border: 4px solid rgba(255, 255, 255, 0.88);
-  outline: 1px solid rgba(212, 175, 55, 0.34);
+  outline: 1px solid rgba(212, 166, 70, 0.34);
   border-radius: 32px;
   box-shadow: 0 16px 34px rgba(8, 31, 42, 0.12);
 }
@@ -140,7 +140,7 @@
 .settings-experience > .member-card--wide {
   overflow: hidden;
   padding: 0;
-  border: 1px solid rgba(11, 91, 67, 0.11);
+  border: 1px solid rgba(10, 35, 66, 0.11);
   border-radius: 30px;
   background: rgba(255, 255, 255, 0.89);
   box-shadow: 0 18px 46px rgba(8, 31, 42, 0.06);
@@ -151,7 +151,7 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 7px;
   padding: 10px;
-  border-bottom: 1px solid rgba(11, 91, 67, 0.08);
+  border-bottom: 1px solid rgba(10, 35, 66, 0.08);
   background: linear-gradient(145deg, rgba(243, 248, 245, 0.92), rgba(250, 247, 239, 0.9));
 }
 
@@ -175,7 +175,7 @@
 }
 
 .settings-tabs button[aria-selected='true'] {
-  border-color: rgba(244, 220, 174, 0.24);
+  border-color: rgba(231, 196, 106, 0.24);
   color: #fff;
   background: linear-gradient(135deg, #126c53, #0a4639 55%, #092d36);
   box-shadow: 0 9px 22px rgba(8, 67, 54, 0.16);
@@ -218,7 +218,7 @@
 .settings-form .field select,
 .settings-form .field textarea {
   min-height: 51px;
-  border: 1px solid rgba(11, 91, 67, 0.14);
+  border: 1px solid rgba(10, 35, 66, 0.14);
   border-radius: 15px;
   color: #143d35;
   background: rgba(251, 253, 251, 0.98);
@@ -234,10 +234,10 @@
 .settings-form .field input:focus,
 .settings-form .field select:focus,
 .settings-form .field textarea:focus {
-  border-color: rgba(212, 175, 55, 0.66);
+  border-color: rgba(212, 166, 70, 0.66);
   outline: none;
   background: #fff;
-  box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.09);
+  box-shadow: 0 0 0 4px rgba(212, 166, 70, 0.09);
 }
 
 .settings-form .toggle-row {
@@ -247,7 +247,7 @@
   justify-content: space-between;
   gap: 14px;
   padding: 13px 15px;
-  border: 1px solid rgba(11, 91, 67, 0.09);
+  border: 1px solid rgba(10, 35, 66, 0.09);
   border-radius: 16px;
   color: #294e44;
   background: linear-gradient(145deg, rgba(248, 251, 249, 0.96), rgba(244, 248, 245, 0.85));
@@ -265,10 +265,10 @@
 .settings-form .form-message {
   margin: 0;
   padding: 12px 14px;
-  border: 1px solid rgba(11, 91, 67, 0.1);
+  border: 1px solid rgba(10, 35, 66, 0.1);
   border-radius: 14px;
   color: #0d604b;
-  background: rgba(15, 104, 79, 0.055);
+  background: rgba(10, 35, 66, 0.055);
   font-size: 0.78rem;
   font-weight: 800;
 }
@@ -287,7 +287,7 @@
 
 .settings-form .settings-actions .button--primary {
   min-width: 180px;
-  border-color: rgba(244, 220, 174, 0.28);
+  border-color: rgba(231, 196, 106, 0.28);
   background: linear-gradient(135deg, #11684f, #0a473a 55%, #082f38);
   box-shadow: 0 10px 23px rgba(8, 67, 54, 0.15);
 }
@@ -307,10 +307,10 @@
   overflow: hidden;
   min-height: 118px;
   padding: 20px;
-  border: 1px solid rgba(11, 91, 67, 0.11);
+  border: 1px solid rgba(10, 35, 66, 0.11);
   border-radius: 22px;
   background:
-    radial-gradient(circle at 100% 0%, rgba(212, 175, 55, 0.1), transparent 70%),
+    radial-gradient(circle at 100% 0%, rgba(212, 166, 70, 0.1), transparent 70%),
     rgba(255, 255, 255, 0.89);
   box-shadow: 0 13px 30px rgba(8, 31, 42, 0.05);
 }
@@ -320,7 +320,7 @@
   inset: auto -31px -41px auto;
   width: 96px;
   height: 96px;
-  border: 1px solid rgba(212, 175, 55, 0.09);
+  border: 1px solid rgba(212, 166, 70, 0.09);
   border-radius: 50%;
   content: '';
 }
@@ -340,7 +340,7 @@
 
 .security-workspace > .member-card--wide {
   padding: clamp(22px, 4vw, 32px);
-  border: 1px solid rgba(11, 91, 67, 0.11);
+  border: 1px solid rgba(10, 35, 66, 0.11);
   border-radius: 28px;
   background: rgba(255, 255, 255, 0.89);
   box-shadow: 0 16px 40px rgba(8, 31, 42, 0.055);
@@ -350,7 +350,7 @@
   align-items: flex-start;
   gap: 18px;
   padding-bottom: 17px;
-  border-bottom: 1px solid rgba(11, 91, 67, 0.08);
+  border-bottom: 1px solid rgba(10, 35, 66, 0.08);
 }
 
 .security-section-heading h2,
@@ -374,7 +374,7 @@
   overflow: hidden;
   min-height: 112px;
   padding: 17px 18px;
-  border: 1px solid rgba(11, 91, 67, 0.1);
+  border: 1px solid rgba(10, 35, 66, 0.1);
   border-radius: 18px;
   background: linear-gradient(145deg, rgba(250, 252, 250, 0.98), rgba(244, 248, 245, 0.9));
   transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
@@ -382,7 +382,7 @@
 
 .security-row:hover {
   transform: translateY(-1px);
-  border-color: rgba(212, 175, 55, 0.3);
+  border-color: rgba(212, 166, 70, 0.3);
   box-shadow: 0 12px 28px rgba(8, 31, 42, 0.055);
 }
 
@@ -396,9 +396,9 @@
 }
 
 .security-badge {
-  border: 1px solid rgba(212, 175, 55, 0.2);
+  border: 1px solid rgba(212, 166, 70, 0.2);
   color: #785d28;
-  background: rgba(244, 232, 199, 0.58);
+  background: rgba(243, 230, 194, 0.58);
 }
 
 .security-row__actions {
@@ -412,7 +412,7 @@
 }
 
 .security-workspace .button--ghost {
-  border-color: rgba(11, 91, 67, 0.13);
+  border-color: rgba(10, 35, 66, 0.13);
   border-radius: 12px;
   color: #175b4a;
   background: rgba(255, 255, 255, 0.72);
@@ -420,7 +420,7 @@
 
 .settings-experience :is(button, input, select, textarea):focus-visible,
 .security-workspace :is(button, input, select, textarea):focus-visible {
-  outline: 3px solid rgba(212, 175, 55, 0.38);
+  outline: 3px solid rgba(212, 166, 70, 0.38);
   outline-offset: 3px;
 }
 
@@ -428,7 +428,7 @@ html[data-saad-theme='dark'] .settings-experience .avatar-manager,
 html[data-saad-theme='dark'] .settings-experience > .member-card--wide,
 html[data-saad-theme='dark'] .security-summary .member-card,
 html[data-saad-theme='dark'] .security-workspace > .member-card--wide {
-  border-color: rgba(244, 220, 174, 0.12);
+  border-color: rgba(231, 196, 106, 0.12);
   background: rgba(12, 33, 28, 0.88);
   box-shadow: 0 20px 46px rgba(0, 0, 0, 0.18);
 }
@@ -451,7 +451,7 @@ html[data-saad-theme='dark'] .security-row small {
 }
 
 html[data-saad-theme='dark'] .settings-tabs {
-  border-color: rgba(244, 220, 174, 0.08);
+  border-color: rgba(231, 196, 106, 0.08);
   background: linear-gradient(145deg, rgba(8, 27, 22, 0.92), rgba(12, 31, 27, 0.9));
 }
 
@@ -467,31 +467,31 @@ html[data-saad-theme='dark'] .settings-tabs button:hover {
 html[data-saad-theme='dark'] .settings-form .field input,
 html[data-saad-theme='dark'] .settings-form .field select,
 html[data-saad-theme='dark'] .settings-form .field textarea {
-  border-color: rgba(244, 220, 174, 0.12);
+  border-color: rgba(231, 196, 106, 0.12);
   color: #f4efe7;
   background: rgba(7, 24, 20, 0.82);
 }
 
 html[data-saad-theme='dark'] .settings-form .toggle-row,
 html[data-saad-theme='dark'] .security-row {
-  border-color: rgba(244, 220, 174, 0.1);
+  border-color: rgba(231, 196, 106, 0.1);
   background: linear-gradient(145deg, rgba(9, 29, 24, 0.94), rgba(11, 33, 28, 0.88));
 }
 
 html[data-saad-theme='dark'] .settings-form .form-message {
   border-color: rgba(82, 181, 143, 0.14);
   color: #98d8bf;
-  background: rgba(23, 139, 101, 0.08);
+  background: rgba(13, 44, 80, 0.08);
 }
 
 html[data-saad-theme='dark'] .security-badge {
-  border-color: rgba(244, 220, 174, 0.14);
+  border-color: rgba(231, 196, 106, 0.14);
   color: #e5c77f;
-  background: rgba(212, 175, 55, 0.09);
+  background: rgba(212, 166, 70, 0.09);
 }
 
 html[data-saad-theme='dark'] .security-workspace .button--ghost {
-  border-color: rgba(244, 220, 174, 0.12);
+  border-color: rgba(231, 196, 106, 0.12);
   color: #e2cf9d;
   background: rgba(255, 255, 255, 0.035);
 }

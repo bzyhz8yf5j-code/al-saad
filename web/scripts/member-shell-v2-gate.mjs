@@ -21,11 +21,11 @@ requireAll(navigation, [
   "{ href: '/rahmat', label: 'رحمات السعد'",
   "{ href: '/family', label: 'سعد الأسرة'",
   "{ href: '/messages', label: 'الرسائل'",
+  "{ href: '/community', label: 'مجتمع السعد'",
   "{ href: '/sections', label: 'خدمات أخرى'",
   'className="member-nav-more"',
   'خدمات أخرى',
 ], 'Simplified desktop navigation');
-
 const mobileBlock = navigation.slice(
   navigation.indexOf('const mobileItems'),
   navigation.indexOf('function matchesPath'),
@@ -49,6 +49,9 @@ requireAll(dashboard, [
   'سعد الأسرة',
   'حسابي',
   '<MemberStatusRail',
+  'dashboard-mobile-secondary',
+  'href="/mihrab"',
+  'href="/community"',
 ], 'Focused dashboard');
 const servicesIndex = dashboard.indexOf('mainDestinations.map');
 const statusIndex = dashboard.indexOf('<MemberStatusRail');
@@ -59,6 +62,32 @@ for (const crowdedMarker of ['saadSectionGroups.map', 'dashboard-sections">', 'd
   if (dashboard.includes(crowdedMarker)) {
     throw new Error(`Dashboard became crowded again: ${crowdedMarker}`);
   }
+}
+
+const community = await readFile('app/(member)/community/page.tsx', 'utf8');
+requireAll(community, [
+  'الأعضاء والتواصل',
+  'قريب منك',
+  'بذرة السعد',
+  'المجالس ورحمات السعد وسعد الأسرة',
+], 'Unique Community landing');
+for (const duplicate of ['CommunityWorkspace', '<MemberStatusRail', "href: '/majalis'", "href: '/family'", "href: '/rahmat'"]) {
+  if (community.includes(duplicate)) {
+    throw new Error(`Community duplicated another canonical service: ${duplicate}`);
+  }
+}
+
+const quickActions = await readFile('components/member/member-quick-actions.tsx', 'utf8');
+if (quickActions.includes('href="/community"')) {
+  throw new Error('Community should have one navigation entry, not another quick-action duplicate.');
+}
+if (navigation.includes("href: '/nearby'") || quickActions.includes('href="/nearby"')) {
+  throw new Error('Nearby must stay inside Community instead of appearing as a duplicate navigation path.');
+}
+
+const sectionRegistry = await readFile('lib/saad-sections.ts', 'utf8');
+if (sectionRegistry.includes("slug: 'community'")) {
+  throw new Error('Section registry must not publish a duplicate Community/councils card.');
 }
 
 const sections = await readFile('app/(member)/sections/page.tsx', 'utf8');
@@ -79,11 +108,15 @@ if (!publicSite.includes("'/sections'")) {
   throw new Error('Sections directory is missing from private indexing boundary');
 }
 
+const brandStyles = await readFile('app/(member)/member-brand-navy-gold.css', 'utf8');
+requireAll(brandStyles, ['#0a2342', '#06172d', '#d4a646', '.member-bottom-nav'], 'Approved member navy/gold identity');
+
 const shellStyles = await readFile('app/(member)/member-shell-v2.css', 'utf8');
 requireAll(shellStyles, [
   '.member-nav-more',
   '.dashboard-hero--focused',
   '.dashboard-quick--focused',
+  'grid-template-columns: repeat(3, minmax(0, 1fr))',
   '.dashboard-sections-cta',
   '.sections-directory-nav',
   'grid-template-columns: repeat(5, minmax(0, 1fr)) !important',

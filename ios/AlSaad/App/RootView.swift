@@ -69,11 +69,11 @@ private struct MemberTabView: View {
             NoorView()
                 .tabItem { Label("الرئيسية", systemImage: "house.fill") }
 
-            MihrabView()
-                .tabItem { Label("محراب السعد", systemImage: "moon.stars") }
+            GroupsView()
+                .tabItem { Label("المجالس", systemImage: "person.3.fill") }
 
-            CommunityHubView()
-                .tabItem { Label("المجتمع", systemImage: "person.3.fill") }
+            MushafView()
+                .tabItem { Label("القرآن", systemImage: "book.closed.fill") }
 
             MessagesInboxView()
                 .tabItem { Label("الرسائل", systemImage: "message.fill") }
@@ -82,7 +82,7 @@ private struct MemberTabView: View {
                 .tabItem { Label("الحساب", systemImage: "person.crop.circle") }
         }
         .tint(AlSaadBrand.gold)
-        .toolbarBackground(AlSaadBrand.emeraldDeep.opacity(0.98), for: .tabBar)
+        .toolbarBackground(AlSaadBrand.navyDeep.opacity(0.98), for: .tabBar)
         .toolbarBackground(.visible, for: .tabBar)
         .toolbarColorScheme(.dark, for: .tabBar)
     }

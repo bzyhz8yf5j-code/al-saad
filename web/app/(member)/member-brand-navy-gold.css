@@ -1,0 +1,240 @@
+/* Final member visual layer for the approved navy + gold identity.
+   Imported last on purpose so old green-era batches cannot override the current brand. */
+
+.member-body {
+  --member-glass: rgba(252, 251, 248, 0.9);
+  --member-gold-line: rgba(212, 166, 70, 0.3);
+  --member-emerald-glow: rgba(10, 35, 66, 0.1);
+  background:
+    radial-gradient(circle at 86% 2%, rgba(212, 166, 70, 0.16), transparent 25rem),
+    radial-gradient(circle at 9% 24%, rgba(10, 35, 66, 0.1), transparent 29rem),
+    linear-gradient(180deg, #fcfbf8 0%, #f7f3ea 48%, #eee9df 100%);
+}
+
+.member-sidebar {
+  border-left-color: rgba(212, 166, 70, 0.28);
+  background:
+    radial-gradient(circle at 18% 2%, rgba(231, 196, 106, 0.18), transparent 23%),
+    radial-gradient(circle at 90% 72%, rgba(13, 44, 80, 0.45), transparent 35%),
+    linear-gradient(165deg, #0a2342 0%, #081d35 46%, #06172d 100%);
+  box-shadow: -16px 0 45px rgba(6, 23, 45, 0.18);
+}
+
+.member-topbar {
+  border-color: rgba(10, 35, 66, 0.12);
+  background: rgba(252, 251, 248, 0.88);
+  box-shadow:
+    0 18px 42px rgba(6, 23, 45, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78);
+}
+
+.topbar-action {
+  border-color: rgba(10, 35, 66, 0.13);
+  color: #0a2342;
+  background: rgba(247, 243, 234, 0.82);
+}
+
+.topbar-action:hover,
+.topbar-action:focus-visible {
+  border-color: rgba(212, 166, 70, 0.42);
+  color: #06172d;
+  background: rgba(243, 230, 194, 0.58);
+}
+
+.dashboard-hero,
+.section-shell-hero,
+.noor-hero--member,
+.saad-card-hero,
+.quran-hero,
+.impact-hero,
+.impact-report-hero {
+  border-color: rgba(212, 166, 70, 0.32) !important;
+  background:
+    radial-gradient(circle at 10% 8%, rgba(231, 196, 106, 0.22), transparent 30%),
+    radial-gradient(circle at 88% 88%, rgba(13, 44, 80, 0.48), transparent 36%),
+    linear-gradient(145deg, #0a2342 0%, #081d35 52%, #06172d 100%) !important;
+  box-shadow: 0 26px 66px rgba(6, 23, 45, 0.2);
+}
+
+.dashboard-quick__item,
+.member-card,
+.section-card,
+.settings-form,
+.settings-profile-hero {
+  border-color: rgba(10, 35, 66, 0.11);
+}
+
+.dashboard-quick__icon,
+.section-card__icon,
+.settings-profile-hero__actions a,
+.settings-font-size button {
+  color: #0a2342;
+}
+
+.dashboard-quick__icon,
+.section-card__icon {
+  background: linear-gradient(145deg, #e8eef6, #fcfbf8);
+}
+
+.dashboard-quick__item:hover,
+.dashboard-quick__item:focus-visible,
+.section-card:hover,
+.section-card:focus-within {
+  border-color: rgba(212, 166, 70, 0.42);
+  box-shadow: 0 16px 36px rgba(6, 23, 45, 0.09);
+}
+
+.member-nav a.is-active {
+  border-color: rgba(212, 166, 70, 0.3);
+  background: linear-gradient(90deg, rgba(212, 166, 70, 0.18), rgba(255,255,255,0.06));
+  box-shadow: inset -3px 0 0 #d4a646;
+}
+
+.member-nav a.is-active svg,
+.member-nav a svg,
+.member-nav-more > summary svg {
+  color: #e7c46a;
+}
+
+.settings-profile-hero__avatar,
+.settings-profile-hero__copy h1,
+.settings-experience .member-heading--settings h1,
+.settings-form__intro strong,
+.settings-advanced > summary {
+  color: #14263f;
+}
+
+.settings-experience .settings-tabs button[aria-selected='true'],
+.settings-font-size button.is-active {
+  border-color: #0a2342;
+  background: #0a2342;
+  box-shadow: 0 7px 18px rgba(6, 23, 45, 0.18);
+}
+
+.settings-accessibility {
+  border-color: rgba(212, 166, 70, 0.2);
+  background: rgba(243, 230, 194, 0.52);
+}
+
+.member-bottom-nav {
+  border-color: rgba(231, 196, 106, 0.26) !important;
+  background: linear-gradient(160deg, rgba(10, 35, 66, 0.98), rgba(6, 23, 45, 0.99)) !important;
+  box-shadow:
+    0 20px 50px rgba(6, 23, 45, 0.36),
+    inset 0 1px 0 rgba(255,255,255,.06) !important;
+}
+
+.member-bottom-nav a.is-active {
+  border-color: rgba(231, 196, 106, 0.18) !important;
+  background: linear-gradient(160deg, rgba(255,255,255,.11), rgba(212,166,70,.1)) !important;
+}
+
+[data-saad-theme='dark'] .member-body,
+[data-theme='dark'] .member-body {
+  background:
+    radial-gradient(circle at 84% 2%, rgba(212, 166, 70, 0.13), transparent 25rem),
+    linear-gradient(180deg, #06172d 0%, #081d35 50%, #06172d 100%);
+}
+
+[data-saad-theme='dark'] .member-topbar,
+[data-theme='dark'] .member-topbar,
+[data-saad-theme='dark'] .dashboard-quick__item,
+[data-theme='dark'] .dashboard-quick__item,
+[data-saad-theme='dark'] .member-card,
+[data-theme='dark'] .member-card,
+[data-saad-theme='dark'] .settings-profile-hero,
+[data-theme='dark'] .settings-profile-hero,
+[data-saad-theme='dark'] .settings-experience .settings-form,
+[data-theme='dark'] .settings-experience .settings-form {
+  border-color: rgba(231, 196, 106, 0.14);
+  background: rgba(13, 44, 80, 0.54);
+}
+
+[data-saad-theme='dark'] .dashboard-quick__icon,
+[data-theme='dark'] .dashboard-quick__icon {
+  color: #e7c46a;
+  background: rgba(231, 196, 106, 0.09);
+}
+
+[data-saad-theme='dark'] .settings-profile-hero__copy h1,
+[data-theme='dark'] .settings-profile-hero__copy h1,
+[data-saad-theme='dark'] .settings-form__intro strong,
+[data-theme='dark'] .settings-form__intro strong,
+[data-saad-theme='dark'] .settings-advanced > summary,
+[data-theme='dark'] .settings-advanced > summary {
+  color: #f5f1e8;
+}
+
+@media (max-width: 900px) {
+  .member-sidebar {
+    background:
+      radial-gradient(circle at 14% 0%, rgba(231, 196, 106, 0.16), transparent 36%),
+      linear-gradient(110deg, #0a2342, #081d35 56%, #06172d);
+  }
+}
+
+
+.dashboard-mobile-secondary {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .dashboard-mobile-secondary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin: 12px 0 18px;
+  }
+
+  .dashboard-mobile-secondary > a {
+    display: flex;
+    min-height: 64px;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    border: 1px solid rgba(10, 35, 66, 0.12);
+    border-radius: 17px;
+    background: rgba(252, 251, 248, 0.86);
+    box-shadow: 0 10px 24px rgba(6, 23, 45, 0.055);
+  }
+
+  .dashboard-mobile-secondary > a > svg {
+    flex: 0 0 auto;
+    color: #d4a646;
+  }
+
+  .dashboard-mobile-secondary > a > span {
+    display: grid;
+    min-width: 0;
+    gap: 2px;
+  }
+
+  .dashboard-mobile-secondary strong {
+    color: #14263f;
+    font-size: 0.76rem;
+  }
+
+  .dashboard-mobile-secondary small {
+    overflow: hidden;
+    color: #5b6675;
+    font-size: 0.65rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-saad-theme='dark'] .dashboard-mobile-secondary > a,
+  [data-theme='dark'] .dashboard-mobile-secondary > a {
+    border-color: rgba(231, 196, 106, 0.15);
+    background: rgba(13, 44, 80, 0.58);
+  }
+
+  [data-saad-theme='dark'] .dashboard-mobile-secondary strong,
+  [data-theme='dark'] .dashboard-mobile-secondary strong {
+    color: #f5f1e8;
+  }
+
+  [data-saad-theme='dark'] .dashboard-mobile-secondary small,
+  [data-theme='dark'] .dashboard-mobile-secondary small {
+    color: #b8bfca;
+  }
+}

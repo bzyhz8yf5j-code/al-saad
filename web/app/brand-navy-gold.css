@@ -1,0 +1,134 @@
+/* Approved Al-Saad navy + gold identity.
+   Final global visual layer: public pages, auth, and shared controls. */
+
+:root {
+  --saad-navy: #0a2342;
+  --saad-navy-deep: #06172d;
+  --saad-navy-raised: #0d2c50;
+  --saad-gold: #d4a646;
+  --saad-gold-light: #e7c46a;
+  --saad-ivory: #f7f3ea;
+  --saad-white: #fcfbf8;
+  --saad-warm-gray: #e7e1d6;
+}
+
+html[data-saad-theme='dark'],
+html[data-theme='dark'] {
+  --saad-ink: #f5f1e8;
+  --saad-muted: #b8bfca;
+  --saad-deep: #f5f1e8;
+  --saad-green: #e7c46a;
+  --saad-green-soft: rgba(231, 196, 106, 0.12);
+  --saad-paper: #06172d;
+  --saad-card: rgba(13, 44, 80, 0.72);
+  --saad-line: rgba(231, 196, 106, 0.18);
+}
+
+body {
+  background:
+    radial-gradient(circle at 88% 5%, rgba(212, 166, 70, 0.16), transparent 30rem),
+    radial-gradient(circle at 8% 32%, rgba(10, 35, 66, 0.1), transparent 34rem),
+    var(--saad-paper);
+}
+
+.site-header,
+.noor-header {
+  border-color: rgba(10, 35, 66, 0.09);
+}
+
+.brand-mark__symbol {
+  border-color: rgba(212, 166, 70, 0.48);
+  color: #f6e4b0;
+  background:
+    radial-gradient(circle at 28% 22%, rgba(255,255,255,.15), transparent 34%),
+    linear-gradient(145deg, #0a2342, #06172d);
+  box-shadow: 0 10px 25px rgba(6, 23, 45, 0.22);
+}
+
+.site-nav a:hover,
+.site-nav a:focus-visible {
+  color: #0a2342;
+  background: #e8eef6;
+}
+
+.button--primary {
+  color: #fff;
+  background: linear-gradient(135deg, #0a2342, #06172d);
+  box-shadow: 0 12px 28px rgba(6, 23, 45, 0.2);
+}
+
+.button--secondary {
+  color: #0a2342;
+  background: #e8eef6;
+}
+
+.button--ghost {
+  border-color: rgba(10, 35, 66, 0.14);
+  color: #0a2342;
+}
+
+.hero h1 span,
+.feature-card__icon,
+.auth-switch a,
+.noor-card__tag {
+  color: #0a2342;
+}
+
+.feature-card__icon,
+.noor-card__tag {
+  background: #e8eef6;
+}
+
+.hero-panel,
+.auth-aside,
+.noor-card--featured {
+  background:
+    radial-gradient(circle at 15% 10%, rgba(231, 196, 106, 0.22), transparent 30%),
+    linear-gradient(145deg, #0a2342 0%, #06172d 76%);
+}
+
+.section--soft {
+  border-color: rgba(10, 35, 66, 0.07);
+  background: rgba(232, 238, 246, 0.42);
+}
+
+.auth-card,
+.field input,
+.field select {
+  border-color: rgba(10, 35, 66, 0.14);
+}
+
+.form-message--info {
+  border-color: rgba(10, 35, 66, 0.16);
+  color: #0a2342;
+  background: rgba(232, 238, 246, 0.68);
+}
+
+.home-premium::after {
+  background: radial-gradient(circle, rgba(10, 35, 66, 0.14), transparent 68%);
+}
+
+.auth-aside {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(231, 196, 106, 0.2), transparent 28%),
+    radial-gradient(circle at 89% 83%, rgba(13, 44, 80, 0.36), transparent 34%),
+    linear-gradient(145deg, #0a2342 0%, #06172d 74%);
+}
+
+.register-progress button.is-active > span,
+.register-progress button.is-complete > span {
+  border-color: #0a2342;
+  background: #0a2342;
+}
+
+.register-progress__line {
+  background: linear-gradient(90deg, rgba(212, 166, 70, 0.48), rgba(10, 35, 66, 0.18));
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-saad-theme='light']) body {
+    background:
+      radial-gradient(circle at 86% 4%, rgba(212, 166, 70, 0.12), transparent 28rem),
+      linear-gradient(180deg, #06172d, #081d35 58%, #06172d);
+  }
+}

@@ -1,72 +1,67 @@
 import type { Metadata } from 'next';
-import { MemberStatusRail } from '@/components/member/member-status-rail';
-import {
-  CommunityWorkspace,
-  type CommunityGroup,
-  type CommunityInvitation,
-} from '@/components/community/community-workspace';
-import { authenticatedJson } from '@/lib/authenticated-api';
-import { currentMember } from '@/lib/auth-proxy';
-import './community.css';
+import Link from 'next/link';
+import { SaadIcon } from '@/components/brand/saad-icon';
 
 export const metadata: Metadata = { title: 'مجتمع السعد' };
-export const dynamic = 'force-dynamic';
 
-export default async function CommunityPage() {
-  const [member, groups, discover, invitations] = await Promise.all([
-    currentMember(),
-    authenticatedJson<CommunityGroup[]>('/groups'),
-    authenticatedJson<CommunityGroup[]>('/groups/discover'),
-    authenticatedJson<CommunityInvitation[]>('/group-invitations'),
-  ]);
+const communityDestinations = [
+  {
+    href: '/messages' as const,
+    title: 'الأعضاء والتواصل',
+    description: 'ابحث عن عضو وابدأ محادثة آمنة من مكان واحد.',
+    icon: 'community',
+  },
+  {
+    href: '/nearby' as const,
+    title: 'قريب منك',
+    description: 'المساجد القريبة بعد موافقتك على استخدام الموقع.',
+    icon: 'nearby',
+  },
+  {
+    href: '/seed' as const,
+    title: 'بذرة السعد',
+    description: 'أرسل فكرتك النافعة وتابعها بدون خلطها بباقي الخدمات.',
+    icon: 'seed',
+  },
+];
 
-  const displayName =
-    member?.profile?.displayName ??
-    member?.profile?.fullName ??
-    member?.email?.split('@')[0] ??
-    'عضو السعد';
-
+export default function CommunityPage() {
   return (
     <>
-      <section className="community-hero">
-        <div className="community-hero__copy">
+      <section className="member-heading member-heading--sections">
+        <div>
           <span className="eyebrow">مجتمع السعد</span>
-          <h1>صحبة هادئة تجمع الأثر والقرآن</h1>
+          <h1>المجتمع بدون تكرار</h1>
           <p>
-            شاهد حالات الأعضاء، أنشئ أو انضم إلى مجموعة قرآنية، وتابع الدعوات من
-            مساحة واحدة تحافظ على الخصوصية والوضوح.
+            الأعضاء والتواصل والخدمات القريبة فقط. المجالس ورحمات السعد وسعد الأسرة
+            تبقى في وجهاتها الأصلية.
           </p>
-          <div className="community-hero__chips" aria-label="خصائص مجتمع السعد">
-            <span>حالات 24 ساعة</span>
-            <span>مجموعات مفتوحة أو بالدعوة</span>
-            <span>رجال ونساء كلٌ في مجموعته</span>
-          </div>
         </div>
-        <aside className="community-hero__summary" aria-label="ملخص مجتمع السعد">
-          <span>مساحة العضو</span>
-          <strong>{displayName}</strong>
-          <div>
-            <b>{groups?.length ?? 0}</b>
-            <small>مجموعاتي</small>
-          </div>
-          <div>
-            <b>{invitations?.length ?? 0}</b>
-            <small>دعوات جديدة</small>
-          </div>
-        </aside>
       </section>
 
-      {member ? (
-        <MemberStatusRail
-          viewer={{ publicId: member.publicId, displayName }}
-        />
-      ) : null}
+      <section className="dashboard-focus" aria-labelledby="community-destinations">
+        <div className="dashboard-focus__heading">
+          <div>
+            <span className="eyebrow">وجهات المجتمع</span>
+            <h2 id="community-destinations">ثلاثة مسارات واضحة</h2>
+          </div>
+        </div>
 
-      <CommunityWorkspace
-        initialDiscover={discover ?? []}
-        initialGroups={groups ?? []}
-        initialInvitations={invitations ?? []}
-      />
+        <div className="dashboard-quick dashboard-quick--focused">
+          {communityDestinations.map((item) => (
+            <Link className="dashboard-quick__item" href={item.href} key={item.href}>
+              <span className="dashboard-quick__icon">
+                <SaadIcon name={item.icon} size={25} />
+              </span>
+              <span className="dashboard-quick__copy">
+                <strong>{item.title}</strong>
+                <small>{item.description}</small>
+              </span>
+              <span className="dashboard-quick__arrow" aria-hidden="true">←</span>
+            </Link>
+          ))}
+        </div>
+      </section>
     </>
   );
 }

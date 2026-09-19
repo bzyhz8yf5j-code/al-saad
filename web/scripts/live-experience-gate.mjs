@@ -239,11 +239,12 @@ for (const required of [
 
 const saadSections = await readFile('lib/saad-sections.ts', 'utf8');
 if (
-  !saadSections.includes("section.slug === 'fajr'") ||
-  !saadSections.includes("'/today#fajr-al-saad'") ||
-  !saadSections.includes("title: 'نور اليوم'")
+  !noorTodayExperience.includes('fajr-al-saad') ||
+  !saadSections.includes("title: 'نور اليوم'") ||
+  saadSections.includes("slug: 'fajr'") ||
+  saadSections.includes("slug: 'place'")
 ) {
-  throw new Error('Fajr Al-Saad must stay inside the live Noor Al-Youm route');
+  throw new Error('Fajr and Place must stay inside Noor Al-Youm and Nearby instead of duplicating top-level routes');
 }
 
 const majalisPage = await readFile('app/(member)/majalis/page.tsx', 'utf8');

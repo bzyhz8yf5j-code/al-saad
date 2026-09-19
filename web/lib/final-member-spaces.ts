@@ -53,13 +53,6 @@ export const DAILY_PAUSES: readonly DailyPause[] = [
     action: 'افتح قريب منك',
   },
   {
-    title: 'استمرار بلا منافسة',
-    prompt: 'قارن تقدمك بنفسك لا بالآخرين، وانظر إلى ما استمر معك بدل أن تنشغل بالأرقام وحدها.',
-    followUp: 'شجرة السعد تعرض رحلة تقدمك الشخصية من دون ترتيب بين الأعضاء.',
-    href: '/saad-tree',
-    action: 'شاهد شجرة السعد',
-  },
-  {
     title: 'فكرة صغيرة',
     prompt: 'إذا لاحظت شيئاً يمكن أن يجعل السعد أبسط أو أنفع، اكتب الفكرة بوضوح قبل أن تنساها.',
     followUp: 'بذرة السعد تستقبل الفكرة وتتيح لك متابعة حالة مراجعتها.',
@@ -79,10 +72,8 @@ export const SAAD_LIBRARY_LINKS: readonly MemberSpaceLink[] = [
   { title: 'رحمات السعد', description: 'بوابة واحدة للدعاء العام والخاص و«نور باقٍ».', href: '/rahmat', icon: 'rahmat', category: 'دعاء' },
   { title: 'مجالس السعد', description: 'مجالس خاصة ودعوات آمنة وقائمة أعضاء.', href: '/majalis', icon: 'majalis', category: 'مجتمع' },
   { title: 'سعد الأسرة', description: 'مساحة الأسرة والورد المشترك والتنبيهات.', href: '/family', icon: 'family', category: 'مجتمع' },
-  { title: 'مجتمع السعد', description: 'المجموعات والحالات والدعوات والانضمام.', href: '/community', icon: 'community', category: 'مجتمع' },
   { title: 'قريب منك', description: 'المساجد القريبة والخريطة والتأكيد المجتمعي.', href: '/nearby', icon: 'nearby', category: 'مجتمع' },
   { title: 'بطاقة السعد', description: 'ملخص مرئي لتقدم العضو وأثره.', href: '/saad-card', icon: 'saad-card', category: 'أثر' },
-  { title: 'شجرة السعد', description: 'مراحل نمو بصرية مرتبطة بتقدمك الحقيقي.', href: '/saad-tree', icon: 'saad-tree', category: 'أثر' },
   { title: 'لوحة الإنجازات', description: 'إنجازاتك المفتوحة وقيد التقدم بلا منافسة.', href: '/achievements', icon: 'achievements', category: 'أثر' },
   { title: 'تقرير أثر السعد', description: 'ملخص شخصي خاص لا ينشر تلقائياً.', href: '/impact-report', icon: 'impact-report', category: 'أثر' },
   { title: 'بذرة السعد', description: 'إرسال فكرة نافعة ومتابعة حالة مراجعتها.', href: '/seed', icon: 'seed', category: 'أثر' },
@@ -92,7 +83,6 @@ export const DAR_LINKS: readonly MemberSpaceLink[] = [
   { title: 'القرآن الكريم', description: 'المصحف الكامل والآيات وحفظ موضع القراءة.', href: '/quran', icon: 'quran', category: 'قرآن' },
   { title: 'نور اليوم', description: 'نافذة اليوم التي تجمع الفجر والنية والذكر والورد.', href: '/today', icon: 'today', category: 'يومي' },
   { title: 'مجالس السعد', description: 'مجالس خاصة ودعوات آمنة وقائمة أعضاء.', href: '/majalis', icon: 'majalis', category: 'مجتمع' },
-  { title: 'مجتمع السعد', description: 'المجموعات والحالات والدعوات والانضمام.', href: '/community', icon: 'community', category: 'مجتمع' },
   { title: 'مكتبة السعد', description: 'فهرس موحد للوصول السريع إلى مساحات السعد الفعلية.', href: '/library', icon: 'library', category: 'أثر' },
 ] as const;
 

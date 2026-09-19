@@ -3,7 +3,6 @@ import SwiftUI
 struct SaadImpactView: View {
     private enum Tab: String, CaseIterable, Identifiable {
         case card = "البطاقة"
-        case tree = "الشجرة"
         case achievements = "الإنجازات"
         case report = "التقرير"
 
@@ -35,8 +34,6 @@ struct SaadImpactView: View {
                         switch tab {
                         case .card:
                             cardTab(payload)
-                        case .tree:
-                            treeTab(payload)
                         case .achievements:
                             achievementsTab(payload)
                         case .report:
@@ -55,7 +52,7 @@ struct SaadImpactView: View {
                 .refreshable { await store.load() }
             } else {
                 ContentUnavailableView {
-                    Label("تعذّر تحميل رحلة الأثر", systemImage: "tree.fill")
+                    Label("تعذّر تحميل رحلة الأثر", systemImage: "chart.bar.fill")
                 } description: {
                     Text(store.message.isEmpty ? "أعد المحاولة بعد لحظات." : store.message)
                 } actions: {
@@ -84,7 +81,7 @@ struct SaadImpactView: View {
                     .foregroundStyle(.white.opacity(0.72))
             }
             Spacer()
-            Image(systemName: "leaf.fill")
+            Image(systemName: "sparkles")
                 .font(.title2.bold())
                 .foregroundStyle(AlSaadBrand.gold)
                 .frame(width: 54, height: 54)
@@ -165,53 +162,6 @@ struct SaadImpactView: View {
         }
     }
 
-    private func treeTab(_ payload: SaadImpactPayload) -> some View {
-        let stage = SaadGrowthStage.resolve(level: payload.card.level)
-        let progress = SaadGrowthStage.progress(level: payload.card.level, levelProgress: payload.card.levelProgress)
-
-        return VStack(spacing: 14) {
-            VStack(spacing: 14) {
-                SaadTreeGraphic(stage: stage, leaves: payload.unlockedAchievements + payload.card.level)
-                    .frame(height: 240)
-                Text(stage.title)
-                    .font(.title2.bold())
-                    .foregroundStyle(AlSaadBrand.ink)
-                Text(stage.detail)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                ProgressView(value: Double(progress), total: 100)
-                    .tint(AlSaadBrand.emerald)
-                Text("نمو المرحلة \(progress)%")
-                    .font(.caption.bold())
-                    .foregroundStyle(AlSaadBrand.emerald)
-            }
-            .alSaadCard()
-
-            VStack(alignment: .leading, spacing: 10) {
-                Text("مراحل شجرة السعد")
-                    .font(.headline)
-                    .foregroundStyle(AlSaadBrand.ink)
-                ForEach(SaadGrowthStage.allCases, id: \.rawValue) { item in
-                    HStack(spacing: 11) {
-                        Image(systemName: payload.card.level >= item.minimumLevel ? "checkmark.circle.fill" : "circle")
-                            .foregroundStyle(payload.card.level >= item.minimumLevel ? AlSaadBrand.emerald : .secondary)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(item.title).font(.subheadline.bold())
-                            Text(item.detail).font(.caption).foregroundStyle(.secondary)
-                        }
-                        Spacer(minLength: 8)
-                        Text("\(item.minimumLevel)+")
-                            .font(.caption.bold())
-                            .foregroundStyle(AlSaadBrand.gold)
-                    }
-                    if item != SaadGrowthStage.allCases.last { Divider().opacity(0.35) }
-                }
-            }
-            .alSaadCard()
-        }
-    }
-
     private func achievementsTab(_ payload: SaadImpactPayload) -> some View {
         VStack(spacing: 14) {
             HStack(spacing: 12) {
@@ -254,9 +204,8 @@ struct SaadImpactView: View {
     }
 
     private func reportTab(_ payload: SaadImpactPayload) -> some View {
-        let stage = SaadGrowthStage.resolve(level: payload.card.level)
-        return VStack(spacing: 12) {
-            reportRow("مرحلة الشجرة", value: stage.title, icon: "tree.fill")
+        VStack(spacing: 12) {
+            reportRow("مستوى الأثر", value: "\(payload.card.level)", icon: "chart.line.uptrend.xyaxis")
             reportRow("نقاط الأثر", value: "\(payload.card.totalPoints)", icon: "sparkles")
             reportRow("الأوراد المكتملة", value: "\(payload.quran.completedWirds)", icon: "checkmark.circle.fill")
             reportRow("الختمات المكتملة", value: "\(payload.quran.completedKhatmahs)", icon: "book.closed.fill")
@@ -320,55 +269,5 @@ struct SaadImpactView: View {
         case "GOLD": "ذهبي"
         default: "كلاسيكي"
         }
-    }
-}
-
-private struct SaadTreeGraphic: View {
-    let stage: SaadGrowthStage
-    let leaves: Int
-
-    private var scale: CGFloat {
-        switch stage {
-        case .seed: 0.45
-        case .sprout: 0.62
-        case .sapling: 0.78
-        case .growing: 0.94
-        case .shade: 1.08
-        }
-    }
-
-    var body: some View {
-        ZStack {
-            Circle()
-                .fill(AlSaadBrand.gold.opacity(0.08))
-                .frame(width: 190, height: 190)
-
-            Capsule()
-                .fill(LinearGradient(colors: [Color.brown.opacity(0.75), AlSaadBrand.gold.opacity(0.78)], startPoint: .leading, endPoint: .trailing))
-                .frame(width: 22, height: 105)
-                .offset(y: 46)
-
-            ZStack {
-                Circle().fill(AlSaadBrand.emerald).frame(width: 116, height: 116).offset(x: -35, y: 12)
-                Circle().fill(AlSaadBrand.emeraldDeep).frame(width: 122, height: 122).offset(x: 34, y: 2)
-                Circle().fill(AlSaadBrand.emerald.opacity(0.92)).frame(width: 130, height: 130).offset(y: -30)
-                ForEach(0..<min(max(leaves, 1), 12), id: \.self) { index in
-                    Image(systemName: "sparkle")
-                        .font(.caption.bold())
-                        .foregroundStyle(AlSaadBrand.gold)
-                        .offset(x: CGFloat((index % 4) * 29 - 43), y: CGFloat((index % 3) * 27 - 42))
-                }
-            }
-            .scaleEffect(scale)
-            .offset(y: stage == .seed ? 48 : 0)
-
-            HStack(spacing: 0) {
-                Capsule().fill(AlSaadBrand.gold.opacity(0.55)).frame(width: 64, height: 7).rotationEffect(.degrees(164))
-                Capsule().fill(AlSaadBrand.gold.opacity(0.55)).frame(width: 64, height: 7).rotationEffect(.degrees(16))
-            }
-            .offset(y: 103)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("مرحلة شجرة السعد: \(stage.title)")
     }
 }

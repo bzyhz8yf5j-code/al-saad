@@ -27,7 +27,7 @@
   right: 12%;
   width: 36rem;
   height: 36rem;
-  background: radial-gradient(circle, rgba(212, 175, 55, 0.18), transparent 67%);
+  background: radial-gradient(circle, rgba(212, 166, 70, 0.18), transparent 67%);
 }
 
 .home-premium::after {
@@ -35,7 +35,7 @@
   left: 8%;
   width: 38rem;
   height: 38rem;
-  background: radial-gradient(circle, rgba(11, 91, 67, 0.14), transparent 68%);
+  background: radial-gradient(circle, rgba(10, 35, 66, 0.14), transparent 68%);
 }
 
 .home-hero,
@@ -62,7 +62,7 @@
 
 .home-feature-card:hover,
 .home-feature-card:focus-within {
-  border-color: rgba(212, 175, 55, 0.35);
+  border-color: rgba(212, 166, 70, 0.35);
   box-shadow: 0 24px 58px rgba(7, 28, 40, 0.11);
   transform: translateY(-3px);
 }
@@ -87,7 +87,7 @@
   width: 32rem;
   height: 32rem;
   border-radius: 999px;
-  background: radial-gradient(circle, rgba(212, 175, 55, 0.15), transparent 68%);
+  background: radial-gradient(circle, rgba(212, 166, 70, 0.15), transparent 68%);
   content: '';
   pointer-events: none;
 }
@@ -100,20 +100,20 @@
 
 .auth-aside {
   background:
-    radial-gradient(circle at 12% 8%, rgba(244, 220, 174, 0.18), transparent 27%),
-    radial-gradient(circle at 89% 83%, rgba(21, 119, 88, 0.28), transparent 33%),
-    linear-gradient(145deg, #0b6549 0%, #073d32 48%, #071d29 100%);
+    radial-gradient(circle at 12% 8%, rgba(231, 196, 106, 0.18), transparent 27%),
+    radial-gradient(circle at 89% 83%, rgba(13, 44, 80, 0.28), transparent 33%),
+    linear-gradient(145deg, #0a2342 0%, #081d35 48%, #06172d 100%);
 }
 
 .auth-card {
-  border-color: rgba(11, 91, 67, 0.12);
+  border-color: rgba(10, 35, 66, 0.12);
   box-shadow:
     0 28px 72px rgba(7, 28, 40, 0.11),
     inset 0 1px 0 rgba(255, 255, 255, 0.72);
 }
 
 .auth-benefit {
-  border-color: rgba(244, 220, 174, 0.14);
+  border-color: rgba(231, 196, 106, 0.14);
   background: rgba(255, 255, 255, 0.07);
 }
 
@@ -209,7 +209,7 @@
   width: 29px;
   height: 29px;
   place-items: center;
-  border: 1px solid rgba(11, 91, 67, 0.14);
+  border: 1px solid rgba(10, 35, 66, 0.14);
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.72);
   font-size: 0.78rem;
@@ -234,7 +234,7 @@
 
 .register-progress__line {
   height: 1px;
-  background: linear-gradient(90deg, rgba(190, 145, 53, 0.4), rgba(11, 91, 67, 0.18));
+  background: linear-gradient(90deg, rgba(190, 145, 53, 0.4), rgba(10, 35, 66, 0.18));
 }
 
 .register-step {
@@ -320,7 +320,7 @@
     min-height: 40px;
     align-items: center;
     justify-content: center;
-    border: 1px solid rgba(11, 91, 67, 0.12);
+    border: 1px solid rgba(10, 35, 66, 0.12);
     border-radius: 12px;
     color: var(--saad-text);
     background: rgba(255, 255, 255, 0.72);
@@ -346,7 +346,7 @@
 
   .public-header__mobile-panel {
     display: block;
-    border-top: 1px solid rgba(11, 91, 67, 0.08);
+    border-top: 1px solid rgba(10, 35, 66, 0.08);
     background: rgba(250, 247, 239, 0.97);
     box-shadow: 0 18px 36px rgba(7, 28, 40, 0.12);
     backdrop-filter: blur(20px);
@@ -364,7 +364,7 @@
     min-height: 44px;
     align-items: center;
     padding: 0 12px;
-    border: 1px solid rgba(11, 91, 67, 0.08);
+    border: 1px solid rgba(10, 35, 66, 0.08);
     border-radius: 13px;
     color: var(--saad-text);
     background: rgba(255, 255, 255, 0.66);

@@ -69,15 +69,6 @@ export const saadSectionGroups: readonly SaadSectionGroup[] = [
         status: 'متاح الآن',
       },
       {
-        slug: 'fajr',
-        title: 'فجر السعد',
-        kicker: 'بداية مباركة',
-        icon: '☼',
-        description: 'تجربة صباحية داخل نور اليوم تجمع موعد الفجر والذكر والورد.',
-        features: ['موعد الفجر', 'ذكر الصباح', 'ورد القرآن'],
-        status: 'متاح الآن',
-      },
-      {
         slug: 'pause',
         title: 'وقفة السعد',
         kicker: 'وقفة قصيرة',
@@ -137,30 +128,12 @@ export const saadSectionGroups: readonly SaadSectionGroup[] = [
         status: 'متاح الآن',
       },
       {
-        slug: 'community',
-        title: 'مجتمع السعد',
-        kicker: 'صحبة نافعة',
-        icon: '☵',
-        description: 'مجموعات ومحادثات آمنة مع الحظر والبلاغات والإشراف.',
-        features: ['المجموعات', 'المحادثات', 'البلاغات'],
-        status: 'متاح الآن',
-      },
-      {
         slug: 'nearby',
         title: 'قريب منك',
         kicker: 'المساجد القريبة',
         icon: '⌖',
         description: 'اكتشاف المساجد القريبة بعد إذن الموقع الاختياري.',
         features: ['الخريطة', 'الموقع الاختياري', 'المساجد القريبة'],
-        status: 'متاح الآن',
-      },
-      {
-        slug: 'place',
-        title: 'أثر المكان',
-        kicker: 'خدمة المجتمع',
-        icon: '◇',
-        description: 'إضافة مواقع المساجد والتحقق منها وخدمة المجتمع المحلي.',
-        features: ['إضافة مسجد', 'منع التكرار', 'تأكيد مجتمعي'],
         status: 'متاح الآن',
       },
     ],
@@ -180,15 +153,6 @@ export const saadSectionGroups: readonly SaadSectionGroup[] = [
         status: 'متاح الآن',
       },
       {
-        slug: 'saad-tree',
-        title: 'شجرة السعد',
-        kicker: 'شجرة الأثر',
-        icon: '♜',
-        description: 'شجرة تنمو بصرياً مع العبادات والمساهمات النافعة.',
-        features: ['نمو الشجرة', 'سجل الأثر', 'مراحل جديدة'],
-        status: 'متاح الآن',
-      },
-      {
         slug: 'achievements',
         title: 'لوحة الإنجازات',
         kicker: 'تقدمك',
@@ -202,8 +166,8 @@ export const saadSectionGroups: readonly SaadSectionGroup[] = [
         title: 'تقرير أثر السعد',
         kicker: 'ملخص رحلتك',
         icon: '◈',
-        description: 'تقرير شخصي يجمع مرحلة الشجرة والإنجازات ونشاط القرآن دون نشر تلقائي.',
-        features: ['ملخص النشاط', 'مرحلة الشجرة', 'الخصوصية أولاً'],
+        description: 'تقرير شخصي يجمع مستوى الأثر والإنجازات ونشاط القرآن دون نشر تلقائي.',
+        features: ['ملخص النشاط', 'مستوى الأثر', 'الخصوصية أولاً'],
         status: 'متاح الآن',
       },
       {
@@ -235,7 +199,5 @@ export function getSaadSection(slug: string) {
 }
 
 export function getSaadSectionHref(section: SaadSection): Route {
-  if (section.slug === 'fajr') return '/today#fajr-al-saad' as Route;
-  if (section.slug === 'place') return '/nearby' as Route;
   return `/${section.slug}` as Route;
 }

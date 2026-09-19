@@ -3,20 +3,20 @@
 
 .member-body {
   --member-glass: rgba(255, 255, 255, 0.9);
-  --member-gold-line: rgba(212, 175, 55, 0.28);
-  --member-emerald-glow: rgba(11, 91, 67, 0.12);
+  --member-gold-line: rgba(212, 166, 70, 0.28);
+  --member-emerald-glow: rgba(10, 35, 66, 0.12);
   background:
-    radial-gradient(circle at 86% 2%, rgba(212, 175, 55, 0.16), transparent 25rem),
-    radial-gradient(circle at 9% 22%, rgba(11, 91, 67, 0.11), transparent 29rem),
+    radial-gradient(circle at 86% 2%, rgba(212, 166, 70, 0.16), transparent 25rem),
+    radial-gradient(circle at 9% 22%, rgba(10, 35, 66, 0.11), transparent 29rem),
     linear-gradient(180deg, #fbf8ef 0%, #f7f3e8 46%, #f2eee3 100%);
 }
 
 .member-sidebar {
-  border-left-color: rgba(212, 175, 55, 0.24);
+  border-left-color: rgba(212, 166, 70, 0.24);
   background:
-    radial-gradient(circle at 18% 2%, rgba(244, 220, 174, 0.19), transparent 22%),
-    radial-gradient(circle at 90% 70%, rgba(11, 91, 67, 0.26), transparent 34%),
-    linear-gradient(165deg, #0a6148 0%, #073b31 45%, #071c28 100%);
+    radial-gradient(circle at 18% 2%, rgba(231, 196, 106, 0.19), transparent 22%),
+    radial-gradient(circle at 90% 70%, rgba(10, 35, 66, 0.26), transparent 34%),
+    linear-gradient(165deg, #0a2342 0%, #081d35 45%, #071c28 100%);
 }
 
 .member-sidebar__brand .brand-mark__image {
@@ -24,7 +24,7 @@
 }
 
 .member-topbar {
-  border-color: rgba(212, 175, 55, 0.19);
+  border-color: rgba(212, 166, 70, 0.19);
   background: rgba(255, 255, 255, 0.84);
   box-shadow:
     0 18px 42px rgba(8, 31, 42, 0.07),
@@ -33,15 +33,15 @@
 
 .topbar-action {
   min-height: 46px;
-  border-color: rgba(11, 91, 67, 0.14);
+  border-color: rgba(10, 35, 66, 0.14);
   background: rgba(247, 243, 232, 0.78);
 }
 
 .topbar-action:hover,
 .topbar-action:focus-visible {
-  border-color: rgba(212, 175, 55, 0.42);
-  color: #083e32;
-  background: rgba(244, 232, 199, 0.56);
+  border-color: rgba(212, 166, 70, 0.42);
+  color: #14263f;
+  background: rgba(243, 230, 194, 0.56);
 }
 
 .dashboard-hero,
@@ -83,11 +83,11 @@
 }
 
 .dashboard-hero {
-  border-color: rgba(244, 220, 174, 0.34);
+  border-color: rgba(231, 196, 106, 0.34);
   background:
-    radial-gradient(circle at 8% 9%, rgba(244, 220, 174, 0.27), transparent 27%),
-    radial-gradient(circle at 88% 92%, rgba(21, 119, 88, 0.28), transparent 34%),
-    linear-gradient(145deg, #0b6549 0%, #073d32 49%, #071d29 100%);
+    radial-gradient(circle at 8% 9%, rgba(231, 196, 106, 0.27), transparent 27%),
+    radial-gradient(circle at 88% 92%, rgba(13, 44, 80, 0.28), transparent 34%),
+    linear-gradient(145deg, #0a2342 0%, #081d35 49%, #06172d 100%);
   box-shadow: 0 30px 76px rgba(8, 31, 42, 0.2);
 }
 
@@ -99,7 +99,7 @@
 }
 
 .dashboard-hero__summary {
-  border-color: rgba(244, 220, 174, 0.18);
+  border-color: rgba(231, 196, 106, 0.18);
   background:
     linear-gradient(155deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.045));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
@@ -108,7 +108,7 @@
 .dashboard-quick__item,
 .member-card,
 .quran-directory-section {
-  border-color: rgba(11, 91, 67, 0.13);
+  border-color: rgba(10, 35, 66, 0.13);
   background: var(--member-glass);
   box-shadow:
     0 13px 34px rgba(8, 31, 42, 0.055),
@@ -131,7 +131,7 @@
 
 .section-card {
   min-height: 300px;
-  border-color: rgba(11, 91, 67, 0.13);
+  border-color: rgba(10, 35, 66, 0.13);
 }
 
 .section-card::after {
@@ -139,7 +139,7 @@
   inset: auto -54px -64px auto;
   width: 118px;
   height: 118px;
-  border: 1px solid rgba(212, 175, 55, 0.09);
+  border: 1px solid rgba(212, 166, 70, 0.09);
   border-radius: 50%;
   content: "";
   pointer-events: none;
@@ -147,26 +147,26 @@
 
 .section-card__link {
   min-height: 48px;
-  border-color: rgba(11, 91, 67, 0.14);
+  border-color: rgba(10, 35, 66, 0.14);
   background: linear-gradient(90deg, rgba(220, 235, 229, 0.58), rgba(247, 243, 232, 0.7));
 }
 
 .section-card__link:hover,
 .section-card__link:focus-visible {
-  border-color: rgba(212, 175, 55, 0.38);
-  background: rgba(244, 232, 199, 0.42);
+  border-color: rgba(212, 166, 70, 0.38);
+  background: rgba(243, 230, 194, 0.42);
 }
 
 .quran-hero {
-  border-color: rgba(244, 220, 174, 0.32);
+  border-color: rgba(231, 196, 106, 0.32);
   background:
-    radial-gradient(circle at 12% 10%, rgba(244, 220, 174, 0.22), transparent 31%),
-    radial-gradient(circle at 92% 84%, rgba(18, 112, 83, 0.25), transparent 34%),
-    linear-gradient(135deg, #0b6549, #082b35 74%);
+    radial-gradient(circle at 12% 10%, rgba(231, 196, 106, 0.22), transparent 31%),
+    radial-gradient(circle at 92% 84%, rgba(13, 44, 80, 0.25), transparent 34%),
+    linear-gradient(135deg, #0a2342, #082b35 74%);
 }
 
 .quran-resume {
-  border-color: rgba(244, 220, 174, 0.2);
+  border-color: rgba(231, 196, 106, 0.2);
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.05));
 }
 
@@ -191,8 +191,8 @@
     min-height: 68px;
     padding: 9px 14px;
     background:
-      radial-gradient(circle at 14% 0%, rgba(244, 220, 174, 0.17), transparent 35%),
-      linear-gradient(110deg, #0a5f47, #07392f 55%, #071c28);
+      radial-gradient(circle at 14% 0%, rgba(231, 196, 106, 0.17), transparent 35%),
+      linear-gradient(110deg, #0a2342, #081d35 55%, #071c28);
   }
 
   .member-sidebar__brand .brand-mark {
@@ -209,7 +209,7 @@
     bottom: calc(8px + env(safe-area-inset-bottom));
     left: 8px;
     padding: 6px;
-    border-color: rgba(244, 220, 174, 0.24);
+    border-color: rgba(231, 196, 106, 0.24);
     border-radius: 24px;
     background:
       linear-gradient(160deg, rgba(8, 39, 33, 0.97), rgba(7, 28, 40, 0.98));
@@ -224,8 +224,8 @@
   }
 
   .member-bottom-nav a.is-active {
-    border-color: rgba(244, 220, 174, 0.13);
-    background: linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(212, 175, 55, 0.06));
+    border-color: rgba(231, 196, 106, 0.13);
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(212, 166, 70, 0.06));
   }
 
   .member-main {

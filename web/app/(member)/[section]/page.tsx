@@ -20,7 +20,6 @@ const primaryActionLabels: Record<string, string> = {
   'dua-cloud': 'ادعُ له',
   'lasting-light': 'إضافة ذكرى',
   majalis: 'متابعة الحلقة',
-  community: 'استكشف المجتمع',
   nearby: 'عرض المساجد القريبة',
   'saad-card': 'عرض بطاقتي',
   seed: 'إضافة فكرة',
@@ -76,7 +75,7 @@ export default async function SectionPage({ params }: SectionPageProps) {
               {actionLabel}
             </button>
             <Link className="button button--glass" href="/dashboard">
-              كل الأقسام
+              الرئيسية
             </Link>
           </div>
         </div>
@@ -124,7 +123,7 @@ export default async function SectionPage({ params }: SectionPageProps) {
         <div className="section-shell-actions">
           <Link className="button button--primary" href="/dashboard">
             <SaadIcon name="dashboard" size={19} />
-            العودة إلى بيت السعد
+            العودة إلى الرئيسية
           </Link>
           <Link className="button button--ghost" href="/noor">
             <SaadIcon name="noor" size={19} />

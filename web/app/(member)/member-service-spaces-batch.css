@@ -22,13 +22,13 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  border: 1px solid rgba(244, 220, 174, 0.28);
+  border: 1px solid rgba(231, 196, 106, 0.28);
   border-radius: 34px;
   color: #fffdf7;
   background:
-    radial-gradient(circle at 10% 12%, rgba(244, 220, 174, 0.23), transparent 29rem),
+    radial-gradient(circle at 10% 12%, rgba(231, 196, 106, 0.23), transparent 29rem),
     radial-gradient(circle at 92% 88%, rgba(21, 119, 88, 0.26), transparent 30rem),
-    linear-gradient(145deg, #0b6549 0%, #073d32 48%, #071d29 100%);
+    linear-gradient(145deg, #0a2342 0%, #081d35 48%, #071d29 100%);
   box-shadow: 0 28px 70px rgba(8, 31, 42, 0.18);
 }
 
@@ -69,7 +69,7 @@
 .majalis-hero .eyebrow,
 .majlis-detail__hero .eyebrow,
 .noor-hero .eyebrow {
-  color: #f4dcae;
+  color: #e7c46a;
 }
 
 .dua-box-hero h1,
@@ -97,10 +97,10 @@
   position: relative;
   overflow: hidden;
   min-height: 94px;
-  border: 1px solid rgba(11, 91, 67, 0.12);
+  border: 1px solid rgba(10, 35, 66, 0.12);
   border-radius: 22px;
   background:
-    radial-gradient(circle at 100% 0%, rgba(212, 175, 55, 0.11), transparent 65%),
+    radial-gradient(circle at 100% 0%, rgba(212, 166, 70, 0.11), transparent 65%),
     rgba(255, 255, 255, 0.88);
   box-shadow:
     0 12px 30px rgba(8, 31, 42, 0.05),
@@ -113,7 +113,7 @@
   inset: auto -22px -34px auto;
   width: 86px;
   height: 86px;
-  border: 1px solid rgba(212, 175, 55, 0.08);
+  border: 1px solid rgba(212, 166, 70, 0.08);
   border-radius: 50%;
   content: "";
   pointer-events: none;
@@ -137,7 +137,7 @@
 .majlis-invite,
 .fajr-experience,
 .morning-verse {
-  border-color: rgba(11, 91, 67, 0.12);
+  border-color: rgba(10, 35, 66, 0.12);
   background: rgba(255, 255, 255, 0.88);
   box-shadow:
     0 16px 38px rgba(8, 31, 42, 0.055),
@@ -172,7 +172,7 @@
 .majlis-search input,
 .majlis-search textarea,
 .noor-step textarea {
-  border-color: rgba(11, 91, 67, 0.16);
+  border-color: rgba(10, 35, 66, 0.16);
   background: rgba(255, 255, 255, 0.94);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
@@ -192,9 +192,9 @@
 .majlis-search input:focus,
 .majlis-search textarea:focus,
 .noor-step textarea:focus {
-  border-color: rgba(212, 175, 55, 0.58);
+  border-color: rgba(212, 166, 70, 0.58);
   outline: none;
-  box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.09);
+  box-shadow: 0 0 0 4px rgba(212, 166, 70, 0.09);
 }
 
 .dua-box-message,
@@ -245,9 +245,9 @@
   place-content: center;
   justify-self: center;
   gap: 12px;
-  border: 1px solid rgba(244, 220, 174, 0.38);
+  border: 1px solid rgba(231, 196, 106, 0.38);
   border-radius: 50%;
-  color: #f4dcae;
+  color: #e7c46a;
   background:
     radial-gradient(circle, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.025) 68%);
   box-shadow:
@@ -259,7 +259,7 @@
 .dua-box-hero__seal::after {
   position: absolute;
   inset: 10px;
-  border: 1px dashed rgba(244, 220, 174, 0.2);
+  border: 1px dashed rgba(231, 196, 106, 0.2);
   border-radius: 50%;
   content: "";
 }
@@ -296,7 +296,7 @@
   gap: clamp(24px, 5vw, 54px);
   align-items: start;
   padding: clamp(24px, 4vw, 38px);
-  border: 1px solid rgba(11, 91, 67, 0.12);
+  border: 1px solid rgba(10, 35, 66, 0.12);
   border-radius: 29px;
 }
 
@@ -316,7 +316,7 @@
   display: grid;
   gap: 13px;
   padding: 18px;
-  border: 1px solid rgba(11, 91, 67, 0.09);
+  border: 1px solid rgba(10, 35, 66, 0.09);
   border-radius: 22px;
   background: linear-gradient(145deg, rgba(249, 247, 240, 0.96), rgba(241, 247, 244, 0.92));
 }
@@ -341,13 +341,13 @@
 .dua-box-check {
   min-height: 64px;
   padding: 11px 13px;
-  border: 1px solid rgba(11, 91, 67, 0.09);
+  border: 1px solid rgba(10, 35, 66, 0.09);
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.62);
 }
 
 .dua-box-check input {
-  accent-color: #0b6549;
+  accent-color: #0a2342;
 }
 
 .dua-box-check small {
@@ -357,7 +357,7 @@
 .dua-feed,
 .my-duas {
   padding: clamp(23px, 4vw, 35px);
-  border: 1px solid rgba(11, 91, 67, 0.12);
+  border: 1px solid rgba(10, 35, 66, 0.12);
   border-radius: 29px;
 }
 
@@ -377,10 +377,10 @@
 
 .dua-box-heading > span {
   padding: 7px 11px;
-  border: 1px solid rgba(212, 175, 55, 0.16);
+  border: 1px solid rgba(212, 166, 70, 0.16);
   border-radius: 999px;
   color: #7a602d;
-  background: rgba(244, 232, 199, 0.58);
+  background: rgba(243, 230, 194, 0.58);
   font-size: 0.76rem;
   font-weight: 850;
 }
@@ -393,10 +393,10 @@
   position: relative;
   overflow: hidden;
   min-height: 258px;
-  border: 1px solid rgba(11, 91, 67, 0.12);
+  border: 1px solid rgba(10, 35, 66, 0.12);
   border-radius: 24px;
   background:
-    radial-gradient(circle at 100% 0%, rgba(212, 175, 55, 0.08), transparent 43%),
+    radial-gradient(circle at 100% 0%, rgba(212, 166, 70, 0.08), transparent 43%),
     #fff;
   box-shadow: 0 12px 30px rgba(8, 31, 42, 0.05);
   transition: transform 170ms ease, border-color 170ms ease, box-shadow 170ms ease;
@@ -407,7 +407,7 @@
   inset: auto -48px -58px auto;
   width: 112px;
   height: 112px;
-  border: 1px solid rgba(212, 175, 55, 0.08);
+  border: 1px solid rgba(212, 166, 70, 0.08);
   border-radius: 50%;
   content: "";
   pointer-events: none;
@@ -415,14 +415,14 @@
 
 .dua-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(212, 175, 55, 0.34);
+  border-color: rgba(212, 166, 70, 0.34);
   box-shadow: 0 18px 38px rgba(8, 31, 42, 0.075);
 }
 
 .dua-card.is-answered {
-  border-color: rgba(212, 175, 55, 0.34);
+  border-color: rgba(212, 166, 70, 0.34);
   background:
-    radial-gradient(circle at 100% 0%, rgba(212, 175, 55, 0.15), transparent 45%),
+    radial-gradient(circle at 100% 0%, rgba(212, 166, 70, 0.15), transparent 45%),
     linear-gradient(145deg, #fffdf8, #fbf4df);
 }
 
@@ -441,7 +441,7 @@
 }
 
 .dua-card blockquote::before {
-  color: rgba(212, 175, 55, 0.48);
+  color: rgba(212, 166, 70, 0.48);
   content: "❝";
   font-size: 1.6rem;
   line-height: 0;
@@ -453,7 +453,7 @@
   z-index: 1;
   gap: 8px;
   padding-top: 13px;
-  border-top: 1px solid rgba(11, 91, 67, 0.08);
+  border-top: 1px solid rgba(10, 35, 66, 0.08);
 }
 
 .dua-card__actions button,
@@ -467,15 +467,15 @@
 }
 
 .dua-card__actions button:not(.is-report):not(.is-prayed) {
-  border-color: rgba(11, 91, 67, 0.14);
+  border-color: rgba(10, 35, 66, 0.14);
   color: #0b604d;
   background: rgba(232, 243, 237, 0.82);
 }
 
 .dua-card__actions .is-prayed {
-  border-color: rgba(212, 175, 55, 0.24);
+  border-color: rgba(212, 166, 70, 0.24);
   color: #745a28;
-  background: rgba(244, 232, 199, 0.72);
+  background: rgba(243, 230, 194, 0.72);
 }
 
 .dua-card__actions .is-report {
@@ -500,7 +500,7 @@
 
 .my-duas-actions button,
 .my-duas-actions select {
-  border: 1px solid rgba(11, 91, 67, 0.12);
+  border: 1px solid rgba(10, 35, 66, 0.12);
   color: #0b604d;
   background: rgba(235, 244, 239, 0.86);
 }
@@ -515,7 +515,7 @@
 }
 
 .my-duas-list > article {
-  border-color: rgba(11, 91, 67, 0.1);
+  border-color: rgba(10, 35, 66, 0.1);
   border-radius: 19px;
   background: rgba(255, 255, 255, 0.92);
   box-shadow: 0 8px 22px rgba(8, 31, 42, 0.035);
@@ -525,10 +525,10 @@
 .majalis-empty,
 .majlis-search-empty {
   min-height: 190px;
-  border-color: rgba(11, 91, 67, 0.16);
+  border-color: rgba(10, 35, 66, 0.16);
   border-radius: 22px;
   background:
-    radial-gradient(circle at 50% 10%, rgba(212, 175, 55, 0.08), transparent 55%),
+    radial-gradient(circle at 50% 10%, rgba(212, 166, 70, 0.08), transparent 55%),
     rgba(248, 249, 246, 0.82);
 }
 
@@ -536,7 +536,7 @@
 .majalis-safety,
 .majlis-guidance,
 .noor-calm-message {
-  border-color: rgba(11, 91, 67, 0.13);
+  border-color: rgba(10, 35, 66, 0.13);
   background:
     linear-gradient(120deg, rgba(226, 240, 233, 0.78), rgba(248, 244, 232, 0.62));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
@@ -581,9 +581,9 @@
   place-content: center;
   justify-self: center;
   gap: 12px;
-  border: 1px solid rgba(244, 220, 174, 0.38);
+  border: 1px solid rgba(231, 196, 106, 0.38);
   border-radius: 50%;
-  color: #f4dcae;
+  color: #e7c46a;
   background: rgba(255, 255, 255, 0.055);
   box-shadow: inset 0 0 0 10px rgba(255, 255, 255, 0.025);
   text-align: center;
@@ -616,7 +616,7 @@
   grid-template-columns: minmax(220px, 0.62fr) minmax(0, 1.38fr);
   gap: clamp(24px, 5vw, 54px);
   padding: clamp(24px, 4vw, 38px);
-  border: 1px solid rgba(11, 91, 67, 0.12);
+  border: 1px solid rgba(10, 35, 66, 0.12);
   border-radius: 29px;
 }
 
@@ -633,7 +633,7 @@
 
 .majalis-create form {
   padding: 18px;
-  border: 1px solid rgba(11, 91, 67, 0.09);
+  border: 1px solid rgba(10, 35, 66, 0.09);
   border-radius: 22px;
   background: linear-gradient(145deg, rgba(249, 247, 240, 0.96), rgba(241, 247, 244, 0.92));
 }
@@ -646,7 +646,7 @@
 .my-majalis,
 .available-majalis {
   padding: clamp(23px, 4vw, 35px);
-  border: 1px solid rgba(11, 91, 67, 0.12);
+  border: 1px solid rgba(10, 35, 66, 0.12);
   border-radius: 29px;
 }
 
@@ -666,10 +666,10 @@
 
 .majalis-section-heading > span {
   padding: 7px 11px;
-  border: 1px solid rgba(212, 175, 55, 0.16);
+  border: 1px solid rgba(212, 166, 70, 0.16);
   border-radius: 999px;
   color: #7a602d;
-  background: rgba(244, 232, 199, 0.58);
+  background: rgba(243, 230, 194, 0.58);
   font-size: 0.76rem;
   font-weight: 850;
 }
@@ -683,10 +683,10 @@
 .available-council-grid > article {
   position: relative;
   overflow: hidden;
-  border-color: rgba(11, 91, 67, 0.11);
+  border-color: rgba(10, 35, 66, 0.11);
   border-radius: 22px;
   background:
-    radial-gradient(circle at 100% 0%, rgba(212, 175, 55, 0.08), transparent 45%),
+    radial-gradient(circle at 100% 0%, rgba(212, 166, 70, 0.08), transparent 45%),
     #fff;
   box-shadow: 0 10px 26px rgba(8, 31, 42, 0.045);
 }
@@ -697,7 +697,7 @@
   inset: auto -38px -52px auto;
   width: 96px;
   height: 96px;
-  border: 1px solid rgba(212, 175, 55, 0.07);
+  border: 1px solid rgba(212, 166, 70, 0.07);
   border-radius: 50%;
   content: "";
   pointer-events: none;
@@ -706,7 +706,7 @@
 .majalis-avatar {
   display: grid;
   place-items: center;
-  border: 1px solid rgba(212, 175, 55, 0.2);
+  border: 1px solid rgba(212, 166, 70, 0.2);
   color: #0b604d;
   background: linear-gradient(145deg, #eef5f1, #faf2df);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
@@ -717,7 +717,7 @@
 }
 
 .council-tags span {
-  border: 1px solid rgba(11, 91, 67, 0.09);
+  border: 1px solid rgba(10, 35, 66, 0.09);
   color: #49675c;
   background: rgba(235, 244, 239, 0.78);
 }
@@ -730,7 +730,7 @@
   position: relative;
   overflow: hidden;
   min-height: 126px;
-  border-color: rgba(11, 91, 67, 0.1);
+  border-color: rgba(10, 35, 66, 0.1);
   border-radius: 21px;
   background:
     linear-gradient(115deg, rgba(255, 255, 255, 0.98), rgba(244, 248, 245, 0.9));
@@ -741,12 +741,12 @@
 .majlis-card:hover,
 .majlis-card:focus-visible {
   transform: translateY(-2px);
-  border-color: rgba(212, 175, 55, 0.38);
+  border-color: rgba(212, 166, 70, 0.38);
   box-shadow: 0 15px 34px rgba(8, 31, 42, 0.075);
 }
 
 .majlis-card__icon {
-  border: 1px solid rgba(212, 175, 55, 0.16);
+  border: 1px solid rgba(212, 166, 70, 0.16);
   color: #0b604d;
   background: linear-gradient(145deg, #edf5f1, #fbf3df);
 }
@@ -760,7 +760,7 @@
 }
 
 .council-card-meta span {
-  border: 1px solid rgba(11, 91, 67, 0.08);
+  border: 1px solid rgba(10, 35, 66, 0.08);
   border-radius: 999px;
   background: rgba(245, 247, 244, 0.86);
 }
@@ -792,9 +792,9 @@
   align-items: center;
   margin-bottom: 16px;
   padding: 0 12px;
-  border: 1px solid rgba(244, 220, 174, 0.18);
+  border: 1px solid rgba(231, 196, 106, 0.18);
   border-radius: 999px;
-  color: #f4dcae;
+  color: #e7c46a;
   background: rgba(255, 255, 255, 0.055);
   font-size: 0.78rem;
   font-weight: 800;
@@ -802,7 +802,7 @@
 }
 
 .council-tags--hero span {
-  border-color: rgba(244, 220, 174, 0.18);
+  border-color: rgba(231, 196, 106, 0.18);
   color: rgba(255, 253, 247, 0.84);
   background: rgba(255, 255, 255, 0.07);
 }
@@ -821,7 +821,7 @@
 
 .majlis-detail__meta span {
   padding: 7px 11px;
-  border: 1px solid rgba(244, 220, 174, 0.14);
+  border: 1px solid rgba(231, 196, 106, 0.14);
   border-radius: 999px;
   color: rgba(255, 253, 247, 0.8);
   background: rgba(255, 255, 255, 0.055);
@@ -834,16 +834,16 @@
   width: 116px;
   aspect-ratio: 1;
   place-items: center;
-  border: 1px solid rgba(244, 220, 174, 0.32);
+  border: 1px solid rgba(231, 196, 106, 0.32);
   border-radius: 50%;
-  color: #f4dcae;
+  color: #e7c46a;
   background: rgba(255, 255, 255, 0.055);
   box-shadow: inset 0 0 0 8px rgba(255, 255, 255, 0.022);
 }
 
 .recitation-studio {
   padding: clamp(23px, 4vw, 35px);
-  border: 1px solid rgba(11, 91, 67, 0.12);
+  border: 1px solid rgba(10, 35, 66, 0.12);
   border-radius: 29px;
 }
 
@@ -852,7 +852,7 @@
   gap: 13px;
   margin-bottom: 20px;
   padding: 18px;
-  border: 1px solid rgba(11, 91, 67, 0.09);
+  border: 1px solid rgba(10, 35, 66, 0.09);
   border-radius: 21px;
   background: linear-gradient(145deg, rgba(249, 247, 240, 0.96), rgba(241, 247, 244, 0.92));
 }
@@ -863,7 +863,7 @@
 
 .recitation-file {
   padding: 12px;
-  border: 1px dashed rgba(11, 91, 67, 0.18);
+  border: 1px dashed rgba(10, 35, 66, 0.18);
   border-radius: 15px;
   background: rgba(255, 255, 255, 0.62);
 }
@@ -874,7 +874,7 @@
 
 .recitation-card {
   overflow: hidden;
-  border-color: rgba(11, 91, 67, 0.11);
+  border-color: rgba(10, 35, 66, 0.11);
   border-radius: 21px;
   background: #fff;
   box-shadow: 0 9px 24px rgba(8, 31, 42, 0.04);
@@ -901,12 +901,12 @@
 }
 
 .recitation-card blockquote {
-  border-inline-start-color: rgba(212, 175, 55, 0.5);
+  border-inline-start-color: rgba(212, 166, 70, 0.5);
   background: rgba(250, 246, 235, 0.74);
 }
 
 .recitation-review {
-  border-top-color: rgba(11, 91, 67, 0.08);
+  border-top-color: rgba(10, 35, 66, 0.08);
 }
 
 .majlis-detail__grid {
@@ -916,7 +916,7 @@
 .majlis-members,
 .majlis-invite {
   padding: clamp(22px, 4vw, 32px);
-  border: 1px solid rgba(11, 91, 67, 0.12);
+  border: 1px solid rgba(10, 35, 66, 0.12);
   border-radius: 27px;
 }
 
@@ -926,13 +926,13 @@
 
 .majlis-member-list > article,
 .majlis-search-results > article {
-  border-color: rgba(11, 91, 67, 0.1);
+  border-color: rgba(10, 35, 66, 0.1);
   border-radius: 17px;
   background: rgba(255, 255, 255, 0.92);
 }
 
 .majlis-guidance {
-  border: 1px solid rgba(11, 91, 67, 0.13);
+  border: 1px solid rgba(10, 35, 66, 0.13);
   border-radius: 27px;
   box-shadow: 0 12px 30px rgba(8, 31, 42, 0.04);
 }
@@ -943,7 +943,7 @@
 
 .majlis-search {
   padding: 17px;
-  border: 1px solid rgba(11, 91, 67, 0.09);
+  border: 1px solid rgba(10, 35, 66, 0.09);
   border-radius: 19px;
   background: rgba(248, 249, 246, 0.82);
 }
@@ -981,9 +981,9 @@
   width: 132px;
   aspect-ratio: 1;
   place-content: center;
-  border: 1px solid rgba(244, 220, 174, 0.34);
+  border: 1px solid rgba(231, 196, 106, 0.34);
   border-radius: 50%;
-  color: #f4dcae;
+  color: #e7c46a;
   background: rgba(255, 255, 255, 0.055);
   box-shadow: inset 0 0 0 8px rgba(255, 255, 255, 0.024);
   text-align: center;
@@ -1003,7 +1003,7 @@
 
 .noor-progress {
   padding: 17px 20px;
-  border: 1px solid rgba(11, 91, 67, 0.11);
+  border: 1px solid rgba(10, 35, 66, 0.11);
   border-radius: 21px;
   background: rgba(255, 255, 255, 0.88);
   box-shadow: 0 10px 26px rgba(8, 31, 42, 0.045);
@@ -1031,21 +1031,21 @@
   overflow: hidden;
   height: 9px;
   border-radius: 999px;
-  background: rgba(11, 91, 67, 0.08);
+  background: rgba(10, 35, 66, 0.08);
 }
 
 .noor-progress__track span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #0b6549, #c49a43);
-  box-shadow: 0 0 12px rgba(212, 175, 55, 0.16);
+  background: linear-gradient(90deg, #0a2342, #c49a43);
+  box-shadow: 0 0 12px rgba(212, 166, 70, 0.16);
   transition: width 220ms ease;
 }
 
 .fajr-experience {
   padding: clamp(23px, 4vw, 35px);
-  border: 1px solid rgba(11, 91, 67, 0.12);
+  border: 1px solid rgba(10, 35, 66, 0.12);
   border-radius: 29px;
 }
 
@@ -1075,10 +1075,10 @@
 .fajr-time-card {
   position: relative;
   overflow: hidden;
-  border-color: rgba(212, 175, 55, 0.18);
+  border-color: rgba(212, 166, 70, 0.18);
   border-radius: 23px;
   background:
-    radial-gradient(circle at 100% 0%, rgba(212, 175, 55, 0.13), transparent 55%),
+    radial-gradient(circle at 100% 0%, rgba(212, 166, 70, 0.13), transparent 55%),
     linear-gradient(135deg, #f9f5e8, #eef6f2);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
@@ -1088,7 +1088,7 @@
   inset: auto -36px -55px auto;
   width: 108px;
   height: 108px;
-  border: 1px solid rgba(212, 175, 55, 0.1);
+  border: 1px solid rgba(212, 166, 70, 0.1);
   border-radius: 50%;
   content: "";
 }
@@ -1112,10 +1112,10 @@
   position: relative;
   overflow: hidden;
   min-height: 245px;
-  border-color: rgba(11, 91, 67, 0.11);
+  border-color: rgba(10, 35, 66, 0.11);
   border-radius: 22px;
   background:
-    radial-gradient(circle at 100% 0%, rgba(212, 175, 55, 0.07), transparent 45%),
+    radial-gradient(circle at 100% 0%, rgba(212, 166, 70, 0.07), transparent 45%),
     #fff;
   box-shadow: 0 9px 24px rgba(8, 31, 42, 0.04);
 }
@@ -1125,7 +1125,7 @@
   inset: auto -38px -50px auto;
   width: 92px;
   height: 92px;
-  border: 1px solid rgba(212, 175, 55, 0.07);
+  border: 1px solid rgba(212, 166, 70, 0.07);
   border-radius: 50%;
   content: "";
   pointer-events: none;
@@ -1156,15 +1156,15 @@
 }
 
 .noor-step button {
-  border-color: rgba(11, 91, 67, 0.14);
+  border-color: rgba(10, 35, 66, 0.14);
   color: #0b604d;
   background: rgba(232, 243, 237, 0.82);
 }
 
 .noor-step.is-complete button {
-  border-color: rgba(212, 175, 55, 0.2);
+  border-color: rgba(212, 166, 70, 0.2);
   color: #765b28;
-  background: rgba(244, 232, 199, 0.68);
+  background: rgba(243, 230, 194, 0.68);
 }
 
 .noor-step--intention textarea {
@@ -1180,10 +1180,10 @@
   align-items: center;
   gap: 24px;
   padding: clamp(24px, 4vw, 35px);
-  border: 1px solid rgba(212, 175, 55, 0.16);
+  border: 1px solid rgba(212, 166, 70, 0.16);
   border-radius: 28px;
   background:
-    radial-gradient(circle at 95% 0%, rgba(212, 175, 55, 0.11), transparent 48%),
+    radial-gradient(circle at 95% 0%, rgba(212, 166, 70, 0.11), transparent 48%),
     rgba(255, 255, 255, 0.89);
 }
 
@@ -1209,7 +1209,7 @@
   align-items: flex-start;
   gap: 14px;
   padding: 18px 20px;
-  border: 1px solid rgba(11, 91, 67, 0.13);
+  border: 1px solid rgba(10, 35, 66, 0.13);
   border-radius: 20px;
 }
 
@@ -1245,10 +1245,10 @@
   justify-items: start;
   gap: 10px;
   padding: clamp(28px, 6vw, 58px);
-  border: 1px solid rgba(11, 91, 67, 0.14);
+  border: 1px solid rgba(10, 35, 66, 0.14);
   border-radius: 30px;
   background:
-    radial-gradient(circle at 95% 0%, rgba(212, 175, 55, 0.13), transparent 42%),
+    radial-gradient(circle at 95% 0%, rgba(212, 166, 70, 0.13), transparent 42%),
     rgba(255, 255, 255, 0.9);
   box-shadow: 0 18px 44px rgba(8, 31, 42, 0.06);
 }
@@ -1259,7 +1259,7 @@
   inset: auto -70px -90px auto;
   width: 190px;
   height: 190px;
-  border: 1px solid rgba(212, 175, 55, 0.1);
+  border: 1px solid rgba(212, 166, 70, 0.1);
   border-radius: 50%;
   content: "";
 }

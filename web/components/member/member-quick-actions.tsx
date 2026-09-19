@@ -87,19 +87,11 @@ export function MemberQuickActions({
             </span>
           ) : null}
         </Link>
-        <Link className="topbar-action" href="/community" onClick={closeMenu}>
-          <SaadIcon name="community" size={20} />
-          <span>المجتمع</span>
-        </Link>
-        <Link className="topbar-action" href="/nearby" onClick={closeMenu}>
-          <SaadIcon name="nearby" size={20} />
-          <span>قريب منك</span>
-        </Link>
         <Link className="topbar-action" href="/saad-card" onClick={closeMenu}>
           <SaadIcon name="saad-card" size={20} />
           <span>بطاقة السعد</span>
         </Link>
-        <Link className="topbar-action" href="/sections" onClick={closeMenu}>
+        <Link className="topbar-action member-quick-actions__mobile-only" href="/sections" onClick={closeMenu}>
           <SaadIcon name="dashboard" size={20} />
           <span>كل الأقسام</span>
         </Link>
