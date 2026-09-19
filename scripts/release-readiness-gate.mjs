@@ -331,8 +331,8 @@ if (iosParityClient.includes('.urlPathAllowed')) {
   throw new Error('Release parity identifiers must not use the broad URL path character set');
 }
 
-const iosHome = await text('ios/AlSaad/Member/NoorView.swift');
-requireAll(iosHome, ['FamilyView()', 'RahmatView()'], 'iOS parity navigation from the simplified home');
+const communityHub = await text('ios/AlSaad/Community/CommunityHubView.swift');
+requireAll(communityHub, ['FamilyView()', 'RahmatView()'], 'iOS parity navigation');
 const rahmatView = await text('ios/AlSaad/Rahmat/RahmatView.swift');
 requireAll(rahmatView, ['DuaView()', 'LastingLightView()'], 'iOS Rahmat navigation');
 
