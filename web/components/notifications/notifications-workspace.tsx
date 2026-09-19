@@ -65,12 +65,12 @@ function safeActionHref(value: string | null | undefined): string | null {
 
   if (trimmed === '/messages' || trimmed.startsWith('/messages?')) return '/messages';
   if (trimmed === '/mihrab' || trimmed.startsWith('/mihrab/')) return '/mihrab';
-  if (trimmed === '/groups' || trimmed.startsWith('/groups/')) return '/community';
+  if (trimmed === '/groups' || trimmed.startsWith('/groups/')) return '/majalis';
   if (trimmed === '/moderation' || trimmed.startsWith('/moderation/')) return '/supervision';
   if (trimmed.startsWith('/members/')) return '/messages';
+  if (trimmed === '/community' || trimmed.startsWith('/community/')) return '/majalis';
 
   const allowed = [
-    '/community',
     '/majalis',
     '/settings',
     '/quran',
