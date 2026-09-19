@@ -90,4 +90,31 @@ const groups = await request('/groups', { headers: authHeader(sessionValue) });
 assert(groups.response.status === 200, 'Recovered council listing failed', groups);
 assert(groups.body?.data?.some((group) => group.publicId === create.body?.data?.publicId), 'New council missing from member list', groups.body);
 
-console.log('Al-Saad Majalis council creation recovery smoke test passed.');
+const deleted = await request(`/groups/${create.body?.data?.publicId}`, {
+  method: 'DELETE',
+  headers: authHeader(sessionValue),
+});
+assert(
+  deleted.response.status === 200 &&
+    deleted.body?.data?.deleted === true &&
+    deleted.body?.data?.archived === true,
+  'Council deletion failed',
+  deleted,
+);
+
+const afterDelete = await request('/groups', { headers: authHeader(sessionValue) });
+assert(afterDelete.response.status === 200, 'Council listing after deletion failed', afterDelete);
+assert(
+  !afterDelete.body?.data?.some(
+    (group) => group.publicId === create.body?.data?.publicId,
+  ),
+  'Deleted council remained in the member list',
+  afterDelete.body,
+);
+
+const deletedDetail = await request(`/groups/${create.body?.data?.publicId}`, {
+  headers: authHeader(sessionValue),
+});
+assert(deletedDetail.response.status === 404, 'Deleted council detail remained accessible', deletedDetail);
+
+console.log('Al-Saad Majalis council creation recovery and deletion smoke test passed.');
