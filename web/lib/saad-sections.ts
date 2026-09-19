@@ -137,15 +137,6 @@ export const saadSectionGroups: readonly SaadSectionGroup[] = [
         status: 'متاح الآن',
       },
       {
-        slug: 'community',
-        title: 'مجتمع السعد',
-        kicker: 'صحبة نافعة',
-        icon: '☵',
-        description: 'مجموعات ومحادثات آمنة مع الحظر والبلاغات والإشراف.',
-        features: ['المجموعات', 'المحادثات', 'البلاغات'],
-        status: 'متاح الآن',
-      },
-      {
         slug: 'nearby',
         title: 'قريب منك',
         kicker: 'المساجد القريبة',
