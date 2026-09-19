@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { PublicInfoShell } from '@/components/public/public-info-shell';
 
@@ -34,12 +35,22 @@ export default function AboutPage() {
       title="السعد: وقف رقمي وأثرٌ يبقى"
       description="مساحة إسلامية عربية تجمع القرآن والصلاة والذكر والدعاء والصحبة النافعة وخدمة المجتمع في تجربة واحدة هادئة."
     >
-      <section className="public-info__card public-info__card--featured">
-        <span className="public-info__label">الوقف</span>
-        <h2>وقف على روح الشهيد الدكتور سعدي أحمد زيدان الفهداوي</h2>
-        <p>
-          بُني السعد ليكون عملاً مستمراً ينتفع به الناس، وتبقى هويته الأساسية مختصرة وواضحة، بينما تُذكر صيغة الوقف في مواضعها الرسمية مثل هذه الصفحة والوثائق الخاصة بالمشروع.
-        </p>
+      <section className="public-info__card public-info__card--featured public-info__waqf-card">
+        <div className="public-info__waqf-copy">
+          <span className="public-info__label">الوقف</span>
+          <h2>وقف على روح الشهيد الدكتور سعدي أحمد زيدان الفهداوي</h2>
+          <p>
+            بُني السعد ليكون عملاً مستمراً ينتفع به الناس، وتبقى هويته الأساسية مختصرة وواضحة، بينما تُذكر صيغة الوقف في مواضعها الرسمية مثل هذه الصفحة والوثائق الخاصة بالمشروع.
+          </p>
+        </div>
+        <Image
+          alt="النسخة الوقفية الرسمية لشعار السعد"
+          className="public-info__waqf-artwork"
+          height={1200}
+          sizes="(max-width: 780px) 88vw, 420px"
+          src="/brand/al-saad-waqf-lockup.webp"
+          width={1200}
+        />
       </section>
 
       <section className="public-info__section">

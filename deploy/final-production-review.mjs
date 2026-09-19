@@ -129,10 +129,10 @@ for (const [key, expected] of [
   if (manifest?.[key] !== expected) fail(`Manifest ${key} is not ${expected}.`);
 }
 
-const logo = await get('/brand/al-saad-approved-logo-v2.png', 'Approved logo', 'image/png');
+const logo = await get('/brand/al-saad-promotional-lockup.webp', 'Approved promotional logo', 'image/webp');
 const logoLength = Number(logo.headers.get('content-length') ?? 0);
 if (logoLength > 0 && logoLength < 1000) {
-  fail('Approved logo response is unexpectedly small.');
+  fail('Approved promotional logo response is unexpectedly small.');
 }
 
 console.log(

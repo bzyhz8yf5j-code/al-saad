@@ -1,6 +1,6 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { SaadIcon } from '@/components/brand/saad-icon';
-import { SaadMark } from '@/components/brand/saad-mark';
 import { PublicHeader } from '@/components/public/public-header';
 
 const features = [
@@ -43,12 +43,17 @@ export default function HomePage() {
               </div>
 
               <div className="home-hero__visual" aria-label="هوية السعد المعتمدة">
-                <div className="home-logo-stage">
-                  <SaadMark priority />
-                  <div className="home-logo-stage__note"><span>الهوية الرسمية المعتمدة</span><span>✦ بصمة السعد</span></div>
+                <div className="home-logo-stage home-logo-stage--primary">
+                  <Image
+                    alt="شعار السعد — خير … يبقى"
+                    className="home-logo-stage__artwork"
+                    height={1200}
+                    priority
+                    sizes="(max-width: 680px) 92vw, (max-width: 900px) 72vw, 520px"
+                    src="/brand/al-saad-primary-lockup.webp"
+                    width={1200}
+                  />
                 </div>
-                <div className="home-float-card home-float-card--top"><SaadIcon name="quran" size={24} /><div><strong>وردك يبدأ من هنا</strong><small>قرآن • ذكر • متابعة هادئة</small></div></div>
-                <div className="home-float-card home-float-card--bottom"><SaadIcon name="mihrab" size={24} /><div><strong>محراب السعد</strong><small>صلاتك ويومك في مكان واحد</small></div></div>
               </div>
             </div>
 
