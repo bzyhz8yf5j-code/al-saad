@@ -66,7 +66,6 @@ requireAll(
   navigation,
   [
     "href: '/rahmat'",
-    "href: '/dar'",
     "href: '/majalis'",
     "href: '/family'",
     "href: '/supervision'",

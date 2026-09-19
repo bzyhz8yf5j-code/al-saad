@@ -1002,7 +1002,7 @@ export function MajlisLiveAudioRoomV2({
           >
             {selfParticipant?.handRaisedAt
               ? 'سحب اليد'
-              : 'رفع اليد للتسميع'}
+              : 'رفع اليد'}
           </button>
         ) : null}
         {joined && speakingRoles.includes(selfRole ?? 'LISTENER') ? (
@@ -1033,7 +1033,7 @@ export function MajlisLiveAudioRoomV2({
             disabled={busy !== null}
             onClick={leaveSession}
           >
-            خروج
+            مغادرة المجلس
           </button>
         ) : null}
 
@@ -1044,7 +1044,7 @@ export function MajlisLiveAudioRoomV2({
           <div className="majalis-section-heading">
             <div>
               <span className="eyebrow">طلبات الحديث</span>
-              <strong>{queue.length} بانتظار الدور</strong>
+              <strong>{queue.length} طلب حديث</strong>
             </div>
           </div>
           {queue.map((participant) => (

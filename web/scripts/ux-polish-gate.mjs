@@ -51,12 +51,19 @@ for (const marker of ['grid-template-columns: repeat(5, minmax(0, 1fr)) !importa
 
 const dashboard = await readFile('app/(member)/dashboard/page.tsx', 'utf8');
 const heroIndex = dashboard.indexOf('<section className="dashboard-hero');
-const statusIndex = dashboard.indexOf('<MemberStatusRail');
-if (heroIndex < 0 || statusIndex < 0 || heroIndex > statusIndex) {
-  throw new Error('Dashboard must explain the product before showing member stories.');
+const servicesIndex = dashboard.indexOf('mainDestinations.map');
+if (heroIndex < 0 || servicesIndex < 0 || heroIndex > servicesIndex) {
+  throw new Error('Simplified dashboard must introduce the page before the main services.');
 }
-for (const marker of ['dashboard-first-visit', 'أول مرة تدخل السعد؟', 'ابدأ من قاعة النور']) {
-  if (!dashboard.includes(marker)) throw new Error(`First-visit guidance missing: ${marker}`);
+for (const marker of ['المجالس', 'القرآن الكريم', 'رحمات السعد', 'سعد الأسرة', 'الرسائل', 'حسابي']) {
+  if (!dashboard.includes(marker)) throw new Error(`Simplified dashboard destination missing: ${marker}`);
+}
+const statusIndex = dashboard.indexOf('<MemberStatusRail');
+if (statusIndex < servicesIndex) {
+  throw new Error('Member stories must stay below the six primary destinations.');
+}
+for (const crowded of ['dashboard-first-visit', 'dashboard-sections-cta']) {
+  if (dashboard.includes(crowded)) throw new Error(`Simplified dashboard contains a removed crowded surface: ${crowded}`);
 }
 
 const statusRail = await readFile('components/member/member-status-rail.tsx', 'utf8');
