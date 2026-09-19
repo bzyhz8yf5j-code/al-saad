@@ -49,6 +49,9 @@ requireAll(dashboard, [
   'سعد الأسرة',
   'حسابي',
   '<MemberStatusRail',
+  'dashboard-mobile-secondary',
+  'href="/mihrab"',
+  'href="/community"',
 ], 'Focused dashboard');
 const servicesIndex = dashboard.indexOf('mainDestinations.map');
 const statusIndex = dashboard.indexOf('<MemberStatusRail');
