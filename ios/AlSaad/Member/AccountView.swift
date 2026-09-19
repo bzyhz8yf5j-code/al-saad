@@ -10,10 +10,6 @@ struct AccountView: View {
             ?? "عضو السعد"
     }
 
-    private var initial: String {
-        String(displayName.trimmingCharacters(in: .whitespacesAndNewlines).first ?? "س")
-    }
-
     var body: some View {
         NavigationStack {
             ZStack {
@@ -42,16 +38,16 @@ struct AccountView: View {
 
     private var accountHero: some View {
         HStack(alignment: .center, spacing: 17) {
-            ZStack {
-                Circle()
-                    .fill(.white.opacity(0.08))
-                    .frame(width: 76, height: 76)
+            Group {
+                if let publicId = session.member?.publicId {
+                    MemberAvatarView(publicId: publicId, size: 76)
+                } else {
+                    AlSaadAvatarFallback(size: 76)
+                }
+            }
+            .overlay {
                 Circle()
                     .stroke(AlSaadBrand.gold.opacity(0.34), lineWidth: 1)
-                    .frame(width: 76, height: 76)
-                Text(initial)
-                    .font(.system(size: 30, weight: .bold, design: .rounded))
-                    .foregroundStyle(AlSaadBrand.gold)
             }
 
             VStack(alignment: .leading, spacing: 6) {
