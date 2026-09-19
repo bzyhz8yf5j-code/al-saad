@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SaadIcon } from '@/components/brand/saad-icon';
+import { MemberAvatar } from '@/components/member/member-avatar';
 import { authenticatedJson } from '@/lib/authenticated-api';
 import type { SaadImpactCard } from '@/lib/saad-impact';
 
@@ -30,7 +31,6 @@ export default async function SaadCardPage() {
     );
   }
 
-  const memberInitial = card.identity.displayName.trim().charAt(0) || 'س';
   const memberSince = new Intl.DateTimeFormat('ar-IQ', {
     month: 'long',
     year: 'numeric',
@@ -47,7 +47,12 @@ export default async function SaadCardPage() {
       <section className="saad-card-hero">
         <div className="saad-card-hero__ornament" aria-hidden="true">✦</div>
         <div className="saad-card-identity">
-          <span className="saad-card-identity__avatar" aria-hidden="true">{memberInitial}</span>
+          <MemberAvatar
+            className="saad-card-identity__avatar"
+            displayName={card.identity.displayName}
+            publicId={card.identity.publicId}
+            size={72}
+          />
           <div>
             <span className="saad-card-identity__kicker">منصة السعد</span>
             <h1>بطاقة السعد</h1>
