@@ -23,7 +23,6 @@ const primaryItems: readonly NavigationItem[] = [
 const secondaryItems: readonly NavigationItem[] = [
   { href: '/today', label: 'نور اليوم', icon: 'today' },
   { href: '/mihrab', label: 'محراب السعد', icon: 'mihrab' },
-  { href: '/community', label: 'مجتمع السعد', icon: 'community' },
   { href: '/nearby', label: 'قريب منك', icon: 'nearby' },
   { href: '/notifications', label: 'الإشعارات', icon: 'noor' },
   { href: '/sections', label: 'خدمات أخرى', icon: 'dashboard' },
