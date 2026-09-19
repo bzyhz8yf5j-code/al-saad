@@ -25,6 +25,9 @@ requireAll(navigation, [
   'className="member-nav-more"',
   'خدمات أخرى',
 ], 'Simplified desktop navigation');
+if (navigation.includes("href: '/community'")) {
+  throw new Error('Community must not duplicate the canonical councils destination in navigation.');
+}
 
 const mobileBlock = navigation.slice(
   navigation.indexOf('const mobileItems'),
@@ -61,6 +64,21 @@ for (const crowdedMarker of ['saadSectionGroups.map', 'dashboard-sections">', 'd
   }
 }
 
+const legacyCommunity = await readFile('app/(member)/community/page.tsx', 'utf8');
+if (!legacyCommunity.includes("redirect('/majalis')")) {
+  throw new Error('Legacy Community route must redirect to the canonical councils destination.');
+}
+
+const quickActions = await readFile('components/member/member-quick-actions.tsx', 'utf8');
+if (quickActions.includes('href="/community"')) {
+  throw new Error('Quick actions must not duplicate the Community/councils destination.');
+}
+
+const sectionRegistry = await readFile('lib/saad-sections.ts', 'utf8');
+if (sectionRegistry.includes("slug: 'community'")) {
+  throw new Error('Section registry must not publish a duplicate Community/councils card.');
+}
+
 const sections = await readFile('app/(member)/sections/page.tsx', 'utf8');
 requireAll(sections, [
   'saadSectionGroups.map',
@@ -84,6 +102,7 @@ requireAll(shellStyles, [
   '.member-nav-more',
   '.dashboard-hero--focused',
   '.dashboard-quick--focused',
+  'grid-template-columns: repeat(3, minmax(0, 1fr))',
   '.dashboard-sections-cta',
   '.sections-directory-nav',
   'grid-template-columns: repeat(5, minmax(0, 1fr)) !important',
