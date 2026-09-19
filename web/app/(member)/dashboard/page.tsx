@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { SaadIcon } from '@/components/brand/saad-icon';
+import { MemberStatusRail } from '@/components/member/member-status-rail';
 import { currentMember } from '@/lib/auth-proxy';
 
 export const metadata = { title: 'الرئيسية' };
@@ -55,6 +56,12 @@ export default async function DashboardPage() {
           ))}
         </div>
       </section>
+
+      {member?.publicId ? (
+        <MemberStatusRail
+          viewer={{ publicId: member.publicId, displayName }}
+        />
+      ) : null}
     </>
   );
 }
