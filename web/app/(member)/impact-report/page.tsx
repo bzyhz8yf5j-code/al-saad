@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { authenticatedJson } from '@/lib/authenticated-api';
-import { growthStageForLevel, type SaadImpactCard } from '@/lib/saad-impact';
+import type { SaadImpactCard } from '@/lib/saad-impact';
 
 export const metadata: Metadata = { title: 'تقرير أثر السعد' };
 export const dynamic = 'force-dynamic';
@@ -20,7 +20,6 @@ export default async function ImpactReportPage() {
     );
   }
 
-  const stage = growthStageForLevel(card.card.level);
   const joined = new Intl.DateTimeFormat('ar-IQ', { month: 'long', year: 'numeric' }).format(new Date(card.identity.memberSince));
   const activities = [
     ['الأوراد المكتملة', card.quran.completedWirds],
@@ -46,7 +45,7 @@ export default async function ImpactReportPage() {
 
       <section className="impact-report-grid">
         <article className="impact-report-card impact-report-card--primary">
-          <span>مرحلة الشجرة</span><strong>{stage.title}</strong><p>{stage.description}</p>
+          <span>مستوى الأثر</span><strong>{card.card.level}</strong><p>{card.card.totalPoints} نقطة أثر حتى الآن</p>
         </article>
         <article className="impact-report-card"><span>المستوى</span><strong>{card.card.level}</strong><p>{card.card.totalPoints} نقطة أثر</p></article>
         <article className="impact-report-card"><span>الإنجازات</span><strong>{card.unlockedAchievements}/{card.totalAchievements}</strong><p>إنجازات شخصية مفتوحة</p></article>
@@ -64,7 +63,7 @@ export default async function ImpactReportPage() {
       <section className="member-card member-card--wide impact-report-note">
         <strong>خصوصيتك أولاً</strong>
         <p>هذا التقرير خاص بحسابك داخل السعد ولا يُنشر تلقائياً. يمكن تطوير مشاركة اختيارية لاحقاً مع ضوابط واضحة.</p>
-        <div><Link className="button button--primary" href="/saad-tree">شجرة السعد</Link><Link className="button button--ghost" href="/achievements">الإنجازات</Link></div>
+        <div><Link className="button button--primary" href="/saad-card">بطاقة السعد</Link><Link className="button button--ghost" href="/achievements">الإنجازات</Link></div>
       </section>
     </>
   );
