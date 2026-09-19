@@ -24,7 +24,6 @@ import './member-design-batch-two.css';
 import './member-design-mega-batch.css';
 import './member-prelaunch-batch.css';
 import './member-ux-polish-batch.css';
-import './member-approved-ux-lock.css';
 import './member-majalis-live.css';
 import './member-mobile-start-fix.css';
 import './member-account-simplified.css';
