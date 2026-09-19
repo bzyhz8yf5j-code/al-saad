@@ -78,6 +78,9 @@ const quickActions = await readFile('components/member/member-quick-actions.tsx'
 if (quickActions.includes('href="/community"')) {
   throw new Error('Community should have one navigation entry, not another quick-action duplicate.');
 }
+if (navigation.includes("href: '/nearby'") || quickActions.includes('href="/nearby"')) {
+  throw new Error('Nearby must stay inside Community instead of appearing as a duplicate navigation path.');
+}
 
 const sectionRegistry = await readFile('lib/saad-sections.ts', 'utf8');
 if (sectionRegistry.includes("slug: 'community'")) {
