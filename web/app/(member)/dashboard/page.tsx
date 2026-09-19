@@ -62,6 +62,17 @@ export default async function DashboardPage() {
           viewer={{ publicId: member.publicId, displayName }}
         />
       ) : null}
+
+      <nav className="dashboard-mobile-secondary" aria-label="خدمات إضافية">
+        <Link href="/mihrab">
+          <SaadIcon name="mihrab" size={20} />
+          <span><strong>محراب السعد</strong><small>الصلاة والمواقيت</small></span>
+        </Link>
+        <Link href="/community">
+          <SaadIcon name="community" size={20} />
+          <span><strong>مجتمع السعد</strong><small>الأعضاء وقريب منك</small></span>
+        </Link>
+      </nav>
     </>
   );
 }
