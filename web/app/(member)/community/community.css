@@ -7,7 +7,7 @@
   gap: clamp(28px, 6vw, 70px);
   margin-bottom: 22px;
   padding: clamp(32px, 6vw, 64px);
-  border: 1px solid rgba(212, 175, 55, 0.28);
+  border: 1px solid rgba(212, 166, 70, 0.28);
   border-radius: 34px;
   color: #fffdf7;
   background:
@@ -23,7 +23,7 @@
   bottom: -180px;
   width: 390px;
   height: 390px;
-  border: 1px solid rgba(244, 220, 174, 0.14);
+  border: 1px solid rgba(231, 196, 106, 0.14);
   border-radius: 50%;
   box-shadow: 0 0 0 42px rgba(255,255,255,.025), 0 0 0 88px rgba(212,175,55,.035);
   content: '';
@@ -71,7 +71,7 @@
 .community-hero__summary > span { color: #f1d596; font-size: 11px; font-weight: 900; }
 .community-hero__summary > strong { margin-bottom: 8px; font-size: 20px; }
 .community-hero__summary > div { display: grid; gap: 4px; padding: 14px; border-radius: 18px; background: rgba(255,255,255,.07); }
-.community-hero__summary b { color: #f4dcae; font-size: 28px; }
+.community-hero__summary b { color: #e7c46a; font-size: 28px; }
 .community-hero__summary small { color: rgba(255,255,255,.58); }
 
 .community-workspace { display: grid; gap: 18px; margin-top: 24px; }
