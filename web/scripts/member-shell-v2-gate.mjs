@@ -16,12 +16,14 @@ requireAll(layout, [
 const navigation = await readFile('components/member/member-navigation.tsx', 'utf8');
 requireAll(navigation, [
   "{ href: '/dashboard', label: 'الرئيسية'",
-  "{ href: '/today', label: 'نور اليوم'",
+  "{ href: '/majalis', label: 'المجالس'",
   "{ href: '/quran', label: 'القرآن الكريم'",
+  "{ href: '/rahmat', label: 'رحمات السعد'",
+  "{ href: '/family', label: 'سعد الأسرة'",
   "{ href: '/messages', label: 'الرسائل'",
-  "{ href: '/sections', label: 'كل الأقسام'",
+  "{ href: '/sections', label: 'خدمات أخرى'",
   'className="member-nav-more"',
-  'مساحات أخرى',
+  'خدمات أخرى',
 ], 'Simplified desktop navigation');
 
 const mobileBlock = navigation.slice(
@@ -32,7 +34,7 @@ const mobileHrefCount = [...mobileBlock.matchAll(/href: '\/[^']+'/g)].length;
 if (mobileHrefCount !== 5) {
   throw new Error(`Mobile navigation must stay at five items, found ${mobileHrefCount}`);
 }
-for (const href of ['/dashboard', '/today', '/quran', '/messages', '/settings']) {
+for (const href of ['/dashboard', '/majalis', '/quran', '/messages', '/settings']) {
   if (!mobileBlock.includes(`href: '${href}'`)) {
     throw new Error(`Mobile navigation is missing ${href}`);
   }
@@ -41,12 +43,13 @@ for (const href of ['/dashboard', '/today', '/quran', '/messages', '/settings'])
 const dashboard = await readFile('app/(member)/dashboard/page.tsx', 'utf8');
 requireAll(dashboard, [
   'dashboard-hero--focused',
-  'أربع وجهات واضحة تكفي لليوم',
-  'dashboard-sections-cta',
-  'href="/sections"',
-  '<MemberStatusRail',
+  'mainDestinations',
+  'اختر وجهتك',
+  'رحمات السعد',
+  'سعد الأسرة',
+  'حسابي',
 ], 'Focused dashboard');
-for (const crowdedMarker of ['saadSectionGroups.map', 'dashboard-sections">']) {
+for (const crowdedMarker of ['saadSectionGroups.map', 'dashboard-sections">', '<MemberStatusRail', 'dashboard-first-visit', 'dashboard-sections-cta']) {
   if (dashboard.includes(crowdedMarker)) {
     throw new Error(`Dashboard became crowded again: ${crowdedMarker}`);
   }
