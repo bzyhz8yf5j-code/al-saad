@@ -30,6 +30,7 @@ import './member-mobile-start-fix.css';
 import './member-account-simplified.css';
 import './member-privacy-polish.css';
 import './member-shell-v2.css';
+import './member-brand-navy-gold.css';
 
 export const dynamic = 'force-dynamic';
 
