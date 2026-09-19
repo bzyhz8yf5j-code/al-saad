@@ -229,6 +229,49 @@ assert(
   queuedState.body,
 );
 
+const dismissHand = await request(
+  `/groups/${groupPublicId}/live-session/v2/participants/${listener.publicId}/dismiss-hand`,
+  {
+    method: 'POST',
+    headers: bearer(host.accessToken),
+  },
+);
+assert(
+  dismissHand.response.status === 201 &&
+    dismissHand.body?.data?.dismissed === true &&
+    dismissHand.body?.data?.raised === false,
+  'Host failed to dismiss speaking request',
+  dismissHand,
+);
+
+const stateAfterDismiss = await request(
+  `/groups/${groupPublicId}/live-session/v2`,
+  { headers: bearer(host.accessToken) },
+);
+const dismissedListener = stateAfterDismiss.body?.data?.participants?.find(
+  (participant) => participant.publicId === listener.publicId,
+);
+assert(
+  stateAfterDismiss.response.status === 200 &&
+    dismissedListener?.queuePosition === null,
+  'Dismissed speaking request remained in queue',
+  stateAfterDismiss.body,
+);
+
+const raiseHandAgain = await request(
+  `/groups/${groupPublicId}/live-session/v2/raise-hand`,
+  {
+    method: 'POST',
+    headers: bearer(listener.accessToken),
+  },
+);
+assert(
+  raiseHandAgain.response.status === 201 &&
+    raiseHandAgain.body?.data?.raised === true,
+  'Listener could not raise hand again after dismissal',
+  raiseHandAgain,
+);
+
 const listenerCannotPromote = await request(
   `/groups/${groupPublicId}/live-session/v2/participants/${moderator.publicId}/role`,
   {
