@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Patch,
@@ -14,6 +15,7 @@ import type { AuthenticatedRequest } from '../auth/jwt-auth.guard';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CreateMemorialDto } from './dto/create-memorial.dto';
 import { UpdateMemorialStatusDto } from './dto/update-memorial-status.dto';
+import { UpdateMemorialDto } from './dto/update-memorial.dto';
 import { LastingLightPhotoService } from './lasting-light-photo.service';
 import { LastingLightService } from './lasting-light.service';
 
@@ -31,6 +33,27 @@ export class LastingLightController {
     @Body() dto: CreateMemorialDto,
   ) {
     return this.lastingLight.create(request.auth.sub, dto);
+  }
+
+  @Patch(':memorialPublicId')
+  update(
+    @Req() request: AuthenticatedRequest,
+    @Param('memorialPublicId') memorialPublicId: string,
+    @Body() dto: UpdateMemorialDto,
+  ) {
+    return this.lastingLight.update(
+      request.auth.sub,
+      memorialPublicId,
+      dto,
+    );
+  }
+
+  @Delete(':memorialPublicId')
+  delete(
+    @Req() request: AuthenticatedRequest,
+    @Param('memorialPublicId') memorialPublicId: string,
+  ) {
+    return this.lastingLight.delete(request.auth.sub, memorialPublicId);
   }
 
   @Get('feed')

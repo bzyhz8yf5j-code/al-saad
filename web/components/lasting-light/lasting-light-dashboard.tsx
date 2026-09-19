@@ -72,6 +72,13 @@ export function LastingLightDashboard({
   const [city, setCity] = useState('');
   const [biography, setBiography] = useState('');
   const [photo, setPhoto] = useState<File | null>(null);
+  const [editing, setEditing] = useState<Memorial | null>(null);
+  const [editFullName, setEditFullName] = useState('');
+  const [editDeathDate, setEditDeathDate] = useState('');
+  const [editRelationship, setEditRelationship] = useState('');
+  const [editCity, setEditCity] = useState('');
+  const [editBiography, setEditBiography] = useState('');
+  const [editPhoto, setEditPhoto] = useState<File | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState('');
 
@@ -100,18 +107,18 @@ export function LastingLightDashboard({
     setMine(nextMine);
   }
 
-  async function uploadPhoto(): Promise<string | undefined> {
-    if (!photo) return undefined;
+  async function uploadPhotoFile(file: File | null): Promise<string | undefined> {
+    if (!file) return undefined;
     const accepted = ['image/jpeg', 'image/png', 'image/webp'];
-    if (!accepted.includes(photo.type)) {
+    if (!accepted.includes(file.type)) {
       throw new Error('الصورة يجب أن تكون JPEG أو PNG أو WebP.');
     }
-    if (photo.size <= 0 || photo.size > 5 * 1024 * 1024) {
+    if (file.size <= 0 || file.size > 5 * 1024 * 1024) {
       throw new Error('حجم الصورة يجب ألا يتجاوز 5MB.');
     }
 
     const form = new FormData();
-    form.append('file', photo);
+    form.append('file', file);
     form.append('visibility', 'PUBLIC');
     const response = await csrfFetch('/api/lasting-light/media', {
       method: 'POST',
@@ -136,7 +143,7 @@ export function LastingLightDashboard({
     setBusy('create');
     setMessage('');
     try {
-      const photoPublicId = await uploadPhoto();
+      const photoPublicId = await uploadPhotoFile(photo);
       const response = await csrfFetch('/api/lasting-light/memorials', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -163,6 +170,86 @@ export function LastingLightDashboard({
       setMessage('أضيفت الذكرى إلى «نور باقٍ». رحم الله فقيدكم وجعل أثره طيباً.');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'تعذر إنشاء بطاقة الذكرى');
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  function beginEdit(memorial: Memorial) {
+    setEditing(memorial);
+    setEditFullName(memorial.fullName);
+    setEditDeathDate(memorial.deathDate ? memorial.deathDate.slice(0, 10) : '');
+    setEditRelationship(memorial.relationship ?? '');
+    setEditCity(memorial.city ?? '');
+    setEditBiography(memorial.biography ?? '');
+    setEditPhoto(null);
+    setMessage('');
+  }
+
+  function cancelEdit() {
+    setEditing(null);
+    setEditPhoto(null);
+  }
+
+  async function saveEdit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!editing) return;
+    const cleanName = editFullName.trim();
+    if (cleanName.length < 2) {
+      setMessage('اكتب اسم المتوفى بشكل واضح.');
+      return;
+    }
+
+    setBusy('edit-' + editing.publicId);
+    setMessage('');
+    try {
+      const photoPublicId = await uploadPhotoFile(editPhoto);
+      const response = await csrfFetch(
+        '/api/lasting-light/memorials/' + editing.publicId,
+        {
+          method: 'PATCH',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            fullName: cleanName,
+            deathDate: editDeathDate || null,
+            relationship: editRelationship.trim(),
+            city: editCity.trim(),
+            biography: editBiography.trim(),
+            ...(photoPublicId ? { photoPublicId } : {}),
+          }),
+        },
+      );
+      const payload = (await response.json().catch(() => null)) as unknown;
+      if (!response.ok) throw new Error(safeMessage(payload));
+      await refresh();
+      setEditing(null);
+      setEditPhoto(null);
+      setMessage('تم تحديث بطاقة الذكرى.');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'تعذر تعديل بطاقة الذكرى');
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function deleteMemorial(memorial: Memorial) {
+    if (!window.confirm('حذف بطاقة الذكرى نهائياً؟ لا يمكن التراجع عن هذا الإجراء.')) {
+      return;
+    }
+    setBusy('delete-' + memorial.publicId);
+    setMessage('');
+    try {
+      const response = await csrfFetch(
+        '/api/lasting-light/memorials/' + memorial.publicId,
+        { method: 'DELETE' },
+      );
+      const payload = (await response.json().catch(() => null)) as unknown;
+      if (!response.ok) throw new Error(safeMessage(payload));
+      await refresh();
+      if (editing?.publicId === memorial.publicId) setEditing(null);
+      setMessage('تم حذف بطاقة الذكرى.');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'تعذر حذف بطاقة الذكرى');
     } finally {
       setBusy(null);
     }
@@ -389,9 +476,9 @@ export function LastingLightDashboard({
                     <div className={styles.detailLine}>تاريخ الوفاة: {dateLabel(memorial.deathDate)}</div>
                   ) : null}
                   {memorial.relationship ? (
-                    <div className={styles.detailLine}>أضيفت الذكرى لـ: {memorial.relationship}</div>
+                    <div className={styles.detailLine}>صلة القرابة: {memorial.relationship}</div>
                   ) : null}
-                  {memorial.biography ? <p>{memorial.biography}</p> : <p>نسألكم الدعاء له بالرحمة والمغفرة.</p>}
+                  {memorial.biography ? <p>{memorial.biography}</p> : <p>نسألكم الدعاء بالرحمة والمغفرة.</p>}
                   <div className={styles.actions}>
                     <button
                       className={`${styles.action} ${memorial.fatihaRead ? styles.actionRead : ''}`}
@@ -428,21 +515,111 @@ export function LastingLightDashboard({
           <div className={styles.mineList}>
             {mine.map((memorial) => (
               <article className={styles.mineItem} key={memorial.publicId}>
-                <div>
-                  <h3>{memorial.fullName}</h3>
-                  <p>
-                    {memorial.status === 'ACTIVE' ? 'ظاهرة في نور باقٍ' : 'مخفية ومحفوظة في حسابك'}
-                    {' · '}{numberLabel(memorial.fatihaCount)} قراءة للفاتحة
-                  </p>
-                </div>
-                <button
-                  className={memorial.status === 'ACTIVE' ? styles.quietAction : styles.action}
-                  disabled={busy === 'status-' + memorial.publicId}
-                  onClick={() => updateStatus(memorial, memorial.status === 'ACTIVE' ? 'HIDDEN' : 'ACTIVE')}
-                  type="button"
-                >
-                  {memorial.status === 'ACTIVE' ? 'إخفاء البطاقة' : 'إعادة إظهارها'}
-                </button>
+                {editing?.publicId === memorial.publicId ? (
+                  <form className={styles.form} onSubmit={saveEdit}>
+                    <label>
+                      اسم المتوفى
+                      <input
+                        maxLength={200}
+                        minLength={2}
+                        required
+                        value={editFullName}
+                        onChange={(event) => setEditFullName(event.target.value)}
+                      />
+                    </label>
+                    <div className={styles.formGrid}>
+                      <label>
+                        تاريخ الوفاة
+                        <input
+                          type="date"
+                          value={editDeathDate}
+                          onChange={(event) => setEditDeathDate(event.target.value)}
+                        />
+                      </label>
+                      <label>
+                        صلة القرابة
+                        <input
+                          maxLength={100}
+                          value={editRelationship}
+                          onChange={(event) => setEditRelationship(event.target.value)}
+                        />
+                      </label>
+                    </div>
+                    <label>
+                      المدينة
+                      <input
+                        maxLength={100}
+                        value={editCity}
+                        onChange={(event) => setEditCity(event.target.value)}
+                      />
+                    </label>
+                    <label>
+                      نبذة طيبة
+                      <textarea
+                        maxLength={1500}
+                        rows={3}
+                        value={editBiography}
+                        onChange={(event) => setEditBiography(event.target.value)}
+                      />
+                    </label>
+                    <label>
+                      استبدال الصورة
+                      <input
+                        accept="image/jpeg,image/png,image/webp"
+                        type="file"
+                        onChange={(event) => setEditPhoto(event.target.files?.[0] ?? null)}
+                      />
+                    </label>
+                    <div className={styles.actions}>
+                      <button
+                        className={styles.action}
+                        disabled={busy === 'edit-' + memorial.publicId}
+                        type="submit"
+                      >
+                        {busy === 'edit-' + memorial.publicId ? 'جارٍ الحفظ…' : 'حفظ التعديل'}
+                      </button>
+                      <button className={styles.quietAction} type="button" onClick={cancelEdit}>
+                        إلغاء
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <>
+                    <div>
+                      <h3>{memorial.fullName}</h3>
+                      <p>
+                        {memorial.status === 'ACTIVE' ? 'ظاهرة في نور باقٍ' : 'مخفية ومحفوظة في حسابك'}
+                        {' · '}{numberLabel(memorial.fatihaCount)} قراءة للفاتحة
+                      </p>
+                    </div>
+                    <div className={styles.actions}>
+                      <button
+                        className={styles.action}
+                        disabled={busy !== null}
+                        onClick={() => beginEdit(memorial)}
+                        type="button"
+                      >
+                        تعديل البطاقة
+                      </button>
+                      <button
+                        className={memorial.status === 'ACTIVE' ? styles.quietAction : styles.action}
+                        disabled={busy === 'status-' + memorial.publicId}
+                        onClick={() => updateStatus(memorial, memorial.status === 'ACTIVE' ? 'HIDDEN' : 'ACTIVE')}
+                        type="button"
+                      >
+                        {memorial.status === 'ACTIVE' ? 'إخفاء البطاقة' : 'إعادة إظهارها'}
+                      </button>
+                      <button
+                        className={styles.quietAction}
+                        disabled={busy === 'delete-' + memorial.publicId}
+                        onClick={() => deleteMemorial(memorial)}
+                        type="button"
+                      >
+                        {busy === 'delete-' + memorial.publicId ? 'جارٍ الحذف…' : 'حذف البطاقة'}
+                      </button>
+                    </div>
+                  </>
+                )}
               </article>
             ))}
           </div>
@@ -460,7 +637,7 @@ export function LastingLightDashboard({
           <strong>الذكرى بلا تعليقات أو مراسلات</strong>
           <p>
             «نور باقٍ» مخصص للصورة والمعلومات المختصرة وقراءة الفاتحة فقط،
-            وصاحب البطاقة يستطيع إخفاءها متى شاء.
+            وصاحب البطاقة يستطيع تعديلها أو إخفاءها أو حذفها متى شاء.
           </p>
         </div>
       </section>

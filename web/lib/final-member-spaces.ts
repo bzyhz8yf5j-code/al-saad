@@ -76,10 +76,7 @@ export const SAAD_LIBRARY_LINKS: readonly MemberSpaceLink[] = [
   { title: 'نور اليوم', description: 'نافذة اليوم التي تجمع الفجر والنية والذكر والورد.', href: '/today', icon: 'today', category: 'يومي' },
   { title: 'محراب السعد', description: 'مواقيت الصلاة والقبلة وإعدادات التنبيه.', href: '/mihrab', icon: 'mihrab', category: 'يومي' },
   { title: 'وقفة السعد', description: 'وقفة يومية قصيرة تعيدك إلى مسار هادئ وواضح.', href: '/pause', icon: 'pause', category: 'يومي' },
-  { title: 'صندوق الدعاء', description: 'طلب دعاء خاص أو عام بحسب ما تختاره.', href: '/dua-box', icon: 'dua-box', category: 'دعاء' },
-  { title: 'سحابة الدعاء', description: 'دعوات المجتمع الخفيفة والتفاعل معها.', href: '/dua-cloud', icon: 'dua-cloud', category: 'دعاء' },
-  { title: 'نور باقٍ', description: 'صفحات ذكرى للمتوفين والدعاء وقراءة الفاتحة.', href: '/lasting-light', icon: 'lasting-light', category: 'دعاء' },
-  { title: 'رحمات السعد', description: 'بوابة تجمع مساحات الرحمة والدعاء والذكرى.', href: '/rahmat', icon: 'rahmat', category: 'دعاء' },
+  { title: 'رحمات السعد', description: 'بوابة واحدة للدعاء العام والخاص و«نور باقٍ».', href: '/rahmat', icon: 'rahmat', category: 'دعاء' },
   { title: 'مجالس السعد', description: 'مجالس خاصة ودعوات آمنة وقائمة أعضاء.', href: '/majalis', icon: 'majalis', category: 'مجتمع' },
   { title: 'سعد الأسرة', description: 'مساحة الأسرة والورد المشترك والتنبيهات.', href: '/family', icon: 'family', category: 'مجتمع' },
   { title: 'مجتمع السعد', description: 'المجموعات والحالات والدعوات والانضمام.', href: '/community', icon: 'community', category: 'مجتمع' },
@@ -92,18 +89,16 @@ export const SAAD_LIBRARY_LINKS: readonly MemberSpaceLink[] = [
 ] as const;
 
 export const DAR_LINKS: readonly MemberSpaceLink[] = [
-  SAAD_LIBRARY_LINKS[0],
-  SAAD_LIBRARY_LINKS[4],
-  SAAD_LIBRARY_LINKS[11],
-  SAAD_LIBRARY_LINKS[13],
-  SAAD_LIBRARY_LINKS[19],
+  { title: 'القرآن الكريم', description: 'المصحف الكامل والآيات وحفظ موضع القراءة.', href: '/quran', icon: 'quran', category: 'قرآن' },
+  { title: 'نور اليوم', description: 'نافذة اليوم التي تجمع الفجر والنية والذكر والورد.', href: '/today', icon: 'today', category: 'يومي' },
+  { title: 'مجالس السعد', description: 'مجالس خاصة ودعوات آمنة وقائمة أعضاء.', href: '/majalis', icon: 'majalis', category: 'مجتمع' },
+  { title: 'مجتمع السعد', description: 'المجموعات والحالات والدعوات والانضمام.', href: '/community', icon: 'community', category: 'مجتمع' },
   { title: 'مكتبة السعد', description: 'فهرس موحد للوصول السريع إلى مساحات السعد الفعلية.', href: '/library', icon: 'library', category: 'أثر' },
 ] as const;
 
 export const RAHMAT_LINKS: readonly MemberSpaceLink[] = [
-  SAAD_LIBRARY_LINKS[7],
-  SAAD_LIBRARY_LINKS[8],
-  SAAD_LIBRARY_LINKS[9],
+  { title: 'الدعاء', description: 'سحابة الدعاء وإضافة طلب جديد ودعواتك في مكان واحد.', href: '/dua-box', icon: 'dua-box', category: 'دعاء' },
+  { title: 'نور باقٍ', description: 'صفحات ذكرى للمتوفين والدعاء وقراءة الفاتحة.', href: '/lasting-light', icon: 'lasting-light', category: 'دعاء' },
 ] as const;
 
 export function getDailyPause(date = new Date()): DailyPause {

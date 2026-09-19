@@ -87,16 +87,30 @@ if grep -q 'https://' ios/AlSaad/Notifications/NotificationActionRouter.swift; t
   exit 1
 fi
 
-# Release 1.0 native parity contract: سعد الأسرة + نور باقٍ.
+# Release 1.0 native parity contract: سعد الأسرة + رحمات السعد (الدعاء + نور باقٍ).
 grep -q 'families/invitations' ios/AlSaad/Networking/APIClient+ReleaseParity.swift
 grep -q 'wird/today' ios/AlSaad/Networking/APIClient+ReleaseParity.swift
+grep -q 'dua-requests/feed' ios/AlSaad/Networking/APIClient+ReleaseParity.swift
+grep -q 'dua-requests/me' ios/AlSaad/Networking/APIClient+ReleaseParity.swift
+grep -q 'createDuaRequest' ios/AlSaad/Networking/APIClient+ReleaseParity.swift
+grep -q 'prayForDua' ios/AlSaad/Networking/APIClient+ReleaseParity.swift
+grep -q 'updateDuaStatus' ios/AlSaad/Networking/APIClient+ReleaseParity.swift
+grep -q 'RahmatView' ios/AlSaad/Community/CommunityHubView.swift
+grep -q 'DuaView' ios/AlSaad/Rahmat/RahmatView.swift
+grep -q 'سحابة الدعاء' ios/AlSaad/Rahmat/DuaView.swift
+grep -q 'أضف دعاء' ios/AlSaad/Rahmat/DuaView.swift
+grep -q 'دعواتي' ios/AlSaad/Rahmat/DuaView.swift
 grep -q 'memorials/feed' ios/AlSaad/Networking/APIClient+ReleaseParity.swift
 grep -q 'memorials/photos' ios/AlSaad/Networking/APIClient+ReleaseParity.swift
 grep -q 'name=\\"visibility\\"' ios/AlSaad/Networking/APIClient+ReleaseParity.swift
 grep -q 'PROTECTED' ios/AlSaad/Networking/APIClient+ReleaseParity.swift
 grep -q 'PhotosPicker' ios/AlSaad/LastingLight/LastingLightView.swift
+grep -q 'updateMemorial' ios/AlSaad/Networking/APIClient+ReleaseParity.swift
+grep -q 'deleteMemorial' ios/AlSaad/Networking/APIClient+ReleaseParity.swift
+grep -q 'تعديل البطاقة' ios/AlSaad/LastingLight/LastingLightView.swift
+grep -q 'حذف البطاقة' ios/AlSaad/LastingLight/LastingLightView.swift
 grep -q 'FamilyView' ios/AlSaad/Community/CommunityHubView.swift
-grep -q 'LastingLightView' ios/AlSaad/Community/CommunityHubView.swift
+grep -q 'LastingLightView' ios/AlSaad/Rahmat/RahmatView.swift
 grep -q 'testFamilyDetailDecodesPrivateMembersAndDailyWird' ios/AlSaadTests/ReleaseParityModelsTests.swift
 grep -q 'testMemorialProfileDecodesPrivacySafeFeedContract' ios/AlSaadTests/ReleaseParityModelsTests.swift
 if grep -q '\.urlPathAllowed' ios/AlSaad/Networking/APIClient+ReleaseParity.swift; then

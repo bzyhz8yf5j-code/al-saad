@@ -423,10 +423,17 @@ for (const required of [
 }
 
 if (
-  !saadSections.includes("slug: 'dua-box'") ||
-  !saadSections.includes("description: 'نشر طلب دعاء أو الاحتفاظ به بصورة خاصة وآمنة.'")
+  !saadSections.includes("slug: 'rahmat'") ||
+  saadSections.includes("slug: 'dua-box'") ||
+  saadSections.includes("slug: 'dua-cloud'") ||
+  saadSections.includes("slug: 'lasting-light'")
 ) {
-  throw new Error('Dua Box must remain part of the approved Al-Saad structure');
+  throw new Error('Dua and Lasting Light must be reachable through the non-duplicated Rahmat gateway');
+}
+for (const required of ['سحابة الدعاء', 'أضف دعاء', 'دعواتي', 'id="dua-feed"', 'id="my-duas"']) {
+  if (!duaBoxDashboard.includes(required)) {
+    throw new Error(`Unified Dua experience is missing: ${required}`);
+  }
 }
 
 console.log('Al-Saad Dua Box, live-audio Quran Majalis with in-course reading, Noor Al-Youm, saved verses, khatmah, daily wird, Quran, prayer, member card, reconnect refresh, and browser-device onboarding gate passed.');

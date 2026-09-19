@@ -63,6 +63,23 @@ async function target(
   ) {
     return '/memorials/' + encodeURIComponent(path[1]) + '/status';
   }
+  if (
+    method === 'PATCH' &&
+    path?.length === 2 &&
+    path[0] === 'memorials' &&
+    MEMORIAL_ID.test(path[1])
+  ) {
+    return '/memorials/' + encodeURIComponent(path[1]);
+  }
+  if (
+    method === 'DELETE' &&
+    path?.length === 2 &&
+    path[0] === 'memorials' &&
+    MEMORIAL_ID.test(path[1])
+  ) {
+    return '/memorials/' + encodeURIComponent(path[1]);
+  }
+
   return null;
 }
 
@@ -125,4 +142,19 @@ export async function PATCH(
     method: 'PATCH',
     body: JSON.stringify((await request.json()) as unknown),
   });
+}
+
+
+export async function DELETE(
+  request: Request,
+  context: Context,
+): Promise<Response> {
+  const rejected = await requireCsrf(request);
+  if (rejected) return rejected;
+
+  const path = await target(context, 'DELETE');
+  if (!path) {
+    return Response.json({ message: 'المسار غير متاح' }, { status: 404 });
+  }
+  return authenticatedRequest(path, { method: 'DELETE' });
 }

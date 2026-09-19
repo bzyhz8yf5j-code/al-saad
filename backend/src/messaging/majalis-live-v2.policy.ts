@@ -2,6 +2,7 @@ export type MajalisLiveRole = 'LISTENER' | 'SPEAKER' | 'MODERATOR' | 'HOST' | 'S
 
 export type MajalisLiveAction =
   | 'RAISE_HAND'
+  | 'DISMISS_HAND'
   | 'SPEAK'
   | 'PROMOTE_SPEAKER'
   | 'DEMOTE_SPEAKER'
@@ -23,6 +24,7 @@ const rank: Record<MajalisLiveRole, number> = {
 
 const grants: Record<MajalisLiveAction, MajalisLiveRole[]> = {
   RAISE_HAND: ['LISTENER'],
+  DISMISS_HAND: ['MODERATOR', 'HOST', 'SAAD_ADMIN'],
   SPEAK: ['SPEAKER', 'MODERATOR', 'HOST', 'SAAD_ADMIN'],
   PROMOTE_SPEAKER: ['MODERATOR', 'HOST', 'SAAD_ADMIN'],
   DEMOTE_SPEAKER: ['MODERATOR', 'HOST', 'SAAD_ADMIN'],

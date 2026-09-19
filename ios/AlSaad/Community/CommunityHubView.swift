@@ -48,9 +48,9 @@ struct CommunityHubView: View {
 
                                 Picker("مجتمع السعد", selection: $section) {
                                     Text("أعضاء").tag(0)
-                                    Text("مجموعات").tag(1)
+                                    Text("مجالس").tag(1)
                                     Text("الأسرة").tag(2)
-                                    Text("نور باقٍ").tag(3)
+                                    Text("رحمات").tag(3)
                                 }
                                 .pickerStyle(.segmented)
                             }
@@ -79,7 +79,7 @@ struct CommunityHubView: View {
                         case 2:
                             FamilyView()
                         default:
-                            LastingLightView()
+                            RahmatView()
                         }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -99,7 +99,7 @@ struct CommunityHubView: View {
                 Text("صحبة نافعة، بأمان")
                     .font(.title3.bold())
                     .foregroundStyle(.white)
-                Text("أعضاء ومجموعات وأسرة ومساحات رحمة ضمن خصوصية واضحة.")
+                Text("أعضاء ومجالس وأسرة ورحمات السعد ضمن خصوصية واضحة.")
                     .font(.subheadline)
                     .foregroundStyle(.white.opacity(0.74))
                     .lineSpacing(3)

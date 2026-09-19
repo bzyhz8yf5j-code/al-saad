@@ -7,7 +7,7 @@ Native SwiftUI application for the first iPhone release of Al-Saad.
 - Arabic-first SwiftUI app targeting iOS 17+.
 - Authentication, Keychain-only session secrets, privacy controls, messaging, notifications and moderation flows.
 - **سعد الأسرة** Native with private family spaces and daily wird flows.
-- **نور باقٍ** Native with privacy-aware memorial feed and optional `PROTECTED` media.
+- **رحمات السعد** Native gateway with unified الدعاء (سحابة الدعاء / أضف دعاء / دعواتي) and **نور باقٍ** with owner edit/delete, privacy-aware memorial feed and optional `PROTECTED` media.
 - Quran, prayer, qibla, nearby mosques, community, messages and personal impact are available in the native release candidate.
 
 ## Release 1.0 native parity candidate

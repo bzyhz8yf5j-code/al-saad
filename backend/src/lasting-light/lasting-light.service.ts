@@ -10,6 +10,7 @@ import { AuditService } from '../audit/audit.service';
 import { MediaService } from '../media/media.service';
 import { PrismaService } from '../prisma/prisma.service';
 import type { CreateMemorialDto } from './dto/create-memorial.dto';
+import type { UpdateMemorialDto } from './dto/update-memorial.dto';
 
 type MemorialRow = {
   id: string;
@@ -73,6 +74,96 @@ export class LastingLightService {
     });
 
     return this.safeRow(memorial, ownerId, photo?.publicId ?? null);
+  }
+
+  async update(
+    ownerId: string,
+    memorialPublicId: string,
+    dto: UpdateMemorialDto,
+  ) {
+    const memorial = await this.prisma.memorialProfile.findFirst({
+      where: { publicId: memorialPublicId, ownerId },
+      select: {
+        id: true,
+        publicId: true,
+        fullName: true,
+        deathDate: true,
+        relationship: true,
+        city: true,
+        biography: true,
+        photoFileId: true,
+      },
+    });
+    if (!memorial) throw new NotFoundException('Memorial not found');
+
+    const deathDate =
+      dto.deathDate === undefined
+        ? undefined
+        : dto.deathDate === null
+          ? null
+          : new Date(dto.deathDate);
+    if (deathDate instanceof Date && deathDate.getTime() > Date.now()) {
+      throw new BadRequestException('Death date cannot be in the future');
+    }
+    const photo = dto.photoPublicId
+      ? await this.resolveOwnedPhoto(ownerId, dto.photoPublicId)
+      : undefined;
+
+    const updated = await this.prisma.memorialProfile.update({
+      where: { id: memorial.id },
+      data: {
+        fullName:
+          dto.fullName !== undefined ? dto.fullName.trim() : undefined,
+        deathDate,
+        relationship:
+          dto.relationship !== undefined
+            ? this.nullableTrim(dto.relationship)
+            : undefined,
+        city:
+          dto.city !== undefined ? this.nullableTrim(dto.city) : undefined,
+        biography:
+          dto.biography !== undefined
+            ? this.nullableTrim(dto.biography)
+            : undefined,
+        photoFileId: photo?.id,
+      },
+      select: this.rowSelect(ownerId),
+    });
+
+    await this.audit.write({
+      actorId: ownerId,
+      module: 'LASTING_LIGHT',
+      action: 'MEMORIAL_UPDATED',
+      entityType: 'MemorialProfile',
+      entityId: memorial.id,
+      metadata: {
+        memorialPublicId,
+        changedFields: Object.keys(dto),
+        replacedPhoto: Boolean(photo),
+      },
+    });
+
+    const [safe] = await this.safeRows([updated], ownerId);
+    return safe;
+  }
+
+  async delete(ownerId: string, memorialPublicId: string) {
+    const memorial = await this.prisma.memorialProfile.findFirst({
+      where: { publicId: memorialPublicId, ownerId },
+      select: { id: true, publicId: true },
+    });
+    if (!memorial) throw new NotFoundException('Memorial not found');
+
+    await this.prisma.memorialProfile.delete({ where: { id: memorial.id } });
+    await this.audit.write({
+      actorId: ownerId,
+      module: 'LASTING_LIGHT',
+      action: 'MEMORIAL_DELETED',
+      entityType: 'MemorialProfile',
+      entityId: memorial.id,
+      metadata: { memorialPublicId },
+    });
+    return { deleted: true };
   }
 
   async listFeed(viewerId: string) {

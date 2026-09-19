@@ -93,6 +93,72 @@ struct FamilyReminderResult: Decodable, Sendable {
     let reminderTime: String?
 }
 
+enum DuaCategory: String, Codable, CaseIterable, Identifiable, Sendable {
+    case general = "GENERAL"
+    case health = "HEALTH"
+    case relief = "RELIEF"
+    case family = "FAMILY"
+    case guidance = "GUIDANCE"
+    case provision = "PROVISION"
+    case other = "OTHER"
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .general: "دعاء عام"
+        case .health: "الصحة والعافية"
+        case .relief: "الفرج والتيسير"
+        case .family: "الأسرة"
+        case .guidance: "الهداية والثبات"
+        case .provision: "الرزق"
+        case .other: "أمر آخر"
+        }
+    }
+}
+
+enum DuaVisibility: String, Codable, CaseIterable, Identifiable, Sendable {
+    case members = "MEMBERS"
+    case privateOnly = "PRIVATE"
+
+    var id: String { rawValue }
+    var title: String { self == .members ? "لأعضاء السعد" : "خاص بي" }
+}
+
+struct DuaAuthor: Decodable, Sendable {
+    let displayName: String
+    let anonymous: Bool
+}
+
+struct DuaRequest: Decodable, Identifiable, Sendable {
+    var id: String { publicId }
+    let publicId: String
+    let ownedByViewer: Bool
+    let category: DuaCategory
+    let visibility: DuaVisibility
+    let body: String
+    let isAnonymous: Bool
+    let status: String
+    let author: DuaAuthor
+    let prayed: Bool
+    let saved: Bool
+    let prayerCount: Int
+    let answeredAt: String?
+    let closedAt: String?
+    let createdAt: String
+    let updatedAt: String
+}
+
+struct DuaPrayerResult: Decodable, Sendable {
+    let prayed: Bool
+    let duplicate: Bool
+    let prayerCount: Int
+}
+
+struct MemorialDeleteResult: Decodable, Sendable {
+    let deleted: Bool
+}
+
 struct MemorialProfile: Decodable, Identifiable, Sendable {
     var id: String { publicId }
     let publicId: String

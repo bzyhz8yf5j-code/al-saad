@@ -375,3 +375,60 @@
     transition: none;
   }
 }
+
+
+/* Compact source disclosures — keep required attribution without dominating reading */
+.quran-source-note--compact,
+.quran-reader-source--compact {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  color: #6f7f79;
+  background: transparent;
+  box-shadow: none;
+  font-size: .76rem;
+}
+
+.quran-source-note--compact summary,
+.quran-reader-source--compact summary,
+.verse-source-note summary,
+.majlis-quran-source summary {
+  width: fit-content;
+  cursor: pointer;
+  color: #7f672f;
+  font-weight: 800;
+}
+
+.quran-source-note--compact[open],
+.quran-reader-source--compact[open] {
+  padding: 10px 12px;
+  border: 1px solid rgba(11,91,67,.1);
+  border-radius: 12px;
+  background: rgba(255,255,255,.72);
+}
+
+.quran-source-note--compact span,
+.quran-reader-source--compact span,
+.verse-source-note details span,
+.majlis-quran-source span {
+  display: block;
+  margin-top: 7px;
+  color: #6f7f79;
+  line-height: 1.7;
+}
+
+.verse-source-note details {
+  flex: 0 0 auto;
+}
+
+.majlis-quran-source {
+  width: fit-content;
+  margin-top: 10px;
+}
+
+.majlis-quran-source summary {
+  font-size: .75rem;
+}
+

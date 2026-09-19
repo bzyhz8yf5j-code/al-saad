@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
@@ -66,6 +67,21 @@ function safeMessage(value: unknown): string {
     return message.filter((item): item is string => typeof item === 'string').join('، ');
   }
   return typeof message === 'string' ? message : 'تعذر إكمال الطلب حالياً';
+}
+
+function MemberAvatar({
+  displayName,
+  avatarUrl,
+}: Readonly<{ displayName: string; avatarUrl: string | null }>) {
+  return (
+    <span className="majalis-avatar">
+      {avatarUrl ? (
+        <Image alt={`صورة ${displayName}`} height={46} src={avatarUrl} unoptimized width={46} />
+      ) : (
+        <Image alt="السعد" height={46} src="/brand/al-saad-app-icon-192.png" width={46} />
+      )}
+    </span>
+  );
 }
 
 function roleLabel(role: MemberGroupDetail['myRole']): string {
@@ -248,7 +264,7 @@ export function MajlisDetail({ initialGroup }: Readonly<{ initialGroup: MemberGr
           <div className="majlis-member-list">
             {members.map((member) => (
               <article key={member.publicId}>
-                <span className="majalis-avatar" aria-hidden="true">{member.displayName.trim().charAt(0) || 'س'}</span>
+                <MemberAvatar avatarUrl={member.avatarUrl} displayName={member.displayName} />
                 <div><strong>{member.displayName}</strong><small>{roleLabel(member.role)}</small></div>
                 <div className="council-role-actions">
                   <span>انضم {dateLabel(member.joinedAt)}</span>
@@ -301,7 +317,7 @@ export function MajlisDetail({ initialGroup }: Readonly<{ initialGroup: MemberGr
             <div className="majlis-search-results">
               {results.length ? results.map((member) => (
                 <article key={member.publicId}>
-                  <span className="majalis-avatar">{member.displayName.trim().charAt(0) || 'س'}</span>
+                  <MemberAvatar avatarUrl={member.avatarUrl} displayName={member.displayName} />
                   <div><strong>{member.displayName}</strong><small>{member.city || 'عضو السعد'}</small></div>
                   <button type="button" disabled={busy === 'invite-' + member.publicId || !member.canInviteToGroup} onClick={() => invite(member)}>
                     {member.canInviteToGroup ? 'إرسال دعوة' : 'غير متاح'}

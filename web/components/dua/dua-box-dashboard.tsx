@@ -299,14 +299,16 @@ export function DuaBoxDashboard({
       <section className="dua-box-hero">
         <div>
           <span className="eyebrow">دعاء بخصوصية واختيار واضح</span>
-          <h1>صندوق الدعاء</h1>
+          <h1>الدعاء</h1>
           <p>
             اكتب ما في قلبك، وقرّر إن كان يبقى لك وحدك أو يظهر للأعضاء.
             لا تعليقات ولا رسائل؛ دعاء هادئ فقط.
           </p>
-          <a className="button button--gold" href="#new-dua">
-            أضف طلب دعاء
-          </a>
+          <nav className="dua-box-tabs" aria-label="أقسام الدعاء">
+            <a className="button button--glass" href="#dua-feed">سحابة الدعاء</a>
+            <a className="button button--gold" href="#new-dua">أضف دعاء</a>
+            <a className="button button--glass" href="#my-duas">دعواتي</a>
+          </nav>
         </div>
         <div className="dua-box-hero__seal" aria-hidden="true">
           <SaadIcon name="dua-box" size={46} />
@@ -314,7 +316,7 @@ export function DuaBoxDashboard({
         </div>
       </section>
 
-      <section className="dua-box-stats" aria-label="ملخص صندوق الدعاء">
+      <section className="dua-box-stats" aria-label="ملخص الدعاء">
         <div><span>طلباتك</span><strong>{numberLabel(mine.length)}</strong></div>
         <div><span>طلبات خاصة</span><strong>{numberLabel(privateCount)}</strong></div>
         <div><span>دعوات وصلت</span><strong>{numberLabel(totalPrayers)}</strong></div>
@@ -530,11 +532,11 @@ export function DuaBoxDashboard({
         )}
       </section>
 
-      <section className="my-duas">
+      <section className="my-duas" id="my-duas">
         <div className="dua-box-heading">
           <div>
             <span className="eyebrow">تحت سيطرتك</span>
-            <h2>طلباتي</h2>
+            <h2>دعواتي</h2>
           </div>
           <span>{numberLabel(mine.length)} طلب</span>
         </div>

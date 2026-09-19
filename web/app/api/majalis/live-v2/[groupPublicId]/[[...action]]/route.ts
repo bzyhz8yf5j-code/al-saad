@@ -76,7 +76,7 @@ async function backendPath(
     action.length === 3 &&
     action[0] === 'participants' &&
     MEMBER_ID.test(action[1]) &&
-    ['mute', 'unmute', 'kick', 'ban'].includes(action[2])
+    ['mute', 'unmute', 'kick', 'ban', 'dismiss-hand'].includes(action[2])
   ) {
     return (
       base +

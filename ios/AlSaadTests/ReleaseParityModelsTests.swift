@@ -85,4 +85,45 @@ final class ReleaseParityModelsTests: XCTestCase {
         XCTAssertTrue(result.duplicate)
         XCTAssertEqual(result.fatihaCount, 11)
     }
+
+    func testDuaRequestDecodesUnifiedRahmatContract() throws {
+        let json = #"""
+        {
+          "data": {
+            "publicId": "dua_0123456789abcdef",
+            "ownedByViewer": false,
+            "category": "RELIEF",
+            "visibility": "MEMBERS",
+            "body": "اللهم يسّر أمري",
+            "isAnonymous": true,
+            "status": "OPEN",
+            "author": {
+              "displayName": "فاعل خير",
+              "anonymous": true
+            },
+            "prayed": false,
+            "saved": false,
+            "prayerCount": 5,
+            "answeredAt": null,
+            "closedAt": null,
+            "createdAt": "2026-09-19T04:00:00.000Z",
+            "updatedAt": "2026-09-19T04:00:00.000Z"
+          }
+        }
+        """#.data(using: .utf8)!
+
+        let request = try JSONDecoder().decode(APIEnvelope<DuaRequest>.self, from: json).data
+        XCTAssertEqual(request.category, .relief)
+        XCTAssertEqual(request.visibility, .members)
+        XCTAssertEqual(request.author.displayName, "فاعل خير")
+        XCTAssertEqual(request.prayerCount, 5)
+        XCTAssertFalse(request.prayed)
+    }
+
+    func testMemorialDeleteResultDecodes() throws {
+        let json = #"{"data":{"deleted":true}}"#.data(using: .utf8)!
+        let result = try JSONDecoder().decode(APIEnvelope<MemorialDeleteResult>.self, from: json).data
+        XCTAssertTrue(result.deleted)
+    }
+
 }

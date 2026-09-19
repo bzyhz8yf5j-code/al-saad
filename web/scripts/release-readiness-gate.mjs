@@ -65,7 +65,8 @@ const navigation = await text('components/member/member-navigation.tsx');
 requireAll(
   navigation,
   [
-    "href: '/lasting-light'",
+    "href: '/rahmat'",
+    "href: '/dar'",
     "href: '/majalis'",
     "href: '/family'",
     "href: '/supervision'",
@@ -135,11 +136,18 @@ const lastingLightProxy = await text('app/api/lasting-light/[...path]/route.ts')
 requireAll(lastingLightProxy, ['requireCsrf', 'authenticatedRequest'], 'Lasting Light protected proxy');
 
 const sections = await text('lib/saad-sections.ts');
-for (const slug of ['majalis', 'dua-box', 'lasting-light', 'family']) {
+for (const slug of ['majalis', 'rahmat', 'family']) {
   if (!sections.includes(`slug: '${slug}'`)) {
     throw new Error(`Approved 0.5 release section is missing: ${slug}`);
   }
 }
+
+const finalSpaces = await text('lib/final-member-spaces.ts');
+requireAll(
+  finalSpaces,
+  ["title: 'الدعاء'", "href: '/dua-box'", "title: 'نور باقٍ'", "href: '/lasting-light'", 'RAHMAT_LINKS'],
+  'Rahmat gateway preserves Dua and Lasting Light',
+);
 
 const authProxy = await text('lib/auth-proxy.ts');
 requireAll(authProxy, ['roles?: Array<{', 'code: string;'], 'Safe current-member role contract');

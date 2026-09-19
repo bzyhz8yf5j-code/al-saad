@@ -40,7 +40,6 @@ for (const required of [
   'transfer-host',
   'archive',
   'turnConfigured',
-  'sfu.prepared',
   "api('/signals')",
   "api('/sfu-credentials')",
   'pendingIceRef',
@@ -51,6 +50,12 @@ for (const required of [
   'startSfuAudio',
   "moderation(participant.publicId, 'unmute')",
   'رفع الكتم',
+  'dismissSpeakingRequest',
+  'dismiss-hand',
+  'طلبات الحديث',
+  'السماح بالحديث',
+  'تجاهل الطلب',
+  '/brand/al-saad-app-icon-192.png',
 ]) {
   if (!room.includes(required)) {
     throw new Error(`Majalis V2 room is missing: ${required}`);
@@ -104,6 +109,7 @@ for (const required of [
   "'raise-hand'",
   "'ban'",
   "'unmute'",
+  "'dismiss-hand'",
   "'role'",
   "'signals'",
   "'sfu-credentials'",
@@ -121,6 +127,8 @@ for (const required of [
   'transferHost',
   'releaseMute',
   'UNMUTE_PARTICIPANT',
+  'DISMISS_HAND',
+  'dismissHand',
   "status: 'ENDED'",
   'archivedAt: now',
   'MAJALIS_TURN_URLS',
@@ -177,6 +185,18 @@ for (const action of ['setRole', 'forceMute', 'releaseMute', 'kick', 'ban', 'tra
   const sfuIndex = controller.indexOf('this.sfu.', mutationIndex);
   if (sfuIndex < mutationIndex) {
     throw new Error(`SFU side effect must follow authorization for: ${action}`);
+  }
+}
+
+for (const forbidden of [
+  'المجلس الصوتي V2',
+  'SFU LiveKit نشط',
+  'Mesh + TURN',
+  'Mesh/TURN',
+  'SFU مهيأ',
+]) {
+  if (room.includes(forbidden)) {
+    throw new Error(`Majalis end-user UI exposes implementation detail: ${forbidden}`);
   }
 }
 

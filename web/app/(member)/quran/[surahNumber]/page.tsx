@@ -85,9 +85,12 @@ export default async function QuranSurahPage({ params }: Context) {
         initialBookmarks={bookmarks ?? []}
       />
 
-      <footer className="quran-reader-source">
-        نُقل النص العثماني كما هو من <a href="https://tanzil.net" target="_blank" rel="noreferrer">Tanzil Project</a>، الإصدار 1.1.
-      </footer>
+      <details className="quran-reader-source quran-reader-source--compact">
+        <summary>مصدر النص</summary>
+        <span>
+          النص العثماني من <a href="https://tanzil.net" target="_blank" rel="noreferrer">Tanzil Project</a>، الإصدار 1.1.
+        </span>
+      </details>
     </>
   );
 }

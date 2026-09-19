@@ -218,4 +218,67 @@ const restoredPhoto = await fetch(`${baseUrl}/memorials/photos/${photoPublicId}`
 });
 assert(restoredPhoto.status === 200, 'Restored memorial photo did not become readable again', restoredPhoto.status);
 
-console.log('Al-Saad Lasting Light protected photo, feed, Fatiha, ownership, and visibility smoke test passed.');
+const unauthorizedEdit = await request(`/memorials/${memorialPublicId}`, {
+  method: 'PATCH',
+  headers: bearer(readerToken),
+  body: JSON.stringify({ fullName: 'تعديل غير مسموح' }),
+});
+assert(unauthorizedEdit.response.status === 404, 'Non-owner edited memorial', unauthorizedEdit);
+
+const edited = await request(`/memorials/${memorialPublicId}`, {
+  method: 'PATCH',
+  headers: bearer(ownerToken),
+  body: JSON.stringify({
+    fullName: 'عبد الرحمن مثال المحدث',
+    deathDate: null,
+    relationship: 'والدي',
+    city: 'Ramadi',
+    biography: 'ذكرى طيبة محدثة.',
+  }),
+});
+assert(edited.response.status === 200, 'Owner could not edit memorial', edited);
+assert(
+  edited.body?.data?.fullName === 'عبد الرحمن مثال المحدث' &&
+    edited.body?.data?.relationship === 'والدي' &&
+    edited.body?.data?.city === 'Ramadi' &&
+    edited.body?.data?.deathDate === null,
+  'Edited memorial fields were not persisted',
+  edited.body,
+);
+
+const unauthorizedDelete = await request(`/memorials/${memorialPublicId}`, {
+  method: 'DELETE',
+  headers: bearer(readerToken),
+});
+assert(unauthorizedDelete.response.status === 404, 'Non-owner deleted memorial', unauthorizedDelete);
+
+const deleted = await request(`/memorials/${memorialPublicId}`, {
+  method: 'DELETE',
+  headers: bearer(ownerToken),
+});
+assert(
+  deleted.response.status === 200 && deleted.body?.data?.deleted === true,
+  'Owner could not delete memorial',
+  deleted,
+);
+
+const mineAfterDelete = await request('/memorials/me', {
+  headers: bearer(ownerToken),
+});
+assert(
+  mineAfterDelete.response.status === 200 &&
+    !mineAfterDelete.body?.data?.some((item) => item.publicId === memorialPublicId),
+  'Deleted memorial remained in owner list',
+  mineAfterDelete.body,
+);
+
+const deletedPhotoForReader = await fetch(`${baseUrl}/memorials/photos/${photoPublicId}`, {
+  headers: bearer(readerToken),
+});
+assert(
+  deletedPhotoForReader.status === 404,
+  'Deleted memorial photo remained exposed through memorial access',
+  deletedPhotoForReader.status,
+);
+
+console.log('Al-Saad Lasting Light photo, Fatiha, ownership, edit, delete, and visibility smoke test passed.');

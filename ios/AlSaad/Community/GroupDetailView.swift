@@ -12,7 +12,7 @@ struct GroupDetailView: View {
     var body: some View {
         Group {
             if loading {
-                ProgressView("جارٍ تحميل المجموعة…")
+                ProgressView("جارٍ تحميل المجلس…")
             } else if let group {
                 List {
                     Section {
@@ -74,7 +74,7 @@ struct GroupDetailView: View {
                             Button(role: .destructive) {
                                 reportTarget = .group(publicId: group.publicId, name: group.name)
                             } label: {
-                                Label("إبلاغ عن المجموعة", systemImage: "exclamationmark.bubble")
+                                Label("إبلاغ عن المجلس", systemImage: "exclamationmark.bubble")
                             }
                         } label: {
                             Image(systemName: "ellipsis.circle")
@@ -83,13 +83,13 @@ struct GroupDetailView: View {
                 }
             } else {
                 ContentUnavailableView(
-                    "المجموعة غير متاحة",
+                    "المجلس غير متاح",
                     systemImage: "person.3.sequence",
-                    description: Text(message.isEmpty ? "تعذر تحميل بيانات المجموعة." : message)
+                    description: Text(message.isEmpty ? "تعذر تحميل بيانات المجلس." : message)
                 )
             }
         }
-        .navigationTitle("المجموعة")
+        .navigationTitle("المجلس")
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
         .refreshable { await load() }
