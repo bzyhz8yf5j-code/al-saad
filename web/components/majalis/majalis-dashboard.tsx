@@ -10,7 +10,7 @@ export type GroupKind =
   | 'QURAN_MEMORIZATION'
   | 'QURAN_RECITATION'
   | 'QURAN_TAFSIR';
-export type GroupAudience = 'MEN' | 'WOMEN';
+export type GroupAudience = 'MEN' | 'WOMEN' | 'MIXED';
 export type ProfileGender = 'MALE' | 'FEMALE';
 export type GroupJoinMode = 'INVITE_ONLY' | 'OPEN';
 
@@ -99,6 +99,7 @@ export function kindLabel(kind: GroupKind): string {
 }
 
 export function audienceLabel(audience: GroupAudience): string {
+  if (audience === 'MIXED') return 'مختلط';
   return audience === 'WOMEN' ? 'للنساء' : 'للرجال';
 }
 
@@ -106,7 +107,7 @@ function audienceForGender(gender: ProfileGender): GroupAudience {
   return gender === 'FEMALE' ? 'WOMEN' : 'MEN';
 }
 
-function genderForAudience(audience: GroupAudience): ProfileGender {
+function genderForAudience(audience: Exclude<GroupAudience, 'MIXED'>): ProfileGender {
   return audience === 'WOMEN' ? 'FEMALE' : 'MALE';
 }
 
@@ -187,7 +188,7 @@ export function MajalisDashboard({
       return;
     }
 
-    if (accountGender && audience !== audienceForGender(accountGender)) {
+    if (accountGender && audience !== 'MIXED' && audience !== audienceForGender(accountGender)) {
       setMessage('فئة المجلس لا تطابق بيانات الحساب.');
       return;
     }
@@ -195,7 +196,7 @@ export function MajalisDashboard({
     setBusy('create');
     setMessage('');
     try {
-      if (!accountGender) {
+      if (!accountGender && audience !== 'MIXED') {
         const selectedGender = genderForAudience(audience);
         const profileResponse = await csrfFetch('/api/settings/profile', {
           method: 'PATCH',
@@ -298,8 +299,8 @@ export function MajalisDashboard({
           <span className="eyebrow">حفظ وتسميع بإشراف واضح</span>
           <h1>مجالس القرآن</h1>
           <p>
-            حلقات للحفظ والتسميع والتفسير، منفصلة للرجال والنساء. المجلس قد
-            يكون مفتوحاً أو خاصاً بالدعوة، والتسجيلات لا يسمعها إلا أهله.
+            حلقات للحفظ والتسميع والتفسير، للرجال أو النساء أو مختلطة حسب
+            اختيار المؤسس. المجلس قد يكون مفتوحاً أو خاصاً بالدعوة، والتسجيلات لا يسمعها إلا أهله.
           </p>
           <div className="majalis-hero__actions">
             <button
@@ -334,8 +335,8 @@ export function MajalisDashboard({
             <span className="eyebrow">حلقة جديدة</span>
             <h2>اضبط المجلس من البداية</h2>
             <p>
-              اختر نوع المجلس وفئته وطريقة الانضمام. لا يمكن إنشاء مجلس لفئة
-              لا تطابق بيانات حسابك.
+              اختر نوع المجلس وفئته وطريقة الانضمام. المجالس الخاصة بالرجال أو
+              النساء تراعي بيانات الحساب، ويمكن اختيار مجلس مختلط للجميع.
             </p>
           </div>
           <form onSubmit={createMajlis}>
@@ -360,23 +361,25 @@ export function MajalisDashboard({
                 الفئة
                 <select
                   value={audience}
-                  disabled={accountGender !== null}
                   onChange={(event) => setAudience(event.target.value as GroupAudience)}
                 >
-                  <option value="MEN">رجال</option>
-                  <option value="WOMEN">نساء</option>
+                  <option value="MEN" disabled={accountGender === 'FEMALE'}>رجال</option>
+                  <option value="WOMEN" disabled={accountGender === 'MALE'}>نساء</option>
+                  <option value="MIXED">مختلط</option>
                 </select>
                 <small>
-                  {accountGender
-                    ? 'الفئة مثبتة حسب بيانات الحساب حفاظاً على خصوصية المجالس.'
-                    : 'سيتم تثبيت الفئة المختارة في حسابك عند إنشاء أول مجلس.'}
+                  {audience === 'MIXED'
+                    ? 'المجلس المختلط متاح للرجال والنساء.'
+                    : accountGender
+                      ? 'الفئة الخاصة تراعي بيانات الحساب حفاظاً على الخصوصية.'
+                      : 'سيتم تثبيت الفئة المختارة في حسابك عند إنشاء أول مجلس خاص.'}
                 </small>
               </label>
               <label>
                 الانضمام
                 <select value={joinMode} onChange={(event) => setJoinMode(event.target.value as GroupJoinMode)}>
                   <option value="INVITE_ONLY">خاص بالدعوة</option>
-                  <option value="OPEN">مفتوح للفئة المطابقة</option>
+                  <option value="OPEN">مفتوح حسب فئة المجلس</option>
                 </select>
               </label>
               <label>
