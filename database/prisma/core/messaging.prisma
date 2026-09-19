@@ -23,6 +23,7 @@ enum MemberGroupKind {
 enum MemberGroupAudience {
   MEN
   WOMEN
+  MIXED
 }
 
 enum MemberGroupJoinMode {
