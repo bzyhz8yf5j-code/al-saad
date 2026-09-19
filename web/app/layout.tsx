@@ -17,6 +17,7 @@ import './design-batch-two.css';
 import './design-mega-batch-three.css';
 import './launch-quality.css';
 import './public-polish.css';
+import './brand-navy-gold.css';
 
 const promotionalLogo = '/brand/al-saad-promotional-lockup.webp';
 const appIcon192 = '/brand/al-saad-app-icon-192.png';
@@ -74,8 +75,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f7f1e6' },
-    { media: '(prefers-color-scheme: dark)', color: '#04132f' },
+    { media: '(prefers-color-scheme: light)', color: '#f7f3ea' },
+    { media: '(prefers-color-scheme: dark)', color: '#06172d' },
   ],
 };
 
