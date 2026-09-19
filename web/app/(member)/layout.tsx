@@ -4,6 +4,7 @@ import { SaadIcon } from '@/components/brand/saad-icon';
 import { SaadMark } from '@/components/brand/saad-mark';
 import { SignOutButton } from '@/components/auth/sign-out-button';
 import { MemberAccessibilityPreferences } from '@/components/member/member-accessibility-preferences';
+import { MemberAvatar } from '@/components/member/member-avatar';
 import { MemberNavigation } from '@/components/member/member-navigation';
 import { MemberQuickActions } from '@/components/member/member-quick-actions';
 import { authenticatedJson } from '@/lib/authenticated-api';
@@ -54,7 +55,6 @@ export default async function MemberLayout({
     member.profile?.fullName ??
     member.email?.split('@')[0] ??
     'عضو السعد';
-  const initial = name.trim().charAt(0) || 'س';
   const showSupervision =
     member.roles?.some((role) => role.code === 'PLATFORM_ADMIN') ?? false;
 
@@ -75,9 +75,12 @@ export default async function MemberLayout({
 
           <div className="member-sidebar__footer">
             <div className="member-profile">
-              <span className="member-profile__avatar" aria-hidden="true">
-                {initial}
-              </span>
+              <MemberAvatar
+                className="member-profile__avatar"
+                displayName={name}
+                publicId={member.publicId}
+                size={42}
+              />
               <div>
                 <strong>{name}</strong>
                 <small>عضو السعد</small>
