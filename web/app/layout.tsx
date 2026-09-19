@@ -18,7 +18,7 @@ import './design-mega-batch-three.css';
 import './launch-quality.css';
 import './public-polish.css';
 
-const approvedLogo = '/brand/al-saad-approved-logo-v2.png';
+const promotionalLogo = '/brand/al-saad-promotional-lockup.webp';
 const appIcon192 = '/brand/al-saad-app-icon-192.png';
 const appIcon512 = '/brand/al-saad-app-icon-512.png';
 const appIcon1024 = '/brand/al-saad-app-icon-1024.png';
@@ -49,13 +49,13 @@ export const metadata: Metadata = {
     siteName: AL_SAAD_SITE_NAME,
     title: AL_SAAD_SITE_TITLE,
     description: AL_SAAD_SITE_DESCRIPTION,
-    images: [{ url: approvedLogo, alt: 'شعار السعد المعتمد' }],
+    images: [{ url: promotionalLogo, alt: 'شعار السعد — خير … يبقى', width: 1200, height: 1200, type: 'image/webp' }],
   },
   twitter: {
-    card: 'summary',
+    card: 'summary_large_image',
     title: AL_SAAD_SITE_TITLE,
     description: AL_SAAD_SITE_DESCRIPTION,
-    images: [approvedLogo],
+    images: [promotionalLogo],
   },
   robots: {
     index: true,
@@ -75,7 +75,7 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#f7f1e6' },
-    { media: '(prefers-color-scheme: dark)', color: '#071c18' },
+    { media: '(prefers-color-scheme: dark)', color: '#04132f' },
   ],
 };
 

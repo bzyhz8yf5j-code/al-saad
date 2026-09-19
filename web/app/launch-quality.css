@@ -456,3 +456,69 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Al-Saad V3 identity: approved gold wordmark on navy. */
+.home-logo-stage--primary {
+  display: block;
+  overflow: hidden;
+  width: min(100%, 620px);
+  aspect-ratio: 1;
+  padding: 0;
+  border-color: rgba(220, 176, 70, 0.34);
+  border-radius: 34px;
+  background: #04132f;
+  box-shadow: 0 30px 80px rgba(2, 10, 27, 0.28);
+}
+
+.home-logo-stage--primary::before,
+.home-logo-stage--primary::after {
+  display: none;
+}
+
+.home-logo-stage__artwork {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.public-info__waqf-card {
+  grid-template-columns: minmax(0, 1.08fr) minmax(280px, 0.92fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 58px);
+  overflow: hidden;
+}
+
+.public-info__waqf-copy {
+  display: grid;
+  gap: 12px;
+}
+
+.public-info__waqf-artwork {
+  display: block;
+  width: min(100%, 470px);
+  height: auto;
+  justify-self: end;
+  border: 1px solid rgba(220, 176, 70, 0.24);
+  border-radius: 26px;
+  box-shadow: 0 24px 60px rgba(2, 10, 27, 0.2);
+}
+
+@media (max-width: 780px) {
+  .home-logo-stage--primary {
+    width: 100%;
+    border-radius: 28px;
+  }
+
+  .public-info__waqf-card {
+    grid-template-columns: 1fr;
+  }
+
+  .public-info__waqf-artwork {
+    width: 100%;
+    max-width: 520px;
+    justify-self: center;
+  }
+}
