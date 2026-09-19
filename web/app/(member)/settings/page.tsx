@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SaadIcon } from '@/components/brand/saad-icon';
+import { MemberAvatar } from '@/components/member/member-avatar';
 import { AccountDangerZone } from '@/components/settings/account-danger-zone';
 import { AvatarManager } from '@/components/settings/avatar-manager';
 import {
@@ -99,7 +100,6 @@ export default async function SettingsPage() {
   };
 
   const displayName = profile?.displayName ?? profile?.fullName ?? 'عضو السعد';
-  const initial = displayName.trim().slice(0, 1) || 'س';
   const avatarUrl =
     profileResponse?.publicId && profile?.avatarUrl
       ? `/api/members/${encodeURIComponent(profileResponse.publicId)}/avatar`
@@ -109,13 +109,13 @@ export default async function SettingsPage() {
     <div className="settings-experience">
       <section className="settings-profile-hero" aria-label="ملخص الحساب">
         <div className="settings-profile-hero__identity">
-          <span
+          <MemberAvatar
             className="settings-profile-hero__avatar"
-            style={avatarUrl ? { backgroundImage: `url(${JSON.stringify(avatarUrl)})` } : undefined}
-            aria-hidden="true"
-          >
-            {!avatarUrl ? initial : null}
-          </span>
+            displayName={displayName}
+            hasAvatar={Boolean(avatarUrl)}
+            publicId={profileResponse?.publicId}
+            size={76}
+          />
           <div className="settings-profile-hero__copy">
             <span>حساب السعد</span>
             <h1>{displayName}</h1>
