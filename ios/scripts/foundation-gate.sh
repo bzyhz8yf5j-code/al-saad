@@ -60,6 +60,8 @@ grep -q 'sendDirectMessage' ios/AlSaad/Networking/APIClient+AccountSocial.swift
 grep -q 'AccountSettingsView' ios/AlSaad/Member/AccountView.swift
 grep -q 'BlockedMembersView' ios/AlSaad/Member/AccountView.swift
 grep -q 'MessagesInboxView' ios/AlSaad/App/RootView.swift
+grep -q 'GroupsView()' ios/AlSaad/App/RootView.swift
+grep -q 'MushafView()' ios/AlSaad/App/RootView.swift
 
 grep -q 'notifications/unread-count' ios/AlSaad/Networking/APIClient+Community.swift
 grep -q 'notifications/read-all' ios/AlSaad/Networking/APIClient+Community.swift
@@ -69,7 +71,7 @@ grep -q 'reports/users' ios/AlSaad/Networking/APIClient+Community.swift
 grep -q 'reports/messages' ios/AlSaad/Networking/APIClient+Community.swift
 grep -q 'reports/groups' ios/AlSaad/Networking/APIClient+Community.swift
 grep -q 'NotificationCenterView' ios/AlSaad/Member/NoorView.swift
-grep -q 'CommunityHubView' ios/AlSaad/App/RootView.swift
+grep -q 'CommunityHubView' ios/AlSaad/Member/NoorView.swift
 grep -q 'GroupsView' ios/AlSaad/Member/NoorView.swift
 grep -q 'MemberDirectoryView' ios/AlSaad/Community/CommunityHubView.swift
 if grep -Eq 'GroupsView|FamilyView|RahmatView' ios/AlSaad/Community/CommunityHubView.swift; then
