@@ -230,6 +230,7 @@ const edited = await request(`/memorials/${memorialPublicId}`, {
   headers: bearer(ownerToken),
   body: JSON.stringify({
     fullName: 'عبد الرحمن مثال المحدث',
+    deathDate: null,
     relationship: 'والدي',
     city: 'Ramadi',
     biography: 'ذكرى طيبة محدثة.',
@@ -239,7 +240,8 @@ assert(edited.response.status === 200, 'Owner could not edit memorial', edited);
 assert(
   edited.body?.data?.fullName === 'عبد الرحمن مثال المحدث' &&
     edited.body?.data?.relationship === 'والدي' &&
-    edited.body?.data?.city === 'Ramadi',
+    edited.body?.data?.city === 'Ramadi' &&
+    edited.body?.data?.deathDate === null,
   'Edited memorial fields were not persisted',
   edited.body,
 );
