@@ -368,6 +368,37 @@ export class MajalisLiveV2Service {
     return { muted: true };
   }
 
+  async releaseMute(
+    actorId: string,
+    groupPublicId: string,
+    memberPublicId: string,
+  ) {
+    const target = await this.moderationTarget(
+      actorId,
+      groupPublicId,
+      memberPublicId,
+      'UNMUTE_PARTICIPANT',
+    );
+    await this.prisma.memberGroupLiveParticipant.update({
+      where: {
+        sessionId_userId: {
+          sessionId: target.session.id,
+          userId: target.targetUserId,
+        },
+      },
+      data: { micState: 'MUTED' },
+    });
+    await this.writeAudit(
+      actorId,
+      'MAJALIS_LIVE_V2_FORCE_MUTE_RELEASED',
+      target.session.id,
+      groupPublicId,
+      target.session.publicId,
+      { targetMemberPublicId: memberPublicId },
+    );
+    return { muted: false, released: true };
+  }
+
   async kick(
     actorId: string,
     groupPublicId: string,
