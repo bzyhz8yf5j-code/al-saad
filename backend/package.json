@@ -25,6 +25,7 @@
     "test:messaging-voice-presence": "node scripts/messaging-voice-presence-smoke-test.mjs",
     "test:quran-majalis-recitations": "node scripts/quran-majalis-recitation-smoke-test.mjs",
     "test:majalis-create-recovery": "node scripts/majalis-create-recovery-smoke-test.mjs",
+    "test:majalis-live-v2": "node scripts/majalis-live-v2-smoke-test.mjs",
     "test:dua-box": "node scripts/dua-box-smoke-test.mjs",
     "test:lasting-light": "node scripts/lasting-light-smoke-test.mjs",
     "test:saad-family": "node scripts/saad-family-smoke-test.mjs",
@@ -45,6 +46,7 @@
     "typecheck:seed": "tsc --noEmit -p tsconfig.seed.json"
   },
   "dependencies": {
+    "@livekit/protocol": "1.51.0",
     "@nestjs/common": "^11.1.6",
     "@nestjs/config": "^4.0.2",
     "@nestjs/core": "^11.1.6",
@@ -57,6 +59,7 @@
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.2",
     "helmet": "^8.1.0",
+    "livekit-server-sdk": "2.19.0",
     "multer": "^2.3.0",
     "nodemailer": "10.0.9",
     "pg": "^8.16.3",

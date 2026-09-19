@@ -52,6 +52,10 @@ services:
         value: "false"
       - key: NOTIFICATION_WORKER_SECRET
         generateValue: true
+      - key: MAJALIS_MEDIA_TRANSPORT
+        value: mesh
+      - key: MAJALIS_SFU_PROVIDER
+        value: livekit
 
   - type: web
     name: al-saad-web-staging-bzyhz8yf5j

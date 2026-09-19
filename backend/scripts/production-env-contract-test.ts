@@ -21,6 +21,16 @@ const validProduction: Environment = {
   NOTIFICATION_WORKER_SECRET: `worker-${'d'.repeat(48)}`,
 };
 
+const validSfuProduction: Environment = {
+  ...validProduction,
+  MAJALIS_MEDIA_TRANSPORT: 'sfu',
+  MAJALIS_SFU_PROVIDER: 'livekit',
+  MAJALIS_SFU_URL: 'wss://alsaad-voice.livekit.cloud',
+  MAJALIS_SFU_API_URL: 'https://alsaad-voice.livekit.cloud',
+  MAJALIS_SFU_API_KEY: 'alsaad-key-12345',
+  MAJALIS_SFU_API_SECRET: `livekit-${'g'.repeat(40)}`,
+};
+
 function expectRejected(overrides: Environment, message: string): void {
   assert.throws(
     () => validateEnvironment({ ...validProduction, ...overrides }),
@@ -34,6 +44,16 @@ const accepted = validateEnvironment(validProduction);
 assert.equal(accepted.DEPLOYMENT_ENV, 'production');
 assert.equal(accepted.NODE_ENV, 'production');
 assert.equal(accepted.DELIVERY_TEST_MODE, false);
+assert.equal(accepted.MAJALIS_MEDIA_TRANSPORT, 'mesh');
+assert.equal(accepted.MAJALIS_SFU_PROVIDER, 'livekit');
+
+const acceptedSfu = validateEnvironment(validSfuProduction);
+assert.equal(acceptedSfu.MAJALIS_MEDIA_TRANSPORT, 'sfu');
+assert.equal(acceptedSfu.MAJALIS_SFU_PROVIDER, 'livekit');
+assert.equal(
+  acceptedSfu.MAJALIS_SFU_URL,
+  'wss://alsaad-voice.livekit.cloud',
+);
 
 const staging = validateEnvironment({
   NODE_ENV: 'test',
@@ -50,6 +70,7 @@ const staging = validateEnvironment({
 });
 assert.equal(staging.TWO_FACTOR_ENCRYPTION_KEY, undefined);
 assert.equal(staging.NOTIFICATION_WORKER_SECRET, undefined);
+assert.equal(staging.MAJALIS_MEDIA_TRANSPORT, 'mesh');
 
 expectRejected(
   { NODE_ENV: 'test' },
@@ -110,6 +131,39 @@ expectRejected(
 expectRejected(
   { TWO_FACTOR_ENCRYPTION_KEY: validProduction.JWT_REFRESH_SECRET },
   'JWT_REFRESH_SECRET and TWO_FACTOR_ENCRYPTION_KEY must use different values',
+);
+
+expectRejected(
+  { MAJALIS_MEDIA_TRANSPORT: 'sfu' },
+  'MAJALIS_SFU_URL is required when MAJALIS_MEDIA_TRANSPORT=sfu',
+);
+expectRejected(
+  {
+    ...validSfuProduction,
+    MAJALIS_SFU_URL: 'ws://localhost:7880',
+  },
+  'MAJALIS_SFU_URL must be a public WSS endpoint',
+);
+expectRejected(
+  {
+    ...validSfuProduction,
+    MAJALIS_SFU_API_URL: 'http://localhost:7880',
+  },
+  'MAJALIS_SFU_API_URL must be a public HTTPS endpoint',
+);
+expectRejected(
+  {
+    ...validSfuProduction,
+    MAJALIS_SFU_API_SECRET: undefined,
+  },
+  'MAJALIS_SFU_API_SECRET is required when MAJALIS_MEDIA_TRANSPORT=sfu',
+);
+expectRejected(
+  {
+    ...validSfuProduction,
+    MAJALIS_SFU_API_SECRET: 'replace-with-livekit-secret',
+  },
+  'MAJALIS_SFU_API_SECRET must not use a placeholder value',
 );
 
 console.log('Al-Saad production environment contract passed.');

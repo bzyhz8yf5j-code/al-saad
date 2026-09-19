@@ -179,6 +179,12 @@ jobs:
         working-directory: backend
         run: npm run test:majalis-create-recovery
 
+      - name: Smoke Majalis live V2 roles queue moderation and archive
+        id: majalis_live_v2
+        continue-on-error: true
+        working-directory: backend
+        run: npm run test:majalis-live-v2
+
       - name: Smoke dua box lifecycle and privacy
         id: dua
         continue-on-error: true
@@ -258,6 +264,7 @@ jobs:
             echo "| Messaging groups and permissions | ${{ steps.groups.outcome }} |"
             echo "| Quran majalis, recitations, and supervision | ${{ steps.quran.outcome }} |"
             echo "| Majalis creation recovery | ${{ steps.majalis_recovery.outcome }} |"
+            echo "| Majalis live V2 roles, queue, moderation, host transfer, and archive | ${{ steps.majalis_live_v2.outcome }} |"
             echo "| Dua box lifecycle and privacy | ${{ steps.dua.outcome }} |"
             echo "| Noor Baaq memorial and Fatiha flows | ${{ steps.lasting_light.outcome }} |"
             echo "| Saad family spaces and wirds | ${{ steps.family.outcome }} |"
@@ -296,6 +303,7 @@ jobs:
           check "groups" "${{ steps.groups.outcome }}"
           check "quran" "${{ steps.quran.outcome }}"
           check "majalis-recovery" "${{ steps.majalis_recovery.outcome }}"
+          check "majalis-live-v2" "${{ steps.majalis_live_v2.outcome }}"
           check "dua" "${{ steps.dua.outcome }}"
           check "lasting-light" "${{ steps.lasting_light.outcome }}"
           check "family" "${{ steps.family.outcome }}"
