@@ -60,7 +60,6 @@ export const config = {
     '/nearby/:path*',
     '/place/:path*',
     '/saad-card/:path*',
-    '/saad-tree/:path*',
     '/achievements/:path*',
     '/impact-report/:path*',
     '/seed/:path*',
