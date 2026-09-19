@@ -1,5 +1,5 @@
 /* Final Al-Saad appearance layer.
-   Keeps the approved emerald / gold identity and changes presentation only. */
+   Keeps the approved navy / gold identity and changes presentation only. */
 
 :root {
   --saad-page: #f7f3ea;
@@ -10,7 +10,7 @@
   --saad-text: #14263f;
   --saad-text-soft: #5b6675;
   --saad-border: rgba(10, 35, 66, 0.13);
-  --saad-border-gold: rgba(212, 175, 55, 0.27);
+  --saad-border-gold: rgba(212, 166, 70, 0.27);
   --saad-emerald: #0a2342;
   --saad-emerald-deep: #06172d;
   --saad-gold: #d4a646;
@@ -32,10 +32,10 @@
   --saad-text: #f4efe5;
   --saad-text-soft: #a8b8b0;
   --saad-border: rgba(219, 232, 225, 0.11);
-  --saad-border-gold: rgba(212, 175, 55, 0.3);
-  --saad-emerald: #2a9d76;
-  --saad-emerald-deep: #0f5e47;
-  --saad-gold: #e2bf58;
+  --saad-border-gold: rgba(212, 166, 70, 0.3);
+  --saad-emerald: #e7c46a;
+  --saad-emerald-deep: #d4a646;
+  --saad-gold: #e7c46a;
   --saad-shadow: 0 24px 66px rgba(0, 0, 0, 0.28);
   --saad-field: rgba(6, 23, 45, 0.82);
 }
@@ -73,7 +73,7 @@ body {
 
 .saad-theme-toggle:hover,
 .saad-theme-toggle:focus-visible {
-  border-color: rgba(212, 175, 55, 0.62);
+  border-color: rgba(212, 166, 70, 0.62);
   transform: translateY(-1px);
 }
 
