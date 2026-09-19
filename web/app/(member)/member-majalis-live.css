@@ -387,3 +387,235 @@
 }
 
 [data-saad-theme="dark"] .majlis-books-empty strong { color: #f4dcae; }
+
+
+/* Majalis clarity pass — role-first, elder-friendly, no exposed implementation details */
+.majlis-live-room {
+  display: grid;
+  gap: 18px;
+}
+
+.majlis-live-room__stage {
+  min-height: 168px;
+  gap: 20px;
+  padding: clamp(22px, 4vw, 30px);
+}
+
+.majlis-live-room__stage strong {
+  display: block;
+  font-size: clamp(1.65rem, 4vw, 2.35rem);
+  line-height: 1.35;
+}
+
+.majlis-live-room__stage small {
+  display: block;
+  margin-top: 9px;
+  color: rgba(255, 255, 255, .74);
+  font-size: .86rem;
+  font-weight: 750;
+}
+
+.majlis-live-room__signal {
+  overflow: hidden;
+  width: 78px;
+  height: 78px;
+  background: rgba(255,255,255,.94);
+}
+
+.majlis-live-room__signal img,
+.majalis-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.majlis-live-room__controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.majlis-live-room__controls button {
+  min-height: 58px;
+  font-size: 1rem;
+}
+
+.majlis-live-room__controls button:first-child {
+  color: #fff;
+  border-color: #0b6549;
+  background: linear-gradient(135deg, #0b7052, #084a3d);
+  box-shadow: 0 12px 24px rgba(8, 73, 57, .16);
+}
+
+.majlis-speaking-requests,
+.majlis-live-room__participants,
+.majlis-live-room__management {
+  display: grid;
+  gap: 11px;
+  padding: 18px;
+  border: 1px solid rgba(11, 91, 67, .13);
+  border-radius: 22px;
+  background: rgba(255,255,255,.9);
+}
+
+.majlis-speaking-requests {
+  border-color: rgba(212, 175, 55, .34);
+  background: linear-gradient(145deg, #fffdf8, #f7f1df);
+}
+
+.majlis-speaking-requests > article,
+.majlis-live-room__participants > article {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  border: 1px solid rgba(11, 91, 67, .1);
+  border-radius: 17px;
+  background: #fff;
+}
+
+.majlis-avatar {
+  display: grid;
+  overflow: hidden;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  flex: 0 0 48px;
+  border: 1px solid rgba(212,175,55,.28);
+  border-radius: 50%;
+  background: #f8f3e7;
+}
+
+.majlis-speaking-requests article strong,
+.majlis-live-room__participants article strong {
+  display: block;
+  color: #173f37;
+  font-size: 1rem;
+}
+
+.majlis-speaking-requests article small,
+.majlis-live-room__participants article small {
+  display: block;
+  margin-top: 3px;
+  color: #687a74;
+}
+
+.majlis-speaking-request__actions,
+.council-role-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.majlis-speaking-request__actions button,
+.council-role-actions button,
+.council-member-manage summary,
+.majlis-live-room__management summary,
+.majlis-live-room__management button {
+  min-height: 44px;
+  padding: 9px 13px;
+  border: 1px solid rgba(11,91,67,.14);
+  border-radius: 12px;
+  color: #0b604d;
+  background: #edf6f1;
+  font: inherit;
+  font-weight: 850;
+}
+
+.majlis-speaking-request__actions .is-quiet {
+  color: #68756f;
+  background: #f4f5f3;
+}
+
+.council-role-actions .is-danger {
+  color: #8b3e3e;
+  border-color: rgba(139,62,62,.14);
+  background: #fbefef;
+}
+
+.council-member-manage {
+  position: relative;
+}
+
+.council-member-manage summary,
+.majlis-live-room__management summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.council-member-manage summary::-webkit-details-marker,
+.majlis-live-room__management summary::-webkit-details-marker {
+  display: none;
+}
+
+.council-member-manage[open] .council-role-actions {
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: 13px;
+  background: #f7faf8;
+}
+
+.majlis-live-room__management {
+  background: rgba(248,247,241,.9);
+}
+
+.majlis-live-room__management button {
+  width: 100%;
+  color: #8b3e3e;
+  border-color: rgba(139,62,62,.16);
+  background: #fbefef;
+}
+
+.majlis-speaking-request__status {
+  color: #8a713e;
+  font-size: .82rem;
+  font-weight: 800;
+}
+
+@media (max-width: 620px) {
+  .majlis-live-room { gap: 14px; }
+  .majlis-live-room__stage {
+    grid-template-columns: auto minmax(0,1fr);
+    gap: 13px;
+    padding: 18px 16px;
+  }
+  .majlis-live-room__stage strong { font-size: 1.55rem; }
+  .majlis-live-room__signal { width: 60px; height: 60px; }
+  .majlis-live-room__controls { grid-template-columns: 1fr; }
+  .majlis-live-room__controls button { min-height: 58px; font-size: 1.04rem; }
+  .majlis-speaking-requests,
+  .majlis-live-room__participants,
+  .majlis-live-room__management { padding: 14px; border-radius: 19px; }
+  .majlis-speaking-requests > article,
+  .majlis-live-room__participants > article {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .majlis-speaking-request__actions,
+  .council-member-manage {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .majlis-speaking-request__actions button,
+  .council-member-manage summary { width: 100%; }
+}
+
+[data-saad-theme="dark"] .majlis-speaking-requests,
+[data-saad-theme="dark"] .majlis-live-room__participants,
+[data-saad-theme="dark"] .majlis-live-room__management {
+  border-color: rgba(244,220,174,.16);
+  background: rgba(10,36,43,.94);
+}
+
+[data-saad-theme="dark"] .majlis-speaking-requests > article,
+[data-saad-theme="dark"] .majlis-live-room__participants > article {
+  border-color: rgba(244,220,174,.12);
+  background: rgba(255,255,255,.055);
+}
+
+[data-saad-theme="dark"] .majlis-speaking-requests article strong,
+[data-saad-theme="dark"] .majlis-live-room__participants article strong {
+  color: #f7f2e6;
+}
+
