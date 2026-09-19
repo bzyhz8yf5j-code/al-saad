@@ -101,6 +101,14 @@ async function target(
     if (query.length < 2 || query.length > 80) return null;
     return '/members/search?q=' + encodeURIComponent(query) + '&limit=30';
   }
+  if (
+    method === 'DELETE' &&
+    path?.length === 2 &&
+    path[0] === 'groups' &&
+    GROUP_ID.test(path[1])
+  ) {
+    return '/groups/' + encodeURIComponent(path[1]);
+  }
   if (method === 'POST' && path?.length === 1 && path[0] === 'groups') {
     return '/groups';
   }
@@ -236,4 +244,17 @@ export async function PATCH(request: Request, context: Context): Promise<Respons
     method: 'PATCH',
     body: JSON.stringify((await request.json()) as unknown),
   });
+}
+
+
+export async function DELETE(request: Request, context: Context): Promise<Response> {
+  const rejected = await requireCsrf(request);
+  if (rejected) return rejected;
+
+  const path = await target(request, context, 'DELETE');
+  if (!path) {
+    return Response.json({ message: 'المسار غير متاح' }, { status: 404 });
+  }
+
+  return authenticatedRequest(path, { method: 'DELETE' });
 }
