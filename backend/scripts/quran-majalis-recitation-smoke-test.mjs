@@ -107,6 +107,48 @@ const womanJoin = await request(`/groups/${groupPublicId}/join`, {
 });
 assert(womanJoin.response.status === 403, 'Cross-audience council join was accepted', womanJoin);
 
+const mixedCouncil = await request('/groups', {
+  method: 'POST',
+  headers: bearer(owner.accessToken),
+  body: JSON.stringify(
+    councilPayload(`mixed-${suffix}`, {
+      name: `مجلس مختلط ${suffix}`,
+      audience: 'MIXED',
+      joinMode: 'OPEN',
+    }),
+  ),
+});
+assert(
+  mixedCouncil.response.status === 201 &&
+    mixedCouncil.body?.data?.audience === 'MIXED',
+  'Mixed Quran council creation failed',
+  mixedCouncil,
+);
+const mixedGroupPublicId = mixedCouncil.body?.data?.publicId;
+
+const womanMixedDiscovery = await request('/groups/discover', {
+  headers: bearer(woman.accessToken),
+});
+assert(
+  womanMixedDiscovery.response.status === 200 &&
+    womanMixedDiscovery.body?.data?.some(
+      (group) => group.publicId === mixedGroupPublicId,
+    ),
+  'Mixed council was not discoverable by a woman',
+  womanMixedDiscovery.body,
+);
+
+const womanMixedJoin = await request(`/groups/${mixedGroupPublicId}/join`, {
+  method: 'POST',
+  headers: bearer(woman.accessToken),
+});
+assert(
+  womanMixedJoin.response.status === 201 &&
+    womanMixedJoin.body?.data?.joined === true,
+  'Woman could not join a mixed council',
+  womanMixedJoin,
+);
+
 const discovery = await request('/groups/discover', {
   headers: bearer(member.accessToken),
 });
