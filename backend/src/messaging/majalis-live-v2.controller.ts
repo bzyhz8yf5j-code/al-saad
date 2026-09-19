@@ -248,6 +248,28 @@ export class MajalisLiveV2Controller {
     return result;
   }
 
+  @Post('participants/:memberPublicId/unmute')
+  async unmute(
+    @Req() request: AuthenticatedRequest,
+    @Param('groupPublicId') groupPublicId: string,
+    @Param('memberPublicId') memberPublicId: string,
+  ) {
+    const result = await this.live.releaseMute(
+      request.auth.sub,
+      groupPublicId,
+      memberPublicId,
+    );
+    const state = await this.live.state(request.auth.sub, groupPublicId);
+    if (state) {
+      await this.sfu.setPublishPermission(
+        state.publicId,
+        memberPublicId,
+        false,
+      );
+    }
+    return result;
+  }
+
   @Post('participants/:memberPublicId/kick')
   async kick(
     @Req() request: AuthenticatedRequest,
