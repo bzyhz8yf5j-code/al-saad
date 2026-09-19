@@ -14,7 +14,7 @@ const GROUP_KINDS = [
   'QURAN_RECITATION',
   'QURAN_TAFSIR',
 ] as const;
-const GROUP_AUDIENCES = ['MEN', 'WOMEN'] as const;
+const GROUP_AUDIENCES = ['MEN', 'WOMEN', 'MIXED'] as const;
 const GROUP_JOIN_MODES = ['INVITE_ONLY', 'OPEN'] as const;
 
 export class CreateMemberGroupDto {

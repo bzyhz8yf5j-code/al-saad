@@ -277,6 +277,8 @@ for (const required of [
   "useState<GroupKind>('QURAN_MEMORIZATION')",
   "useState<GroupJoinMode>('INVITE_ONLY')",
   "'/api/majalis/groups/' + group.publicId + '/join'",
+  "'MIXED'",
+  'مختلط',
 ]) {
   if (!majalisDashboard.includes(required)) {
     throw new Error(`Majalis dashboard interaction is missing: ${required}`);
@@ -304,6 +306,8 @@ for (const required of [
   'MajlisResourceReader',
   'تعيين مشرف',
   "'/members/'",
+  "method: 'DELETE'",
+  'حذف المجلس',
 ]) {
   if (!majlisDetail.includes(required)) {
     throw new Error(`Majlis membership interaction is missing: ${required}`);
@@ -363,6 +367,7 @@ for (const required of [
   "path[2] === 'members'",
   "path[2] === 'join'",
   "method === 'PATCH'",
+  "method === 'DELETE'",
   'encodeURIComponent',
   "'/group-invitations'",
   "'/members/search?q='",

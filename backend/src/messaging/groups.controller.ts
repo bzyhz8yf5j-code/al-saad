@@ -26,6 +26,7 @@ import { ReviewGroupRecitationDto } from './dto/review-group-recitation.dto';
 import { SubmitGroupRecitationDto } from './dto/submit-group-recitation.dto';
 import { UpdateGroupMemberRoleDto } from './dto/update-group-member-role.dto';
 import { GroupsService } from './groups.service';
+import { MajalisSfuService } from './majalis-sfu.service';
 
 @UseGuards(JwtAuthGuard)
 @Controller('groups')
@@ -34,6 +35,7 @@ export class GroupsController {
     private readonly groups: GroupsService,
     private readonly rateLimits: InteractionRateLimitService,
     private readonly prisma: PrismaService,
+    private readonly sfu: MajalisSfuService,
   ) {}
 
   @Post()
@@ -41,7 +43,7 @@ export class GroupsController {
     @Req() request: AuthenticatedRequest,
     @Body() dto: CreateMemberGroupDto,
   ) {
-    if (dto.audience) {
+    if (dto.audience && dto.audience !== 'MIXED') {
       const inferredGender = dto.audience === 'WOMEN' ? 'FEMALE' : 'MALE';
       await this.prisma.userProfile.updateMany({
         where: { userId: request.auth.sub, gender: 'UNSPECIFIED' },
@@ -183,6 +185,20 @@ export class GroupsController {
       recitationPublicId,
       dto,
     );
+  }
+
+  @Delete(':groupPublicId')
+  async deleteCouncil(
+    @Req() request: AuthenticatedRequest,
+    @Param('groupPublicId') groupPublicId: string,
+  ) {
+    const result = await this.groups.deleteGroup(request.auth.sub, groupPublicId);
+    await Promise.all(
+      result.liveSessionPublicIds.map((sessionPublicId) =>
+        this.sfu.closeRoom(sessionPublicId),
+      ),
+    );
+    return { deleted: true, archived: true };
   }
 
   @Get(':groupPublicId')

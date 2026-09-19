@@ -768,7 +768,7 @@ export function MajlisLiveAudioRoomV2({
 
   async function moderation(
     memberPublicId: string,
-    action: 'mute' | 'kick' | 'ban',
+    action: 'mute' | 'unmute' | 'kick' | 'ban',
   ) {
     setBusy(`${action}-${memberPublicId}`);
     try {
@@ -781,9 +781,11 @@ export function MajlisLiveAudioRoomV2({
       setMessage(
         action === 'mute'
           ? 'تم كتم المتحدث.'
-          : action === 'kick'
-            ? 'تم إخراج العضو من الجلسة.'
-            : 'تم حظر العضو من هذه الجلسة.',
+          : action === 'unmute'
+            ? 'تم رفع الكتم الإجباري. المتحدث يفتح الميكروفون بنفسه.'
+            : action === 'kick'
+              ? 'تم إخراج العضو من الجلسة.'
+              : 'تم حظر العضو من هذه الجلسة.',
       );
     } catch (error) {
       setMessage(
@@ -1033,7 +1035,9 @@ export function MajlisLiveAudioRoomV2({
                   {roleLabel(participant.role)}
                   {participant.micState === 'UNMUTED'
                     ? ' • يتحدث'
-                    : ''}
+                    : participant.micState === 'FORCED_MUTED'
+                      ? ' • مكتوم من الإشراف'
+                      : ''}
                 </small>
               </div>
               {canModerate(selfRole) &&
@@ -1054,15 +1058,27 @@ export function MajlisLiveAudioRoomV2({
                   ) : null}
                   {participant.role === 'SPEAKER' ? (
                     <>
-                      <button
-                        type="button"
-                        disabled={busy !== null}
-                        onClick={() =>
-                          moderation(participant.publicId, 'mute')
-                        }
-                      >
-                        كتم
-                      </button>
+                      {participant.micState === 'FORCED_MUTED' ? (
+                        <button
+                          type="button"
+                          disabled={busy !== null}
+                          onClick={() =>
+                            moderation(participant.publicId, 'unmute')
+                          }
+                        >
+                          رفع الكتم
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={busy !== null}
+                          onClick={() =>
+                            moderation(participant.publicId, 'mute')
+                          }
+                        >
+                          كتم
+                        </button>
+                      )}
                       <button
                         type="button"
                         disabled={busy !== null}
