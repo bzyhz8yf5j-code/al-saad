@@ -40,8 +40,7 @@ export default async function AchievementsPage() {
             برحلتك أنت، وليست لوحة ترتيب بين الأعضاء.
           </p>
           <div className="impact-hero__actions">
-            <Link className="button button--gold" href="/saad-tree">شجرة السعد</Link>
-            <Link className="button button--glass" href="/saad-card">بطاقة السعد</Link>
+            <Link className="button button--gold" href="/saad-card">بطاقة السعد</Link>
           </div>
         </div>
         <aside className="achievement-orbit" aria-label="ملخص الإنجازات">
