@@ -58,7 +58,11 @@ if (heroIndex < 0 || servicesIndex < 0 || heroIndex > servicesIndex) {
 for (const marker of ['المجالس', 'القرآن الكريم', 'رحمات السعد', 'سعد الأسرة', 'الرسائل', 'حسابي']) {
   if (!dashboard.includes(marker)) throw new Error(`Simplified dashboard destination missing: ${marker}`);
 }
-for (const crowded of ['dashboard-first-visit', '<MemberStatusRail', 'dashboard-sections-cta']) {
+const statusIndex = dashboard.indexOf('<MemberStatusRail');
+if (statusIndex < servicesIndex) {
+  throw new Error('Member stories must stay below the six primary destinations.');
+}
+for (const crowded of ['dashboard-first-visit', 'dashboard-sections-cta']) {
   if (dashboard.includes(crowded)) throw new Error(`Simplified dashboard contains a removed crowded surface: ${crowded}`);
 }
 
