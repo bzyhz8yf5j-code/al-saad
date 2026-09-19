@@ -100,35 +100,29 @@ struct NoorView: View {
                         MemberStatusStripView()
                             .padding(.top, 4)
 
-                        NavigationLink {
-                            CommunityHubView()
-                        } label: {
-                            HStack(spacing: 12) {
-                                Image(systemName: "person.3.fill")
-                                    .foregroundStyle(AlSaadBrand.gold)
-                                    .frame(width: 40, height: 40)
-                                    .background(AlSaadBrand.navy.opacity(0.08), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
-                                VStack(alignment: .leading, spacing: 3) {
-                                    Text("مجتمع السعد وقريب منك")
-                                        .font(.subheadline.bold())
-                                        .foregroundStyle(colorScheme == .dark ? .white : AlSaadBrand.ink)
-                                    Text("الأعضاء، المساجد القريبة، وبذرة السعد")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                                Image(systemName: "chevron.left")
-                                    .font(.caption.bold())
-                                    .foregroundStyle(AlSaadBrand.gold)
+                        HStack(spacing: 10) {
+                            NavigationLink {
+                                MihrabView()
+                            } label: {
+                                HomeSecondaryCard(
+                                    icon: "moon.stars.fill",
+                                    title: "محراب السعد",
+                                    subtitle: "الصلاة والمواقيت"
+                                )
                             }
-                            .padding(14)
-                            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                    .stroke(AlSaadBrand.gold.opacity(colorScheme == .dark ? 0.24 : 0.15), lineWidth: 1)
+                            .buttonStyle(.plain)
+
+                            NavigationLink {
+                                CommunityHubView()
+                            } label: {
+                                HomeSecondaryCard(
+                                    icon: "person.3.fill",
+                                    title: "مجتمع السعد",
+                                    subtitle: "الأعضاء وقريب منك"
+                                )
                             }
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
                     }
                     .padding(.horizontal, 18)
                     .padding(.top, 18)
@@ -187,6 +181,43 @@ private struct HomeDestinationCard: View {
         .overlay {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .stroke(AlSaadBrand.gold.opacity(colorScheme == .dark ? 0.22 : 0.14), lineWidth: 1)
+        }
+    }
+}
+
+
+private struct HomeSecondaryCard: View {
+    @Environment(\.colorScheme) private var colorScheme
+    let icon: String
+    let title: String
+    let subtitle: String
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: icon)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(AlSaadBrand.gold)
+                .frame(width: 38, height: 38)
+                .background(AlSaadBrand.navy.opacity(colorScheme == .dark ? 0.22 : 0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(colorScheme == .dark ? .white : AlSaadBrand.ink)
+                Text(subtitle)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, minHeight: 66, alignment: .leading)
+        .padding(11)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 17, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 17, style: .continuous)
+                .stroke(AlSaadBrand.gold.opacity(colorScheme == .dark ? 0.24 : 0.14), lineWidth: 1)
         }
     }
 }
