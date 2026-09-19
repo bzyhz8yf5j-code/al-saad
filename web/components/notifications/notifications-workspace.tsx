@@ -68,9 +68,10 @@ function safeActionHref(value: string | null | undefined): string | null {
   if (trimmed === '/groups' || trimmed.startsWith('/groups/')) return '/majalis';
   if (trimmed === '/moderation' || trimmed.startsWith('/moderation/')) return '/supervision';
   if (trimmed.startsWith('/members/')) return '/messages';
-  if (trimmed === '/community' || trimmed.startsWith('/community/')) return '/majalis';
+  if (trimmed === '/community' || trimmed.startsWith('/community/')) return '/community';
 
   const allowed = [
+    '/community',
     '/majalis',
     '/settings',
     '/quran',
