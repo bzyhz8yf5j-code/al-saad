@@ -2,7 +2,6 @@
 
 import Image from 'next/image';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { SaadIcon } from '@/components/brand/saad-icon';
 import {
   MajalisLiveKitClient,
   type MajalisSfuCredentials,
