@@ -130,7 +130,7 @@ struct AccountView: View {
                     Text("رحلة الأثر")
                         .font(.headline)
                         .foregroundStyle(colorScheme == .dark ? .white : AlSaadBrand.ink)
-                    Text("بطاقة السعد • الشجرة • الإنجازات")
+                    Text("بطاقة السعد • الإنجازات • تقرير الأثر")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -143,7 +143,7 @@ struct AccountView: View {
             .alSaadCard()
         }
         .buttonStyle(.plain)
-        .accessibilityHint("يفتح بطاقة السعد والشجرة والإنجازات")
+        .accessibilityHint("يفتح بطاقة السعد والإنجازات وتقرير الأثر")
     }
 
     private var accountDestinations: some View {
