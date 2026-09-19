@@ -142,35 +142,22 @@ export function DailyWirdCard({ initialWird }: Readonly<{ initialWird: DailyWird
             <SaadIcon name="quran" size={21} />
             {wird.isCompleted ? 'راجع ورد اليوم' : 'ابدأ التلاوة'}
           </Link>
-          <button
-            className="button button--secondary"
-            type="button"
-            disabled={busy || wird.isCompleted}
-            onClick={completeWird}
-          >
-            <SaadIcon name="achievements" size={21} />
-            {busy ? 'جارٍ الحفظ…' : wird.isCompleted ? 'تم الإنجاز' : 'أكملت ورد اليوم'}
-          </button>
-        </div>
-
-        <div className="wird-actions" aria-label="خيارات ورد اليوم">
-          <Link href={readingHref}>
-            <SaadIcon name="quran" size={22} />
-            <span>تلاوة</span>
-          </Link>
-          <button type="button" disabled title="يُفعّل بعد اعتماد مصدر صوت موثوق">
-            <SaadIcon name="wird" size={22} />
-            <span>استماع</span>
-            <small>قريباً</small>
-          </button>
-          <Link href={readingHref}>
-            <SaadIcon name="verse" size={22} />
-            <span>حفظ</span>
-          </Link>
-          <button type="button" disabled={!wird.isCompleted} onClick={shareAchievement}>
-            <SaadIcon name="seed" size={22} />
-            <span>شارك إنجازك</span>
-          </button>
+          {wird.isCompleted ? (
+            <button className="button button--secondary" type="button" onClick={shareAchievement}>
+              <SaadIcon name="seed" size={21} />
+              شارك إنجازك
+            </button>
+          ) : (
+            <button
+              className="button button--secondary"
+              type="button"
+              disabled={busy}
+              onClick={completeWird}
+            >
+              <SaadIcon name="achievements" size={21} />
+              {busy ? 'جارٍ الحفظ…' : 'أكملت ورد اليوم'}
+            </button>
+          )}
         </div>
 
         <p className="wird-status" aria-live="polite">
