@@ -15,7 +15,7 @@ export class UpdateMemorialDto {
 
   @IsOptional()
   @IsDateString()
-  deathDate?: string;
+  deathDate?: string | null;
 
   @IsOptional()
   @IsString()
