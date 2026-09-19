@@ -87,10 +87,6 @@ export function MemberQuickActions({
             </span>
           ) : null}
         </Link>
-        <Link className="topbar-action member-quick-actions__mobile-only" href="/nearby" onClick={closeMenu}>
-          <SaadIcon name="nearby" size={20} />
-          <span>قريب منك</span>
-        </Link>
         <Link className="topbar-action" href="/saad-card" onClick={closeMenu}>
           <SaadIcon name="saad-card" size={20} />
           <span>بطاقة السعد</span>
