@@ -48,8 +48,14 @@ requireAll(dashboard, [
   'رحمات السعد',
   'سعد الأسرة',
   'حسابي',
+  '<MemberStatusRail',
 ], 'Focused dashboard');
-for (const crowdedMarker of ['saadSectionGroups.map', 'dashboard-sections">', '<MemberStatusRail', 'dashboard-first-visit', 'dashboard-sections-cta']) {
+const servicesIndex = dashboard.indexOf('mainDestinations.map');
+const statusIndex = dashboard.indexOf('<MemberStatusRail');
+if (servicesIndex < 0 || statusIndex < servicesIndex) {
+  throw new Error('Member stories must remain below the simplified primary destinations.');
+}
+for (const crowdedMarker of ['saadSectionGroups.map', 'dashboard-sections">', 'dashboard-first-visit', 'dashboard-sections-cta']) {
   if (dashboard.includes(crowdedMarker)) {
     throw new Error(`Dashboard became crowded again: ${crowdedMarker}`);
   }
