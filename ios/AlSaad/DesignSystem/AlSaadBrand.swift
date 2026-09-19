@@ -3,13 +3,18 @@ import SwiftUI
 /// الهوية البصرية المعتمدة للسعد.
 /// أي تغيير في هذه القيم أو الشعار يحتاج اعتماداً صريحاً جديداً.
 enum AlSaadBrand {
-    static let emerald = Color(red: 15 / 255, green: 104 / 255, blue: 79 / 255)
-    static let emeraldDeep = Color(red: 11 / 255, green: 61 / 255, blue: 46 / 255)
-    static let gold = Color(red: 212 / 255, green: 175 / 255, blue: 55 / 255)
-    static let ivory = Color(red: 247 / 255, green: 241 / 255, blue: 230 / 255)
-    static let ink = Color(red: 11 / 255, green: 29 / 255, blue: 42 / 255)
-    static let night = Color(red: 6 / 255, green: 19 / 255, blue: 15 / 255)
-    static let nightRaised = Color(red: 12 / 255, green: 33 / 255, blue: 28 / 255)
+    // Approved navy + gold identity. Legacy emerald names remain as compatibility aliases
+    // so feature views inherit the new brand without duplicating color definitions.
+    static let navy = Color(red: 10 / 255, green: 35 / 255, blue: 66 / 255)       // #0A2342
+    static let navyDeep = Color(red: 6 / 255, green: 23 / 255, blue: 45 / 255)   // #06172D
+    static let gold = Color(red: 212 / 255, green: 166 / 255, blue: 70 / 255)    // #D4A646
+    static let goldLight = Color(red: 231 / 255, green: 196 / 255, blue: 106 / 255) // #E7C46A
+    static let ivory = Color(red: 247 / 255, green: 243 / 255, blue: 234 / 255)  // #F7F3EA
+    static let ink = Color(red: 20 / 255, green: 38 / 255, blue: 63 / 255)       // #14263F
+    static let night = navyDeep
+    static let nightRaised = Color(red: 13 / 255, green: 44 / 255, blue: 80 / 255)
+    static let emerald = navy
+    static let emeraldDeep = navyDeep
     static let danger = Color(red: 158 / 255, green: 43 / 255, blue: 42 / 255)
 }
 
@@ -75,7 +80,7 @@ struct AlSaadScreenBackground: View {
 
             RadialGradient(
                 colors: [
-                    AlSaadBrand.emerald.opacity(reduceTransparency ? 0 : (colorScheme == .dark ? 0.14 : 0.11)),
+                    AlSaadBrand.navy.opacity(reduceTransparency ? 0 : (colorScheme == .dark ? 0.18 : 0.08)),
                     .clear,
                 ],
                 center: .bottomLeading,
@@ -102,7 +107,7 @@ struct AlSaadPrimaryButtonStyle: ButtonStyle {
             .padding(.horizontal, 18)
             .background(
                 LinearGradient(
-                    colors: [AlSaadBrand.emerald, AlSaadBrand.emeraldDeep],
+                    colors: [AlSaadBrand.navy, AlSaadBrand.navyDeep],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
                 ),
@@ -116,7 +121,7 @@ struct AlSaadPrimaryButtonStyle: ButtonStyle {
                     )
             }
             .shadow(
-                color: AlSaadBrand.emeraldDeep.opacity(isEnabled ? 0.18 : 0),
+                color: AlSaadBrand.navyDeep.opacity(isEnabled ? 0.2 : 0),
                 radius: 10,
                 y: 5
             )
@@ -135,7 +140,7 @@ struct AlSaadSecondaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline.weight(.semibold))
-            .foregroundStyle(colorScheme == .dark ? AlSaadBrand.gold : AlSaadBrand.emeraldDeep)
+            .foregroundStyle(colorScheme == .dark ? AlSaadBrand.goldLight : AlSaadBrand.navy)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
             .padding(.horizontal, 18)
@@ -205,7 +210,7 @@ struct AlSaadHeroModifier: ViewModifier {
             .foregroundStyle(.white)
             .background(
                 LinearGradient(
-                    colors: [AlSaadBrand.emerald, AlSaadBrand.emeraldDeep, AlSaadBrand.ink],
+                    colors: [AlSaadBrand.navy, AlSaadBrand.navyDeep, AlSaadBrand.ink],
                     startPoint: .topTrailing,
                     endPoint: .bottomLeading
                 ),
