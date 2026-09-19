@@ -1052,9 +1052,20 @@ export function MajlisLiveAudioRoomV2({
             <article key={participant.publicId}>
               <span className="majalis-avatar">
                 {participant.avatarUrl ? (
-                  <Image alt="" height={46} src={participant.avatarUrl} unoptimized width={46} />
+                  <Image
+                    alt={`صورة ${participant.displayName}`}
+                    height={46}
+                    src={participant.avatarUrl}
+                    unoptimized
+                    width={46}
+                  />
                 ) : (
-                  <Image alt="السعد" height={46} src="/brand/al-saad-app-icon-192.png" width={46} />
+                  <Image
+                    alt="السعد"
+                    height={46}
+                    src="/brand/al-saad-app-icon-192.png"
+                    width={46}
+                  />
                 )}
               </span>
               <div>
@@ -1062,9 +1073,7 @@ export function MajlisLiveAudioRoomV2({
                 <small>رقم {participant.queuePosition} في الانتظار</small>
               </div>
               {canModerate(selfRole) ? (
-                <details className="council-member-manage">
-                  <summary>إدارة العضو</summary>
-                  <div className="council-role-actions">
+                <div className="majlis-speaking-request__actions">
                   <button
                     type="button"
                     disabled={busy !== null}
@@ -1073,6 +1082,7 @@ export function MajlisLiveAudioRoomV2({
                     السماح بالحديث
                   </button>
                   <button
+                    className="is-quiet"
                     type="button"
                     disabled={busy !== null}
                     onClick={() => dismissSpeakingRequest(participant.publicId)}
@@ -1081,7 +1091,7 @@ export function MajlisLiveAudioRoomV2({
                   </button>
                 </div>
               ) : (
-                <span>طلبك وصل للمشرف</span>
+                <span className="majlis-speaking-request__status">طلبك وصل للمشرف</span>
               )}
             </article>
           ))}
@@ -1089,14 +1099,31 @@ export function MajlisLiveAudioRoomV2({
       ) : null}
 
       {session?.participants.length ? (
-        <div className="majlis-live-room__participants">
+        <section className="majlis-live-room__participants" aria-label="أهل المجلس">
+          <div className="majalis-section-heading">
+            <div>
+              <span className="eyebrow">أهل المجلس</span>
+              <strong>{session.participants.length} حاضر</strong>
+            </div>
+          </div>
           {session.participants.map((participant) => (
             <article key={participant.publicId}>
               <span className="majalis-avatar">
                 {participant.avatarUrl ? (
-                  <Image alt="" height={46} src={participant.avatarUrl} unoptimized width={46} />
+                  <Image
+                    alt={`صورة ${participant.displayName}`}
+                    height={46}
+                    src={participant.avatarUrl}
+                    unoptimized
+                    width={46}
+                  />
                 ) : (
-                  <Image alt="السعد" height={46} src="/brand/al-saad-app-icon-192.png" width={46} />
+                  <Image
+                    alt="السعد"
+                    height={46}
+                    src="/brand/al-saad-app-icon-192.png"
+                    width={46}
+                  />
                 )}
               </span>
               <div>
@@ -1114,111 +1141,97 @@ export function MajlisLiveAudioRoomV2({
               participant.publicId !== session.selfMemberPublicId &&
               participant.role !== 'HOST' &&
               participant.role !== 'SAAD_ADMIN' ? (
-                <div className="council-role-actions">
-                  {participant.role === 'LISTENER' ? (
-                    <button
-                      type="button"
-                      disabled={busy !== null}
-                      onClick={() =>
-                        setRole(participant.publicId, 'SPEAKER')
-                      }
-                    >
-                      رفع لمتحدث
-                    </button>
-                  ) : null}
-                  {participant.role === 'SPEAKER' ? (
-                    <>
-                      {participant.micState === 'FORCED_MUTED' ? (
-                        <button
-                          type="button"
-                          disabled={busy !== null}
-                          onClick={() =>
-                            moderation(participant.publicId, 'unmute')
-                          }
-                        >
-                          رفع الكتم
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled={busy !== null}
-                          onClick={() =>
-                            moderation(participant.publicId, 'mute')
-                          }
-                        >
-                          كتم
-                        </button>
-                      )}
+                <details className="council-member-manage">
+                  <summary>إدارة العضو</summary>
+                  <div className="council-role-actions">
+                    {participant.role === 'LISTENER' ? (
                       <button
                         type="button"
                         disabled={busy !== null}
-                        onClick={() =>
-                          setRole(participant.publicId, 'LISTENER')
-                        }
+                        onClick={() => setRole(participant.publicId, 'SPEAKER')}
                       >
-                        إنزال
+                        السماح بالحديث
                       </button>
-                    </>
-                  ) : null}
-                  {canManageModerators(selfRole) &&
-                  participant.role !== 'MODERATOR' ? (
+                    ) : null}
+                    {participant.role === 'SPEAKER' ? (
+                      <>
+                        {participant.micState === 'FORCED_MUTED' ? (
+                          <button
+                            type="button"
+                            disabled={busy !== null}
+                            onClick={() => moderation(participant.publicId, 'unmute')}
+                          >
+                            رفع الكتم
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={busy !== null}
+                            onClick={() => moderation(participant.publicId, 'mute')}
+                          >
+                            كتم
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          disabled={busy !== null}
+                          onClick={() => setRole(participant.publicId, 'LISTENER')}
+                        >
+                          إعادته مستمعاً
+                        </button>
+                      </>
+                    ) : null}
+                    {canManageModerators(selfRole) &&
+                    participant.role !== 'MODERATOR' ? (
+                      <button
+                        type="button"
+                        disabled={busy !== null}
+                        onClick={() => setRole(participant.publicId, 'MODERATOR')}
+                      >
+                        تعيين مشرف
+                      </button>
+                    ) : null}
+                    {canManageModerators(selfRole) &&
+                    participant.role === 'MODERATOR' ? (
+                      <button
+                        type="button"
+                        disabled={busy !== null}
+                        onClick={() => setRole(participant.publicId, 'LISTENER')}
+                      >
+                        إلغاء الإشراف
+                      </button>
+                    ) : null}
+                    {selfRole === 'HOST' || selfRole === 'SAAD_ADMIN' ? (
+                      <button
+                        type="button"
+                        disabled={busy !== null}
+                        onClick={() => transferHost(participant.publicId)}
+                      >
+                        نقل الاستضافة
+                      </button>
+                    ) : null}
                     <button
+                      className="is-danger"
                       type="button"
                       disabled={busy !== null}
-                      onClick={() =>
-                        setRole(participant.publicId, 'MODERATOR')
-                      }
+                      onClick={() => moderation(participant.publicId, 'kick')}
                     >
-                      تعيين مشرف
+                      إخراج
                     </button>
-                  ) : null}
-                  {canManageModerators(selfRole) &&
-                  participant.role === 'MODERATOR' ? (
                     <button
+                      className="is-danger"
                       type="button"
                       disabled={busy !== null}
-                      onClick={() =>
-                        setRole(participant.publicId, 'LISTENER')
-                      }
+                      onClick={() => moderation(participant.publicId, 'ban')}
                     >
-                      إلغاء الإشراف
+                      حظر الجلسة
                     </button>
-                  ) : null}
-                  {selfRole === 'HOST' || selfRole === 'SAAD_ADMIN' ? (
-                    <button
-                      type="button"
-                      disabled={busy !== null}
-                      onClick={() =>
-                        transferHost(participant.publicId)
-                      }
-                    >
-                      نقل الاستضافة
-                    </button>
-                  ) : null}
-                  <button
-                    type="button"
-                    disabled={busy !== null}
-                    onClick={() =>
-                      moderation(participant.publicId, 'kick')
-                    }
-                  >
-                    إخراج
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busy !== null}
-                    onClick={() =>
-                      moderation(participant.publicId, 'ban')
-                    }
-                  >
-                    حظر الجلسة
-                  </button>
                   </div>
                 </details>
               ) : null}
             </article>
           ))}
-        </div>
+        </section>
       ) : null}
 
       {transport?.mode === 'MESH'
