@@ -7,7 +7,7 @@
   gap: clamp(28px, 6vw, 72px);
   margin-bottom: 20px;
   padding: clamp(32px, 6vw, 64px);
-  border: 1px solid rgba(212, 175, 55, 0.28);
+  border: 1px solid rgba(212, 166, 70, 0.28);
   border-radius: 34px;
   color: #fffdf7;
   background:
@@ -23,9 +23,9 @@
   bottom: -170px;
   width: 370px;
   height: 370px;
-  border: 1px solid rgba(244, 220, 174, 0.14);
+  border: 1px solid rgba(231, 196, 106, 0.14);
   border-radius: 50%;
-  box-shadow: 0 0 0 42px rgba(255, 255, 255, 0.025), 0 0 0 84px rgba(212, 175, 55, 0.03);
+  box-shadow: 0 0 0 42px rgba(255, 255, 255, 0.025), 0 0 0 84px rgba(212, 166, 70, 0.03);
   content: '';
 }
 
@@ -42,7 +42,7 @@
 .nearby-hero p { max-width: 720px; margin: 0; color: rgba(255,255,255,.72); font-size: clamp(1rem,2vw,1.16rem); line-height: 1.9; }
 .nearby-hero__chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
 .nearby-hero__chips span { padding: 8px 12px; border: 1px solid rgba(244,220,174,.2); border-radius: 999px; color: #f8e7c2; background: rgba(255,255,255,.06); font-size: 12px; font-weight: 850; }
-.nearby-hero__seal { display: grid; width: clamp(170px,21vw,220px); aspect-ratio: 1; place-content: center; justify-items: center; gap: 7px; border: 1px solid rgba(244,220,174,.35); border-radius: 50%; color: #f4dcae; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 11px rgba(255,255,255,.025); }
+.nearby-hero__seal { display: grid; width: clamp(170px,21vw,220px); aspect-ratio: 1; place-content: center; justify-items: center; gap: 7px; border: 1px solid rgba(244,220,174,.35); border-radius: 50%; color: #e7c46a; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 11px rgba(255,255,255,.025); }
 .nearby-hero__seal > span { font-size: 42px; line-height: 1; }
 .nearby-hero__seal strong { font-family: "Aref Ruqaa", "SF Arabic", serif; font-size: 25px; }
 .nearby-hero__seal small { color: rgba(255,255,255,.5); }
