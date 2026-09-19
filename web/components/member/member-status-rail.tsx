@@ -4,6 +4,7 @@ import Image from 'next/image';
 import type { ReactNode, TouchEvent } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SaadIcon } from '@/components/brand/saad-icon';
+import { MemberAvatar } from '@/components/member/member-avatar';
 import { csrfFetch } from '@/lib/csrf-fetch';
 import styles from './member-status-rail-v2.module.css';
 
@@ -96,26 +97,6 @@ function useBodyScrollLock() {
       document.body.style.overflow = previous;
     };
   }, []);
-}
-
-function Avatar({ publicId, displayName, size = 58 }: { publicId: string; displayName: string; size?: number }) {
-  const [failed, setFailed] = useState(false);
-  return (
-    <span className={styles.avatar} style={{ width: size, height: size }}>
-      {!failed ? (
-        <Image
-          alt={displayName}
-          height={size}
-          onError={() => setFailed(true)}
-          src={`/api/members/${encodeURIComponent(publicId)}/avatar`}
-          unoptimized
-          width={size}
-        />
-      ) : (
-        <span aria-hidden="true">{displayName.trim().charAt(0) || 'س'}</span>
-      )}
-    </span>
-  );
 }
 
 export function MemberStatusRail({ viewer }: { viewer: Viewer }) {
@@ -270,7 +251,7 @@ function StatusTile({ publicId, displayName, hasStatus, containsPrayer }: {
   return (
     <span className={styles.tile}>
       <span className={`${styles.ring} ${ring}`}>
-        <Avatar displayName={displayName} publicId={publicId} />
+        <MemberAvatar className={styles.avatar} displayName={displayName} publicId={publicId} size={58} />
         {containsPrayer ? <span className={styles.prayerBadge}>دعاء</span> : null}
       </span>
       <span className={styles.tileName}>{displayName}</span>
@@ -529,7 +510,7 @@ function StatusViewer({ group, onClose, onDeleted }: {
         </div>
 
         <header className={styles.viewerHeader}>
-          <Avatar displayName={group.author.displayName} publicId={group.author.publicId} size={42} />
+          <MemberAvatar className={styles.avatar} displayName={group.author.displayName} publicId={group.author.publicId} size={42} />
           <div className={styles.viewerIdentity}>
             <strong>{group.author.displayName}</strong>
             <span>{relativeTime(item.createdAt)} · تختفي بعد 24 ساعة</span>
@@ -585,7 +566,7 @@ function StatusViewer({ group, onClose, onDeleted }: {
             <strong>المشاهدون</strong>
             {viewers.viewers.length === 0 ? <span>لا توجد مشاهدات بعد.</span> : viewers.viewers.map((value) => (
               <div className={styles.viewerRow} key={value.publicId}>
-                <Avatar displayName={value.displayName} publicId={value.publicId} size={34} />
+                <MemberAvatar className={styles.avatar} displayName={value.displayName} publicId={value.publicId} size={34} />
                 <span>{value.displayName}</span>
                 <small>{relativeTime(value.viewedAt)}</small>
               </div>
