@@ -70,7 +70,7 @@ grep -q 'reports/messages' ios/AlSaad/Networking/APIClient+Community.swift
 grep -q 'reports/groups' ios/AlSaad/Networking/APIClient+Community.swift
 grep -q 'NotificationCenterView' ios/AlSaad/Member/NoorView.swift
 grep -q 'CommunityHubView' ios/AlSaad/App/RootView.swift
-grep -q 'GroupsView' ios/AlSaad/Community/CommunityHubView.swift
+grep -q 'GroupsView' ios/AlSaad/Member/NoorView.swift
 grep -q 'ReportSheet' ios/AlSaad/Member/MemberProfileView.swift
 grep -q 'ReportSheet' ios/AlSaad/Messaging/ChatView.swift
 grep -q 'ReportSheet' ios/AlSaad/Community/GroupDetailView.swift
