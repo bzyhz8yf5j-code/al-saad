@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SaadIcon } from '@/components/brand/saad-icon';
 import {
@@ -139,6 +140,7 @@ export function MajlisLiveAudioRoomV2({
   );
   const processedSignalsRef = useRef(new Set<string>());
   const cursorRef = useRef('');
+  const previousQueueLengthRef = useRef(0);
 
   const joined = Boolean(session?.joined);
   const selfRole = session?.selfRole ?? null;
@@ -158,6 +160,13 @@ export function MajlisLiveAudioRoomV2({
           (a, b) =>
             (a.queuePosition ?? 0) - (b.queuePosition ?? 0),
         ),
+    [session],
+  );
+  const speakingCount = useMemo(
+    () =>
+      (session?.participants ?? []).filter(
+        (participant) => participant.micState === 'UNMUTED',
+      ).length,
     [session],
   );
 
@@ -548,6 +557,20 @@ export function MajlisLiveAudioRoomV2({
     };
   }, [joined, loadSession, pollSignals]);
 
+  useEffect(() => {
+    if (!canModerate(selfRole)) {
+      previousQueueLengthRef.current = queue.length;
+      return;
+    }
+    if (queue.length > previousQueueLengthRef.current && queue[0]) {
+      setMessage(`${queue[0].displayName} يريد التحدث.`);
+      if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+        navigator.vibrate?.(80);
+      }
+    }
+    previousQueueLengthRef.current = queue.length;
+  }, [queue, selfRole]);
+
   useEffect(
     () => () => {
       stopMic();
@@ -796,6 +819,25 @@ export function MajlisLiveAudioRoomV2({
     }
   }
 
+  async function dismissSpeakingRequest(memberPublicId: string) {
+    setBusy(`dismiss-${memberPublicId}`);
+    try {
+      await mutate(`/participants/${memberPublicId}/dismiss-hand`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      await loadSession();
+      setMessage('تم تجاهل طلب الحديث.');
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : 'تعذر تجاهل طلب الحديث',
+      );
+    } finally {
+      setBusy(null);
+    }
+  }
+
   async function setRole(
     memberPublicId: string,
     role: 'LISTENER' | 'SPEAKER' | 'MODERATOR',
@@ -871,12 +913,9 @@ export function MajlisLiveAudioRoomV2({
     >
       <div className="majalis-section-heading">
         <div>
-          <span className="eyebrow">المجلس الصوتي V2</span>
-          <h2 id="live-majlis-title">المجلس الحي</h2>
-          <p>
-            استماع مباشر أولاً، والميكروفون يُطلب فقط عند الترقية
-            لمتحدث وفتحه.
-          </p>
+          <span className="eyebrow">مباشر الآن</span>
+          <h2 id="live-majlis-title">مجلس السعد</h2>
+          <p>استمع وشارك بوضوح وسهولة. كل شخص يرى الإجراء المناسب لدوره فقط.</p>
         </div>
         <span
           className={
@@ -888,8 +927,23 @@ export function MajlisLiveAudioRoomV2({
       </div>
 
       <div className="majlis-live-room__stage">
-        <div className="majlis-live-room__signal" aria-hidden="true">
-          <SaadIcon name="community" size={38} />
+        <div className="majlis-live-room__signal" aria-label="صورتك في المجلس">
+          {selfParticipant?.avatarUrl ? (
+            <Image
+              alt=""
+              height={58}
+              src={selfParticipant.avatarUrl}
+              unoptimized
+              width={58}
+            />
+          ) : (
+            <Image
+              alt="السعد"
+              height={58}
+              src="/brand/al-saad-app-icon-192.png"
+              width={58}
+            />
+          )}
           <span
             className={
               selfParticipant?.micState === 'UNMUTED'
@@ -906,26 +960,10 @@ export function MajlisLiveAudioRoomV2({
           </strong>
           <p>
             {joined
-              ? `الحضور ${session?.participants.length ?? 0} • طابور التسميع ${session?.queueLength ?? 0}`
+              ? `الحضور ${session?.participants.length ?? 0} • المتحدثون ${speakingCount} • بانتظار الدور ${session?.queueLength ?? 0}`
               : 'الدخول كمستمع لا يحتاج إذن الميكروفون.'}
           </p>
-          {transport ? (
-            <small>
-              {transport.mode === 'SFU' && transport.sfu.active
-                ? 'SFU LiveKit نشط'
-                : transport.turnConfigured
-                  ? transport.turnCredentialMode === 'EPHEMERAL'
-                    ? 'Mesh + TURN آمن قصير العمر'
-                    : 'Mesh + TURN جاهز'
-                  : 'Mesh + STUN حالياً'}
-              {' • '}
-              {transport.mode === 'SFU'
-                ? 'Mesh/TURN احتياط تلقائي عند تعطيل المزود'
-                : transport.sfu.prepared
-                  ? 'SFU مهيأ ويمكن تفعيله من الإعدادات'
-                  : 'SFU بانتظار المزود'}
-            </small>
-          ) : null}
+          {joined ? <small>الاتصال الصوتي جاهز.</small> : null}
         </div>
       </div>
 
@@ -999,35 +1037,67 @@ export function MajlisLiveAudioRoomV2({
             خروج
           </button>
         ) : null}
-        {session &&
-        (selfRole === 'HOST' || selfRole === 'SAAD_ADMIN') ? (
-          <button
-            type="button"
-            disabled={busy !== null}
-            onClick={archiveSession}
-          >
-            أرشفة المجلس
-          </button>
-        ) : null}
+
       </div>
 
       {queue.length ? (
-        <div className="majlis-live-room__participants">
-          <strong>طابور التسميع</strong>
+        <section className="majlis-speaking-requests" aria-live="assertive">
+          <div className="majalis-section-heading">
+            <div>
+              <span className="eyebrow">طلبات الحديث</span>
+              <strong>{queue.length} بانتظار الدور</strong>
+            </div>
+          </div>
           {queue.map((participant) => (
-            <span key={participant.publicId}>
-              #{participant.queuePosition} {participant.displayName}
-            </span>
+            <article key={participant.publicId}>
+              <span className="majalis-avatar">
+                {participant.avatarUrl ? (
+                  <Image alt="" height={46} src={participant.avatarUrl} unoptimized width={46} />
+                ) : (
+                  <Image alt="السعد" height={46} src="/brand/al-saad-app-icon-192.png" width={46} />
+                )}
+              </span>
+              <div>
+                <strong>{participant.displayName}</strong>
+                <small>رقم {participant.queuePosition} في الانتظار</small>
+              </div>
+              {canModerate(selfRole) ? (
+                <details className="council-member-manage">
+                  <summary>إدارة العضو</summary>
+                  <div className="council-role-actions">
+                  <button
+                    type="button"
+                    disabled={busy !== null}
+                    onClick={() => setRole(participant.publicId, 'SPEAKER')}
+                  >
+                    السماح بالحديث
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy !== null}
+                    onClick={() => dismissSpeakingRequest(participant.publicId)}
+                  >
+                    تجاهل الطلب
+                  </button>
+                </div>
+              ) : (
+                <span>طلبك وصل للمشرف</span>
+              )}
+            </article>
           ))}
-        </div>
+        </section>
       ) : null}
 
       {session?.participants.length ? (
         <div className="majlis-live-room__participants">
           {session.participants.map((participant) => (
             <article key={participant.publicId}>
-              <span className="majalis-avatar" aria-hidden="true">
-                {participant.displayName.trim().charAt(0) || 'س'}
+              <span className="majalis-avatar">
+                {participant.avatarUrl ? (
+                  <Image alt="" height={46} src={participant.avatarUrl} unoptimized width={46} />
+                ) : (
+                  <Image alt="السعد" height={46} src="/brand/al-saad-app-icon-192.png" width={46} />
+                )}
               </span>
               <div>
                 <strong>{participant.displayName}</strong>
@@ -1143,7 +1213,8 @@ export function MajlisLiveAudioRoomV2({
                   >
                     حظر الجلسة
                   </button>
-                </div>
+                  </div>
+                </details>
               ) : null}
             </article>
           ))}
@@ -1155,6 +1226,19 @@ export function MajlisLiveAudioRoomV2({
             <RemoteAudio key={id} stream={stream} />
           ))
         : null}
+      {session && (selfRole === 'HOST' || selfRole === 'SAAD_ADMIN') ? (
+        <details className="majlis-live-room__management">
+          <summary>إدارة المجلس</summary>
+          <button
+            type="button"
+            disabled={busy !== null}
+            onClick={archiveSession}
+          >
+            أرشفة المجلس
+          </button>
+        </details>
+      ) : null}
+
       <p className="majalis-message" aria-live="polite">
         {message}
       </p>
