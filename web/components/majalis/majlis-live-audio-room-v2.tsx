@@ -1033,7 +1033,7 @@ export function MajlisLiveAudioRoomV2({
             disabled={busy !== null}
             onClick={leaveSession}
           >
-            خروج
+            مغادرة المجلس
           </button>
         ) : null}
 
