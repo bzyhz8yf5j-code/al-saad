@@ -56,12 +56,23 @@ struct NoorOnboardingView: View {
                             .buttonStyle(.plain)
 
                             NavigationLink {
-                                CommunityHubView()
+                                GroupsView()
                             } label: {
                                 NoorOnboardingRow(
                                     icon: "person.3.fill",
-                                    title: "قريب منك والمجتمع",
-                                    subtitle: "الأعضاء والمساجد القريبة بعد موافقتك"
+                                    title: "مجلس مناسب",
+                                    subtitle: "ادخل إلى المجالس واختر ما يناسبك"
+                                )
+                            }
+                            .buttonStyle(.plain)
+
+                            NavigationLink {
+                                NearbyMosquesView()
+                            } label: {
+                                NoorOnboardingRow(
+                                    icon: "map.fill",
+                                    title: "قريب منك",
+                                    subtitle: "اعثر على مسجد قريب بعد موافقتك"
                                 )
                             }
                             .buttonStyle(.plain)
