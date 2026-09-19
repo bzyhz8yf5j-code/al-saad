@@ -71,6 +71,19 @@ grep -q 'reports/groups' ios/AlSaad/Networking/APIClient+Community.swift
 grep -q 'NotificationCenterView' ios/AlSaad/Member/NoorView.swift
 grep -q 'CommunityHubView' ios/AlSaad/App/RootView.swift
 grep -q 'GroupsView' ios/AlSaad/Member/NoorView.swift
+grep -q 'MemberDirectoryView' ios/AlSaad/Community/CommunityHubView.swift
+if grep -Eq 'GroupsView|FamilyView|RahmatView' ios/AlSaad/Community/CommunityHubView.swift; then
+  echo "CommunityHub must not duplicate councils, family or Rahmat destinations" >&2
+  exit 1
+fi
+if grep -Eq 'الشجرة|SaadTreeGraphic|case tree' ios/AlSaad/Member/AccountView.swift ios/AlSaad/Member/SaadImpactView.swift; then
+  echo "Saad Tree must stay out of the current iPhone UI" >&2
+  exit 1
+fi
+if grep -q 'Text(initial)' ios/AlSaad/Member/AccountView.swift; then
+  echo "Account hero must not return to a first-letter avatar fallback" >&2
+  exit 1
+fi
 grep -q 'ReportSheet' ios/AlSaad/Member/MemberProfileView.swift
 grep -q 'ReportSheet' ios/AlSaad/Messaging/ChatView.swift
 grep -q 'ReportSheet' ios/AlSaad/Community/GroupDetailView.swift
