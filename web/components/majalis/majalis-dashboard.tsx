@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
@@ -433,8 +434,23 @@ export function MajalisDashboard({
               return (
                 <article key={invitation.publicId}>
                   <div className="majalis-invitation__heading">
-                    <span className="majalis-avatar" aria-hidden="true">
-                      {invitation.inviter.displayName.trim().charAt(0) || 'س'}
+                    <span className="majalis-avatar">
+                      {invitation.inviter.avatarUrl ? (
+                        <Image
+                          alt={`صورة ${invitation.inviter.displayName}`}
+                          height={46}
+                          src={invitation.inviter.avatarUrl}
+                          unoptimized
+                          width={46}
+                        />
+                      ) : (
+                        <Image
+                          alt="السعد"
+                          height={46}
+                          src="/brand/al-saad-app-icon-192.png"
+                          width={46}
+                        />
+                      )}
                     </span>
                     <div>
                       <h3>{invitation.group.name}</h3>
