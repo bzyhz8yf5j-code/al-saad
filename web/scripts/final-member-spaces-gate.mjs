@@ -59,7 +59,7 @@ for (const marker of [
 }
 
 const sections = await readFile('lib/saad-sections.ts', 'utf8');
-for (const slug of ['pause', 'rahmat', 'dar', 'library']) {
+for (const slug of ['pause', 'rahmat', 'library']) {
   const blockStart = sections.indexOf(`slug: '${slug}'`);
   if (blockStart < 0) throw new Error(`Section registry is missing ${slug}`);
   const nextBlock = sections.indexOf('\n      {', blockStart + 10);
@@ -67,6 +67,13 @@ for (const slug of ['pause', 'rahmat', 'dar', 'library']) {
   if (!block.includes("status: 'متاح الآن'")) {
     throw new Error(`Final member section is not marked available: ${slug}`);
   }
+}
+
+if (sections.includes("slug: 'dar'")) {
+  throw new Error('Dar Al-Saad must stay a menu gateway, not a duplicated section card');
+}
+if (sections.includes("slug: 'dua-box'") || sections.includes("slug: 'dua-cloud'") || sections.includes("slug: 'lasting-light'")) {
+  throw new Error('Rahmat child services must not be duplicated as top-level section cards');
 }
 
 const genericSectionPage = await readFile('app/(member)/[section]/page.tsx', 'utf8');
