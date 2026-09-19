@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { SaadIcon } from '@/components/brand/saad-icon';
 import { MajlisLiveAudioRoom } from '@/components/majalis/majlis-live-audio-room';
@@ -87,6 +88,7 @@ function dateLabel(value: string): string {
 }
 
 export function MajlisDetail({ initialGroup }: Readonly<{ initialGroup: MemberGroupDetail }>) {
+  const router = useRouter();
   const [members, setMembers] = useState(initialGroup.members);
   const [query, setQuery] = useState('');
   const [invitationMessage, setInvitationMessage] = useState('');
@@ -176,6 +178,29 @@ export function MajlisDetail({ initialGroup }: Readonly<{ initialGroup: MemberGr
     }
   }
 
+  async function deleteCouncil() {
+    const confirmed = window.confirm(
+      'حذف المجلس؟ سيُغلق البث الحالي ويختفي المجلس من القوائم. لا يمكن التراجع من الواجهة.',
+    );
+    if (!confirmed) return;
+
+    setBusy('delete-council');
+    setMessage('');
+    try {
+      const response = await csrfFetch(
+        '/api/majalis/groups/' + initialGroup.publicId,
+        { method: 'DELETE' },
+      );
+      const payload = (await response.json().catch(() => null)) as unknown;
+      if (!response.ok) throw new Error(safeMessage(payload));
+      router.push('/majalis');
+      router.refresh();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'تعذر حذف المجلس');
+      setBusy(null);
+    }
+  }
+
   return (
     <div className="majlis-detail">
       <section className="majlis-detail__hero">
@@ -193,6 +218,16 @@ export function MajlisDetail({ initialGroup }: Readonly<{ initialGroup: MemberGr
             <span>{arabicNumber(members.length)}/{arabicNumber(initialGroup.capacity)} عضو</span>
             {initialGroup.scheduleLabel ? <span>{initialGroup.scheduleLabel}</span> : null}
           </div>
+          {isOwner ? (
+            <button
+              className="button button--ghost"
+              type="button"
+              disabled={busy !== null}
+              onClick={deleteCouncil}
+            >
+              {busy === 'delete-council' ? 'جارٍ حذف المجلس…' : 'حذف المجلس'}
+            </button>
+          ) : null}
         </div>
         <div className="majlis-detail__mark" aria-hidden="true">
           <SaadIcon name="quran" size={44} />
@@ -250,8 +285,8 @@ export function MajlisDetail({ initialGroup }: Readonly<{ initialGroup: MemberGr
         <section className="majlis-invite">
           <div>
             <span className="eyebrow">إدارة المجلس</span>
-            <h2>دعوة عضو من الفئة نفسها</h2>
-            <p>البحث يحترم الخصوصية والحظر، والخادم يرفض أي دعوة لا تطابق فئة المجلس.</p>
+            <h2>{initialGroup.audience === 'MIXED' ? 'دعوة عضو للمجلس المختلط' : 'دعوة عضو من الفئة نفسها'}</h2>
+            <p>{initialGroup.audience === 'MIXED' ? 'المجلس المختلط يقبل الرجال والنساء مع بقاء قواعد الخصوصية والحظر.' : 'البحث يحترم الخصوصية والحظر، والخادم يرفض أي دعوة لا تطابق فئة المجلس.'}</p>
           </div>
           <form className="majlis-search" onSubmit={searchMembers}>
             <label htmlFor="member-query">ابحث عن عضو</label>
