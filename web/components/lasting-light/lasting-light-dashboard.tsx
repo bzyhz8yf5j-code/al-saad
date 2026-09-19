@@ -211,7 +211,7 @@ export function LastingLightDashboard({
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({
             fullName: cleanName,
-            deathDate: editDeathDate || undefined,
+            deathDate: editDeathDate || null,
             relationship: editRelationship.trim(),
             city: editCity.trim(),
             biography: editBiography.trim(),
