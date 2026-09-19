@@ -160,13 +160,12 @@ export class GroupsService {
   async discoverGroups(userId: string) {
     const account = await this.memberAccount(userId);
     const audience = this.audienceFor(account.profile?.gender);
-    if (!audience) return [];
 
     const groups = await this.prisma.memberGroup.findMany({
       where: {
         status: 'ACTIVE',
         joinMode: 'OPEN',
-        audience,
+        audience: audience ? { in: [audience, 'MIXED'] } : 'MIXED',
         memberships: { none: { userId } },
       },
       orderBy: { createdAt: 'desc' },
@@ -335,6 +334,68 @@ export class GroupsService {
         role: entry.role,
         joinedAt: entry.joinedAt,
       })),
+    };
+  }
+
+  async deleteGroup(ownerId: string, groupPublicId: string) {
+    const group = await this.prisma.memberGroup.findFirst({
+      where: { publicId: groupPublicId, status: 'ACTIVE' },
+      select: { id: true, ownerId: true, publicId: true },
+    });
+    if (!group) throw new NotFoundException('Group not found');
+    if (group.ownerId !== ownerId) {
+      throw new ForbiddenException('Only the council owner can delete the council');
+    }
+
+    const liveSessions = await this.prisma.memberGroupLiveSession.findMany({
+      where: { groupId: group.id, status: 'LIVE' },
+      select: { id: true, publicId: true },
+    });
+    const liveSessionIds = liveSessions.map((session) => session.id);
+    const now = new Date();
+
+    await this.prisma.$transaction(async (tx) => {
+      if (liveSessionIds.length > 0) {
+        await tx.memberGroupLiveSession.updateMany({
+          where: { id: { in: liveSessionIds }, status: 'LIVE' },
+          data: {
+            status: 'ENDED',
+            endedAt: now,
+            archivedAt: now,
+            archiveReason: 'COUNCIL_DELETED_BY_OWNER',
+          },
+        });
+        await tx.memberGroupLiveParticipant.updateMany({
+          where: { sessionId: { in: liveSessionIds }, leftAt: null },
+          data: { leftAt: now, micState: 'MUTED', handRaisedAt: null },
+        });
+      }
+      await tx.memberGroupInvitation.updateMany({
+        where: { groupId: group.id, status: 'PENDING' },
+        data: { status: 'CANCELLED', respondedAt: now },
+      });
+      await tx.memberGroup.update({
+        where: { id: group.id },
+        data: { status: 'ARCHIVED' },
+      });
+    });
+
+    await this.audit.write({
+      actorId: ownerId,
+      module: 'GROUPS',
+      action: 'QURAN_COUNCIL_DELETED',
+      entityType: 'MemberGroup',
+      entityId: group.id,
+      metadata: {
+        groupPublicId,
+        liveSessionPublicIds: liveSessions.map((session) => session.publicId),
+      },
+    });
+
+    return {
+      deleted: true,
+      archived: true,
+      liveSessionPublicIds: liveSessions.map((session) => session.publicId),
     };
   }
 
@@ -1260,8 +1321,9 @@ export class GroupsService {
 
   private assertAudience(
     gender: 'MALE' | 'FEMALE' | 'UNSPECIFIED' | null | undefined,
-    audience: 'MEN' | 'WOMEN',
+    audience: 'MEN' | 'WOMEN' | 'MIXED',
   ): void {
+    if (audience === 'MIXED') return;
     const memberAudience = this.audienceFor(gender);
     if (!memberAudience) {
       throw new BadRequestException(
