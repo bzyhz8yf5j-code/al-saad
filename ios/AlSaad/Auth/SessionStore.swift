@@ -15,8 +15,10 @@ final class SessionStore: ObservableObject, SessionExpirationHandling {
     @Published private(set) var member: PublicMember?
     @Published var message = ""
     @Published var busy = false
+    @Published var showNoorOnboarding = false
 
     private let api: APIClient
+    private var onboardingAfterAuthentication = false
 
     init(api: APIClient = .shared) {
         self.api = api
@@ -37,6 +39,8 @@ final class SessionStore: ObservableObject, SessionExpirationHandling {
 
     func login(identifier: String, password: String) async {
         guard !busy else { return }
+        onboardingAfterAuthentication = false
+        showNoorOnboarding = false
         busy = true
         message = ""
         defer { busy = false }
@@ -53,6 +57,8 @@ final class SessionStore: ObservableObject, SessionExpirationHandling {
 
     func register(_ registration: AccountRegistrationRequest) async {
         guard !busy else { return }
+        onboardingAfterAuthentication = true
+        showNoorOnboarding = false
         busy = true
         message = ""
         defer { busy = false }
@@ -81,6 +87,8 @@ final class SessionStore: ObservableObject, SessionExpirationHandling {
     }
 
     func cancelTwoFactor() {
+        onboardingAfterAuthentication = false
+        showNoorOnboarding = false
         state = .signedOut
         message = ""
     }
@@ -102,12 +110,16 @@ final class SessionStore: ObservableObject, SessionExpirationHandling {
         busy = true
         await api.logout()
         member = nil
+        onboardingAfterAuthentication = false
+        showNoorOnboarding = false
         state = .signedOut
         busy = false
     }
 
     func sessionDidExpire() {
         member = nil
+        onboardingAfterAuthentication = false
+        showNoorOnboarding = false
         state = .signedOut
         busy = false
         message = APIClientError.unauthenticated.errorDescription ?? "انتهت جلسة الدخول"
@@ -120,6 +132,10 @@ final class SessionStore: ObservableObject, SessionExpirationHandling {
         case .authenticated:
             member = try await api.currentMember()
             state = .signedIn
+            if onboardingAfterAuthentication {
+                showNoorOnboarding = true
+                onboardingAfterAuthentication = false
+            }
             await registerDeviceSilently()
         }
     }
