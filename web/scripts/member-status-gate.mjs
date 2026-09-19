@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
 
-const dashboard = await readFile('app/(member)/dashboard/page.tsx', 'utf8');
-if (!dashboard.includes('MemberStatusRail') || !dashboard.includes('currentMember')) {
-  throw new Error('Bayt Al-Saad must render the authenticated member status rail');
+const community = await readFile('app/(member)/community/page.tsx', 'utf8');
+if (!community.includes('MemberStatusRail') || !community.includes('currentMember')) {
+  throw new Error('Community must render the authenticated member status rail');
 }
 
 const rail = await readFile('components/member/member-status-rail.tsx', 'utf8');
