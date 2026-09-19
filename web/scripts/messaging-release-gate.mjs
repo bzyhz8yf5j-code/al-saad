@@ -49,9 +49,19 @@ for (const marker of [
 ]) {
   assert(workspace.includes(marker), `messages workspace is missing ${marker}`);
 }
+for (const visibleIdentifierPattern of [
+  '<strong>{selected.participant.publicId}</strong>',
+  '<span>{selected.participant.publicId}</span>',
+  '<p>{selected.participant.publicId}</p>',
+]) {
+  assert(
+    !workspace.includes(visibleIdentifierPattern),
+    'the selected member public identifier is being used as visible chat identity again',
+  );
+}
 assert(
-  !workspace.includes('selected.participant.publicId'),
-  'the selected member public identifier is being used as visible chat identity again',
+  workspace.includes('publicId={selected.participant.publicId}'),
+  'selected member avatar is not keyed to the protected member avatar route',
 );
 assert(
   settings.includes('privacy.showOnlineStatus') &&
