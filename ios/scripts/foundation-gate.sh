@@ -73,6 +73,8 @@ grep -q 'NoorOnboardingView' ios/AlSaad/App/RootView.swift
 grep -q 'أهلاً بك في السعد' ios/AlSaad/Member/NoorOnboardingView.swift
 grep -q 'الدخول إلى الرئيسية' ios/AlSaad/Member/NoorOnboardingView.swift
 grep -q 'ابدأ بالقرآن الكريم' ios/AlSaad/Member/NoorOnboardingView.swift
+grep -q 'GroupsView()' ios/AlSaad/Member/NoorOnboardingView.swift
+grep -q 'NearbyMosquesView()' ios/AlSaad/Member/NoorOnboardingView.swift
 
 grep -q 'notifications/unread-count' ios/AlSaad/Networking/APIClient+Community.swift
 grep -q 'notifications/read-all' ios/AlSaad/Networking/APIClient+Community.swift
