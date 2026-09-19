@@ -82,7 +82,7 @@ a {
   position: sticky;
   z-index: 20;
   top: 0;
-  border-bottom: 1px solid rgba(14, 91, 76, 0.08);
+  border-bottom: 1px solid rgba(10, 35, 66, 0.08);
   background: rgba(251, 250, 246, 0.86);
   backdrop-filter: blur(18px);
 }
@@ -216,7 +216,7 @@ a {
   content: "";
   box-shadow:
     0 0 0 55px rgba(184, 138, 66, 0.035),
-    0 0 0 110px rgba(14, 91, 76, 0.025);
+    0 0 0 110px rgba(10, 35, 66, 0.025);
   pointer-events: none;
 }
 
@@ -351,8 +351,8 @@ a {
 }
 
 .section--soft {
-  border-block: 1px solid rgba(14, 91, 76, 0.07);
-  background: rgba(220, 235, 229, 0.32);
+  border-block: 1px solid rgba(10, 35, 66, 0.07);
+  background: rgba(232, 238, 246, 0.32);
 }
 
 .section-heading {
@@ -468,7 +468,7 @@ a {
 .auth-card {
   width: min(560px, 100%);
   padding: clamp(24px, 5vw, 42px);
-  border: 1px solid rgba(14, 91, 76, 0.12);
+  border: 1px solid rgba(10, 35, 66, 0.12);
   border-radius: var(--radius-lg);
   background: rgba(255, 255, 255, 0.88);
   box-shadow: var(--shadow-soft);
@@ -518,7 +518,7 @@ a {
   width: 100%;
   min-height: 50px;
   padding: 0 14px;
-  border: 1px solid rgba(14, 91, 76, 0.17);
+  border: 1px solid rgba(10, 35, 66, 0.17);
   border-radius: 13px;
   color: var(--saad-ink);
   background: rgba(255, 255, 255, 0.82);
@@ -554,9 +554,9 @@ a {
 }
 
 .form-message--info {
-  border: 1px solid rgba(11, 91, 67, 0.18);
+  border: 1px solid rgba(10, 35, 66, 0.18);
   color: var(--saad-green);
-  background: rgba(220, 235, 229, 0.62);
+  background: rgba(232, 238, 246, 0.62);
 }
 
 .form-message__retry {
