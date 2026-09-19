@@ -20,10 +20,10 @@ const quickLinks = [
     icon: 'mihrab',
   },
   {
-    href: '/dua-box' as const,
-    title: 'صندوق الدعاء',
-    description: 'ادعُ أو أضف طلب دعاء.',
-    icon: 'dua-box',
+    href: '/rahmat' as const,
+    title: 'رحمات السعد',
+    description: 'الدعاء والذكرى في بوابة واحدة.',
+    icon: 'rahmat',
   },
   {
     href: '/nearby' as const,
