@@ -44,7 +44,7 @@
 }
 
 .site-nav--premium a:not(.button) {
-  color: #445c55;
+  color: #5b6675;
 }
 
 .site-nav--premium .button--primary {
@@ -53,7 +53,7 @@
   border: 1px solid rgba(238, 211, 144, 0.35);
   background:
     linear-gradient(135deg, rgba(255, 255, 255, 0.08), transparent),
-    linear-gradient(135deg, #0c6a4f, #082f2a 62%, #071f29);
+    linear-gradient(135deg, #0a2342, #081d35 62%, #071f29);
   box-shadow: 0 14px 34px rgba(7, 37, 31, 0.2);
 }
 
@@ -64,7 +64,7 @@
   padding: 72px 0 54px;
   background:
     radial-gradient(circle at 82% 12%, rgba(212, 175, 55, 0.16), transparent 26rem),
-    radial-gradient(circle at 13% 34%, rgba(11, 91, 67, 0.12), transparent 31rem),
+    radial-gradient(circle at 13% 34%, rgba(10, 35, 66, 0.12), transparent 31rem),
     linear-gradient(180deg, #fbf8f0 0%, #f7f3e8 60%, #f2eee2 100%);
 }
 
@@ -82,7 +82,7 @@
   height: 460px;
   top: -175px;
   left: -155px;
-  box-shadow: 0 0 0 52px rgba(212, 175, 55, 0.028), 0 0 0 105px rgba(11, 91, 67, 0.025);
+  box-shadow: 0 0 0 52px rgba(212, 175, 55, 0.028), 0 0 0 105px rgba(10, 35, 66, 0.025);
 }
 
 .home-premium::after {
@@ -123,7 +123,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #d4af37;
+  background: #d4a646;
   box-shadow: 0 0 0 5px rgba(212, 175, 55, 0.11);
   content: "";
 }
@@ -138,13 +138,13 @@
 }
 
 .home-hero h1 span {
-  color: #0b5b43;
+  color: #0a2342;
 }
 
 .home-hero__lead {
   max-width: 670px;
   margin: 24px 0 0;
-  color: #5d6f69;
+  color: #5b6675;
   font-size: clamp(16px, 2vw, 20px);
   line-height: 2;
 }
@@ -165,7 +165,7 @@
 .button--saad-gold {
   border: 1px solid rgba(92, 65, 20, 0.12);
   color: #173f34;
-  background: linear-gradient(135deg, #f7e7bd, #d4af37 72%, #bc8c2f);
+  background: linear-gradient(135deg, #f7e7bd, #d4a646 72%, #bc8c2f);
   box-shadow: 0 14px 30px rgba(184, 138, 66, 0.2);
 }
 
@@ -174,7 +174,7 @@
   flex-wrap: wrap;
   gap: 15px;
   margin-top: 22px;
-  color: #6a7b76;
+  color: #5b6675;
   font-size: 11px;
   font-weight: 800;
 }
@@ -189,7 +189,7 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #0b5b43;
+  background: #0a2342;
   content: "";
 }
 
@@ -213,8 +213,8 @@
   color: #fff;
   background:
     radial-gradient(circle at 18% 12%, rgba(212, 175, 55, 0.28), transparent 29%),
-    radial-gradient(circle at 88% 92%, rgba(11, 91, 67, 0.43), transparent 34%),
-    linear-gradient(145deg, #0d664e 0%, #073c35 48%, #081f2a 100%);
+    radial-gradient(circle at 88% 92%, rgba(10, 35, 66, 0.43), transparent 34%),
+    linear-gradient(145deg, #0a2342 0%, #081d35 48%, #081f2a 100%);
   box-shadow: 0 34px 85px rgba(8, 31, 42, 0.25);
 }
 
@@ -312,7 +312,7 @@
   align-items: center;
   gap: 13px;
   padding: 17px 18px;
-  border: 1px solid rgba(11, 91, 67, 0.11);
+  border: 1px solid rgba(10, 35, 66, 0.11);
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.72);
   box-shadow: 0 12px 32px rgba(8, 31, 42, 0.04);
@@ -326,7 +326,7 @@
   place-items: center;
   border: 1px solid rgba(212, 175, 55, 0.2);
   border-radius: 15px;
-  color: #0b5b43;
+  color: #0a2342;
   background: linear-gradient(145deg, #fff, rgba(220, 235, 229, 0.72));
 }
 
@@ -381,7 +381,7 @@
   min-height: 260px;
   flex-direction: column;
   padding: 23px;
-  border: 1px solid rgba(11, 91, 67, 0.12);
+  border: 1px solid rgba(10, 35, 66, 0.12);
   border-radius: 25px;
   background:
     radial-gradient(circle at 0 0, rgba(212, 175, 55, 0.07), transparent 31%),
@@ -427,7 +427,7 @@
   align-items: center;
   gap: 7px;
   margin-top: 18px;
-  color: #0b5b43;
+  color: #0a2342;
   font-size: 11px;
   font-weight: 900;
 }
@@ -450,7 +450,7 @@
   color: #fff;
   background:
     radial-gradient(circle at 8% 0%, rgba(212, 175, 55, 0.27), transparent 28%),
-    linear-gradient(140deg, #0b5b43, #07392f 55%, #081f2a);
+    linear-gradient(140deg, #0a2342, #081d35 55%, #081f2a);
   box-shadow: 0 26px 65px rgba(8, 31, 42, 0.18);
 }
 
@@ -487,7 +487,7 @@
 .auth-aside {
   background:
     radial-gradient(circle at 14% 7%, rgba(212, 175, 55, 0.26), transparent 27%),
-    radial-gradient(circle at 88% 96%, rgba(11, 91, 67, 0.48), transparent 34%),
+    radial-gradient(circle at 88% 96%, rgba(10, 35, 66, 0.48), transparent 34%),
     linear-gradient(145deg, #0c674f, #073a34 54%, #081f2a);
 }
 
@@ -499,7 +499,7 @@
 }
 
 .auth-card {
-  border-color: rgba(11, 91, 67, 0.12);
+  border-color: rgba(10, 35, 66, 0.12);
   border-radius: 28px;
   box-shadow: 0 26px 65px rgba(8, 31, 42, 0.1);
 }
@@ -513,7 +513,7 @@
 .auth-card .button--primary {
   min-height: 52px;
   border-radius: 16px;
-  background: linear-gradient(135deg, #0b6549, #07392f 60%, #081f2a);
+  background: linear-gradient(135deg, #0a2342, #081d35 60%, #081f2a);
   box-shadow: 0 14px 32px rgba(7, 50, 42, 0.18);
 }
 
