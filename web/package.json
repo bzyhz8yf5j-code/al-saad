@@ -18,11 +18,11 @@
     "test:social-notifications": "node scripts/social-notifications-gate.mjs",
     "test:messaging-release": "node scripts/messaging-release-gate.mjs",
     "test:ux-polish": "node scripts/ux-polish-gate.mjs",
-    "test:member-shell-v2": "node scripts/member-shell-v2-gate.mjs",
+    "test:member-shell-v2": "node scripts/member-shell-v2-gate.mjs",\n    "test:brand-consistency": "node scripts/brand-consistency-gate.mjs",
     "test:nearby-map": "node scripts/nearby-map-gate.mjs",
     "test:release-readiness": "node scripts/release-readiness-gate.mjs",
     "test:production-env": "rm -rf .tmp/production-env && tsc lib/deployment-env.ts --target ES2022 --module commonjs --moduleResolution node --outDir .tmp/production-env --types node --skipLibCheck && node scripts/production-env-contract-test.cjs && rm -rf .tmp/production-env",
-    "check": "npm run test:security-gate && npm run test:live-experience && npm run test:majalis-live-v2 && npm run test:impact-journey && npm run test:final-spaces && npm run test:member-status && npm run test:social-notifications && npm run test:messaging-release && npm run test:ux-polish && npm run test:member-shell-v2 && npm run test:nearby-map && npm run test:release-readiness && npm run test:production-env && npm run lint && npm run typecheck && npm run build"
+    "check": "npm run test:security-gate && npm run test:live-experience && npm run test:majalis-live-v2 && npm run test:impact-journey && npm run test:final-spaces && npm run test:member-status && npm run test:social-notifications && npm run test:messaging-release && npm run test:ux-polish && npm run test:member-shell-v2 && npm run test:brand-consistency && npm run test:nearby-map && npm run test:release-readiness && npm run test:production-env && npm run lint && npm run typecheck && npm run build"
   },
   "dependencies": {
     "livekit-client": "2.22.3",
