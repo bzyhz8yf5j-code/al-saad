@@ -21,7 +21,7 @@ export default function RahmatPage() {
         </div>
         <aside className="final-space-hero__badge">
           <small>بوابة موحدة</small>
-          <strong>{RAHMAT_LINKS.length} مساحات</strong>
+          <strong>مساحتان واضحتان</strong>
           <span>من دون تكرار البيانات</span>
         </aside>
       </section>
@@ -30,7 +30,7 @@ export default function RahmatPage() {
         <SaadIcon name="rahmat" size={28} />
         <div>
           <strong>اختر المساحة التي تناسب حاجتك</strong>
-          <p>رحمات السعد لا تنشئ نسخة ثانية من الدعاء أو الذكرى؛ هي توصل إلى الخدمات الأصلية حتى تبقى الملكية والبلاغات والخصوصية في مكان واحد.</p>
+          <p>اختر «الدعاء» لسحابة الدعاء وإضافة طلب ودعواتك، أو «نور باقٍ» لبطاقات الذكرى. لا توجد أقسام مكررة.</p>
         </div>
       </section>
 
@@ -54,7 +54,7 @@ export default function RahmatPage() {
         <SaadIcon name="security" size={22} />
         <div>
           <strong>الخصوصية لا تتغير من هذه البوابة</strong>
-          <span>الدعاء الخاص يبقى خاصاً، وصفحات الذكرى والبلاغات تستمر بعقودها الأصلية من دون نسخ أو نشر تلقائي.</span>
+          <span>الدعاء الخاص يبقى خاصاً، والطلبات العامة فقط تظهر في السحابة، وبطاقات الذكرى تبقى تحت سيطرة صاحبها.</span>
         </div>
       </section>
     </div>
