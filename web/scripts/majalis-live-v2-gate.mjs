@@ -49,6 +49,8 @@ for (const required of [
   "transportRef.current?.mode === 'SFU'",
   'setMicrophoneEnabled(true)',
   'startSfuAudio',
+  "moderation(participant.publicId, 'unmute')",
+  'رفع الكتم',
 ]) {
   if (!room.includes(required)) {
     throw new Error(`Majalis V2 room is missing: ${required}`);
@@ -101,6 +103,7 @@ for (const required of [
   'MEMBER_ID.test',
   "'raise-hand'",
   "'ban'",
+  "'unmute'",
   "'role'",
   "'signals'",
   "'sfu-credentials'",
@@ -116,6 +119,8 @@ for (const required of [
   'handRaisedAt',
   'FORCED_MUTED',
   'transferHost',
+  'releaseMute',
+  'UNMUTE_PARTICIPANT',
   "status: 'ENDED'",
   'archivedAt: now',
   'MAJALIS_TURN_URLS',
@@ -164,7 +169,7 @@ for (const required of [
   }
 }
 
-for (const action of ['setRole', 'forceMute', 'kick', 'ban', 'transferHost']) {
+for (const action of ['setRole', 'forceMute', 'releaseMute', 'kick', 'ban', 'transferHost']) {
   const mutationIndex = controller.indexOf(`this.live.${action}`);
   if (mutationIndex < 0) {
     throw new Error(`Majalis controller is missing live mutation: ${action}`);
