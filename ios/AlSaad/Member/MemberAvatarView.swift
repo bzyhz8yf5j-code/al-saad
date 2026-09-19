@@ -15,11 +15,7 @@ struct MemberAvatarView: View {
                     .resizable()
                     .scaledToFill()
             } else {
-                Image(systemName: "person.crop.circle.fill")
-                    .resizable()
-                    .scaledToFit()
-                    .foregroundStyle(.secondary)
-                    .padding(4)
+                AlSaadAvatarFallback(size: size)
             }
         }
         .frame(width: size, height: size)
@@ -31,5 +27,23 @@ struct MemberAvatarView: View {
                 image = loaded
             }
         }
+    }
+}
+
+
+@MainActor
+struct AlSaadAvatarFallback: View {
+    let size: CGFloat
+
+    var body: some View {
+        Image("AlSaadApprovedLogo")
+            .resizable()
+            .interpolation(.high)
+            .antialiased(true)
+            .scaledToFit()
+            .padding(max(5, size * 0.13))
+            .frame(width: size, height: size)
+            .background(AlSaadBrand.ivory)
+            .accessibilityLabel("شعار السعد")
     }
 }
