@@ -21,14 +21,11 @@ requireAll(navigation, [
   "{ href: '/rahmat', label: 'رحمات السعد'",
   "{ href: '/family', label: 'سعد الأسرة'",
   "{ href: '/messages', label: 'الرسائل'",
+  "{ href: '/community', label: 'مجتمع السعد'",
   "{ href: '/sections', label: 'خدمات أخرى'",
   'className="member-nav-more"',
   'خدمات أخرى',
 ], 'Simplified desktop navigation');
-if (navigation.includes("href: '/community'")) {
-  throw new Error('Community must not duplicate the canonical councils destination in navigation.');
-}
-
 const mobileBlock = navigation.slice(
   navigation.indexOf('const mobileItems'),
   navigation.indexOf('function matchesPath'),
@@ -64,14 +61,22 @@ for (const crowdedMarker of ['saadSectionGroups.map', 'dashboard-sections">', 'd
   }
 }
 
-const legacyCommunity = await readFile('app/(member)/community/page.tsx', 'utf8');
-if (!legacyCommunity.includes("redirect('/majalis')")) {
-  throw new Error('Legacy Community route must redirect to the canonical councils destination.');
+const community = await readFile('app/(member)/community/page.tsx', 'utf8');
+requireAll(community, [
+  'الأعضاء والتواصل',
+  'قريب منك',
+  'بذرة السعد',
+  'المجالس ورحمات السعد وسعد الأسرة',
+], 'Unique Community landing');
+for (const duplicate of ['CommunityWorkspace', '<MemberStatusRail', "href: '/majalis'", "href: '/family'", "href: '/rahmat'"]) {
+  if (community.includes(duplicate)) {
+    throw new Error(`Community duplicated another canonical service: ${duplicate}`);
+  }
 }
 
 const quickActions = await readFile('components/member/member-quick-actions.tsx', 'utf8');
 if (quickActions.includes('href="/community"')) {
-  throw new Error('Quick actions must not duplicate the Community/councils destination.');
+  throw new Error('Community should have one navigation entry, not another quick-action duplicate.');
 }
 
 const sectionRegistry = await readFile('lib/saad-sections.ts', 'utf8');
@@ -96,6 +101,9 @@ const publicSite = await readFile('lib/public-site.ts', 'utf8');
 if (!publicSite.includes("'/sections'")) {
   throw new Error('Sections directory is missing from private indexing boundary');
 }
+
+const brandStyles = await readFile('app/(member)/member-brand-navy-gold.css', 'utf8');
+requireAll(brandStyles, ['#0a2342', '#06172d', '#d4a646', '.member-bottom-nav'], 'Approved member navy/gold identity');
 
 const shellStyles = await readFile('app/(member)/member-shell-v2.css', 'utf8');
 requireAll(shellStyles, [
