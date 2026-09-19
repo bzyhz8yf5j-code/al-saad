@@ -27,7 +27,7 @@
   right: 12%;
   width: 36rem;
   height: 36rem;
-  background: radial-gradient(circle, rgba(212, 175, 55, 0.18), transparent 67%);
+  background: radial-gradient(circle, rgba(212, 166, 70, 0.18), transparent 67%);
 }
 
 .home-premium::after {
@@ -62,7 +62,7 @@
 
 .home-feature-card:hover,
 .home-feature-card:focus-within {
-  border-color: rgba(212, 175, 55, 0.35);
+  border-color: rgba(212, 166, 70, 0.35);
   box-shadow: 0 24px 58px rgba(7, 28, 40, 0.11);
   transform: translateY(-3px);
 }
@@ -87,7 +87,7 @@
   width: 32rem;
   height: 32rem;
   border-radius: 999px;
-  background: radial-gradient(circle, rgba(212, 175, 55, 0.15), transparent 68%);
+  background: radial-gradient(circle, rgba(212, 166, 70, 0.15), transparent 68%);
   content: '';
   pointer-events: none;
 }
@@ -100,7 +100,7 @@
 
 .auth-aside {
   background:
-    radial-gradient(circle at 12% 8%, rgba(244, 220, 174, 0.18), transparent 27%),
+    radial-gradient(circle at 12% 8%, rgba(231, 196, 106, 0.18), transparent 27%),
     radial-gradient(circle at 89% 83%, rgba(13, 44, 80, 0.28), transparent 33%),
     linear-gradient(145deg, #0a2342 0%, #081d35 48%, #06172d 100%);
 }
@@ -113,7 +113,7 @@
 }
 
 .auth-benefit {
-  border-color: rgba(244, 220, 174, 0.14);
+  border-color: rgba(231, 196, 106, 0.14);
   background: rgba(255, 255, 255, 0.07);
 }
 
