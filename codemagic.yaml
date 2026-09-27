@@ -36,7 +36,8 @@ workflows:
 
   web-review:
     name: Al-Saad Web - manual full quality gate
-    instance_type: linux_x2
+    # macOS M2 is eligible for the free personal-plan minutes; Linux X2 requires enabled billing.
+    instance_type: mac_mini_m2
     max_build_duration: 30
     environment:
       node: v22.11.0
