@@ -282,8 +282,8 @@
 .impact-report-hero aside strong { font-size:25px; }
 .impact-report-hero aside small { color:rgba(255,255,255,.68); }
 
-.impact-report-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:22px; }
-.impact-report-card--primary { background:linear-gradient(145deg,#0a2342,#0a4436); color:#fff; }
+.impact-report-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:22px; }
+.impact-report-card--primary { background:linear-gradient(145deg,#0a2342,#06172d); color:#fff; }
 .impact-report-card--primary span,
 .impact-report-card--primary p { color:rgba(255,255,255,.68); }
 .impact-report-card--primary strong { color:#f1d89f; font-size:22px; }
