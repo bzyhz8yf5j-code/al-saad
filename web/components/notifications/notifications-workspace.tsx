@@ -69,6 +69,7 @@ function safeActionHref(value: string | null | undefined): string | null {
   if (trimmed === '/moderation' || trimmed.startsWith('/moderation/')) return '/supervision';
   if (trimmed.startsWith('/members/')) return '/messages';
   if (trimmed === '/community' || trimmed.startsWith('/community/')) return '/community';
+  if (trimmed === '/noor' || trimmed.startsWith('/noor/')) return '/dashboard';
 
   const allowed = [
     '/community',
@@ -79,7 +80,6 @@ function safeActionHref(value: string | null | undefined): string | null {
     '/dua-box',
     '/lasting-light',
     '/family',
-    '/noor',
     '/today',
     '/saad-card',
   ];

@@ -7,7 +7,7 @@ export type SaadSection = {
   icon: string;
   description: string;
   features: readonly string[];
-  status?: 'متاح الآن' | 'هيكل النسخة الأولى';
+  status?: 'متاح الآن';
 };
 
 export type SaadSectionGroup = {

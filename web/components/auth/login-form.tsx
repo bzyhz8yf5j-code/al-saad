@@ -73,7 +73,7 @@ export function LoginForm() {
         return;
       }
 
-      router.replace('/noor');
+      router.replace('/dashboard');
       router.refresh();
     } catch {
       setError('تعذر الاتصال بالخادم. تحقق من الإنترنت ثم أعد المحاولة.');
@@ -105,7 +105,7 @@ export function LoginForm() {
         return;
       }
 
-      router.replace('/noor');
+      router.replace('/dashboard');
       router.refresh();
     } catch {
       setError('تعذر الاتصال بالخادم. تحقق من الإنترنت ثم أعد المحاولة.');

@@ -18,6 +18,11 @@ struct RootView: View {
                     TwoFactorView()
                 case .signedIn:
                     MemberTabView()
+                        .fullScreenCover(isPresented: $session.showNoorOnboarding) {
+                            NoorOnboardingView {
+                                session.showNoorOnboarding = false
+                            }
+                        }
                 }
             }
 

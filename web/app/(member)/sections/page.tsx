@@ -64,15 +64,12 @@ export default function SectionsPage() {
                     <div className="section-card__icon" aria-hidden="true">
                       <SaadIcon name={section.slug} size={27} />
                     </div>
-                    <span className={section.status === 'متاح الآن' ? 'status-chip status-chip--live' : 'status-chip'}>
-                      {section.status ?? 'الهيكل جاهز'}
-                    </span>
                   </div>
                   <span className="section-card__kicker">{section.kicker}</span>
                   <h3>{section.title}</h3>
                   <p>{section.description}</p>
                   <Link className="section-card__link" href={getSaadSectionHref(section)}>
-                    <span>{section.status === 'متاح الآن' ? 'فتح القسم' : 'معاينة القسم'}</span>
+                    <span>فتح القسم</span>
                     <span aria-hidden="true">←</span>
                   </Link>
                 </article>

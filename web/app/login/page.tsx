@@ -15,7 +15,7 @@ export default function LoginPage() {
   return (
     <AuthShell
       title="أهلاً بعودتك"
-      description="سجّل الدخول للوصول إلى قاعة النور وإعداداتك ومساحات السعد."
+      description="سجّل الدخول للوصول مباشرة إلى الرئيسية وإعداداتك ومساحات السعد."
     >
       <LoginForm />
     </AuthShell>

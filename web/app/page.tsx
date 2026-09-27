@@ -15,7 +15,7 @@ const features = [
 const trustItems = [
   { icon: 'security', title: 'خصوصية من الأساس', description: 'حسابك وبياناتك وجلساتك محمية، وأنت تتحكم بما يظهر للآخرين.' },
   { icon: 'noor', title: 'خفيف على الهاتف', description: 'واجهة عربية واضحة وسريعة، مصممة لتبقى مريحة حتى مع اتصال أضعف.' },
-  { icon: 'saad-tree', title: 'منصة إسلامية وأثر مستمر', description: 'الهوية والوظائف مبنية لخدمة الناس والاستمرار، لا لزيادة التعقيد.' },
+  { icon: 'saad-card', title: 'منصة إسلامية وأثر مستمر', description: 'الهوية والوظائف مبنية لخدمة الناس والاستمرار، لا لزيادة التعقيد.' },
 ];
 
 export default function HomePage() {

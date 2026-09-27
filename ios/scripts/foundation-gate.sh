@@ -56,6 +56,16 @@ grep -q 'SessionExpirationCenter.shared.register' ios/AlSaad/Auth/SessionStore.s
 grep -q 'testConcurrentAuthenticatedRequestsShareOneRefresh' ios/AlSaadTests/APIClientAuthenticationTests.swift
 grep -q 'testRejectedRefreshSignsSessionOut' ios/AlSaadTests/APIClientAuthenticationTests.swift
 
+# Simulator network tests isolate credentials from unsigned Keychain entitlements.
+# The shipped app still defaults to system Keychain storage.
+grep -q 'tokenStore: any AuthenticationTokenStore = KeychainAuthenticationTokenStore()' ios/AlSaad/Networking/APIClient.swift
+grep -q 'KeychainStore.set(value, for: key)' ios/AlSaad/Infrastructure/AuthenticationTokenStore.swift
+grep -q 'InMemoryAuthTokenStore' ios/AlSaadTests/APIClientAuthenticationTests.swift
+if grep -q 'try KeychainStore.set' ios/AlSaadTests/APIClientAuthenticationTests.swift; then
+  echo "Unit tests must use isolated token storage; do not require simulator Keychain entitlements" >&2
+  exit 1
+fi
+
 grep -q 'users/me/profile' ios/AlSaad/Networking/APIClient+AccountSocial.swift
 grep -q 'users/me/privacy' ios/AlSaad/Networking/APIClient+AccountSocial.swift
 grep -q 'notifications/preferences/me' ios/AlSaad/Networking/APIClient+AccountSocial.swift
@@ -68,6 +78,13 @@ grep -q 'BlockedMembersView' ios/AlSaad/Member/AccountView.swift
 grep -q 'MessagesInboxView' ios/AlSaad/App/RootView.swift
 grep -q 'GroupsView()' ios/AlSaad/App/RootView.swift
 grep -q 'MushafView()' ios/AlSaad/App/RootView.swift
+grep -q 'showNoorOnboarding' ios/AlSaad/Auth/SessionStore.swift
+grep -q 'NoorOnboardingView' ios/AlSaad/App/RootView.swift
+grep -q 'أهلاً بك في السعد' ios/AlSaad/Member/NoorOnboardingView.swift
+grep -q 'الدخول إلى الرئيسية' ios/AlSaad/Member/NoorOnboardingView.swift
+grep -q 'ابدأ بالقرآن الكريم' ios/AlSaad/Member/NoorOnboardingView.swift
+grep -q 'GroupsView()' ios/AlSaad/Member/NoorOnboardingView.swift
+grep -q 'NearbyMosquesView()' ios/AlSaad/Member/NoorOnboardingView.swift
 
 grep -q 'notifications/unread-count' ios/AlSaad/Networking/APIClient+Community.swift
 grep -q 'notifications/read-all' ios/AlSaad/Networking/APIClient+Community.swift

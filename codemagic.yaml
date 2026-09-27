@@ -1,0 +1,60 @@
+# Al-Saad native iPhone review on Codemagic.
+# MANUAL ONLY: no push/PR triggers and no App Store/Apple credentials.
+# Runs source gates then unsigned simulator tests. Never publishes to TestFlight.
+workflows:
+  ios-review-simulator:
+    name: Al-Saad iPhone - manual simulator review
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      xcode: latest
+      vars:
+        AL_SAAD_REVIEW_API_URL: "https://al-saad-api-staging-bzyhz8yf5j.onrender.com/api/v1"
+    triggering:
+      events: []
+    scripts:
+      - name: Source, privacy and release-contract checks
+        script: |
+          set -euo pipefail
+          bash ios/scripts/foundation-gate.sh
+          bash ios/scripts/member-status-gate.sh
+          bash ios/scripts/nearby-gate.sh
+          bash ios/scripts/testflight-readiness-gate.sh
+      - name: Generate the native Xcode project
+        script: |
+          set -euo pipefail
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          xcodegen generate --spec ios/project.yml
+      - name: Build and test on an available iPhone Simulator
+        script: bash ios/scripts/simulator-review.sh
+    artifacts:
+      - ios/build/reports/*.log
+      - ios/build/reports/*.zip
+      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/Products/Debug-iphonesimulator/*.app
+
+  web-review:
+    name: Al-Saad Web - manual full quality gate
+    # macOS M2 is eligible for the free personal-plan minutes; Linux X2 requires enabled billing.
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      node: v22.11.0
+      vars:
+        AL_SAAD_API_URL: "http://127.0.0.1:3000/api/v1"
+        NEXT_PUBLIC_SITE_URL: "http://localhost:3001"
+        AL_SAAD_CSRF_SECRET: "ci-web-csrf-secret-for-al-saad-at-least-32-characters"
+    triggering:
+      events: []
+    scripts:
+      - name: Install Web dependencies
+        script: |
+          set -euo pipefail
+          cd web
+          npm install --no-package-lock
+      - name: Run security, routes, design, lint, types and build
+        script: |
+          set -euo pipefail
+          cd web
+          npm run check

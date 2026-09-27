@@ -69,7 +69,7 @@ requireAll(community, [
   'الأعضاء والتواصل',
   'قريب منك',
   'بذرة السعد',
-  'المجالس ورحمات السعد وسعد الأسرة',
+  'تواصل مع الأعضاء',
 ], 'Unique Community landing');
 for (const duplicate of ['CommunityWorkspace', '<MemberStatusRail', "href: '/majalis'", "href: '/family'", "href: '/rahmat'"]) {
   if (community.includes(duplicate)) {

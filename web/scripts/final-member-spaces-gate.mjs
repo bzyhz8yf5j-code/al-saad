@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
 
 const pages = [
   {
@@ -76,16 +76,19 @@ if (sections.includes("slug: 'dua-box'") || sections.includes("slug: 'dua-cloud'
   throw new Error('Rahmat child services must not be duplicated as top-level section cards');
 }
 
-const genericSectionPage = await readFile('app/(member)/[section]/page.tsx', 'utf8');
-for (const marker of [
-  'const canonicalHref = getSaadSectionHref(section);',
-  'redirect(canonicalHref);',
-  "section.status === 'متاح الآن'",
-  'notFound();',
-]) {
-  if (!genericSectionPage.includes(marker)) {
-    throw new Error(`Live-section fallback protection is missing: ${marker}`);
+const sectionSlugs = [...sections.matchAll(/slug: '([^']+)'/g)].map((match) => match[1]);
+for (const slug of sectionSlugs) {
+  try {
+    await access(`app/(member)/${slug}/page.tsx`);
+  } catch {
+    throw new Error(`Live section is missing its dedicated route: ${slug}`);
   }
+}
+try {
+  await access('app/(member)/[section]/page.tsx');
+  throw new Error('Generic disabled preview route must not return to the review-ready build');
+} catch (error) {
+  if (error instanceof Error && error.message.includes('Generic disabled preview route')) throw error;
 }
 
 const proxy = await readFile('proxy.ts', 'utf8');
@@ -141,4 +144,4 @@ for (const marker of [
   }
 }
 
-console.log('Final Al-Saad member spaces gate passed: Pause, Rahmat, Dar, and Library are real protected member experiences, and available sections cannot silently fall back to a disabled preview shell.');
+console.log('Final Al-Saad member spaces gate passed: every listed section has a dedicated real route and no disabled preview fallback remains.');

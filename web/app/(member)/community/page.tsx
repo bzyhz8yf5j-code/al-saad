@@ -31,10 +31,9 @@ export default function CommunityPage() {
       <section className="member-heading member-heading--sections">
         <div>
           <span className="eyebrow">مجتمع السعد</span>
-          <h1>المجتمع بدون تكرار</h1>
+          <h1>مجتمع السعد</h1>
           <p>
-            الأعضاء والتواصل والخدمات القريبة فقط. المجالس ورحمات السعد وسعد الأسرة
-            تبقى في وجهاتها الأصلية.
+            تواصل مع الأعضاء، وتعرّف على المساجد القريبة، وشارك فكرتك النافعة.
           </p>
         </div>
       </section>
@@ -43,7 +42,7 @@ export default function CommunityPage() {
         <div className="dashboard-focus__heading">
           <div>
             <span className="eyebrow">وجهات المجتمع</span>
-            <h2 id="community-destinations">ثلاثة مسارات واضحة</h2>
+            <h2 id="community-destinations">اختر وجهتك</h2>
           </div>
         </div>
 

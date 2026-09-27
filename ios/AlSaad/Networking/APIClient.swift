@@ -19,16 +19,19 @@ actor APIClient {
 
     private let session: URLSession
     private let baseURL: URL
+    let authTokens: any AuthenticationTokenStore
     let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
     private var refreshTask: Task<Void, Error>?
 
     init(
         session: URLSession = .shared,
-        baseURL: URL = AppConfig.apiBaseURL
+        baseURL: URL = AppConfig.apiBaseURL,
+        tokenStore: any AuthenticationTokenStore = KeychainAuthenticationTokenStore()
     ) {
         self.session = session
         self.baseURL = baseURL
+        self.authTokens = tokenStore
     }
 
     func login(email: String, password: String) async throws -> AuthenticationOutcome {
@@ -191,7 +194,7 @@ actor APIClient {
     }
 
     func logout() async {
-        if let access = KeychainStore.string(for: .accessToken) {
+        if let access = authTokens.token(for: .accessToken) {
             var request = URLRequest(url: url(path: "auth/logout"))
             request.httpMethod = "POST"
             request.setValue("Bearer \(access)", forHTTPHeaderField: "Authorization")
@@ -203,11 +206,11 @@ actor APIClient {
     }
 
     func hasRefreshToken() -> Bool {
-        KeychainStore.string(for: .refreshToken) != nil
+        authTokens.token(for: .refreshToken) != nil
     }
 
     func restoreSession() async throws -> PublicMember {
-        if KeychainStore.string(for: .accessToken) == nil {
+        if authTokens.token(for: .accessToken) == nil {
             try await refreshAuthentication()
         }
         return try await currentMember()
@@ -220,8 +223,8 @@ actor APIClient {
         guard let access = payload.accessToken, let refresh = payload.refreshToken else {
             throw APIClientError.invalidResponse
         }
-        try KeychainStore.set(access, for: .accessToken)
-        try KeychainStore.set(refresh, for: .refreshToken)
+        try authTokens.setToken(access, for: .accessToken)
+        try authTokens.setToken(refresh, for: .refreshToken)
         return .authenticated
     }
 
@@ -247,7 +250,7 @@ actor APIClient {
 
     private func performRefreshAuthentication() async throws {
         do {
-            guard let refreshToken = KeychainStore.string(for: .refreshToken) else {
+            guard let refreshToken = authTokens.token(for: .refreshToken) else {
                 throw APIClientError.unauthenticated
             }
             let body = try encoder.encode(["refreshToken": refreshToken])
@@ -261,8 +264,8 @@ actor APIClient {
             guard let access = payload.accessToken, let rotatedRefresh = payload.refreshToken else {
                 throw APIClientError.invalidResponse
             }
-            try KeychainStore.set(access, for: .accessToken)
-            try KeychainStore.set(rotatedRefresh, for: .refreshToken)
+            try authTokens.setToken(access, for: .accessToken)
+            try authTokens.setToken(rotatedRefresh, for: .refreshToken)
         } catch APIClientError.unauthenticated {
             await expireAuthentication()
             throw APIClientError.unauthenticated
@@ -315,7 +318,7 @@ actor APIClient {
 
         var accessTokenUsed: String?
         if authenticated {
-            guard let token = KeychainStore.string(for: .accessToken) else {
+            guard let token = authTokens.token(for: .accessToken) else {
                 if mayRefresh {
                     try await refreshAuthentication()
                     return try await perform(
@@ -341,7 +344,7 @@ actor APIClient {
             if mayRefresh {
                 if
                     let accessTokenUsed,
-                    let currentAccessToken = KeychainStore.string(for: .accessToken),
+                    let currentAccessToken = authTokens.token(for: .accessToken),
                     currentAccessToken != accessTokenUsed
                 {
                     return try await perform(
@@ -395,8 +398,8 @@ actor APIClient {
     }
 
     private func clearAuthentication() {
-        KeychainStore.remove(.accessToken)
-        KeychainStore.remove(.refreshToken)
+        authTokens.removeToken(for: .accessToken)
+        authTokens.removeToken(for: .refreshToken)
     }
 
     private static func message(from data: Data) -> String {
