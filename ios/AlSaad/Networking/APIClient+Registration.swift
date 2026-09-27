@@ -28,8 +28,8 @@ extension APIClient {
         guard let access = payload.accessToken, let refresh = payload.refreshToken else {
             throw APIClientError.invalidResponse
         }
-        try KeychainStore.set(access, for: .accessToken)
-        try KeychainStore.set(refresh, for: .refreshToken)
+        try authTokens.setToken(access, for: .accessToken)
+        try authTokens.setToken(refresh, for: .refreshToken)
         return .authenticated
     }
 }
