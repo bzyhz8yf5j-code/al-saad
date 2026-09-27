@@ -5,17 +5,16 @@ import XCTest
 final class APIClientAuthenticationTests: XCTestCase {
     override func tearDown() {
         StubURLProtocol.clear()
-        KeychainStore.remove(.accessToken)
-        KeychainStore.remove(.refreshToken)
         super.tearDown()
     }
 
     func testConcurrentAuthenticatedRequestsShareOneRefresh() async throws {
         let stub = RefreshRotationStub()
-        let api = makeAPIClient(handler: stub.response)
+        let tokenStore = InMemoryAuthTokenStore()
+        let api = makeAPIClient(handler: stub.response, tokenStore: tokenStore)
 
-        try KeychainStore.set("stale-access", for: .accessToken)
-        try KeychainStore.set("single-use-refresh", for: .refreshToken)
+        try tokenStore.setToken("stale-access", for: .accessToken)
+        try tokenStore.setToken("single-use-refresh", for: .refreshToken)
 
         async let first = api.perform(
             path: "protected/one",
@@ -40,18 +39,19 @@ final class APIClientAuthenticationTests: XCTestCase {
 
         XCTAssertEqual(stub.refreshCallCount, 1)
         XCTAssertEqual(stub.successfulProtectedCallCount, 3)
-        XCTAssertEqual(KeychainStore.string(for: .accessToken), "rotated-access")
-        XCTAssertEqual(KeychainStore.string(for: .refreshToken), "rotated-refresh")
+        XCTAssertEqual(tokenStore.token(for: .accessToken), "rotated-access")
+        XCTAssertEqual(tokenStore.token(for: .refreshToken), "rotated-refresh")
     }
 
     @MainActor
     func testRejectedRefreshSignsSessionOut() async throws {
         let stub = SessionExpirationStub()
-        let api = makeAPIClient(handler: stub.response)
+        let tokenStore = InMemoryAuthTokenStore()
+        let api = makeAPIClient(handler: stub.response, tokenStore: tokenStore)
         let session = SessionStore(api: api)
 
-        try KeychainStore.set("active-access", for: .accessToken)
-        try KeychainStore.set("rejected-refresh", for: .refreshToken)
+        try tokenStore.setToken("active-access", for: .accessToken)
+        try tokenStore.setToken("rejected-refresh", for: .refreshToken)
 
         await session.restore()
         XCTAssertEqual(session.state, .signedIn)
@@ -61,16 +61,17 @@ final class APIClientAuthenticationTests: XCTestCase {
 
         XCTAssertEqual(session.state, .signedOut)
         XCTAssertNil(session.member)
-        XCTAssertNil(KeychainStore.string(for: .accessToken))
-        XCTAssertNil(KeychainStore.string(for: .refreshToken))
+        XCTAssertNil(tokenStore.token(for: .accessToken))
+        XCTAssertNil(tokenStore.token(for: .refreshToken))
         XCTAssertEqual(session.message, "انتهت جلسة الدخول")
     }
 
     func testModerationIdentifierStaysInsideOnePathComponent() async throws {
         let stub = ModerationPathStub()
-        let api = makeAPIClient(handler: stub.response)
+        let tokenStore = InMemoryAuthTokenStore()
+        let api = makeAPIClient(handler: stub.response, tokenStore: tokenStore)
 
-        try KeychainStore.set("active-access", for: .accessToken)
+        try tokenStore.setToken("active-access", for: .accessToken)
 
         let appeal = try await api.createModerationAppeal(
             reportPublicId: "rpt/../admin?scope#fragment%",
@@ -87,7 +88,8 @@ final class APIClientAuthenticationTests: XCTestCase {
     }
 
     private func makeAPIClient(
-        handler: @escaping (URLRequest) throws -> (Int, Data)
+        handler: @escaping (URLRequest) throws -> (Int, Data),
+        tokenStore: InMemoryAuthTokenStore
     ) -> APIClient {
         StubURLProtocol.install(handler)
         let configuration = URLSessionConfiguration.ephemeral
@@ -95,8 +97,35 @@ final class APIClientAuthenticationTests: XCTestCase {
         let session = URLSession(configuration: configuration)
         return APIClient(
             session: session,
-            baseURL: URL(string: "https://unit.alsaad.test/api/v1")!
+            baseURL: URL(string: "https://unit.alsaad.test/api/v1")!,
+            tokenStore: tokenStore
         )
+    }
+}
+
+
+// Isolates network/auth tests from simulator Keychain entitlements; the app
+// still uses the real device Keychain through KeychainAuthenticationTokenStore.
+private final class InMemoryAuthTokenStore: AuthenticationTokenStore, @unchecked Sendable {
+    private let lock = NSLock()
+    private var values: [KeychainStore.Key: String] = [:]
+
+    func token(for key: KeychainStore.Key) -> String? {
+        lock.lock()
+        defer { lock.unlock() }
+        return values[key]
+    }
+
+    func setToken(_ value: String, for key: KeychainStore.Key) throws {
+        lock.lock()
+        defer { lock.unlock() }
+        values[key] = value
+    }
+
+    func removeToken(for key: KeychainStore.Key) {
+        lock.lock()
+        defer { lock.unlock() }
+        values.removeValue(forKey: key)
     }
 }
 
