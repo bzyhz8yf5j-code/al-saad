@@ -28,25 +28,7 @@ workflows:
           fi
           xcodegen generate --spec ios/project.yml
       - name: Build and test on an available iPhone Simulator
-        script: |
-          set -euo pipefail
-          mkdir -p ios/build/reports
-          SIMULATOR_ID="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; data=json.load(sys.stdin)["devices"]; ids=[item["udid"] for group in data.values() for item in group if item.get("isAvailable") and item.get("name","").startswith("iPhone")]; print(ids[0] if ids else "")')"
-          if [ -z "$SIMULATOR_ID" ]; then
-            echo "No available iPhone Simulator on this Codemagic builder." >&2
-            exit 1
-          fi
-          trap 'if [ -d ios/build/reports/AlSaad.xcresult ]; then ditto -c -k --keepParent ios/build/reports/AlSaad.xcresult ios/build/reports/AlSaad.xcresult.zip || true; fi' EXIT
-          xcodebuild \
-            -project ios/AlSaad.xcodeproj \
-            -scheme AlSaad \
-            -configuration Debug \
-            -sdk iphonesimulator \
-            -destination "platform=iOS Simulator,id=$SIMULATOR_ID" \
-            -resultBundlePath ios/build/reports/AlSaad.xcresult \
-            AL_SAAD_API_BASE_URL_VALUE="$AL_SAAD_REVIEW_API_URL" \
-            CODE_SIGNING_ALLOWED=NO \
-            test 2>&1 | tee ios/build/reports/xcodebuild.log
+        script: bash ios/scripts/simulator-review.sh
     artifacts:
       - ios/build/reports/*.log
       - ios/build/reports/*.zip
