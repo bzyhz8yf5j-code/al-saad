@@ -47,7 +47,6 @@ export default async function ImpactReportPage() {
         <article className="impact-report-card impact-report-card--primary">
           <span>مستوى الأثر</span><strong>{card.card.level}</strong><p>{card.card.totalPoints} نقطة أثر حتى الآن</p>
         </article>
-        <article className="impact-report-card"><span>المستوى</span><strong>{card.card.level}</strong><p>{card.card.totalPoints} نقطة أثر</p></article>
         <article className="impact-report-card"><span>الإنجازات</span><strong>{card.unlockedAchievements}/{card.totalAchievements}</strong><p>إنجازات شخصية مفتوحة</p></article>
         <article className="impact-report-card"><span>إطار البطاقة</span><strong>{card.card.frame}</strong><p>يتطور مع رحلتك</p></article>
       </section>
