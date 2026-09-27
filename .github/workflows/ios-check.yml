@@ -33,37 +33,5 @@ jobs:
           bash ios/scripts/nearby-gate.sh
           bash ios/scripts/testflight-readiness-gate.sh
 
-  ios:
-    name: Generate build and test native iPhone app
-    needs: foundation
-    runs-on: macos-15
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
-
-      - name: Install XcodeGen
-        run: brew install xcodegen
-
-      - name: Generate Xcode project
-        run: xcodegen generate --spec ios/project.yml
-
-      - name: Select available iPhone Simulator
-        id: simulator
-        shell: bash
-        run: |
-          DEVICE_ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; ids=[x["udid"] for runtime in d.values() for x in runtime if x.get("isAvailable") and x.get("name", "").startswith("iPhone")]; print(ids[0] if ids else "")')
-          if [ -z "$DEVICE_ID" ]; then
-            echo "No available iPhone Simulator was found" >&2
-            exit 1
-          fi
-          echo "device_id=$DEVICE_ID" >> "$GITHUB_OUTPUT"
-
-      - name: Build and run iOS unit tests
-        run: |
-          set -o pipefail
-          xcodebuild \
-            -project ios/AlSaad.xcodeproj \
-            -scheme AlSaad \
-            -destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.device_id }}" \
-            test
+    # Simulator build and unit tests moved to manual Codemagic (codemagic.yaml).
+    # Keep this inexpensive Linux source gate; never spend macOS minutes here.
