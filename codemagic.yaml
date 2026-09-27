@@ -33,3 +33,27 @@ workflows:
       - ios/build/reports/*.log
       - ios/build/reports/*.zip
       - $HOME/Library/Developer/Xcode/DerivedData/**/Build/Products/Debug-iphonesimulator/*.app
+
+  web-review:
+    name: Al-Saad Web - manual full quality gate
+    instance_type: linux_x2
+    max_build_duration: 30
+    environment:
+      node: v22.11.0
+      vars:
+        AL_SAAD_API_URL: "http://127.0.0.1:3000/api/v1"
+        NEXT_PUBLIC_SITE_URL: "http://localhost:3001"
+        AL_SAAD_CSRF_SECRET: "ci-web-csrf-secret-for-al-saad-at-least-32-characters"
+    triggering:
+      events: []
+    scripts:
+      - name: Install Web dependencies
+        script: |
+          set -euo pipefail
+          cd web
+          npm install --no-package-lock
+      - name: Run security, routes, design, lint, types and build
+        script: |
+          set -euo pipefail
+          cd web
+          npm run check
