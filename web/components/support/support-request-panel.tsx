@@ -159,6 +159,7 @@ export function SupportRequestPanel() {
           <p>
             بعد تسجيل الدخول يظهر لك نموذج الدعم وسجل طلباتك في مكان واحد، من دون عرض أي معرفات داخلية.
           </p>
+          <p>إذا فقدت الوصول إلى حسابك، استخدم مسار المساعدة بدون تسجيل الدخول أعلاه.</p>
         </div>
         <div className="public-info__actions">
           <Link className="button button--primary" href="/login">تسجيل الدخول</Link>

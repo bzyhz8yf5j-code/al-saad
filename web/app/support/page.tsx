@@ -63,14 +63,26 @@ export default function SupportPage() {
         </div>
       </section>
 
+      <section className="public-info__card public-info__card--featured" aria-labelledby="account-access-help">
+        <span className="public-info__label">مساعدة بدون تسجيل الدخول</span>
+        <h2 id="account-access-help">ما تقدر تدخل لحسابك؟</h2>
+        <p>
+          ابدأ باستعادة الحساب باستخدام اسم المستخدم أو البريد أو الهاتف المرتبط به.
+          لا تحتاج إلى تسجيل الدخول لطلب رمز الاستعادة.
+        </p>
+        <div className="public-info__actions">
+          <Link className="button button--primary" href="/forgot-password">استعادة حسابي</Link>
+        </div>
+      </section>
+
       <SupportRequestPanel />
 
       <section className="public-info__card public-info__card--featured">
         <span className="public-info__label">مسارات مباشرة</span>
         <h2>لا تضيع بين الصفحات</h2>
-        <p>إذا كانت مشكلتك بالدخول ابدأ من شاشة الدخول. وإذا كانت مرتبطة بما يظهر للآخرين، راجع الخصوصية أولاً.</p>
+        <p>إذا فقدت الوصول لحسابك ابدأ باستعادة الحساب. وإذا كانت مشكلتك مرتبطة بما يظهر للآخرين، راجع الخصوصية أولاً.</p>
         <div className="public-info__actions">
-          <Link className="button button--primary" href="/login">تسجيل الدخول</Link>
+          <Link className="button button--primary" href="/forgot-password">استعادة الحساب</Link>
           <Link className="button button--ghost" href="/privacy">الخصوصية</Link>
           <Link className="button button--ghost" href="/about">عن السعد</Link>
         </div>
