@@ -167,7 +167,7 @@
   position: relative;
   display: grid;
   min-width: 0;
-  place-items: center;
+  place-items: start center;
   padding: clamp(28px, 5vw, 70px);
 }
 
@@ -179,8 +179,6 @@
 
 .auth-card {
   width: min(100%, 760px);
-  max-height: calc(100svh - 72px);
-  overflow: auto;
   padding: clamp(25px, 4vw, 42px);
   border: 1px solid rgba(10, 35, 66, 0.12);
   border-radius: 34px;
@@ -191,7 +189,6 @@
     0 30px 78px rgba(8, 31, 42, 0.11),
     inset 0 1px 0 rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(24px);
-  scrollbar-width: thin;
 }
 
 .auth-card__heading {
@@ -480,40 +477,49 @@ html[data-saad-theme='dark'] .auth-switch a {
 
   .auth-aside {
     min-height: auto;
-    padding: 22px 22px 28px;
-    border-radius: 0 0 30px 30px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 18px;
+    padding: 14px 22px;
+    border-radius: 0 0 22px 22px;
     box-shadow: 0 18px 44px rgba(7, 28, 40, 0.11);
   }
 
+  .auth-aside > a {
+    flex: 0 0 auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .auth-aside .brand-mark--approved {
+    min-width: 0;
+  }
+
+  .auth-aside .brand-mark--approved .brand-mark__approved-logo {
+    width: 88px;
+  }
+
   .auth-aside::before {
-    inset: 10px;
-    border-radius: 23px;
+    inset: 7px;
+    border-radius: 16px;
   }
 
   .auth-aside__content {
-    margin-block: 26px 16px;
+    min-width: 0;
+    margin: 0;
   }
 
   .auth-aside__content h1 {
-    max-width: 620px;
-    font-size: clamp(2.15rem, 9vw, 3.65rem);
+    margin: 0;
+    font-size: clamp(1.2rem, 4vw, 1.65rem);
+    line-height: 1.45;
   }
 
-  .auth-aside__text {
-    font-size: 0.9rem;
-  }
-
-  .auth-benefits {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-top: 20px;
-  }
-
-  .auth-benefit {
-    min-height: 96px;
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
+  .auth-aside__content .eyebrow,
+  .auth-aside__text,
+  .auth-benefits,
   .auth-aside__quote {
     display: none;
   }
@@ -528,8 +534,6 @@ html[data-saad-theme='dark'] .auth-switch a {
 
   .auth-card {
     width: min(100%, 760px);
-    max-height: none;
-    overflow: visible;
     border-radius: 27px;
   }
 }
@@ -560,6 +564,16 @@ html[data-saad-theme='dark'] .auth-switch a {
 
   .auth-card__heading h2 {
     font-size: 2rem;
+  }
+
+  .auth-card__heading {
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+  }
+
+  .auth-card__kicker,
+  .auth-card__heading p {
+    display: none;
   }
 
   .auth-page--premium .form-grid {

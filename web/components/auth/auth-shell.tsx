@@ -61,6 +61,9 @@ export function AuthShell({ title, description, children }: AuthShellProps) {
             <p>{description}</p>
           </header>
           {children}
+          <p className="auth-switch">
+            <Link href="/support">مركز المساعدة والدعم</Link>
+          </p>
         </div>
       </section>
     </main>

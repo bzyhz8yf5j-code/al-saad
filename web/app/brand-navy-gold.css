@@ -51,7 +51,8 @@ body {
   background: #e8eef6;
 }
 
-.button--primary {
+.button--primary,
+.site-nav a.button--primary {
   color: #fff;
   background: linear-gradient(135deg, #0a2342, #06172d);
   box-shadow: 0 12px 28px rgba(6, 23, 45, 0.2);
