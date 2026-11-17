@@ -61,8 +61,11 @@ function isTwoFactorChallenge(value: unknown): value is TwoFactorChallenge {
   );
 }
 
-function errorMessage(value: unknown): string {
-  if (!value || typeof value !== 'object') return 'تعذر إكمال الطلب حالياً';
+function errorMessage(value: unknown, status: number): string {
+  const fallback = status >= 500
+    ? 'خدمة الدخول غير متاحة مؤقتاً، حاول مرة أخرى بعد قليل'
+    : 'تعذر إكمال الطلب حالياً';
+  if (!value || typeof value !== 'object') return fallback;
 
   const envelope = value as {
     message?: unknown;
@@ -87,7 +90,7 @@ function errorMessage(value: unknown): string {
     'Too Many Requests': 'محاولات كثيرة؛ انتظر قليلاً ثم أعد المحاولة',
   };
 
-  return localized[normalized] ?? (normalized || 'تعذر إكمال الطلب حالياً');
+  return localized[normalized] ?? (normalized || fallback);
 }
 
 export async function readJson(response: Response): Promise<unknown> {
@@ -121,7 +124,7 @@ export async function proxyAuthentication(
 
   const raw = await readJson(upstream);
   if (!upstream.ok) {
-    return Response.json({ message: errorMessage(raw) }, { status: upstream.status });
+    return Response.json({ message: errorMessage(raw, upstream.status) }, { status: upstream.status });
   }
   const data = unwrapData(raw);
 
