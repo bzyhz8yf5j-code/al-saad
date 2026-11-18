@@ -257,12 +257,21 @@ struct AccountSettingsView: View {
     private var experienceSection: some View {
         Section {
             SettingsCard {
-                SettingsSectionTitle(icon: "sparkles", title: "تجربة السعد", subtitle: "القراءة والحركة والمظهر والوضع الخفيف")
+                SettingsSectionTitle(icon: "sparkles", title: "تجربة السعد", subtitle: "سهولة الاستخدام والمظهر")
 
                 VStack(alignment: .leading, spacing: 10) {
                     Label("سهولة القراءة", systemImage: "textformat.size")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(colorScheme == .dark ? AlSaadBrand.goldLight : AlSaadBrand.navy)
+
+                    Button {
+                        fontSizeRaw = AlSaadFontSize.large.rawValue
+                        reduceMotion = true
+                    } label: {
+                        Label(fontSizeRaw == AlSaadFontSize.large.rawValue && reduceMotion ? "واجهة أبسط مفعّلة" : "تفعيل واجهة أبسط", systemImage: "textformat.size.larger")
+                    }
+                    .buttonStyle(AlSaadSecondaryButtonStyle())
+                    .disabled(fontSizeRaw == AlSaadFontSize.large.rawValue && reduceMotion)
 
                     Picker("حجم الخط", selection: fontSizeSelection) {
                         ForEach(AlSaadFontSize.allCases) { value in

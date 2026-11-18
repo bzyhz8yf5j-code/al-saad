@@ -15,7 +15,7 @@ requireAll(layout, [
 
 const navigation = await readFile('components/member/member-navigation.tsx', 'utf8');
 requireAll(navigation, [
-  "{ href: '/dashboard', label: 'الرئيسية'",
+  "{ href: '/dashboard', label: 'بيت السعد'",
   "{ href: '/majalis', label: 'المجالس'",
   "{ href: '/quran', label: 'القرآن الكريم'",
   "{ href: '/rahmat', label: 'رحمات السعد'",

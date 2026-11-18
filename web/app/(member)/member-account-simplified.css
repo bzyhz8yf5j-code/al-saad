@@ -422,3 +422,10 @@ html.saad-reduce-motion *::after {
 .settings-profile-hero__actions a, .settings-experience .settings-tabs button, .settings-font-size button, .account-danger-zone__open, .account-danger-zone__delete { min-height: 44px; font-size: .9rem; }
 .settings-form__intro p, .settings-accessibility__head small { font-size: .9rem; line-height: 1.65; }
 .settings-advanced > summary { min-height: 44px; line-height: 1.6; }
+
+/* One-action accessibility preset; individual settings remain adjustable. */
+.settings-simple-preset { min-height: 44px; border: 1px solid #d4a646; border-radius: 12px; padding: 10px 14px; background: #0a2342; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.settings-simple-preset:disabled { cursor: default; }
+.settings-simple-preset__hint { color: #5b6675; font-size: .875rem; line-height: 1.6; }
+[data-saad-theme='dark'] .settings-simple-preset { background: #e7c46a; color: #06172d; }
+[data-saad-theme='dark'] .settings-simple-preset__hint { color: #c5cdd7; }

@@ -12,7 +12,7 @@ type NavigationItem = {
 };
 
 const primaryItems: readonly NavigationItem[] = [
-  { href: '/dashboard', label: 'الرئيسية', icon: 'home' },
+  { href: '/dashboard', label: 'بيت السعد', icon: 'home' },
   { href: '/majalis', label: 'المجالس', icon: 'majalis' },
   { href: '/quran', label: 'القرآن الكريم', icon: 'quran' },
   { href: '/rahmat', label: 'رحمات السعد', icon: 'rahmat' },
@@ -34,7 +34,7 @@ const accountItems: readonly NavigationItem[] = [
 ];
 
 const mobileItems: readonly NavigationItem[] = [
-  { href: '/dashboard', label: 'الرئيسية', icon: 'home' },
+  { href: '/dashboard', label: 'بيت السعد', icon: 'home' },
   { href: '/majalis', label: 'المجالس', icon: 'majalis' },
   { href: '/quran', label: 'القرآن', icon: 'quran' },
   { href: '/messages', label: 'الرسائل', icon: 'community' },
@@ -60,6 +60,7 @@ function NavigationLink({
       className={active ? 'is-active' : undefined}
       data-supervision={item.href === '/supervision' ? 'true' : undefined}
       href={item.href as Route}
+      prefetch={false}
     >
       <SaadIcon name={item.icon} size={21} />
       <span>{item.label}</span>
@@ -119,6 +120,7 @@ export function MemberNavigation({
               className={active ? 'is-active' : undefined}
               data-supervision={item.href === '/supervision' ? 'true' : undefined}
               href={item.href as Route}
+      prefetch={false}
               key={item.href}
             >
               <SaadIcon name={item.icon} size={22} />
