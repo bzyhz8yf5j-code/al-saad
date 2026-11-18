@@ -819,10 +819,22 @@ export class GroupsService {
     });
     if (!session) throw new NotFoundException('No live session is active');
 
-    await this.prisma.memberGroupLiveParticipant.upsert({
-      where: { sessionId_userId: { sessionId: session.id, userId } },
-      create: { sessionId: session.id, userId },
-      update: { leftAt: null, joinedAt: new Date(), lastSeenAt: new Date() },
+    await this.prisma.$transaction(async (tx) => {
+      const participant = await tx.memberGroupLiveParticipant.upsert({
+        where: { sessionId_userId: { sessionId: session.id, userId } },
+        create: { sessionId: session.id, userId },
+        update: {},
+      });
+      if (participant.bannedAt) {
+        throw new ForbiddenException('You are blocked from this live session');
+      }
+      const rejoined = await tx.memberGroupLiveParticipant.updateMany({
+        where: { sessionId: session.id, userId, bannedAt: null },
+        data: { leftAt: null, joinedAt: new Date(), lastSeenAt: new Date() },
+      });
+      if (rejoined.count !== 1) {
+        throw new ForbiddenException('You are blocked from this live session');
+      }
     });
     return this.liveSessionView(userId, session);
   }
@@ -885,7 +897,7 @@ export class GroupsService {
     const sender = await this.prisma.memberGroupLiveParticipant.findUnique({
       where: { sessionId_userId: { sessionId: session.id, userId } },
     });
-    if (!sender || sender.leftAt) {
+    if (!sender || sender.leftAt || sender.bannedAt) {
       throw new ForbiddenException('Join the live session before sending audio');
     }
     const target = await this.prisma.user.findFirst({
@@ -902,7 +914,7 @@ export class GroupsService {
           sessionId_userId: { sessionId: session.id, userId: target.id },
         },
       });
-    if (!targetParticipant || targetParticipant.leftAt) {
+    if (!targetParticipant || targetParticipant.leftAt || targetParticipant.bannedAt) {
       throw new NotFoundException('Live participant not found');
     }
     const serialized = JSON.stringify(dto.payload);
@@ -938,7 +950,7 @@ export class GroupsService {
       await this.prisma.memberGroupLiveParticipant.findUnique({
         where: { sessionId_userId: { sessionId: session.id, userId } },
       });
-    if (!participant || participant.leftAt) {
+    if (!participant || participant.leftAt || participant.bannedAt) {
       throw new ForbiddenException('Join the live session first');
     }
     await this.prisma.memberGroupLiveParticipant.update({
@@ -994,6 +1006,7 @@ export class GroupsService {
       where: {
         sessionId: session.id,
         leftAt: null,
+        bannedAt: null,
         lastSeenAt: { gte: cutoff },
       },
       orderBy: { joinedAt: 'asc' },

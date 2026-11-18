@@ -510,6 +510,25 @@ assert(
   bannedRejoin,
 );
 
+// The older endpoint shares the same participant table and must not bypass a V2 ban.
+const bannedLegacyRejoin = await request(`/groups/${groupPublicId}/live-session/join`, {
+  method: 'POST',
+  headers: bearer(listener.accessToken),
+});
+assert(
+  bannedLegacyRejoin.response.status === 403,
+  'Session-banned participant bypassed moderation via legacy join',
+  bannedLegacyRejoin,
+);
+const bannedLegacySignals = await request(`/groups/${groupPublicId}/live-session/signals`, {
+  headers: bearer(listener.accessToken),
+});
+assert(
+  bannedLegacySignals.response.status === 403,
+  'Session-banned participant accessed legacy signals',
+  bannedLegacySignals,
+);
+
 const archive = await request(`/groups/${groupPublicId}/live-session/v2/archive`, {
   method: 'POST',
   headers: bearer(moderator.accessToken),
