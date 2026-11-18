@@ -24,6 +24,8 @@ jobs:
             node scripts/security-gate.mjs
             node scripts/messaging-release-gate.mjs
             node scripts/brand-consistency-gate.mjs
+            node scripts/member-shell-v2-gate.mjs
+            node scripts/ux-polish-gate.mjs
 
   isolated-full-checks:
     docker:
@@ -101,6 +103,33 @@ jobs:
             unset NODE_ENV
             npm --prefix web install --no-package-lock --no-audit --no-fund
             npm --prefix web run check
+      - run:
+          name: Install Chromium for isolated visual checks
+          command: |
+            set -euo pipefail
+            cd web
+            npx playwright install --with-deps chromium
+      - run:
+          name: Start isolated Web
+          background: true
+          command: |
+            unset NODE_ENV
+            npm --prefix web run start -- --hostname 127.0.0.1 --port 3001
+      - run:
+          name: Capture real Web screenshots and accessibility diagnostics
+          command: |
+            set -euo pipefail
+            for attempt in $(seq 1 30); do
+              if curl --fail --silent http://127.0.0.1:3001/login >/dev/null; then
+                break
+              fi
+              sleep 2
+            done
+            curl --fail --silent http://127.0.0.1:3001/login >/dev/null
+            npm --prefix web run test:visual-browser
+      - store_artifacts:
+          path: web/.tmp/visual-browser
+          destination: visual-browser
       - run:
           name: Verify iPhone source contracts (not an Xcode build)
           command: |
