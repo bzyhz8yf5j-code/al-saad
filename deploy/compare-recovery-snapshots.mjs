@@ -30,7 +30,7 @@ async function load(path, label) {
     }
   }
   for (const key of countKeys) {
-    if (!Number.isInteger(Number(value[key])) || Number(value[key]) < 0) {
+    if (typeof value[key] !== 'number' || !Number.isSafeInteger(value[key]) || value[key] < 0) {
       throw new Error(`${label} baseline has an invalid aggregate count for ${key}.`);
     }
   }

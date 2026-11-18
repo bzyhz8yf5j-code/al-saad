@@ -83,6 +83,19 @@ jobs:
             npx prisma migrate deploy --config ./prisma.config.ts
             npm --prefix backend run prisma:seed
       - run:
+          name: Rehearse backup and restore on disposable CI databases
+          command: |
+            set -euo pipefail
+            if ! command -v pg_dump >/dev/null || ! command -v psql >/dev/null || ! command -v createdb >/dev/null || ! command -v dropdb >/dev/null || ! command -v pg_restore >/dev/null || ! pg_dump --version | grep -Eq 'PostgreSQL\) (1[6-9]|[2-9][0-9])\.'; then
+              sudo apt-get update
+              sudo apt-get install -y postgresql-client
+            fi
+            pg_dump --version
+            bash deploy/ci-recovery-rehearsal.sh
+      - store_artifacts:
+          path: .tmp/ci-recovery
+          destination: ci-recovery
+      - run:
           name: Start isolated Backend
           background: true
           command: npm --prefix backend run start

@@ -67,4 +67,17 @@ if (liveWorkflow.includes('pull_request:') || liveWorkflow.includes('push:')) {
 const finalReview = await text('deploy/final-production-review.mjs');
 requireAll(finalReview, ['/about', '/privacy', '/robots.txt', '/sitemap.xml', '/manifest.webmanifest', 'noindex', 'https://alsaad.app'], 'Final Production public review');
 
+const rehearsal = await text('deploy/ci-recovery-rehearsal.sh');
+requireAll(rehearsal, [
+  'CircleCI-only recovery rehearsal',
+  'al_saad_ci_restore',
+  'Production recovery variables are forbidden',
+  '--single-transaction',
+  'DISPOSABLE_CI_ONLY',
+  'productionRestoreVerified: false',
+], 'Disposable CI recovery rehearsal');
+const circle = await text('.circleci/config.yml');
+requireAll(circle, ['bash deploy/ci-recovery-rehearsal.sh', 'destination: ci-recovery'], 'CI recovery integration');
+await import('./recovery-parity-test.mjs');
+
 console.log('Al-Saad Production recovery and final-review contract passed without performing any destructive Production action.');
