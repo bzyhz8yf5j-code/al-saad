@@ -80,6 +80,16 @@ if (!routeProxy.includes('REFRESH_COOKIE') || !routeProxy.includes("'/security/:
   throw new Error('Protected-page refresh proxy or security matcher is missing');
 }
 
+for (const route of ['messages', 'notifications', 'supervision']) {
+  if (!routeProxy.includes(`'/${route}/:path*'`)) {
+    throw new Error(`Member utility route is missing refresh protection: ${route}`);
+  }
+}
+const refreshRoute = await readFile('app/api/auth/refresh/route.ts', 'utf8');
+if (!refreshRoute.includes('target.origin !== base.origin')) {
+  throw new Error('Authentication refresh redirect is missing same-origin validation');
+}
+
 const sectionRegistry = await readFile('lib/saad-sections.ts', 'utf8');
 const sectionSlugs = [
   ...sectionRegistry.matchAll(/slug: '([^']+)'/g),

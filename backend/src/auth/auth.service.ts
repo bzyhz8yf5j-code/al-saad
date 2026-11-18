@@ -91,6 +91,14 @@ export class AuthService {
         },
       },
       select: { id: true },
+    }).catch((error: unknown) => {
+      // A concurrent registration may pass the preliminary lookup but lose
+      // the database uniqueness race. Return the same conflict as above.
+      if (typeof error === 'object' && error !== null &&
+          'code' in error && error.code === 'P2002') {
+        throw new ConflictException('Email, phone, or username is unavailable');
+      }
+      throw error;
     });
 
     return this.createSession(user.id);
