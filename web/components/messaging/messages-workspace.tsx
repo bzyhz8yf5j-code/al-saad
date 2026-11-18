@@ -175,6 +175,11 @@ function messageAudioUrl(conversationId: string, messageId: string): string {
   return `/api/messages/conversations/${encodeURIComponent(conversationId)}/messages/${encodeURIComponent(messageId)}/audio`;
 }
 
+// Re-read visibility on every call: an awaited request can outlive a tab change.
+function isDocumentHidden(): boolean {
+  return document.visibilityState === 'hidden';
+}
+
 export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPage }) {
   const [conversations, setConversations] = useState(initialPage.results);
   const [selectedId, setSelectedId] = useState(initialPage.results[0]?.publicId ?? '');
@@ -229,7 +234,7 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
     const abort = new AbortController();
 
     async function loadThread(initial = false) {
-      if (cancelled || inFlight || sendingRef.current || document.visibilityState === 'hidden') return;
+      if (cancelled || inFlight || sendingRef.current || isDocumentHidden()) return;
       inFlight = true;
       const revision = messageRevisionRef.current;
       if (initial) {
@@ -243,11 +248,11 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
         );
         if (!response.ok) throw new Error(await errorMessage(response));
         const page = await readJson<MessagePage>(response);
-        if (cancelled || !page || sendingRef.current ||
+        if (cancelled || !page || sendingRef.current || isDocumentHidden() ||
             !acceptsThreadSnapshot(selectedIdRef.current, selectedId, messageRevisionRef.current, revision, page)) return;
         setMessages(page.messages);
         if (initial || page.messages.some((message) => !message.sentByMe && !message.readAt && !message.isDeleted)) {
-          if (document.visibilityState === 'hidden' || selectedIdRef.current !== selectedId) return;
+          if (isDocumentHidden() || selectedIdRef.current !== selectedId) return;
           const read = await csrfFetch(`/api/messages/conversations/${encodeURIComponent(selectedId)}/read`, {
             method: 'PATCH',
             signal: abort.signal,

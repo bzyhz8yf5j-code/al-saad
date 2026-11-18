@@ -71,6 +71,14 @@ assert(
   'online-status privacy control is missing from settings',
 );
 
+// TS2367 regression: TypeScript narrows direct visibilityState checks across awaits.
+// Keep the runtime re-read through a boolean helper both before and after fetching.
+assert(workspace.includes("function isDocumentHidden(): boolean {"), 'document visibility boolean helper missing');
+assert(workspace.includes("return document.visibilityState === 'hidden';"), 'visibility must be read live');
+assert(workspace.includes('sendingRef.current || isDocumentHidden()) return;'), 'hidden-tab polling guard missing');
+assert(workspace.includes('sendingRef.current || isDocumentHidden() ||'), 'post-fetch hidden-tab guard missing');
+assert(workspace.includes('if (isDocumentHidden() || selectedIdRef.current !== selectedId) return;'), 'read-receipt visibility recheck missing');
+
 const first = { publicId: 'msg_first', conversationPublicId: 'conv_a' };
 const second = { publicId: 'msg_second', conversationPublicId: 'conv_a' };
 const other = { publicId: 'msg_other', conversationPublicId: 'conv_b' };

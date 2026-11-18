@@ -55,6 +55,13 @@ jobs:
     steps:
       - checkout
       - run:
+          name: Validate Web source before expensive integration checks
+          command: |
+            set -euo pipefail
+            unset NODE_ENV
+            npm --prefix web install --no-package-lock --no-audit --no-fund
+            npm --prefix web run check:source
+      - run:
           name: Build backend and validate test database isolation
           command: |
             set -euo pipefail
@@ -97,12 +104,11 @@ jobs:
             npm --prefix backend run test:majalis-live-v2
             npm --prefix backend run test:supervision-console
       - run:
-          name: Validate and build Web
+          name: Build validated Web
           command: |
             set -euo pipefail
             unset NODE_ENV
-            npm --prefix web install --no-package-lock --no-audit --no-fund
-            npm --prefix web run check
+            npm --prefix web run build
       - run:
           name: Install Chromium for isolated visual checks
           command: |
