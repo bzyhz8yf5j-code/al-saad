@@ -5,6 +5,9 @@ parameters:
   run_full_checks:
     type: boolean
     default: false
+  run_backup_checks:
+    type: boolean
+    default: false
 
 jobs:
   starter-checks:
@@ -157,6 +160,28 @@ jobs:
             bash ios/scripts/foundation-gate.sh
             bash ios/scripts/testflight-readiness-gate.sh
 
+
+  production-backup:
+    docker:
+      # Native PostgreSQL 17 client plus a separate disposable local PG17 database.
+      - image: cimg/postgres:17.12
+      - image: postgres:17
+        environment:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_only
+          POSTGRES_DB: al_saad_restore
+    resource_class: small
+    steps:
+      - checkout
+      - run:
+          name: Fail-closed manual production public-schema backup and isolated recovery
+          command: |
+            set -euo pipefail
+            bash deploy/circleci-encrypted-production-backup.sh
+      - store_artifacts:
+          path: .tmp/circleci-production-backup
+          destination: production-backup-ciphertext
+
 workflows:
   al-saad-starter:
     jobs:
@@ -179,3 +204,13 @@ workflows:
                 - circleci-project-setup
             tags:
               ignore: /.*/
+
+  al-saad-manual-encrypted-backup:
+    when: << pipeline.parameters.run_backup_checks >>
+    jobs:
+      - production-backup:
+          context: al-saad-backup
+          filters:
+            branches:
+              only:
+                - circleci-project-setup

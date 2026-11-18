@@ -80,6 +80,7 @@ const circle = await text('.circleci/config.yml');
 requireAll(circle, ['bash deploy/ci-recovery-rehearsal.sh', 'destination: ci-recovery'], 'CI recovery integration');
 await import('./recovery-parity-test.mjs');
 await import('../deploy/github-backup-source-guard-test.mjs');
+await import('./circleci-backup-contract-test.mjs');
 const manualBackupWorkflow = await text('.github/workflows/db-baseline.yml');
 requireAll(manualBackupWorkflow, ['mobile-production-backup:', 'github-actions-encrypted-backup.sh', 'retention-days: 7'], 'Manual backup job');
 

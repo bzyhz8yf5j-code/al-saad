@@ -1,0 +1,13 @@
+import { readFile } from 'node:fs/promises';
+const [script, config] = await Promise.all([
+  readFile('deploy/circleci-encrypted-production-backup.sh', 'utf8'),
+  readFile('.circleci/config.yml', 'utf8'),
+]);
+for (const required of ['CIRCLECI', 'CIRCLE_BRANCH', 'circleci-project-setup', 'pg_dump', 'pg_restore', 'PGSSLMODE=require', 'GnuPG_AES256_symmetric', 'public.dump', 'al_saad_restore', 'public_schema_only']) {
+  if (!script.includes(required)) throw Error('CircleCI production backup contract missing ' + required);
+}
+for (const required of ['run_backup_checks:', 'default: false', 'al-saad-manual-encrypted-backup:', 'context: al-saad-backup', 'production-backup-ciphertext']) {
+  if (!config.includes(required)) throw Error('CircleCI manual backup config missing ' + required);
+}
+if (/echo\s+.*AL_SAAD_BACKUP_DB_URL/.test(script)) throw Error('Do not expose database URL');
+console.log('CircleCI encrypted backup source gate passed without accessing production.');
