@@ -33,6 +33,7 @@ final class MessagingStore: ObservableObject {
 @MainActor
 final class ChatStore: ObservableObject {
     let conversation: DirectConversation
+    private var messageRevision = 0
 
     @Published private(set) var messages: [DirectMessage] = []
     @Published private(set) var presence: MemberPresence?
@@ -52,18 +53,22 @@ final class ChatStore: ObservableObject {
         (conversation.canSend ?? true) && conversation.relationshipBlocked != true
     }
 
-    func load() async {
-        guard !loading else { return }
+    func load(quiet: Bool = false) async {
+        guard !loading && !sending && !Task.isCancelled else { return }
         loading = true
-        message = ""
+        let revision = messageRevision
+        if !quiet { message = "" }
         defer { loading = false }
         do {
             let page = try await api.directMessages(conversationPublicId: conversation.publicId)
+            guard !Task.isCancelled, !sending, revision == messageRevision else { return }
             messages = page.messages
-            try? await api.markConversationRead(conversationPublicId: conversation.publicId)
+            if !quiet || page.messages.contains(where: { !$0.sentByMe && $0.readAt == nil && $0.isDeleted != true }) {
+                try? await api.markConversationRead(conversationPublicId: conversation.publicId)
+            }
             await refreshPresence()
         } catch {
-            message = error.localizedDescription
+            if !quiet && !Task.isCancelled { message = error.localizedDescription }
         }
     }
 
@@ -73,7 +78,9 @@ final class ChatStore: ObservableObject {
     }
 
     func send() async {
-        let clean = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !sending else { return }
+        let submittedDraft = draft
+        let clean = submittedDraft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard canSend else {
             message = "إرسال الرسائل غير متاح لهذه المحادثة حالياً."
             return
@@ -84,6 +91,7 @@ final class ChatStore: ObservableObject {
             return
         }
         sending = true
+        messageRevision += 1
         message = ""
         defer { sending = false }
         do {
@@ -91,8 +99,10 @@ final class ChatStore: ObservableObject {
                 conversationPublicId: conversation.publicId,
                 text: clean
             )
-            messages.append(sent)
-            draft = ""
+            if !messages.contains(where: { $0.publicId == sent.publicId }) {
+                messages.append(sent)
+            }
+            if draft == submittedDraft { draft = "" }
             await refreshPresence()
         } catch {
             message = error.localizedDescription
@@ -106,6 +116,7 @@ final class ChatStore: ObservableObject {
         }
         guard !sending else { return false }
         sending = true
+        messageRevision += 1
         message = ""
         defer { sending = false }
         do {
@@ -120,7 +131,9 @@ final class ChatStore: ObservableObject {
                 mimeType: "audio/mp4",
                 durationMs: min(max(Int(duration * 1000), 0), 300_000)
             )
-            messages.append(sent)
+            if !messages.contains(where: { $0.publicId == sent.publicId }) {
+                messages.append(sent)
+            }
             await refreshPresence()
             return true
         } catch {

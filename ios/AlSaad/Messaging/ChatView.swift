@@ -64,7 +64,7 @@ struct ChatView: View {
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: 30_000_000_000)
                 if Task.isCancelled { break }
-                await store.refreshPresence()
+                await store.load(quiet: true)
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
