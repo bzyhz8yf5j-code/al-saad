@@ -400,12 +400,23 @@ actor APIClient {
     }
 
     private static func message(from data: Data) -> String {
-        guard
-            let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-            let message = object["message"]
+        guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
         else { return "تعذر إكمال الطلب حالياً" }
-        if let text = message as? String { return text }
-        if let values = message as? [String] { return values.joined(separator: "، ") }
+        let envelope = object["error"] as? [String: Any]
+        let message = object["message"] ?? envelope?["message"]
+        let localized: [String: String] = [
+            "Invalid credentials": "بيانات الدخول غير صحيحة",
+            "Email, phone, or username is unavailable": "البريد أو الهاتف أو اسم المستخدم غير متاح",
+            "Account is not available": "الحساب غير متاح حالياً",
+            "Phone registration is temporarily unavailable; use email": "أضف بريداً إلكترونياً للاستعادة مع رقم الهاتف، أو سجّل بالبريد الإلكتروني.",
+            "Email registration is temporarily unavailable; try again later": "إنشاء الحساب بالبريد غير متاح مؤقتاً؛ حاول لاحقاً.",
+            "Internal server error": "الخدمة غير متاحة مؤقتاً؛ حاول مرة أخرى",
+            "Too Many Requests": "محاولات كثيرة؛ انتظر قليلاً ثم أعد المحاولة"
+        ]
+        if let text = message as? String { return localized[text] ?? text }
+        if let values = message as? [String] {
+            return values.map { localized[$0] ?? $0 }.joined(separator: "، ")
+        }
         return "تعذر إكمال الطلب حالياً"
     }
 }

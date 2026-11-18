@@ -32,19 +32,21 @@ export class AuthController {
   register(@Body() dto: RegisterDto) {
     const production = this.config.get<string>('DEPLOYMENT_ENV') === 'production';
     if (production) {
-      const emailOnly = Boolean(dto.email && !dto.phone);
-      const phoneOnly = Boolean(dto.phone && !dto.email);
-      const emailConfigured = Boolean(this.config.get<string>('SMTP_HOST'));
-      const smsConfigured = Boolean(this.config.get<string>('SMS_WEBHOOK_URL'));
+      const emailConfigured = ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD']
+        .every((key) => Boolean(this.config.get<string>(key)?.trim()));
+      const smsConfigured = Boolean(this.config.get<string>('SMS_WEBHOOK_URL')?.trim());
 
-      if (emailOnly && !emailConfigured) {
+      // Do not require a paid SMS provider when the member supplies a usable
+      // email recovery channel. A second contact must not bypass this gate.
+      const hasContact = Boolean(dto.email || dto.phone);
+      const canRecover = Boolean(
+        (dto.email && emailConfigured) || (dto.phone && smsConfigured),
+      );
+      if (hasContact && !canRecover) {
         throw new ServiceUnavailableException(
-          'Email registration is temporarily unavailable; try again later',
-        );
-      }
-      if (phoneOnly && !smsConfigured) {
-        throw new ServiceUnavailableException(
-          'Phone registration is temporarily unavailable; use email',
+          dto.phone && !dto.email
+            ? 'Phone registration is temporarily unavailable; use email'
+            : 'Email registration is temporarily unavailable; try again later',
         );
       }
     }

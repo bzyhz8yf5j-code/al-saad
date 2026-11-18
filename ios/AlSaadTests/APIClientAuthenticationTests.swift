@@ -10,6 +10,18 @@ final class APIClientAuthenticationTests: XCTestCase {
         super.tearDown()
     }
 
+    func testNestedRegistrationErrorShowsRecoveryGuidance() async throws {
+        let api = makeAPIClient { _ in
+            (503, Data(#"{"success":false,"error":{"statusCode":503,"message":"Phone registration is temporarily unavailable; use email"}}"#.utf8))
+        }
+        do {
+            _ = try await api.perform(path: "auth/register", method: "POST", body: nil, authenticated: false)
+            XCTFail("Expected unavailable registration error")
+        } catch {
+            XCTAssertEqual(error.localizedDescription, "أضف بريداً إلكترونياً للاستعادة مع رقم الهاتف، أو سجّل بالبريد الإلكتروني.")
+        }
+    }
+
     func testConcurrentAuthenticatedRequestsShareOneRefresh() async throws {
         let stub = RefreshRotationStub()
         let api = makeAPIClient(handler: stub.response)

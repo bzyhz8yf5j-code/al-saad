@@ -76,13 +76,13 @@ function errorMessage(value: unknown): string {
       : '';
 
   const localized: Record<string, string> = {
-    'Invalid credentials': 'اسم المستخدم أو البريد الإلكتروني أو كلمة المرور غير صحيحة',
+    'Invalid credentials': 'بيانات الدخول غير صحيحة. تحقق من اسم المستخدم أو البريد أو الهاتف وكلمة المرور',
     'Email is already registered': 'هذا البريد مسجل مسبقاً؛ استخدم تسجيل الدخول',
     'Email or username is unavailable': 'البريد الإلكتروني أو اسم المستخدم غير متاح',
     'Email, phone, or username is unavailable': 'البريد أو الهاتف أو اسم المستخدم غير متاح',
     'Account is not available': 'الحساب غير متاح حالياً',
     'Email registration is temporarily unavailable; try again later': 'إنشاء الحساب بالبريد غير متاح مؤقتاً؛ حاول مرة أخرى لاحقاً.',
-    'Phone registration is temporarily unavailable; use email': 'إنشاء الحساب برقم الهاتف غير متاح مؤقتاً؛ استخدم البريد الإلكتروني الآن.',
+    'Phone registration is temporarily unavailable; use email': 'أضف بريداً إلكترونياً للاستعادة مع رقم الهاتف، أو سجّل بالبريد الإلكتروني.',
     'Internal server error': 'خدمة الدخول غير متاحة مؤقتاً، حاول مرة أخرى',
     'Too Many Requests': 'محاولات كثيرة؛ انتظر قليلاً ثم أعد المحاولة',
   };

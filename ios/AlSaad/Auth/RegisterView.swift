@@ -135,6 +135,15 @@ struct RegisterView: View {
 
             if contactMode == .phone {
                 phoneField
+                TextField("بريد إلكتروني للاستعادة (اختياري)", text: $email)
+                    .textContentType(.emailAddress)
+                    .keyboardType(.emailAddress)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .textFieldStyle(.roundedBorder)
+                Text("أضف بريداً للاستعادة عند عدم توفر الرسائل النصية. يمكنك الدخول برقم الهاتف وكلمة المرور.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             } else {
                 TextField("البريد الإلكتروني", text: $email)
                     .textContentType(.emailAddress)
@@ -365,7 +374,8 @@ struct RegisterView: View {
                 localMessage = "تأكد من رقم الهاتف بعد اختيار الدولة."
                 return false
             }
-        } else {
+        }
+        if contactMode == .email || !cleanedEmail.isEmpty {
             guard cleanedEmail.contains("@") else {
                 localMessage = "اكتب بريدًا إلكترونيًا صالحًا."
                 return false
@@ -389,7 +399,7 @@ struct RegisterView: View {
         let cleanedUsername = username.trimmingCharacters(in: .whitespacesAndNewlines)
         let cleanedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
 
-        let registrationEmail = contactMode == .email ? cleanedEmail : nil
+        let registrationEmail = cleanedEmail.isEmpty ? nil : cleanedEmail
         let registrationPhone = contactMode == .phone ? normalizedPhone : nil
 
         let request = AccountRegistrationRequest(
@@ -408,7 +418,11 @@ struct RegisterView: View {
 
         Task {
             await session.register(request)
-            if case .signedIn = session.state { dismiss() }
+            if case .signedIn = session.state {
+                dismiss()
+            } else if !session.message.isEmpty {
+                step = .account
+            }
         }
     }
 
