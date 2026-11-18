@@ -135,7 +135,7 @@ export class AuthService {
       ? await compare(dto.password, user.passwordHash)
       : false;
 
-    if (!user || !valid || user.status !== 'ACTIVE') {
+    if (!user || !valid || user.status !== 'ACTIVE' || user.deletedAt !== null) {
       await this.recordLoginAttempt(
         user?.id,
         identifierHash,
@@ -208,9 +208,10 @@ export class AuthService {
         normalizedPhone: true,
         normalizedUsername: true,
         status: true,
+        deletedAt: true,
       },
     });
-    if (!user || user.status !== 'ACTIVE') {
+    if (!user || user.status !== 'ACTIVE' || user.deletedAt !== null) {
       throw new UnauthorizedException('Account is not available');
     }
 
@@ -255,6 +256,7 @@ export class AuthService {
           status: 'ACTIVE',
           refreshTokenHash: tokenHash,
           refreshExpiresAt: { gt: rotatedAt },
+          user: { is: { status: 'ACTIVE', deletedAt: null } },
         },
         data: {
           status: 'REVOKED',
