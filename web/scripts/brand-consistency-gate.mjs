@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -76,4 +77,20 @@ for (const [file, markers] of featureRules) {
   const source = await readFile(file, 'utf8');
   for (const marker of markers) if (!source.includes(marker)) throw new Error(`Feature visual contract missing: ${file}: ${marker}`);
 }
-console.log('Al-Saad navy/gold brand consistency gate passed with no legacy green brand literals.');
+const approvedAssets = [
+  ['public/brand/al-saad-v3-polished.png', 'bf3fceeafa4f8baedfea8133aeef2d0914b3d053e80c9dea075cbeed7b544386'],
+  ['public/brand/al-saad-primary-lockup.webp', 'b8c23829c7ac1e3614517f160f2d1436c30fb181e51d071e836b27716b1d9424'],
+];
+for (const [file, expected] of approvedAssets) {
+  const actual = createHash('sha256').update(await readFile(file)).digest('hex');
+  if (actual !== expected) throw new Error(`Approved V3 logo asset changed: ${file}`);
+}
+const publicHome = await readFile('app/page.tsx', 'utf8');
+if (!publicHome.includes('src="/brand/al-saad-primary-lockup.webp"')) {
+  throw new Error('Approved polished V3 is not linked on the public home');
+}
+const wordmark = await readFile('components/brand/saad-mark.tsx', 'utf8');
+if (!wordmark.includes('src="/brand/al-saad-wordmark-v3.webp"')) {
+  throw new Error('Transparent V3 wordmark must remain in compact surfaces');
+}
+console.log('Al-Saad navy/gold brand consistency gate passed with verified polished V3 assets and no legacy green brand literals.');
