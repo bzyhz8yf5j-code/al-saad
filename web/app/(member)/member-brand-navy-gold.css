@@ -317,3 +317,10 @@ html:is([data-saad-theme='dark'], [data-theme='dark']) .member-body .settings-ac
   .member-body .member-bottom-nav a span { font-size: max(.72rem, 11px); line-height: 1.35; }
   .member-body .member-quick-actions__trigger { min-height: 44px; }
 }
+
+html[data-saad-theme='dark'] .member-body :is(.settings-profile-hero__actions a, .settings-font-size button:not(.is-active), .settings-advanced, .settings-experience .settings-tabs) { background: #0d2c50; border-color: #37516d; color: #f5f1e8; }
+html[data-saad-theme='dark'] .member-body :is(.settings-form__intro p, .settings-accessibility__head small, .settings-profile-hero__copy p, .settings-experience .settings-tabs button:not([aria-selected='true'])) { color: #c5cdd7; }
+html[data-saad-theme='dark'] .member-body .settings-accessibility__head strong { color: #e7c46a; }
+html[data-saad-theme='dark'] .member-body .account-danger-zone { background: #2b1c2c; }
+html[data-saad-theme='dark'] .member-body .account-danger-zone__head h2 { color: #ffd2d2; }
+html[data-saad-theme='dark'] .member-body .account-danger-zone__head p { color: #e7cbd0; }

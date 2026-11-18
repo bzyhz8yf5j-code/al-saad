@@ -1003,10 +1003,13 @@ export function MajlisLiveAudioRoomV2({
               ? `الحضور ${session?.participants.length ?? 0} • المتحدثون ${speakingCount} • بانتظار الدور ${session?.queueLength ?? 0}`
               : 'الدخول كمستمع لا يحتاج إذن الميكروفون.'}
           </p>
-          {joined ? <small>الاتصال الصوتي جاهز.</small> : null}
+          {joined ? <small>{audioBlocked ? 'اضغط تشغيل صوت المجلس للاستماع.' : 'أنت داخل المجلس.'}</small> : null}
         </div>
       </div>
 
+      {joined && selfParticipant?.micState === 'FORCED_MUTED' ? (
+        <p className="majlis-live-room__mic-note" role="status">الميكروفون مكتوم من المشرف. يمكنك الاستماع حتى يسمح لك بالحديث.</p>
+      ) : null}
       <div className="majlis-live-room__controls">
         {!session && canManage ? (
           <button
@@ -1051,6 +1054,7 @@ export function MajlisLiveAudioRoomV2({
             <button
               type="button"
               disabled={busy !== null}
+              className="live-primary"
               onClick={muteSelf}
             >
               كتم الميكروفون
@@ -1062,6 +1066,7 @@ export function MajlisLiveAudioRoomV2({
                 busy !== null ||
                 selfParticipant?.micState === 'FORCED_MUTED'
               }
+              className="live-primary"
               onClick={enableMicrophone}
             >
               فتح الميكروفون
@@ -1072,6 +1077,7 @@ export function MajlisLiveAudioRoomV2({
           <button
             type="button"
             disabled={busy !== null}
+            className="live-leave"
             onClick={leaveSession}
           >
             مغادرة المجلس

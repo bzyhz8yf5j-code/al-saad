@@ -65,4 +65,15 @@ for (const marker of ['#0a2342', '#06172d', '#d4a646', '.member-bottom-nav']) {
   }
 }
 
+const featureRules = [
+  ['app/(member)/messages/messages.css', ['.messages-conversation { min-height: 66px;', '.messages-bubble p { font-size: 1rem;']],
+  ['app/(member)/member-majalis-live.css', ['.live-primary', '.live-leave', '.majlis-live-room__mic-note']],
+  ['components/member/member-status-rail-v2.module.css', ['.addLabel, .tileName { font-size: .875rem;', '.publish, .removeMedia, .delete, .viewsButton { min-height: 44px; }']],
+  ['components/supervision/supervision-dashboard.module.css', ['.shell :is(button,input,select):focus-visible', '.stats { grid-template-columns: repeat(2, minmax(0,1fr)); }']],
+  ['components/member/member-status-rail.tsx', ["window.confirm('هل تريد حذف هذه الحالة؟"]],
+];
+for (const [file, markers] of featureRules) {
+  const source = await readFile(file, 'utf8');
+  for (const marker of markers) if (!source.includes(marker)) throw new Error(`Feature visual contract missing: ${file}: ${marker}`);
+}
 console.log('Al-Saad navy/gold brand consistency gate passed with no legacy green brand literals.');

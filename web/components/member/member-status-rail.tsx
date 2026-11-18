@@ -464,6 +464,7 @@ function StatusViewer({ group, onClose, onDeleted }: {
 
   async function remove() {
     if (!item.ownedByViewer || deleting) return;
+    if (!window.confirm('هل تريد حذف هذه الحالة؟ لا يمكن التراجع عن الحذف.')) return;
     setDeleting(true);
     setMessage('');
     try {
