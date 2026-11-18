@@ -132,3 +132,9 @@ body {
       linear-gradient(180deg, #06172d, #081d35 58%, #06172d);
   }
 }
+
+/* Theme-aware controls: no navy text on a navy surface. */
+html:is([data-saad-theme='dark'], [data-theme='dark']) :is(.button--secondary, .button--ghost, .auth-switch a, .form-message--info) { color: #e7c46a; }
+html:is([data-saad-theme='dark'], [data-theme='dark']) :is(.button--secondary, .form-message--info) { background: #0d2c50; border-color: #37516d; }
+html:is([data-saad-theme='dark'], [data-theme='dark']) .button--ghost { border-color: #37516d; }
+html:is([data-saad-theme='dark'], [data-theme='dark']) .site-nav a:focus-visible { color: #06172d; background: #f7f3ea; }

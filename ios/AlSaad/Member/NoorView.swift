@@ -30,10 +30,29 @@ struct NoorView: View {
                             Text(name)
                                 .font(.title.bold())
                                 .foregroundStyle(colorScheme == .dark ? .white : AlSaadBrand.ink)
-                            Text("كل خدمة في مكانها الصحيح، وبأبسط صورة ممكنة.")
+                            Text("يومك يبدأ بخطوة صغيرة.")
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                         }
+
+                        NavigationLink {
+                            MushafView()
+                        } label: {
+                            HStack(spacing: 14) {
+                                Image(systemName: "book.closed.fill")
+                                    .font(.title)
+                                    .foregroundStyle(AlSaadBrand.goldLight)
+                                VStack(alignment: .leading, spacing: 5) {
+                                    Text("أكمل القرآن").font(.title2.bold())
+                                    Text("تابع من موضعك المحفوظ").font(.subheadline)
+                                }
+                                Spacer(minLength: 8)
+                                Image(systemName: "chevron.forward")
+                                    .foregroundStyle(AlSaadBrand.goldLight)
+                            }
+                            .alSaadHero()
+                        }
+                        .buttonStyle(.plain)
 
                         LazyVGrid(columns: columns, spacing: 12) {
                             NavigationLink {
@@ -43,16 +62,6 @@ struct NoorView: View {
                                     icon: "person.3.fill",
                                     title: "المجالس",
                                     subtitle: "مجالس القرآن والصوت"
-                                )
-                            }
-
-                            NavigationLink {
-                                MushafView()
-                            } label: {
-                                HomeDestinationCard(
-                                    icon: "book.closed.fill",
-                                    title: "القرآن الكريم",
-                                    subtitle: "قراءة وحفظ الموضع"
                                 )
                             }
 
@@ -77,22 +86,12 @@ struct NoorView: View {
                             }
 
                             NavigationLink {
-                                MessagesInboxView()
+                                NearbyMosquesView()
                             } label: {
                                 HomeDestinationCard(
-                                    icon: "envelope.fill",
-                                    title: "الرسائل",
-                                    subtitle: "محادثاتك"
-                                )
-                            }
-
-                            NavigationLink {
-                                AccountView()
-                            } label: {
-                                HomeDestinationCard(
-                                    icon: "person.crop.circle.fill",
-                                    title: "حسابي",
-                                    subtitle: "الملف والخصوصية"
+                                    icon: "location.fill",
+                                    title: "قريب منك",
+                                    subtitle: "المساجد القريبة"
                                 )
                             }
                         }
@@ -106,8 +105,8 @@ struct NoorView: View {
                             } label: {
                                 HomeSecondaryCard(
                                     icon: "moon.stars.fill",
-                                    title: "محراب السعد",
-                                    subtitle: "الصلاة والمواقيت"
+                                    title: "الصلاة القادمة",
+                                    subtitle: "محراب السعد"
                                 )
                             }
                             .buttonStyle(.plain)
@@ -129,7 +128,7 @@ struct NoorView: View {
                     .padding(.bottom, 32)
                 }
             }
-            .navigationTitle("الرئيسية")
+            .navigationTitle("بيت السعد")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -138,7 +137,7 @@ struct NoorView: View {
                     } label: {
                         Image(systemName: "bell.fill")
                             .foregroundStyle(AlSaadBrand.gold)
-                            .frame(width: 36, height: 36)
+                            .frame(width: 44, height: 44)
                             .background(.thinMaterial, in: Circle())
                     }
                     .accessibilityLabel("إشعارات السعد")
@@ -159,7 +158,7 @@ private struct HomeDestinationCard: View {
             Image(systemName: icon)
                 .font(.title2.weight(.semibold))
                 .foregroundStyle(colorScheme == .dark ? AlSaadBrand.goldLight : AlSaadBrand.navy)
-                .frame(width: 52, height: 52)
+                .frame(width: 44, height: 44)
                 .background(AlSaadBrand.gold.opacity(0.18), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
 
             VStack(spacing: 4) {
@@ -175,7 +174,7 @@ private struct HomeDestinationCard: View {
                     .lineLimit(2)
             }
         }
-        .frame(maxWidth: .infinity, minHeight: 142)
+        .frame(maxWidth: .infinity, minHeight: 94)
         .padding(14)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay {
@@ -205,9 +204,9 @@ private struct HomeSecondaryCard: View {
                     .font(.caption.weight(.bold))
                     .foregroundStyle(colorScheme == .dark ? .white : AlSaadBrand.ink)
                 Text(subtitle)
-                    .font(.caption2)
+                    .font(.subheadline)
                     .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                    .lineLimit(2)
             }
 
             Spacer(minLength: 0)

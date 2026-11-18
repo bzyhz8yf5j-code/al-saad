@@ -35,7 +35,7 @@ struct AccountSettingsView: View {
                 Section {
                     HStack(spacing: 10) {
                         Image(systemName: "checkmark.circle.fill")
-                            .foregroundStyle(AlSaadBrand.emerald)
+                            .foregroundStyle(colorScheme == .dark ? AlSaadBrand.goldLight : AlSaadBrand.navy)
                         Text(store.message)
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(.secondary)
@@ -141,7 +141,7 @@ struct AccountSettingsView: View {
                     .padding(.top, 10)
                 }
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(AlSaadBrand.emeraldDeep)
+                .foregroundStyle(colorScheme == .dark ? AlSaadBrand.goldLight : AlSaadBrand.navyDeep)
 
                 Button {
                     Task {
@@ -228,7 +228,7 @@ struct AccountSettingsView: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("قاعدة السعد")
                             .font(.caption.weight(.bold))
-                            .foregroundStyle(AlSaadBrand.emeraldDeep)
+                            .foregroundStyle(colorScheme == .dark ? AlSaadBrand.goldLight : AlSaadBrand.navyDeep)
                         Text("المعرّفات الداخلية تبقى خلف الواجهة، وهذه الخيارات هي اللي تتحكم بما يراه العضو.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -262,7 +262,7 @@ struct AccountSettingsView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Label("سهولة القراءة", systemImage: "textformat.size")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(AlSaadBrand.emerald)
+                        .foregroundStyle(colorScheme == .dark ? AlSaadBrand.goldLight : AlSaadBrand.navy)
 
                     Picker("حجم الخط", selection: fontSizeSelection) {
                         ForEach(AlSaadFontSize.allCases) { value in
@@ -287,7 +287,7 @@ struct AccountSettingsView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Label("مظهر السعد", systemImage: "circle.lefthalf.filled")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(AlSaadBrand.emerald)
+                        .foregroundStyle(colorScheme == .dark ? AlSaadBrand.goldLight : AlSaadBrand.navy)
 
                     Picker("مظهر السعد", selection: appearanceSelection) {
                         ForEach(AlSaadAppearanceMode.allCases) { mode in
