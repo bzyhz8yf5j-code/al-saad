@@ -93,4 +93,15 @@ const wordmark = await readFile('components/brand/saad-mark.tsx', 'utf8');
 if (!wordmark.includes('src="/brand/al-saad-wordmark-v3.webp"')) {
   throw new Error('Transparent V3 wordmark must remain in compact surfaces');
 }
+const dashboard = await readFile('app/(member)/dashboard/page.tsx', 'utf8');
+if (dashboard.includes('Date.now()') || !dashboard.includes('const nextPrayer = schedule?.nextPrayer ?? null;')) {
+  throw new Error('Dashboard must use the next prayer computed by the backend without reading the clock during render');
+}
+if (!wordmark.includes("import Image from 'next/image'") || !wordmark.includes('unoptimized')) {
+  throw new Error('The approved transparent wordmark must use the original asset with Next Image');
+}
+const room = await readFile('components/majalis/majlis-live-audio-room-v2.tsx', 'utf8');
+for (const marker of ['const peers = peersRef.current;', 'const pendingIce = pendingIceRef.current;', 'for (const peer of peers.values()) peer.close();', 'pendingIce.clear();']) {
+  if (!room.includes(marker)) throw new Error('Council cleanup contract missing: ' + marker);
+}
 console.log('Al-Saad navy/gold brand consistency gate passed with verified polished V3 assets and no legacy green brand literals.');

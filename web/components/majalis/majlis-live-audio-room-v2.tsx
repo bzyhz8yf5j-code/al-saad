@@ -601,14 +601,17 @@ export function MajlisLiveAudioRoomV2({
   }, [queue, selfRole]);
 
   useEffect(() => {
+    // These maps are stable for the lifetime of this mounted room.
+    const peers = peersRef.current;
+    const pendingIce = pendingIceRef.current;
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
       lifecycleRef.current += 1;
       stopMic();
-      for (const peer of peersRef.current.values()) peer.close();
-      peersRef.current.clear();
-      pendingIceRef.current.clear();
+      for (const peer of peers.values()) peer.close();
+      peers.clear();
+      pendingIce.clear();
       const client = liveKitRef.current;
       liveKitRef.current = null;
       if (client) void client.disconnect();

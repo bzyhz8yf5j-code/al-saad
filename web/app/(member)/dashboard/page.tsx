@@ -31,8 +31,9 @@ export default async function DashboardPage() {
     ?? member?.email?.split('@')[0] ?? 'عضو السعد';
   const page = progress?.pageNumber;
   const savedPage = typeof page === 'number' && Number.isInteger(page) && page >= 1 && page <= 604 ? page : null;
-  const next = schedule?.nextPrayer;
-  const nextPrayer = next && Date.parse(next.iso) > Date.now() ? next : null;
+  // The backend calculates the next prayer at schedule generation time.
+  // Use that fresh, authenticated response rather than reading the clock during render.
+  const nextPrayer = schedule?.nextPrayer ?? null;
   const resumeHref = (savedPage ? `/quran/mushaf/${savedPage}` : '/quran') as Route;
 
   return (
