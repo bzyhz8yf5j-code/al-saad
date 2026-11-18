@@ -26,21 +26,32 @@ export class GroupsService {
   ) {}
 
   async createGroup(ownerId: string, dto: CreateMemberGroupDto) {
-    const owner = await this.memberAccount(ownerId);
-    const audience = dto.audience ?? this.audienceFor(owner.profile?.gender);
-    if (!audience) {
-      throw new BadRequestException(
-        'Set the account gender before creating a Quran council',
-      );
-    }
-    this.assertAudience(owner.profile?.gender, audience);
-
     const name = dto.name.trim();
     if (name.length < 2) {
       throw new BadRequestException('Group name is too short');
     }
 
     const group = await this.prisma.$transaction(async (tx) => {
+      let owner = await this.memberAccount(ownerId, tx);
+      // Preserve the legacy-account recovery flow, but persist the inferred
+      // profile value only if council creation and ownership both succeed.
+      if (dto.audience && dto.audience !== 'MIXED' &&
+          owner.profile?.gender === 'UNSPECIFIED') {
+        await tx.userProfile.updateMany({
+          where: { userId: ownerId, gender: 'UNSPECIFIED' },
+          data: { gender: dto.audience === 'WOMEN' ? 'FEMALE' : 'MALE' },
+        });
+        owner = await this.memberAccount(ownerId, tx);
+      }
+
+      const audience = dto.audience ?? this.audienceFor(owner.profile?.gender);
+      if (!audience) {
+        throw new BadRequestException(
+          'Set the account gender before creating a Quran council',
+        );
+      }
+      this.assertAudience(owner.profile?.gender, audience);
+
       const created = await tx.memberGroup.create({
         data: {
           publicId: this.publicId('grp'),
@@ -1298,8 +1309,11 @@ export class GroupsService {
     return user;
   }
 
-  private async memberAccount(userId: string) {
-    const user = await this.prisma.user.findFirst({
+  private async memberAccount(
+    userId: string,
+    database: Pick<PrismaService, 'user'> = this.prisma,
+  ) {
+    const user = await database.user.findFirst({
       where: { id: userId, status: 'ACTIVE', deletedAt: null },
       select: {
         id: true,

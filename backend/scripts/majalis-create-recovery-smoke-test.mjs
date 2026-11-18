@@ -52,6 +52,23 @@ const before = await request('/users/me/profile', { headers: authHeader(sessionV
 assert(before.response.status === 200, 'Recovery profile read failed', before);
 assert(before.body?.data?.profile?.gender === 'UNSPECIFIED', 'Recovery account did not start unspecified', before.body);
 
+// A failed create must not infer or change the profile's gender.
+const invalid = await request('/groups', {
+  method: 'POST',
+  headers: authHeader(sessionValue),
+  body: JSON.stringify({
+    name: '  ',
+    kind: 'QURAN_MEMORIZATION',
+    audience: 'WOMEN',
+    joinMode: 'INVITE_ONLY',
+    capacity: 20,
+  }),
+});
+assert(invalid.response.status === 400, 'Blank council name was accepted', invalid);
+const afterInvalid = await request('/users/me/profile', { headers: authHeader(sessionValue) });
+assert(afterInvalid.response.status === 200, 'Profile read after invalid council failed', afterInvalid);
+assert(afterInvalid.body?.data?.profile?.gender === 'UNSPECIFIED', 'Failed council creation unexpectedly changed profile gender', afterInvalid.body);
+
 const create = await request('/groups', {
   method: 'POST',
   headers: authHeader(sessionValue),
