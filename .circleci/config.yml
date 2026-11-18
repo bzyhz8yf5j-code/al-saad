@@ -9,7 +9,7 @@ parameters:
 jobs:
   starter-checks:
     docker:
-      - image: cimg/node:22.23.4
+      - image: cimg/node:22.23.5
     resource_class: small
     steps:
       - checkout
@@ -27,7 +27,7 @@ jobs:
 
   isolated-full-checks:
     docker:
-      - image: cimg/node:22.23.4
+      - image: cimg/node:22.23.5
       - image: postgres:16
         environment:
           POSTGRES_USER: postgres
@@ -114,7 +114,9 @@ workflows:
       - starter-checks:
           filters:
             branches:
-              only: audit/security-readiness-2026-11
+              only:
+                - audit/security-readiness-2026-11
+                - circleci-project-setup
             tags:
               ignore: /.*/
   al-saad-full:
@@ -123,6 +125,8 @@ workflows:
       - isolated-full-checks:
           filters:
             branches:
-              only: audit/security-readiness-2026-11
+              only:
+                - audit/security-readiness-2026-11
+                - circleci-project-setup
             tags:
               ignore: /.*/
