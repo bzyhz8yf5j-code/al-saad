@@ -90,3 +90,7 @@ psql "$AL_SAAD_RESTORE_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f deploy/verify-rest
 - ممنوع تخزين backup أو database URLs في Git.
 - CI recovery لا يعوض restore drill حقيقي من Production.
 - لا يتم تحديث `release/1.0-launch-decision.md` إلى APPROVED تلقائياً؛ هذا قرار موثق منفصل.
+
+## المسار الاختياري للأيفون (مشفّر، خاص بالمستودع)
+
+انظر `deploy/IOS_GITHUB_ENCRYPTED_BACKUP.md`. هذا استثناء اختياري من قاعدة عدم إدخال Production URL في CI: يتطلب حفظ الاتصال في GitHub Actions Secret بموافقة المالك، على مستودع خاص، بتشغيل يدوي على فرع المرشح فقط. لا توجد نسخ تلقائية أو نقل لبيانات الإنتاج إلى Logs. يرفع Artifact مشفراً فقط، وباحتفاظ 7 أيام. يظل نسخ الصور/الوسائط خارج هذه العملية، ولا تنقلب حالة الإطلاق إلى APPROVED تلقائياً.
