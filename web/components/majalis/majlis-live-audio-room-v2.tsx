@@ -82,7 +82,8 @@ function messageOf(value: unknown): string {
   if (!value || typeof value !== 'object') {
     return 'تعذر إكمال الطلب حالياً';
   }
-  const message = (value as { message?: unknown }).message;
+  const envelope = value as { message?: unknown; error?: { message?: unknown } };
+  const message = envelope.message ?? envelope.error?.message;
   if (Array.isArray(message)) {
     return message
       .filter((item): item is string => typeof item === 'string')
@@ -140,6 +141,11 @@ export function MajlisLiveAudioRoomV2({
   const processedSignalsRef = useRef(new Set<string>());
   const cursorRef = useRef('');
   const previousQueueLengthRef = useRef(0);
+  const mountedRef = useRef(true);
+  const lifecycleRef = useRef(0);
+  const stateRequestRef = useRef(0);
+  const statePollingRef = useRef(false);
+  const signalPollingRef = useRef(false);
 
   const joined = Boolean(session?.joined);
   const selfRole = session?.selfRole ?? null;
@@ -233,8 +239,17 @@ export function MajlisLiveAudioRoomV2({
       ) {
         return;
       }
+      const lifecycle = lifecycleRef.current;
+      const client = getLiveKit();
+      if (client.connected) return;
       const credentials = await fetchSfuCredentials();
-      await getLiveKit().connect(credentials);
+      if (!mountedRef.current || lifecycle !== lifecycleRef.current ||
+          sessionRef.current?.publicId !== nextSession.publicId || !sessionRef.current.joined ||
+          liveKitRef.current !== client) return;
+      await client.connect(credentials);
+      if (!mountedRef.current || lifecycle !== lifecycleRef.current || liveKitRef.current !== client) {
+        await client.disconnect();
+      }
     },
     [fetchSfuCredentials, getLiveKit],
   );
@@ -401,7 +416,7 @@ export function MajlisLiveAudioRoomV2({
       }
 
       const peer = peersRef.current.get(sender);
-      if (signal.kind === 'ICE_CANDIDATE' && !peer) {
+      if (signal.kind === 'ICE_CANDIDATE' && (!peer || !peer.remoteDescription)) {
         const pending = pendingIceRef.current.get(sender) ?? [];
         pending.push(signal.payload as unknown as RTCIceCandidateInit);
         pendingIceRef.current.set(sender, pending.slice(-64));
@@ -428,7 +443,11 @@ export function MajlisLiveAudioRoomV2({
   );
 
   const pollSignals = useCallback(async () => {
-    if (transportRef.current?.mode !== 'MESH') return;
+    if (transportRef.current?.mode !== 'MESH' || !sessionRef.current?.joined || signalPollingRef.current) return;
+    const lifecycle = lifecycleRef.current;
+    const sessionId = sessionRef.current.publicId;
+    signalPollingRef.current = true;
+    try {
     const query = cursorRef.current
       ? `?after=${encodeURIComponent(cursorRef.current)}`
       : '';
@@ -442,9 +461,16 @@ export function MajlisLiveAudioRoomV2({
       signals: LiveSignal[];
       cursor: string;
     }>(payload);
-    if (!page) return;
-    for (const signal of page.signals) await processSignal(signal);
+    if (!page || !mountedRef.current || lifecycle !== lifecycleRef.current ||
+        sessionRef.current?.publicId !== sessionId || !sessionRef.current.joined) return;
+    for (const signal of page.signals) {
+      if (!mountedRef.current || lifecycle !== lifecycleRef.current) return;
+      await processSignal(signal);
+    }
     cursorRef.current = page.cursor;
+    } finally {
+      signalPollingRef.current = false;
+    }
   }, [api, processSignal]);
 
   const loadTransport = useCallback(async () => {
@@ -463,21 +489,25 @@ export function MajlisLiveAudioRoomV2({
   }, [api, disconnectSfu, resetPeers]);
 
   const loadSession = useCallback(async () => {
+    const lifecycle = lifecycleRef.current;
+    const requestId = ++stateRequestRef.current;
     const response = await fetch(api(), {
       cache: 'no-store',
       credentials: 'same-origin',
     });
     const payload = (await response.json().catch(() => null)) as unknown;
     if (!response.ok) throw new Error(messageOf(payload));
+    if (!mountedRef.current || lifecycle !== lifecycleRef.current || requestId !== stateRequestRef.current) return sessionRef.current;
     const next = unwrapData<LiveSession>(payload);
+    const previous = sessionRef.current;
     sessionRef.current = next;
     setSession(next);
 
-    if (!next) {
+    if (!next?.joined || (previous && previous.publicId !== next.publicId)) {
       stopMic();
       resetPeers();
       await disconnectSfu();
-      return null;
+      if (!next?.joined) return next;
     }
 
     const self = next.participants.find(
@@ -535,14 +565,14 @@ export function MajlisLiveAudioRoomV2({
   }, [loadSession, loadTransport]);
 
   useEffect(() => {
-    if (!joined) return;
-    const stateTimer = window.setInterval(
-      () =>
-        void loadSession().catch(() =>
-          setMessage('انقطع تحديث المجلس مؤقتاً.'),
-        ),
-      3000,
-    );
+    if (!joined || busy) return;
+    const stateTimer = window.setInterval(() => {
+      if (statePollingRef.current) return;
+      statePollingRef.current = true;
+      void loadSession().catch(() => {
+        setMessage('انقطع تحديث المجلس مؤقتاً.');
+      }).finally(() => { statePollingRef.current = false; });
+    }, 3000);
     const signalTimer = window.setInterval(
       () =>
         void pollSignals().catch(() =>
@@ -554,7 +584,7 @@ export function MajlisLiveAudioRoomV2({
       window.clearInterval(stateTimer);
       window.clearInterval(signalTimer);
     };
-  }, [joined, loadSession, pollSignals]);
+  }, [joined, busy, loadSession, pollSignals]);
 
   useEffect(() => {
     if (!canModerate(selfRole)) {
@@ -570,8 +600,11 @@ export function MajlisLiveAudioRoomV2({
     previousQueueLengthRef.current = queue.length;
   }, [queue, selfRole]);
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      lifecycleRef.current += 1;
       stopMic();
       for (const peer of peersRef.current.values()) peer.close();
       peersRef.current.clear();
@@ -579,9 +612,8 @@ export function MajlisLiveAudioRoomV2({
       const client = liveKitRef.current;
       liveKitRef.current = null;
       if (client) void client.disconnect();
-    },
-    [stopMic],
-  );
+    };
+  }, [stopMic]);
 
   async function mutate(suffix: string, options: RequestInit = {}) {
     const response = await csrfFetch(api(suffix), options);
@@ -635,11 +667,12 @@ export function MajlisLiveAudioRoomV2({
 
   async function leaveSession() {
     setBusy('leave');
+    lifecycleRef.current += 1;
+    stopMic();
+    resetPeers();
+    await disconnectSfu();
     try {
       await mutate('/leave', { method: 'POST' });
-      stopMic();
-      resetPeers();
-      await disconnectSfu();
       sessionRef.current = sessionRef.current
         ? { ...sessionRef.current, joined: false }
         : null;
@@ -693,6 +726,8 @@ export function MajlisLiveAudioRoomV2({
     }
 
     setBusy('mic');
+    const lifecycle = lifecycleRef.current;
+    const sessionId = sessionRef.current?.publicId;
     try {
       if (transportRef.current?.mode === 'SFU') {
         await connectSfu(sessionRef.current, transportRef.current);
@@ -723,6 +758,11 @@ export function MajlisLiveAudioRoomV2({
           },
           video: false,
         });
+        if (!mountedRef.current || lifecycle !== lifecycleRef.current ||
+            sessionRef.current?.publicId !== sessionId || !sessionRef.current?.joined) {
+          stream.getTracks().forEach((track) => track.stop());
+          return;
+        }
         localStreamRef.current = stream;
         await mutate('/mic', {
           method: 'PATCH',
@@ -884,6 +924,7 @@ export function MajlisLiveAudioRoomV2({
 
   async function archiveSession() {
     setBusy('archive');
+    lifecycleRef.current += 1;
     try {
       await mutate('/archive', {
         method: 'POST',

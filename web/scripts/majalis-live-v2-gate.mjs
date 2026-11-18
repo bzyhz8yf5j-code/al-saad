@@ -210,4 +210,11 @@ if (service.includes("status: 'ARCHIVED'")) {
   );
 }
 
+for (const marker of ['micState: { not: \'FORCED_MUTED\' }', 'bannedAt: null, role: { not: \'HOST\' }']) {
+  if (!service.includes(marker)) throw new Error(`Live moderation write guard missing: ${marker}`);
+}
+for (const marker of ['if (!next?.joined', 'signalPollingRef.current', 'lifecycle !== lifecycleRef.current', '!peer.remoteDescription']) {
+  if (!room.includes(marker)) throw new Error(`Live connection lifecycle guard missing: ${marker}`);
+}
+
 console.log('Majalis live V2 + LiveKit SFU gate passed');

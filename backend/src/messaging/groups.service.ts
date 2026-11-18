@@ -846,9 +846,18 @@ export class GroupsService {
       orderBy: { startedAt: 'desc' },
     });
     if (!session) return { left: true };
-    await this.prisma.memberGroupLiveParticipant.updateMany({
-      where: { sessionId: session.id, userId, leftAt: null },
-      data: { leftAt: new Date(), lastSeenAt: new Date() },
+    if (session.hostId === userId) {
+      throw new BadRequestException('Transfer hosting or archive the session before leaving');
+    }
+    await this.prisma.$transaction(async (tx) => {
+      await tx.memberGroupLiveParticipant.updateMany({
+        where: { sessionId: session.id, userId, leftAt: null, bannedAt: null, role: { not: 'HOST' } },
+        data: { leftAt: new Date(), lastSeenAt: new Date(), handRaisedAt: null },
+      });
+      await tx.memberGroupLiveParticipant.updateMany({
+        where: { sessionId: session.id, userId, leftAt: { not: null }, micState: { not: 'FORCED_MUTED' } },
+        data: { micState: 'MUTED' },
+      });
     });
     return { left: true };
   }
@@ -899,6 +908,12 @@ export class GroupsService {
     });
     if (!sender || sender.leftAt || sender.bannedAt) {
       throw new ForbiddenException('Join the live session before sending audio');
+    }
+    // The compatibility endpoint must enforce the same offer restrictions as V2.
+    if (dto.kind === 'OFFER' &&
+        (!['SPEAKER', 'MODERATOR', 'HOST', 'SAAD_ADMIN'].includes(sender.role) ||
+          sender.micState !== 'UNMUTED')) {
+      throw new ForbiddenException('Microphone publishing is not allowed');
     }
     const target = await this.prisma.user.findFirst({
       where: {

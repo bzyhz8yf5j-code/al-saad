@@ -13,17 +13,34 @@ type PlaybackStatusHandler = (blocked: boolean) => void;
 
 export class MajalisLiveKitClient {
   private room: Room | null = null;
+  private connecting: Promise<void> | null = null;
+  private connectingRoomName: string | null = null;
   private readonly audioElements = new Set<HTMLMediaElement>();
 
   constructor(private readonly onPlaybackStatus: PlaybackStatusHandler) {}
 
   get connected() {
-    return Boolean(this.room);
+    return Boolean(this.room && !this.connecting);
   }
 
   async connect(credentials: MajalisSfuCredentials) {
-    if (this.room?.name === credentials.roomName) return;
-    await this.disconnect();
+    if (this.connecting && this.connectingRoomName === credentials.roomName) return this.connecting;
+    if (this.room?.name === credentials.roomName && !this.connecting) return;
+    const operation = this.connectRoom(credentials);
+    this.connecting = operation;
+    this.connectingRoomName = credentials.roomName;
+    try {
+      await operation;
+    } finally {
+      if (this.connecting === operation) {
+        this.connecting = null;
+        this.connectingRoomName = null;
+      }
+    }
+  }
+
+  private async connectRoom(credentials: MajalisSfuCredentials) {
+    await this.disconnectRoom();
 
     const room = new Room({
       adaptiveStream: false,
@@ -32,7 +49,7 @@ export class MajalisLiveKitClient {
     this.room = room;
 
     room.on(RoomEvent.TrackSubscribed, (track) => {
-      if (track.kind !== Track.Kind.Audio) return;
+      if (this.room !== room || track.kind !== Track.Kind.Audio) return;
       const element = track.attach();
       element.autoplay = true;
       element.className = 'sr-only';
@@ -42,6 +59,7 @@ export class MajalisLiveKitClient {
     });
 
     room.on(RoomEvent.TrackUnsubscribed, (track) => {
+      if (this.room !== room) return;
       for (const element of track.detach()) {
         element.remove();
         this.audioElements.delete(element);
@@ -49,11 +67,12 @@ export class MajalisLiveKitClient {
     });
 
     room.on(RoomEvent.AudioPlaybackStatusChanged, () => {
-      this.onPlaybackStatus(!room.canPlaybackAudio);
+      if (this.room === room) this.onPlaybackStatus(!room.canPlaybackAudio);
     });
 
     room.on(RoomEvent.Disconnected, () => {
-      if (this.room === room) this.room = null;
+      if (this.room !== room) return;
+      this.room = null;
       this.removeAudioElements();
     });
 
@@ -61,10 +80,16 @@ export class MajalisLiveKitClient {
       await room.connect(credentials.serverUrl, credentials.participantToken, {
         autoSubscribe: true,
       });
+      if (this.room !== room) {
+        await room.disconnect(true).catch(() => undefined);
+        return;
+      }
       this.onPlaybackStatus(!room.canPlaybackAudio);
     } catch (error) {
-      if (this.room === room) this.room = null;
-      this.removeAudioElements();
+      if (this.room === room) {
+        this.room = null;
+        this.removeAudioElements();
+      }
       await room.disconnect().catch(() => undefined);
       throw error;
     }
@@ -91,6 +116,12 @@ export class MajalisLiveKitClient {
   }
 
   async disconnect() {
+    this.connecting = null;
+    this.connectingRoomName = null;
+    await this.disconnectRoom();
+  }
+
+  private async disconnectRoom() {
     const room = this.room;
     this.room = null;
     this.onPlaybackStatus(false);
