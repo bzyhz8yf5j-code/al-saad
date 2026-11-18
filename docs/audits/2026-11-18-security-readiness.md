@@ -26,3 +26,16 @@ Status: REVIEW ONLY — no production changes authorized by this document.
 - No `main` pushes, production deploys, database migrations, secrets, or new paid services during audit.
 - Never claim 100% correctness without passing functional, security, deployment and restore verification.
 - Preserve approved V3 navy/gold branding and the simplified Al-Saad 1.0 navigation.
+
+## Follow-up verification — 2026-11-18
+
+Read-only production SQL checks:
+- Exactly 72 ordinary tables in `public`; none currently grant SELECT, INSERT, UPDATE or DELETE privileges to either `anon` or `authenticated` according to `has_table_privilege`.
+- No readable public views were found for those roles.
+- No `SECURITY DEFINER` function in `public` was found executable by either role.
+- All 72 ordinary tables still have RLS disabled. Current grants reduce immediate direct Data API exposure; they do not replace defense-in-depth RLS or protect privileged backend APIs.
+- Verified counts: 30 completed Prisma migrations; 5 users; 2 roles; 114 Quran surahs; 6,236 Quran ayahs.
+- No credentials, user records, or personal details were exported.
+- Reference: https://supabase.com/docs/guides/api/securing-your-api — grants gate object access; RLS governs row access after grants.
+
+Next release blocker remains: inspect backend authorization routes, staging database isolation, production backup/restore drill and real functional smoke tests. No production SQL changes made.
