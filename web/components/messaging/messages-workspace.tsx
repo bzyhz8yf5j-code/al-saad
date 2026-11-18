@@ -235,6 +235,10 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
 
     async function loadThread(initial = false) {
       if (cancelled || inFlight || sendingRef.current || isDocumentHidden()) return;
+      if (!navigator.onLine) {
+        if (initial) setStatus('أنت دون اتصال؛ ستظهر المحادثة عند عودة الإنترنت.');
+        return;
+      }
       inFlight = true;
       const revision = messageRevisionRef.current;
       if (initial) {
@@ -251,6 +255,7 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
         if (cancelled || !page || sendingRef.current || isDocumentHidden() ||
             !acceptsThreadSnapshot(selectedIdRef.current, selectedId, messageRevisionRef.current, revision, page)) return;
         setMessages(page.messages);
+        setStatus((current) => current === 'أنت دون اتصال؛ ستظهر المحادثة عند عودة الإنترنت.' ? '' : current);
         if (initial || page.messages.some((message) => !message.sentByMe && !message.readAt && !message.isDeleted)) {
           if (isDocumentHidden() || selectedIdRef.current !== selectedId) return;
           const read = await csrfFetch(`/api/messages/conversations/${encodeURIComponent(selectedId)}/read`, {
@@ -283,11 +288,14 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
     const onVisible = () => {
       if (document.visibilityState === 'visible') void loadThread();
     };
+    const onOnline = () => { if (!isDocumentHidden()) void loadThread(); };
+    window.addEventListener('online', onOnline);
     document.addEventListener('visibilitychange', onVisible);
     return () => {
       cancelled = true;
       abort.abort();
       window.clearInterval(timer);
+      window.removeEventListener('online', onOnline);
       document.removeEventListener('visibilitychange', onVisible);
     };
   }, [selectedId]);
@@ -295,18 +303,24 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
   useEffect(() => {
     if (!selectedId) return;
     let cancelled = false;
+    let inFlight = false;
+    const abort = new AbortController();
 
     async function updatePresence() {
-      if (cancelled || document.visibilityState === 'hidden') return;
+      if (cancelled || inFlight || isDocumentHidden() || !navigator.onLine) return;
+      inFlight = true;
       try {
-        void csrfFetch('/api/messages/presence/heartbeat', { method: 'PATCH' });
-        const response = await fetch(
-          `/api/messages/conversations/${encodeURIComponent(selectedId)}/presence`,
-          { cache: 'no-store' },
-        );
+        // Await both requests so a rejected heartbeat cannot become an unhandled rejection.
+        const [, response] = await Promise.all([
+          csrfFetch('/api/messages/presence/heartbeat', { method: 'PATCH', signal: abort.signal }),
+          fetch(
+            `/api/messages/conversations/${encodeURIComponent(selectedId)}/presence`,
+            { cache: 'no-store', signal: abort.signal },
+          ),
+        ]);
         if (!response.ok) return;
         const presence = await readJson<PresenceResponse>(response);
-        if (!presence || cancelled) return;
+        if (!presence || cancelled || isDocumentHidden() || selectedIdRef.current !== selectedId) return;
         setConversations((current) =>
           current.map((conversation) =>
             conversation.publicId === selectedId
@@ -323,14 +337,20 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
         );
       } catch {
         // Presence is supplementary and must never interrupt messaging.
+      } finally {
+        inFlight = false;
       }
     }
 
     void updatePresence();
     const timer = window.setInterval(() => void updatePresence(), 30_000);
+    const onOnline = () => void updatePresence();
+    window.addEventListener('online', onOnline);
     return () => {
       cancelled = true;
+      abort.abort();
       window.clearInterval(timer);
+      window.removeEventListener('online', onOnline);
     };
   }, [selectedId]);
 

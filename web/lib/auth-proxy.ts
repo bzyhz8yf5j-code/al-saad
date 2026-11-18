@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers';
+import { cache } from 'react';
 import {
   ACCESS_COOKIE,
   REFRESH_COOKIE,
@@ -188,7 +189,8 @@ export async function accessToken(): Promise<string | null> {
   return (await cookies()).get(ACCESS_COOKIE)?.value ?? null;
 }
 
-export async function currentMember(): Promise<PublicMember | null> {
+// React request-scoped memoization: never persist identity across requests or accounts.
+const loadCurrentMember = cache(async (): Promise<PublicMember | null> => {
   let token = await accessToken();
   if (!token) return null;
 
@@ -210,4 +212,8 @@ export async function currentMember(): Promise<PublicMember | null> {
   } catch {
     return null;
   }
+});
+
+export async function currentMember(): Promise<PublicMember | null> {
+  return loadCurrentMember();
 }

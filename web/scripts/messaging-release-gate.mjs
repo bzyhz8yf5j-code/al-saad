@@ -79,6 +79,11 @@ assert(workspace.includes('sendingRef.current || isDocumentHidden()) return;'), 
 assert(workspace.includes('sendingRef.current || isDocumentHidden() ||'), 'post-fetch hidden-tab guard missing');
 assert(workspace.includes('if (isDocumentHidden() || selectedIdRef.current !== selectedId) return;'), 'read-receipt visibility recheck missing');
 
+assert(workspace.includes('if (!navigator.onLine) {'), 'offline thread polling guard missing');
+assert(workspace.includes("window.addEventListener('online', onOnline)"), 'reconnect refresh missing');
+assert(workspace.includes("window.removeEventListener('online', onOnline)"), 'reconnect cleanup missing');
+assert(workspace.includes('const [, response] = await Promise.all(['), 'heartbeat rejection must be handled');
+
 const first = { publicId: 'msg_first', conversationPublicId: 'conv_a' };
 const second = { publicId: 'msg_second', conversationPublicId: 'conv_a' };
 const other = { publicId: 'msg_other', conversationPublicId: 'conv_b' };

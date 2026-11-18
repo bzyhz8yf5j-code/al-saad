@@ -34,6 +34,10 @@ if (!authProxy.includes('envelope.error?.message')) {
   throw new Error('Nested backend authentication errors are not surfaced safely');
 }
 
+if (!authProxy.includes("import { cache } from 'react'") || !authProxy.includes('const loadCurrentMember = cache(') || !authProxy.includes("cache: 'no-store'")) {
+  throw new Error('Current member must use only request-scoped React memoization, without persistent caching');
+}
+
 const authStatusRoute = await readFile('app/api/auth/status/route.ts', 'utf8');
 if (!authStatusRoute.includes("backendApiUrl('/health/ready')") || !authStatusRoute.includes("cache: 'no-store'")) {
   throw new Error('Authentication service readiness probe is missing or cacheable');

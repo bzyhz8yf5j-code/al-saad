@@ -83,7 +83,8 @@ export async function authenticatedRequest(
 }
 
 export async function authenticatedJson<T>(path: string): Promise<T | null> {
-  const response = await authenticatedRequest(path);
+  // Server components consume the upstream value directly, without a second JSON encode/decode.
+  const response = await authenticatedRawRequest(path);
   if (!response.ok) return null;
-  return unwrapData(await response.json()) as T;
+  return unwrapData(await readJson(response)) as T | null;
 }

@@ -23,6 +23,7 @@ jobs:
             cd web
             node scripts/security-gate.mjs
             node scripts/messaging-release-gate.mjs
+            node scripts/live-experience-gate.mjs
             node scripts/brand-consistency-gate.mjs
             node scripts/member-shell-v2-gate.mjs
             node scripts/ux-polish-gate.mjs

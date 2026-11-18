@@ -8,6 +8,10 @@ for (const required of [
   'setInterval',
   'al_saad_prayer_schedule_v1',
   '/api/prayer/schedule?days=7',
+  'requestRef.current?.abort()',
+  'signal: controller.signal',
+  'if (requestRef.current || document.visibilityState',
+  'lastRefreshRef.current',
 ]) {
   if (!livePrayer.includes(required)) {
     throw new Error(`Live prayer companion is missing: ${required}`);
