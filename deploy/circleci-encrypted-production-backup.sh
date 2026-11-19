@@ -93,10 +93,10 @@ EXPECTED="$(sha256sum "$ROOT/public.dump" | cut -d' ' -f1)"
 ACTUAL="$(gpg --batch --pinentry-mode loopback --passphrase-fd 3 \
   --decrypt "$ARCHIVE" 3<<<"$PASSPHRASE" | sha256sum | cut -d' ' -f1)"
 [[ "$EXPECTED" == "$ACTUAL" ]] || { echo 'Encrypted archive integrity failed.' >&2; exit 1; }
-ARCHIVE="$ARCHIVE" OUT="$OUT" python3 - <<'PY'
-import os, json, hashlib
-archive=os.environ['ARCHIVE']
-with open(archive,'rb') as fp: digest=hashlib.file_digest(fp,'sha256').hexdigest()
+ARCHIVE_SHA256="$(sha256sum "$ARCHIVE" | cut -d' ' -f1)"
+ARCHIVE_SHA256="$ARCHIVE_SHA256" OUT="$OUT" python3 - <<'PY'
+import os, json
+digest=os.environ['ARCHIVE_SHA256']
 report={'scope':'public_schema_only','source':'al-saad-production',
 'restored_to':'disposable_postgresql17_ci_only','production_writes':False,
 'encryption':'GnuPG_AES256_symmetric','encrypted_file_sha256':digest,
