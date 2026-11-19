@@ -11,4 +11,6 @@ for (const required of ['run_backup_checks:', 'default: false', 'al-saad-manual-
 }
 if (!config.includes('Ensure local backup prerequisites (no Production connection)')) throw Error('Backup prerequisite step missing.');
 if (/echo\s+.*AL_SAAD_BACKUP_DB_URL/.test(script)) throw Error('Do not expose database URL');
+if (!script.includes('ARCHIVE_SHA256="$(sha256sum')) throw Error('Evidence hash must use the installed portable sha256sum client.');
+if (script.includes('hashlib.file_digest')) throw Error('Evidence hash must not require Python 3.11 hashlib.file_digest.');
 console.log('CircleCI encrypted backup source gate passed without accessing production.');
