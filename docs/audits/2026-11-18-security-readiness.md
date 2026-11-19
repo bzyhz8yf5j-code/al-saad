@@ -39,3 +39,10 @@ Read-only production SQL checks:
 - Reference: https://supabase.com/docs/guides/api/securing-your-api — grants gate object access; RLS governs row access after grants.
 
 Next release blocker remains: inspect backend authorization routes, staging database isolation, production backup/restore drill and real functional smoke tests. No production SQL changes made.
+
+## Read-only production verification — 2026-11-19
+
+- Supabase project status is `ACTIVE_HEALTHY`; security and health advisor lists returned no findings. Performance advisor lists 176 unused indexes (informational; no index was removed).
+- Production inventory still contains 72 public tables with RLS disabled. Read-only privilege counts confirm `anon` and `authenticated` have no SELECT/INSERT/UPDATE/DELETE grants on those tables, no sequence USAGE grants, and no executable public `SECURITY DEFINER` functions or public views were found.
+- The `al_saad_app` login role has CRUD grants on the 72 tables and `BYPASSRLS=false`; this is the server-side API role. RLS remains a defense-in-depth gap, not evidence of direct anon/authenticated exposure under current grants. Do not enable RLS broadly until server-role policies have been designed and rehearsed on staging.
+- No schema, database, user, or production data was changed or exported during this check.
