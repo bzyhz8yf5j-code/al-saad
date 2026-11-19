@@ -26,21 +26,32 @@ export class GroupsService {
   ) {}
 
   async createGroup(ownerId: string, dto: CreateMemberGroupDto) {
-    const owner = await this.memberAccount(ownerId);
-    const audience = dto.audience ?? this.audienceFor(owner.profile?.gender);
-    if (!audience) {
-      throw new BadRequestException(
-        'Set the account gender before creating a Quran council',
-      );
-    }
-    this.assertAudience(owner.profile?.gender, audience);
-
     const name = dto.name.trim();
     if (name.length < 2) {
       throw new BadRequestException('Group name is too short');
     }
 
     const group = await this.prisma.$transaction(async (tx) => {
+      let owner = await this.memberAccount(ownerId, tx);
+      // Preserve the legacy-account recovery flow, but persist the inferred
+      // profile value only if council creation and ownership both succeed.
+      if (dto.audience && dto.audience !== 'MIXED' &&
+          owner.profile?.gender === 'UNSPECIFIED') {
+        await tx.userProfile.updateMany({
+          where: { userId: ownerId, gender: 'UNSPECIFIED' },
+          data: { gender: dto.audience === 'WOMEN' ? 'FEMALE' : 'MALE' },
+        });
+        owner = await this.memberAccount(ownerId, tx);
+      }
+
+      const audience = dto.audience ?? this.audienceFor(owner.profile?.gender);
+      if (!audience) {
+        throw new BadRequestException(
+          'Set the account gender before creating a Quran council',
+        );
+      }
+      this.assertAudience(owner.profile?.gender, audience);
+
       const created = await tx.memberGroup.create({
         data: {
           publicId: this.publicId('grp'),
@@ -808,10 +819,22 @@ export class GroupsService {
     });
     if (!session) throw new NotFoundException('No live session is active');
 
-    await this.prisma.memberGroupLiveParticipant.upsert({
-      where: { sessionId_userId: { sessionId: session.id, userId } },
-      create: { sessionId: session.id, userId },
-      update: { leftAt: null, joinedAt: new Date(), lastSeenAt: new Date() },
+    await this.prisma.$transaction(async (tx) => {
+      const participant = await tx.memberGroupLiveParticipant.upsert({
+        where: { sessionId_userId: { sessionId: session.id, userId } },
+        create: { sessionId: session.id, userId },
+        update: {},
+      });
+      if (participant.bannedAt) {
+        throw new ForbiddenException('You are blocked from this live session');
+      }
+      const rejoined = await tx.memberGroupLiveParticipant.updateMany({
+        where: { sessionId: session.id, userId, bannedAt: null },
+        data: { leftAt: null, joinedAt: new Date(), lastSeenAt: new Date() },
+      });
+      if (rejoined.count !== 1) {
+        throw new ForbiddenException('You are blocked from this live session');
+      }
     });
     return this.liveSessionView(userId, session);
   }
@@ -823,9 +846,18 @@ export class GroupsService {
       orderBy: { startedAt: 'desc' },
     });
     if (!session) return { left: true };
-    await this.prisma.memberGroupLiveParticipant.updateMany({
-      where: { sessionId: session.id, userId, leftAt: null },
-      data: { leftAt: new Date(), lastSeenAt: new Date() },
+    if (session.hostId === userId) {
+      throw new BadRequestException('Transfer hosting or archive the session before leaving');
+    }
+    await this.prisma.$transaction(async (tx) => {
+      await tx.memberGroupLiveParticipant.updateMany({
+        where: { sessionId: session.id, userId, leftAt: null, bannedAt: null, role: { not: 'HOST' } },
+        data: { leftAt: new Date(), lastSeenAt: new Date(), handRaisedAt: null },
+      });
+      await tx.memberGroupLiveParticipant.updateMany({
+        where: { sessionId: session.id, userId, leftAt: { not: null }, micState: { not: 'FORCED_MUTED' } },
+        data: { micState: 'MUTED' },
+      });
     });
     return { left: true };
   }
@@ -874,8 +906,14 @@ export class GroupsService {
     const sender = await this.prisma.memberGroupLiveParticipant.findUnique({
       where: { sessionId_userId: { sessionId: session.id, userId } },
     });
-    if (!sender || sender.leftAt) {
+    if (!sender || sender.leftAt || sender.bannedAt) {
       throw new ForbiddenException('Join the live session before sending audio');
+    }
+    // The compatibility endpoint must enforce the same offer restrictions as V2.
+    if (dto.kind === 'OFFER' &&
+        (!['SPEAKER', 'MODERATOR', 'HOST', 'SAAD_ADMIN'].includes(sender.role) ||
+          sender.micState !== 'UNMUTED')) {
+      throw new ForbiddenException('Microphone publishing is not allowed');
     }
     const target = await this.prisma.user.findFirst({
       where: {
@@ -891,7 +929,7 @@ export class GroupsService {
           sessionId_userId: { sessionId: session.id, userId: target.id },
         },
       });
-    if (!targetParticipant || targetParticipant.leftAt) {
+    if (!targetParticipant || targetParticipant.leftAt || targetParticipant.bannedAt) {
       throw new NotFoundException('Live participant not found');
     }
     const serialized = JSON.stringify(dto.payload);
@@ -927,7 +965,7 @@ export class GroupsService {
       await this.prisma.memberGroupLiveParticipant.findUnique({
         where: { sessionId_userId: { sessionId: session.id, userId } },
       });
-    if (!participant || participant.leftAt) {
+    if (!participant || participant.leftAt || participant.bannedAt) {
       throw new ForbiddenException('Join the live session first');
     }
     await this.prisma.memberGroupLiveParticipant.update({
@@ -983,6 +1021,7 @@ export class GroupsService {
       where: {
         sessionId: session.id,
         leftAt: null,
+        bannedAt: null,
         lastSeenAt: { gte: cutoff },
       },
       orderBy: { joinedAt: 'asc' },
@@ -1298,8 +1337,11 @@ export class GroupsService {
     return user;
   }
 
-  private async memberAccount(userId: string) {
-    const user = await this.prisma.user.findFirst({
+  private async memberAccount(
+    userId: string,
+    database: Pick<PrismaService, 'user'> = this.prisma,
+  ) {
+    const user = await database.user.findFirst({
       where: { id: userId, status: 'ACTIVE', deletedAt: null },
       select: {
         id: true,

@@ -30,7 +30,7 @@ export function ConnectivityStatus() {
       <span className={styles.icon} aria-hidden="true">⌁</span>
       <div className={styles.copy}>
         <strong>أنت الآن دون اتصال</strong>
-        <span>المحتوى المفتوح يبقى أمامك، وستعود الخدمات التي تحتاج الإنترنت تلقائياً عند رجوع الشبكة.</span>
+        <span>المحتوى المفتوح يبقى أمامك. عند عودة الشبكة تُحدّث الرسائل والمواقيت، ويمكنك إعادة محاولة الخدمات الأخرى.</span>
       </div>
       <span className={styles.badge}>وضع الاتصال الضعيف</span>
     </div>

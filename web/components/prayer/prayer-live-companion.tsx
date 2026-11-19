@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PrayerName, PrayerSchedule } from '@/components/prayer/prayer-settings-form';
 
 const OFFLINE_CACHE_KEY = 'al_saad_prayer_schedule_v1';
@@ -67,51 +67,72 @@ export function PrayerLiveCompanion({ initialSchedule }: Props) {
   const [online, setOnline] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [message, setMessage] = useState('');
+  const requestRef = useRef<AbortController | null>(null);
+  const lastRefreshRef = useRef(0);
 
   const refresh = useCallback(async (announce = false) => {
+    if (requestRef.current || document.visibilityState === 'hidden') return;
     if (!navigator.onLine) {
       setOnline(false);
       const cached = cachedSchedule();
-      if (cached) setSchedule(cached);
-      if (announce) setMessage('أنت غير متصل؛ تم عرض آخر جدول محفوظ على الجهاز.');
+      if (cached) setSchedule((current) => current ?? cached);
+      if (announce) setMessage('أنت غير متصل؛ يمكنك مراجعة آخر جدول متاح.');
       return;
     }
 
+    const controller = new AbortController();
+    requestRef.current = controller;
     setRefreshing(true);
     try {
       const response = await fetch('/api/prayer/schedule?days=7', {
         cache: 'no-store',
         credentials: 'same-origin',
+        signal: controller.signal,
       });
       const body = (await response.json().catch(() => null)) as unknown;
       const next = response.ok ? unwrapData<PrayerSchedule>(body) : null;
       if (!next) throw new Error('تعذر تحديث جدول الصلاة');
+      if (controller.signal.aborted) return;
       setSchedule(next);
-      window.localStorage.setItem(OFFLINE_CACHE_KEY, JSON.stringify(next));
+      lastRefreshRef.current = Date.now();
+      try { window.localStorage.setItem(OFFLINE_CACHE_KEY, JSON.stringify(next)); } catch { /* Storage is optional. */ }
       setOnline(true);
       if (announce) setMessage('تم تحديث المواقيت بعد عودة الاتصال.');
     } catch {
+      if (controller.signal.aborted) return;
       const cached = cachedSchedule();
-      if (cached) setSchedule(cached);
-      if (announce) setMessage('تعذر الاتصال؛ استمر عرض آخر جدول محفوظ.');
+      if (cached) setSchedule((current) => current ?? cached);
+      if (announce) setMessage('تعذر الاتصال؛ استمر عرض آخر جدول متاح.');
     } finally {
-      setRefreshing(false);
+      if (requestRef.current === controller) {
+        requestRef.current = null;
+        setRefreshing(false);
+      }
     }
   }, []);
 
   useEffect(() => {
-    const clock = window.setInterval(() => setNow(Date.now()), 1000);
-    const periodic = window.setInterval(() => void refresh(false), REFRESH_INTERVAL_MS);
+    const clock = window.setInterval(() => {
+      if (document.visibilityState === 'visible') setNow(Date.now());
+    }, 1000);
+    const periodic = window.setInterval(() => {
+      if (navigator.onLine && document.visibilityState === 'visible') void refresh(false);
+    }, REFRESH_INTERVAL_MS);
     const handleOnline = () => {
       setOnline(true);
       void refresh(true);
     };
     const handleOffline = () => {
       setOnline(false);
-      setMessage('انقطع الاتصال؛ المواقيت المعروضة من النسخة المحفوظة.');
+      requestRef.current?.abort();
+      requestRef.current = null;
+      setRefreshing(false);
+      setMessage('انقطع الاتصال؛ يمكنك مراجعة آخر جدول متاح.');
     };
     const handleVisibility = () => {
-      if (document.visibilityState === 'visible') void refresh(false);
+      if (document.visibilityState !== 'visible') return;
+      setNow(Date.now());
+      if (navigator.onLine && Date.now() - lastRefreshRef.current >= 60_000) void refresh(false);
     };
 
     window.addEventListener('online', handleOnline);
@@ -119,6 +140,8 @@ export function PrayerLiveCompanion({ initialSchedule }: Props) {
     document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
+      requestRef.current?.abort();
+      requestRef.current = null;
       window.clearInterval(clock);
       window.clearInterval(periodic);
       window.removeEventListener('online', handleOnline);

@@ -48,7 +48,7 @@ html.saad-reduce-motion *::after {
   overflow: hidden;
   border: 2px solid rgba(190, 145, 53, 0.38);
   border-radius: 50%;
-  color: #0b5d49;
+  color: #0a2342;
   background-color: #f4ecdb;
   background-position: center;
   background-size: cover;
@@ -75,7 +75,7 @@ html.saad-reduce-motion *::after {
 
 .settings-profile-hero__copy p {
   margin: 0;
-  color: #667a73;
+  color: #5b6675;
   font-size: 0.87rem;
 }
 
@@ -95,7 +95,7 @@ html.saad-reduce-motion *::after {
   padding: 0 14px;
   border: 1px solid rgba(10, 35, 66, 0.14);
   border-radius: 13px;
-  color: #0b5d49;
+  color: #0a2342;
   background: #fff;
   font-size: 0.82rem;
   font-weight: 900;
@@ -114,7 +114,7 @@ html.saad-reduce-motion *::after {
   gap: 8px;
   padding: 18px 20px;
   border-radius: 22px;
-  color: #113b31;
+  color: #14263f;
   background: rgba(255, 255, 255, 0.8);
   box-shadow: none;
 }
@@ -185,7 +185,7 @@ html.saad-reduce-motion *::after {
 
 .settings-experience .settings-tabs button[aria-selected='true'] {
   color: #fff;
-  background: #0b5d49;
+  background: #0a2342;
   box-shadow: 0 7px 18px rgba(10, 35, 66, 0.16);
 }
 
@@ -210,7 +210,7 @@ html.saad-reduce-motion *::after {
 
 .settings-form__intro p {
   margin: 3px 0 0;
-  color: #708079;
+  color: #5b6675;
   font-size: 0.8rem;
 }
 
@@ -224,7 +224,7 @@ html.saad-reduce-motion *::after {
 
 .settings-advanced > summary {
   cursor: pointer;
-  color: #0b5d49;
+  color: #0a2342;
   font-size: 0.86rem;
   font-weight: 900;
 }
@@ -265,7 +265,7 @@ html.saad-reduce-motion *::after {
   min-height: 40px;
   border: 1px solid rgba(10, 35, 66, 0.12);
   border-radius: 11px;
-  color: #0b5d49;
+  color: #0a2342;
   background: #fff;
   font: inherit;
   font-size: 0.8rem;
@@ -274,9 +274,9 @@ html.saad-reduce-motion *::after {
 }
 
 .settings-font-size button.is-active {
-  border-color: #0b5d49;
+  border-color: #0a2342;
   color: #fff;
-  background: #0b5d49;
+  background: #0a2342;
 }
 
 .account-danger-zone {
@@ -418,3 +418,14 @@ html.saad-reduce-motion *::after {
     transition-duration: 0.001ms !important;
   }
 }
+
+.settings-profile-hero__actions a, .settings-experience .settings-tabs button, .settings-font-size button, .account-danger-zone__open, .account-danger-zone__delete { min-height: 44px; font-size: .9rem; }
+.settings-form__intro p, .settings-accessibility__head small { font-size: .9rem; line-height: 1.65; }
+.settings-advanced > summary { min-height: 44px; line-height: 1.6; }
+
+/* One-action accessibility preset; individual settings remain adjustable. */
+.settings-simple-preset { min-height: 44px; border: 1px solid #d4a646; border-radius: 12px; padding: 10px 14px; background: #0a2342; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.settings-simple-preset:disabled { cursor: default; }
+.settings-simple-preset__hint { color: #5b6675; font-size: .875rem; line-height: 1.6; }
+[data-saad-theme='dark'] .settings-simple-preset { background: #e7c46a; color: #06172d; }
+[data-saad-theme='dark'] .settings-simple-preset__hint { color: #c5cdd7; }

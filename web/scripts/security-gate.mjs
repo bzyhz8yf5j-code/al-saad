@@ -34,6 +34,10 @@ if (!authProxy.includes('envelope.error?.message')) {
   throw new Error('Nested backend authentication errors are not surfaced safely');
 }
 
+if (!authProxy.includes("import { cache } from 'react'") || !authProxy.includes('const loadCurrentMember = cache(') || !authProxy.includes("cache: 'no-store'")) {
+  throw new Error('Current member must use only request-scoped React memoization, without persistent caching');
+}
+
 const authStatusRoute = await readFile('app/api/auth/status/route.ts', 'utf8');
 if (!authStatusRoute.includes("backendApiUrl('/health/ready')") || !authStatusRoute.includes("cache: 'no-store'")) {
   throw new Error('Authentication service readiness probe is missing or cacheable');
@@ -78,6 +82,16 @@ for (const marker of [
 const routeProxy = await readFile('proxy.ts', 'utf8');
 if (!routeProxy.includes('REFRESH_COOKIE') || !routeProxy.includes("'/security/:path*'")) {
   throw new Error('Protected-page refresh proxy or security matcher is missing');
+}
+
+for (const route of ['messages', 'notifications', 'supervision']) {
+  if (!routeProxy.includes(`'/${route}/:path*'`)) {
+    throw new Error(`Member utility route is missing refresh protection: ${route}`);
+  }
+}
+const refreshRoute = await readFile('app/api/auth/refresh/route.ts', 'utf8');
+if (!refreshRoute.includes('target.origin !== base.origin')) {
+  throw new Error('Authentication refresh redirect is missing same-origin validation');
 }
 
 const sectionRegistry = await readFile('lib/saad-sections.ts', 'utf8');

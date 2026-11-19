@@ -216,7 +216,7 @@ const resetOtp = await request('/otp/request', {
 });
 assert(resetOtp.response.status === 201, 'Password reset OTP request failed', resetOtp);
 
-const passwordReset = await request('/otp/password/reset', {
+const resetRequest = () => request('/otp/password/reset', {
   method: 'POST',
   body: JSON.stringify({
     email,
@@ -224,7 +224,12 @@ const passwordReset = await request('/otp/password/reset', {
     newPassword,
   }),
 });
-assert(passwordReset.response.status === 200, 'Password reset failed', passwordReset);
+const concurrentResets = await Promise.all([resetRequest(), resetRequest()]);
+assert(
+  concurrentResets.map((result) => result.response.status).sort((a, b) => a - b).join(',') === '200,400',
+  'Concurrent password reset code reuse was not rejected atomically',
+  concurrentResets,
+);
 
 const accessAfterPasswordReset = await request('/auth/me', {
   headers: bearer(rotatedTokens.accessToken),

@@ -222,7 +222,7 @@ body {
 }
 
 :root[data-saad-theme='dark'] .home-premium::after {
-  background: radial-gradient(circle, rgba(42, 157, 118, 0.12), transparent 68%);
+  background: radial-gradient(circle, rgba(212, 166, 70, 0.12), transparent 68%);
 }
 
 :root[data-saad-theme='dark'] .home-feature-card,
@@ -231,7 +231,7 @@ body {
 :root[data-saad-theme='dark'] .dashboard-daily__card,
 :root[data-saad-theme='dark'] .noor-progress__item,
 :root[data-saad-theme='dark'] .auth-card {
-  background-image: linear-gradient(150deg, rgba(20, 49, 42, 0.9), rgba(8, 26, 22, 0.9));
+  background-image: linear-gradient(150deg, rgba(13, 44, 80, 0.9), rgba(6, 23, 45, 0.9));
 }
 
 :root[data-saad-theme='dark'] .auth-main {
@@ -247,8 +247,8 @@ body {
 :root[data-saad-theme='dark'] .auth-aside {
   background:
     radial-gradient(circle at 12% 8%, rgba(226, 191, 88, 0.15), transparent 27%),
-    radial-gradient(circle at 89% 83%, rgba(42, 157, 118, 0.2), transparent 33%),
-    linear-gradient(145deg, #0d5b45 0%, #07352a 48%, #041611 100%);
+    radial-gradient(circle at 89% 83%, rgba(212, 166, 70, 0.2), transparent 33%),
+    linear-gradient(145deg, #0a2342 0%, #081d35 48%, #06172d 100%);
 }
 
 :root[data-saad-theme='dark'] .dashboard-daily__icon,
@@ -276,7 +276,7 @@ body {
 
 :root[data-saad-theme='dark'] .member-sidebar a:hover,
 :root[data-saad-theme='dark'] .member-sidebar a[aria-current='page'] {
-  background: rgba(42, 157, 118, 0.12);
+  background: rgba(212, 166, 70, 0.12);
 }
 
 @media (max-width: 680px) {

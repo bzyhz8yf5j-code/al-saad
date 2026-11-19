@@ -1,78 +1,77 @@
+import type { Route } from 'next';
 import Link from 'next/link';
 import { SaadIcon } from '@/components/brand/saad-icon';
 import { MemberStatusRail } from '@/components/member/member-status-rail';
 import { currentMember } from '@/lib/auth-proxy';
+import { authenticatedJson } from '@/lib/authenticated-api';
+import type { QuranProgress } from '../quran/page';
+import type { PrayerSchedule, PrayerName } from '@/components/prayer/prayer-settings-form';
 
-export const metadata = { title: 'الرئيسية' };
+export const metadata = { title: 'بيت السعد' };
 
-const mainDestinations = [
-  { href: '/majalis' as const, title: 'المجالس', description: 'مجالس القرآن والصوت في مكان واحد.', icon: 'majalis' },
-  { href: '/quran' as const, title: 'القرآن الكريم', description: 'اقرأ أو أكمل من موضعك المحفوظ.', icon: 'quran' },
-  { href: '/rahmat' as const, title: 'رحمات السعد', description: 'الدعاء و«نور باقٍ» من بوابة واحدة.', icon: 'rahmat' },
-  { href: '/family' as const, title: 'سعد الأسرة', description: 'مساحة الأسرة والورد المشترك.', icon: 'family' },
-  { href: '/messages' as const, title: 'الرسائل', description: 'محادثاتك في مكان واضح.', icon: 'community' },
-  { href: '/settings' as const, title: 'حسابي', description: 'ملفك وخصوصيتك وإعداداتك.', icon: 'settings' },
+const shortcuts = [
+  { href: '/majalis' as const, title: 'المجالس', icon: 'majalis' },
+  { href: '/rahmat' as const, title: 'رحمات', icon: 'rahmat' },
+  { href: '/family' as const, title: 'الأسرة', icon: 'family' },
+  { href: '/nearby' as const, title: 'قريب منك', icon: 'nearby' },
 ];
 
+const prayerNames: Record<PrayerName, string> = {
+  FAJR: 'الفجر', SUNRISE: 'الشروق', DHUHR: 'الظهر', ASR: 'العصر',
+  MAGHRIB: 'المغرب', ISHA: 'العشاء', NIGHT_PRAYER: 'قيام الليل',
+};
+
 export default async function DashboardPage() {
-  const member = await currentMember();
-  const displayName =
-    member?.profile?.displayName ??
-    member?.profile?.fullName ??
-    member?.email?.split('@')[0] ??
-    'عضو السعد';
+  const [member, progress, schedule] = await Promise.all([
+    currentMember(),
+    authenticatedJson<QuranProgress>('/quran/me/progress'),
+    authenticatedJson<PrayerSchedule>('/prayer-times/schedule?days=2'),
+  ]);
+  const displayName = member?.profile?.displayName ?? member?.profile?.fullName
+    ?? member?.email?.split('@')[0] ?? 'عضو السعد';
+  const page = progress?.pageNumber;
+  const savedPage = typeof page === 'number' && Number.isInteger(page) && page >= 1 && page <= 604 ? page : null;
+  // The backend calculates the next prayer at schedule generation time.
+  // Use that fresh, authenticated response rather than reading the clock during render.
+  const nextPrayer = schedule?.nextPrayer ?? null;
+  const resumeHref = (savedPage ? `/quran/mushaf/${savedPage}` : '/quran') as Route;
 
   return (
-    <>
-      <section className="dashboard-hero dashboard-hero--focused">
-        <div className="dashboard-hero__ornament" aria-hidden="true">✦</div>
-        <div className="dashboard-hero__content">
-          <span className="dashboard-hero__eyebrow">السعد</span>
-          <h1>أهلاً بك، {displayName}</h1>
-          <p>كل خدمة في مكانها الصحيح، وبأبسط صورة ممكنة.</p>
-        </div>
-      </section>
-
-      <section className="dashboard-focus" aria-labelledby="dashboard-focus-title">
-        <div className="dashboard-focus__heading">
-          <div>
-            <span className="eyebrow">الخدمات الأساسية</span>
-            <h2 id="dashboard-focus-title">اختر وجهتك</h2>
-          </div>
-        </div>
-
-        <div className="dashboard-quick dashboard-quick--focused">
-          {mainDestinations.map((item) => (
-            <Link className="dashboard-quick__item" href={item.href} key={item.href}>
-              <span className="dashboard-quick__icon">
-                <SaadIcon name={item.icon} size={25} />
-              </span>
-              <span className="dashboard-quick__copy">
-                <strong>{item.title}</strong>
-                <small>{item.description}</small>
-              </span>
-              <span className="dashboard-quick__arrow" aria-hidden="true">←</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {member?.publicId ? (
-        <MemberStatusRail
-          viewer={{ publicId: member.publicId, displayName }}
-        />
-      ) : null}
-
-      <nav className="dashboard-mobile-secondary" aria-label="خدمات إضافية">
-        <Link href="/mihrab">
-          <SaadIcon name="mihrab" size={20} />
-          <span><strong>محراب السعد</strong><small>الصلاة والمواقيت</small></span>
+    <section className="saad-home" aria-labelledby="saad-home-title">
+      <header className="saad-home__intro">
+        <h1 id="saad-home-title">بيت السعد</h1>
+        <p>أهلاً بك، {displayName}</p>
+      </header>
+      <Link className="saad-home__resume" href={resumeHref}>
+        <span className="saad-home__resume-icon"><SaadIcon name="quran" size={32} /></span>
+        <span className="saad-home__copy">
+          <strong>أكمل القرآن</strong>
+          <small>{savedPage ? `تابع من الصفحة ${savedPage}` : 'ابدأ القراءة أو تابع من موضعك المحفوظ'}</small>
+          <span className="saad-home__action">متابعة القراءة <SaadIcon name="chevron-left" size={16} /></span>
+        </span>
+      </Link>
+      <div className="saad-home__daily">
+        <Link className="saad-home__tile" href="/mihrab">
+          <SaadIcon name="mihrab" size={24} />
+          <strong>الصلاة القادمة</strong>
+          <small>{nextPrayer ? `${prayerNames[nextPrayer.prayer]} · ${nextPrayer.local}` : 'عرض المواقيت'}</small>
         </Link>
-        <Link href="/community">
-          <SaadIcon name="community" size={20} />
-          <span><strong>مجتمع السعد</strong><small>الأعضاء وقريب منك</small></span>
+        <Link className="saad-home__tile" href="/today">
+          <SaadIcon name="wird" size={24} />
+          <strong>خطوة اليوم</strong>
+          <small>نور اليوم</small>
         </Link>
+      </div>
+      <nav className="saad-home__shortcuts" aria-label="اختصارات بيت السعد">
+        {shortcuts.map((item) => (
+          <Link href={item.href} key={item.href}>
+            <SaadIcon name={item.icon} size={24} />
+            <span>{item.title}</span>
+          </Link>
+        ))}
       </nav>
-    </>
+      {member?.publicId ? <MemberStatusRail viewer={{ publicId: member.publicId, displayName }} /> : null}
+      <Link className="saad-home__more" href="/community">مجتمع السعد <SaadIcon name="chevron-left" size={16} /></Link>
+    </section>
   );
 }

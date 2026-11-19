@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { SaadIcon } from '@/components/brand/saad-icon';
 import { MemberAvatar } from '@/components/member/member-avatar';
 import { csrfFetch } from '@/lib/csrf-fetch';
+import { appendThreadMessage, acceptsThreadSnapshot } from '@/lib/message-thread';
 
 export type ConversationParticipant = {
   publicId: string;
@@ -174,12 +175,18 @@ function messageAudioUrl(conversationId: string, messageId: string): string {
   return `/api/messages/conversations/${encodeURIComponent(conversationId)}/messages/${encodeURIComponent(messageId)}/audio`;
 }
 
+// Re-read visibility on every call: an awaited request can outlive a tab change.
+function isDocumentHidden(): boolean {
+  return document.visibilityState === 'hidden';
+}
+
 export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPage }) {
   const [conversations, setConversations] = useState(initialPage.results);
   const [selectedId, setSelectedId] = useState(initialPage.results[0]?.publicId ?? '');
   const [messages, setMessages] = useState<DirectMessage[]>([]);
   const [filter, setFilter] = useState('');
-  const [draft, setDraft] = useState('');
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const draft = drafts[selectedId] ?? '';
   const [loadingThread, setLoadingThread] = useState(false);
   const [sending, setSending] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -190,9 +197,15 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
   const [memberSearching, setMemberSearching] = useState(false);
   const [openingMember, setOpeningMember] = useState('');
   const [recording, setRecording] = useState(false);
+  const [startingRecording, setStartingRecording] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
   const [voiceDraft, setVoiceDraft] = useState<VoiceDraft | null>(null);
 
+  const selectedIdRef = useRef(selectedId);
+  const sendingRef = useRef(false);
+  const messageRevisionRef = useRef(0);
+  const microphoneRequestRef = useRef(false);
+  const mountedRef = useRef(true);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<Blob[]>([]);
@@ -217,59 +230,97 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
     if (!selectedId) return;
 
     let cancelled = false;
-    async function loadThread() {
-      setLoadingThread(true);
-      setStatus('');
+    let inFlight = false;
+    const abort = new AbortController();
+
+    async function loadThread(initial = false) {
+      if (cancelled || inFlight || sendingRef.current || isDocumentHidden()) return;
+      if (!navigator.onLine) {
+        if (initial) setStatus('أنت دون اتصال؛ ستظهر المحادثة عند عودة الإنترنت.');
+        return;
+      }
+      inFlight = true;
+      const revision = messageRevisionRef.current;
+      if (initial) {
+        setLoadingThread(true);
+        setStatus('');
+      }
       try {
         const response = await fetch(
           `/api/messages/conversations/${encodeURIComponent(selectedId)}/messages?limit=50`,
-          { cache: 'no-store' },
+          { cache: 'no-store', signal: abort.signal },
         );
         if (!response.ok) throw new Error(await errorMessage(response));
         const page = await readJson<MessagePage>(response);
-        if (!cancelled) {
-          setMessages(page?.messages ?? []);
-          setConversations((current) =>
-            current.map((conversation) =>
-              conversation.publicId === selectedId
-                ? { ...conversation, unreadCount: 0 }
-                : conversation,
-            ),
-          );
+        if (cancelled || !page || sendingRef.current || isDocumentHidden() ||
+            !acceptsThreadSnapshot(selectedIdRef.current, selectedId, messageRevisionRef.current, revision, page)) return;
+        setMessages(page.messages);
+        setStatus((current) => current === 'أنت دون اتصال؛ ستظهر المحادثة عند عودة الإنترنت.' ? '' : current);
+        if (initial || page.messages.some((message) => !message.sentByMe && !message.readAt && !message.isDeleted)) {
+          if (isDocumentHidden() || selectedIdRef.current !== selectedId) return;
+          const read = await csrfFetch(`/api/messages/conversations/${encodeURIComponent(selectedId)}/read`, {
+            method: 'PATCH',
+            signal: abort.signal,
+          });
+          if (read.ok && !cancelled && selectedIdRef.current === selectedId) {
+            setConversations((current) =>
+              current.map((conversation) =>
+                conversation.publicId === selectedId
+                  ? { ...conversation, unreadCount: 0 }
+                  : conversation,
+              ),
+            );
+          }
         }
-        void csrfFetch(`/api/messages/conversations/${encodeURIComponent(selectedId)}/read`, {
-          method: 'PATCH',
-        });
       } catch (error) {
-        if (!cancelled) {
-          setMessages([]);
+        if (!cancelled && initial && selectedIdRef.current === selectedId) {
           setStatus(error instanceof Error ? error.message : 'تعذر تحميل المحادثة');
         }
       } finally {
-        if (!cancelled) setLoadingThread(false);
+        inFlight = false;
+        if (!cancelled && selectedIdRef.current === selectedId) setLoadingThread(false);
       }
     }
 
-    void loadThread();
+    void loadThread(true);
+    // Reuse the existing REST API; no paid realtime service or background polling.
+    const timer = window.setInterval(() => void loadThread(), 30_000);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void loadThread();
+    };
+    const onOnline = () => { if (!isDocumentHidden()) void loadThread(); };
+    window.addEventListener('online', onOnline);
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
       cancelled = true;
+      abort.abort();
+      window.clearInterval(timer);
+      window.removeEventListener('online', onOnline);
+      document.removeEventListener('visibilitychange', onVisible);
     };
   }, [selectedId]);
 
   useEffect(() => {
     if (!selectedId) return;
     let cancelled = false;
+    let inFlight = false;
+    const abort = new AbortController();
 
     async function updatePresence() {
+      if (cancelled || inFlight || isDocumentHidden() || !navigator.onLine) return;
+      inFlight = true;
       try {
-        void csrfFetch('/api/messages/presence/heartbeat', { method: 'PATCH' });
-        const response = await fetch(
-          `/api/messages/conversations/${encodeURIComponent(selectedId)}/presence`,
-          { cache: 'no-store' },
-        );
+        // Await both requests so a rejected heartbeat cannot become an unhandled rejection.
+        const [, response] = await Promise.all([
+          csrfFetch('/api/messages/presence/heartbeat', { method: 'PATCH', signal: abort.signal }),
+          fetch(
+            `/api/messages/conversations/${encodeURIComponent(selectedId)}/presence`,
+            { cache: 'no-store', signal: abort.signal },
+          ),
+        ]);
         if (!response.ok) return;
         const presence = await readJson<PresenceResponse>(response);
-        if (!presence || cancelled) return;
+        if (!presence || cancelled || isDocumentHidden() || selectedIdRef.current !== selectedId) return;
         setConversations((current) =>
           current.map((conversation) =>
             conversation.publicId === selectedId
@@ -286,14 +337,20 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
         );
       } catch {
         // Presence is supplementary and must never interrupt messaging.
+      } finally {
+        inFlight = false;
       }
     }
 
     void updatePresence();
     const timer = window.setInterval(() => void updatePresence(), 30_000);
+    const onOnline = () => void updatePresence();
+    window.addEventListener('online', onOnline);
     return () => {
       cancelled = true;
+      abort.abort();
       window.clearInterval(timer);
+      window.removeEventListener('online', onOnline);
     };
   }, [selectedId]);
 
@@ -312,13 +369,30 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
   useEffect(() => {
     return () => {
       if (voiceDraft) URL.revokeObjectURL(voiceDraft.url);
-      if (recorderRef.current?.state === 'recording') {
-        cancelRecordingRef.current = true;
-        recorderRef.current.stop();
-      }
-      streamRef.current?.getTracks().forEach((track) => track.stop());
     };
   }, [voiceDraft]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      cancelRecordingRef.current = true;
+      if (recorderRef.current?.state === 'recording') recorderRef.current.stop();
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+    };
+  }, []);
+
+  function selectConversation(id: string) {
+    if (id === selectedIdRef.current || sendingRef.current ||
+        microphoneRequestRef.current || recorderRef.current) return;
+    selectedIdRef.current = id;
+    messageRevisionRef.current += 1;
+    setMessages([]);
+    setLoadingThread(Boolean(id));
+    setStatus('');
+    setVoiceDraft(null);
+    setSelectedId(id);
+  }
 
   async function refreshInbox() {
     if (refreshing) return;
@@ -329,12 +403,14 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
       if (!response.ok) throw new Error(await errorMessage(response));
       const page = await readJson<ConversationPage>(response);
       const next = page?.results ?? [];
-      setConversations(next);
-      if (selectedId && !next.some((conversation) => conversation.publicId === selectedId)) {
-        setSelectedId(next[0]?.publicId ?? '');
-      } else if (!selectedId && next.length) {
-        setSelectedId(next[0].publicId);
-      }
+      const active = selectedIdRef.current;
+      setConversations((current) => {
+        const retained = current.find((conversation) => conversation.publicId === active);
+        return retained && !next.some((conversation) => conversation.publicId === active)
+          ? [...next, retained]
+          : next;
+      });
+      if (!active && next.length) selectConversation(next[0].publicId);
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'تعذر تحديث الرسائل');
     } finally {
@@ -344,14 +420,17 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
 
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selected || sending) return;
+    if (!selected || sendingRef.current || microphoneRequestRef.current || recorderRef.current) return;
+    const conversationId = selected.publicId;
     const body = draft.trim();
-    if (!body || body.length > 4000) return;
+    if (conversationId !== selectedIdRef.current || !body || body.length > 4000) return;
+    sendingRef.current = true;
+    messageRevisionRef.current += 1;
     setSending(true);
     setStatus('');
     try {
       const response = await csrfFetch(
-        `/api/messages/conversations/${encodeURIComponent(selected.publicId)}/messages`,
+        `/api/messages/conversations/${encodeURIComponent(conversationId)}/messages`,
         {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
@@ -360,33 +439,41 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
       );
       if (!response.ok) throw new Error(await errorMessage(response));
       const message = await readJson<DirectMessage>(response);
-      if (message) setMessages((current) => [...current, message]);
-      setDraft('');
+      if (!message || message.conversationPublicId !== conversationId) throw new Error('تعذر تأكيد إرسال الرسالة');
+      if (selectedIdRef.current === conversationId) {
+        setMessages((current) => appendThreadMessage(current, message, conversationId));
+        setDrafts((current) => current[conversationId] === draft ? { ...current, [conversationId]: '' } : current);
+      }
       void refreshInbox();
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'تعذر إرسال الرسالة');
     } finally {
+      sendingRef.current = false;
       setSending(false);
     }
   }
 
   function clearVoiceDraft() {
-    setVoiceDraft((current) => {
-      if (current) URL.revokeObjectURL(current.url);
-      return null;
-    });
+    setVoiceDraft(null);
   }
 
   async function startRecording() {
-    if (recording || sending || !selected) return;
+    if (recorderRef.current || sendingRef.current || microphoneRequestRef.current || !selected) return;
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
       setStatus('التسجيل الصوتي غير مدعوم في هذا المتصفح.');
       return;
     }
+    const conversationId = selected.publicId;
+    microphoneRequestRef.current = true;
+    setStartingRecording(true);
     clearVoiceDraft();
     setStatus('');
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (!mountedRef.current || selectedIdRef.current !== conversationId) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
       streamRef.current = stream;
       const candidates = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg'];
       const mimeType = candidates.find((candidate) => MediaRecorder.isTypeSupported(candidate));
@@ -411,7 +498,7 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
         recorderRef.current = null;
         setRecording(false);
         setRecordSeconds(0);
-        if (cancelled || blob.size === 0) return;
+        if (!mountedRef.current || selectedIdRef.current !== conversationId || cancelled || blob.size === 0) return;
         setVoiceDraft({
           blob,
           url: URL.createObjectURL(blob),
@@ -424,7 +511,11 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
     } catch {
       streamRef.current?.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
-      setStatus('تعذر تشغيل الميكروفون. تأكد من السماح للسعد باستخدامه.');
+      recorderRef.current = null;
+      if (mountedRef.current) setStatus('تعذر تشغيل الميكروفون. تأكد من السماح للسعد باستخدامه.');
+    } finally {
+      microphoneRequestRef.current = false;
+      if (mountedRef.current) setStartingRecording(false);
     }
   }
 
@@ -435,7 +526,11 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
   }
 
   async function sendVoice() {
-    if (!selected || !voiceDraft || sending) return;
+    if (!selected || !voiceDraft || sendingRef.current) return;
+    const conversationId = selected.publicId;
+    if (conversationId !== selectedIdRef.current) return;
+    sendingRef.current = true;
+    messageRevisionRef.current += 1;
     setSending(true);
     setStatus('');
     try {
@@ -443,17 +538,21 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
       form.append('audio', voiceDraft.blob, voiceFilename(voiceDraft.mimeType));
       form.append('durationMs', String(voiceDraft.durationMs));
       const response = await csrfFetch(
-        `/api/messages/conversations/${encodeURIComponent(selected.publicId)}/voice`,
+        `/api/messages/conversations/${encodeURIComponent(conversationId)}/voice`,
         { method: 'POST', body: form },
       );
       if (!response.ok) throw new Error(await errorMessage(response));
       const message = await readJson<DirectMessage>(response);
-      if (message) setMessages((current) => [...current, message]);
-      clearVoiceDraft();
+      if (!message || message.conversationPublicId !== conversationId) throw new Error('تعذر تأكيد إرسال التسجيل');
+      if (selectedIdRef.current === conversationId) {
+        setMessages((current) => appendThreadMessage(current, message, conversationId));
+        clearVoiceDraft();
+      }
       void refreshInbox();
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'تعذر إرسال الرسالة الصوتية');
     } finally {
+      sendingRef.current = false;
       setSending(false);
     }
   }
@@ -480,7 +579,7 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
   }
 
   async function openDirect(member: MemberResult) {
-    if (openingMember || !member.canDirectMessage) return;
+    if (openingMember || !member.canDirectMessage || sendingRef.current || microphoneRequestRef.current || recorderRef.current) return;
     setOpeningMember(member.publicId);
     setStatus('');
     try {
@@ -497,7 +596,7 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
           ? current.map((item) => (item.publicId === conversation.publicId ? conversation : item))
           : [conversation, ...current];
       });
-      setSelectedId(conversation.publicId);
+      selectConversation(conversation.publicId);
       setNewChatOpen(false);
       setMemberQuery('');
       setMemberResults([]);
@@ -587,7 +686,7 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
                     </div>
                     <button
                       type="button"
-                      disabled={!member.canDirectMessage || Boolean(openingMember)}
+                      disabled={!member.canDirectMessage || Boolean(openingMember) || sending || recording || startingRecording}
                       onClick={() => void openDirect(member)}
                     >
                       {openingMember === member.publicId
@@ -610,7 +709,8 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
                 className={`messages-conversation${selectedId === conversation.publicId ? ' is-active' : ''}`}
                 key={conversation.publicId}
                 type="button"
-                onClick={() => setSelectedId(conversation.publicId)}
+                disabled={sending || recording || startingRecording}
+                onClick={() => selectConversation(conversation.publicId)}
               >
                 <span className="messages-avatar-wrap">
                   <MemberAvatar
@@ -748,7 +848,7 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
               <form className="messages-composer messages-composer--voice" onSubmit={send}>
                 <textarea
                   value={draft}
-                  onChange={(event) => setDraft(event.target.value)}
+                  onChange={(event) => setDrafts((current) => ({ ...current, [selectedId]: event.target.value }))}
                   maxLength={4000}
                   rows={1}
                   placeholder="اكتب رسالة…"
@@ -758,7 +858,7 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
                   className="messages-mic"
                   type="button"
                   onClick={() => void startRecording()}
-                  disabled={sending}
+                  disabled={sending || startingRecording}
                   aria-label="تسجيل رسالة صوتية"
                 >
                   🎙️
@@ -766,7 +866,7 @@ export function MessagesWorkspace({ initialPage }: { initialPage: ConversationPa
                 <button
                   className="messages-send"
                   type="submit"
-                  disabled={sending || !draft.trim()}
+                  disabled={sending || startingRecording || !draft.trim()}
                 >
                   {sending ? 'جارٍ الإرسال…' : 'إرسال'}
                 </button>

@@ -91,6 +91,14 @@ export class AuthService {
         },
       },
       select: { id: true },
+    }).catch((error: unknown) => {
+      // A concurrent registration may pass the preliminary lookup but lose
+      // the database uniqueness race. Return the same conflict as above.
+      if (typeof error === 'object' && error !== null &&
+          'code' in error && error.code === 'P2002') {
+        throw new ConflictException('Email, phone, or username is unavailable');
+      }
+      throw error;
     });
 
     return this.createSession(user.id);
@@ -135,7 +143,7 @@ export class AuthService {
       ? await compare(dto.password, user.passwordHash)
       : false;
 
-    if (!user || !valid || user.status !== 'ACTIVE') {
+    if (!user || !valid || user.status !== 'ACTIVE' || user.deletedAt !== null) {
       await this.recordLoginAttempt(
         user?.id,
         identifierHash,
@@ -208,9 +216,10 @@ export class AuthService {
         normalizedPhone: true,
         normalizedUsername: true,
         status: true,
+        deletedAt: true,
       },
     });
-    if (!user || user.status !== 'ACTIVE') {
+    if (!user || user.status !== 'ACTIVE' || user.deletedAt !== null) {
       throw new UnauthorizedException('Account is not available');
     }
 
@@ -255,6 +264,7 @@ export class AuthService {
           status: 'ACTIVE',
           refreshTokenHash: tokenHash,
           refreshExpiresAt: { gt: rotatedAt },
+          user: { is: { status: 'ACTIVE', deletedAt: null } },
         },
         data: {
           status: 'REVOKED',

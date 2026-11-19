@@ -73,7 +73,7 @@
 .messages-recorder {
   grid-template-columns: auto auto 1fr auto;
   align-items: center;
-  color: #153f36;
+  color: #14263f;
 }
 
 .messages-recording-dot {
@@ -110,7 +110,7 @@
 }
 
 html[data-saad-theme='dark'] .messages-online-dot {
-  border-color: #0d2b22;
+  border-color: #0d2c50;
 }
 
 html[data-saad-theme='dark'] .messages-chat__person small.is-online {
@@ -122,7 +122,7 @@ html[data-saad-theme='dark'] .messages-recorder,
 html[data-saad-theme='dark'] .messages-voice-draft,
 html[data-saad-theme='dark'] .messages-voice-cancel {
   color: rgba(255, 255, 255, 0.86);
-  background: rgba(11, 36, 29, 0.92);
+  background: rgba(13, 44, 80, 0.92);
 }
 
 @media (max-width: 760px) {
@@ -146,3 +146,7 @@ html[data-saad-theme='dark'] .messages-voice-cancel {
     grid-column: 1 / -1;
   }
 }
+
+.messages-voice-cancel { min-height: 44px; font-size: .875rem; }
+.messages-voice-actions { flex-wrap: wrap; }
+@media (prefers-reduced-motion: reduce) { .messages-recording-dot { animation: none; } }

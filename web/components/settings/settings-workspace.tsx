@@ -301,9 +301,18 @@ export function SettingsWorkspace({
 
           <div className="settings-accessibility">
             <div className="settings-accessibility__head">
-              <strong>سهولة القراءة والحركة</strong>
+              <strong>سهولة الاستخدام</strong>
               <small>هذه الخيارات خاصة بهذا الجهاز ويمكن تغييرها فوراً.</small>
             </div>
+            <button
+              className="settings-simple-preset"
+              type="button"
+              onClick={() => updateAccessibility('large', true)}
+              disabled={fontSize === 'large' && reduceMotion}
+            >
+              {fontSize === 'large' && reduceMotion ? 'واجهة أبسط مفعّلة' : 'تفعيل واجهة أبسط'}
+            </button>
+            <small className="settings-simple-preset__hint">خط أكبر وحركة أقل. يمكنك تعديل كل خيار بشكل مستقل أدناه.</small>
             <div>
               <span className="field-label">حجم الخط</span>
               <div className="settings-font-size" aria-label="حجم الخط">

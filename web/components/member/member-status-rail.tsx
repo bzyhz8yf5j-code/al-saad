@@ -50,10 +50,10 @@ async function responseMessage(response: Response): Promise<string> {
   }
 }
 
-async function fetchStatusData(): Promise<StatusData> {
+async function fetchStatusData(signal?: AbortSignal): Promise<StatusData> {
   const [mineResponse, feedResponse] = await Promise.all([
-    fetch('/api/statuses/mine', { cache: 'no-store' }),
-    fetch('/api/statuses/feed', { cache: 'no-store' }),
+    fetch('/api/statuses/mine', { cache: 'no-store', signal }),
+    fetch('/api/statuses/feed', { cache: 'no-store', signal }),
   ]);
   if (!mineResponse.ok || !feedResponse.ok) throw new Error('تعذر تحميل الحالات حالياً');
   const [mineBody, feedBody] = await Promise.all([mineResponse.json(), feedResponse.json()]);
@@ -110,7 +110,8 @@ export function MemberStatusRail({ viewer }: { viewer: Viewer }) {
 
   useEffect(() => {
     let current = true;
-    void fetchStatusData()
+    const controller = new AbortController();
+    void fetchStatusData(controller.signal)
       .then((data) => {
         if (!current) return;
         setMine(data.mine);
@@ -124,6 +125,7 @@ export function MemberStatusRail({ viewer }: { viewer: Viewer }) {
       });
     return () => {
       current = false;
+      controller.abort();
     };
   }, []);
 
@@ -464,6 +466,7 @@ function StatusViewer({ group, onClose, onDeleted }: {
 
   async function remove() {
     if (!item.ownedByViewer || deleting) return;
+    if (!window.confirm('هل تريد حذف هذه الحالة؟ لا يمكن التراجع عن الحذف.')) return;
     setDeleting(true);
     setMessage('');
     try {

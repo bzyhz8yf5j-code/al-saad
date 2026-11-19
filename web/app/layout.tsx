@@ -80,7 +80,7 @@ export const viewport: Viewport = {
   ],
 };
 
-const themeBootstrap = `(function(){try{var k='al-saad-theme';var m=localStorage.getItem(k)||'system';if(m!=='system'&&m!=='light'&&m!=='dark')m='system';var r=m==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):m;var d=document.documentElement;d.dataset.saadTheme=r;d.dataset.theme=r;d.dataset.saadThemeMode=m;d.style.colorScheme=r;}catch(e){}})();`;
+const themeBootstrap = `(function(){try{var k='al-saad-theme';var m=localStorage.getItem(k)||'system';if(m!=='system'&&m!=='light'&&m!=='dark')m='system';var r=m==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):m;var d=document.documentElement;d.dataset.saadTheme=r;d.dataset.theme=r;d.dataset.saadThemeMode=m;d.style.colorScheme=r;var f=localStorage.getItem('alSaadFontSize');d.dataset.saadFontSize=f==='small'||f==='large'?f:'standard';d.classList.toggle('saad-reduce-motion',localStorage.getItem('alSaadReduceMotion')==='1');}catch(e){}})();`;
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (

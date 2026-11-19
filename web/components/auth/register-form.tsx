@@ -60,7 +60,7 @@ export function RegisterForm() {
       setError('تأكد من رقم الهاتف بعد اختيار الدولة.');
       return false;
     }
-    if (contactMode === 'email' && !email.trim().includes('@')) {
+    if ((contactMode === 'email' || email.trim()) && !email.trim().includes('@')) {
       setError('اكتب بريداً إلكترونياً صالحاً.');
       return false;
     }
@@ -107,7 +107,7 @@ export function RegisterForm() {
         body: JSON.stringify({
           fullName: fullName.trim(),
           username: username.trim(),
-          email: contactMode === 'email' ? email.trim() : undefined,
+          email: email.trim() || undefined,
           phone: contactMode === 'phone' ? phone : undefined,
           password,
           gender,
@@ -178,7 +178,9 @@ export function RegisterForm() {
                   <span className="phone-entry__prefix" aria-hidden="true">{selectedPhoneCountry.flag} {selectedPhoneCountry.dialCode}</span>
                   <input id="phoneLocal" value={phoneLocal} onChange={(event) => setPhoneLocal(event.target.value)} type="tel" inputMode="tel" autoComplete="tel-national" required maxLength={20} placeholder="7XXXXXXXXX" />
                 </div>
-                <span className="field__hint">إذا لم تكن خدمة SMS متاحة حالياً سنطلب منك استخدام البريد حتى لا تنشئ حساباً يصعب استعادته.</span>
+                <label htmlFor="recoveryEmail">بريد إلكتروني للاستعادة (اختياري)</label>
+                <input id="recoveryEmail" value={email} onChange={(event) => setEmail(event.target.value)} type="email" autoComplete="email" placeholder="name@example.com" />
+                <span className="field__hint">أضف بريداً للاستعادة إذا لم تتوفر خدمة الرسائل النصية. يمكنك الدخول لاحقاً برقم الهاتف وكلمة المرور.</span>
               </div>
             ) : (
               <div className="field field--full">

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { acceptsThreadSnapshot, appendThreadMessage } from '../lib/message-thread.ts';
 
 function read(relativePath) {
   return readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8');
@@ -70,6 +71,32 @@ assert(
   'online-status privacy control is missing from settings',
 );
 
+// TS2367 regression: TypeScript narrows direct visibilityState checks across awaits.
+// Keep the runtime re-read through a boolean helper both before and after fetching.
+assert(workspace.includes("function isDocumentHidden(): boolean {"), 'document visibility boolean helper missing');
+assert(workspace.includes("return document.visibilityState === 'hidden';"), 'visibility must be read live');
+assert(workspace.includes('sendingRef.current || isDocumentHidden()) return;'), 'hidden-tab polling guard missing');
+assert(workspace.includes('sendingRef.current || isDocumentHidden() ||'), 'post-fetch hidden-tab guard missing');
+assert(workspace.includes('if (isDocumentHidden() || selectedIdRef.current !== selectedId) return;'), 'read-receipt visibility recheck missing');
+
+assert(workspace.includes('if (!navigator.onLine) {'), 'offline thread polling guard missing');
+assert(workspace.includes("window.addEventListener('online', onOnline)"), 'reconnect refresh missing');
+assert(workspace.includes("window.removeEventListener('online', onOnline)"), 'reconnect cleanup missing');
+assert(workspace.includes('const [, response] = await Promise.all(['), 'heartbeat rejection must be handled');
+
+const first = { publicId: 'msg_first', conversationPublicId: 'conv_a' };
+const second = { publicId: 'msg_second', conversationPublicId: 'conv_a' };
+const other = { publicId: 'msg_other', conversationPublicId: 'conv_b' };
+const page = { conversationPublicId: 'conv_a', messages: [first] };
+assert(acceptsThreadSnapshot('conv_a', 'conv_a', 1, 1, page), 'valid thread snapshot rejected');
+assert(!acceptsThreadSnapshot('conv_b', 'conv_a', 1, 1, page), 'stale selection accepted');
+assert(!acceptsThreadSnapshot('conv_a', 'conv_a', 2, 1, page), 'stale pre-send snapshot accepted');
+assert(!acceptsThreadSnapshot('conv_a', 'conv_a', 1, 1, { ...page, conversationPublicId: 'conv_b' }), 'wrong response thread accepted');
+assert(!acceptsThreadSnapshot('conv_a', 'conv_a', 1, 1, { ...page, messages: [other] }), 'cross-thread message accepted');
+assert(appendThreadMessage([first], second, 'conv_a').length === 2, 'new message was lost');
+assert(appendThreadMessage([first], first, 'conv_a').length === 1, 'message was duplicated');
+assert(appendThreadMessage([first], other, 'conv_a').length === 1, 'message was inserted into the wrong conversation');
+
 console.log(
-  'Al-Saad messaging Web release gate passed: proxy identifiers, voice, protected audio, presence, friendly errors, and privacy controls are locked.',
+  'Al-Saad messaging Web release gate passed: proxy identifiers, voice, protected audio, presence, privacy, and thread isolation.',
 );

@@ -335,6 +335,40 @@ assert(
   forcedMutedMicDenied,
 );
 
+// A self-mute or leaving and rejoining must not clear the supervisor's mute.
+const selfMute = await request(`/groups/${groupPublicId}/live-session/v2/mic`, {
+  method: 'PATCH',
+  headers: bearer(listener.accessToken),
+  body: JSON.stringify({ enabled: false }),
+});
+assert(selfMute.response.status === 200, 'Forced-muted participant could not self-mute safely', selfMute);
+const legacyOfferWhileMuted = await request(`/groups/${groupPublicId}/live-session/signals`, {
+  method: 'POST',
+  headers: bearer(listener.accessToken),
+  body: JSON.stringify({
+    targetMemberPublicId: host.publicId,
+    kind: 'OFFER',
+    payload: { type: 'offer', sdp: 'unauthorized-smoke-offer' },
+  }),
+});
+assert(legacyOfferWhileMuted.response.status === 403, 'Forced mute bypassed via legacy offer', legacyOfferWhileMuted);
+const leaveWhileMuted = await request(`/groups/${groupPublicId}/live-session/v2/leave`, {
+  method: 'POST',
+  headers: bearer(listener.accessToken),
+});
+assert(leaveWhileMuted.response.status === 201, 'Forced-muted speaker could not leave', leaveWhileMuted);
+const rejoinWhileMuted = await request(`/groups/${groupPublicId}/live-session/v2/join`, {
+  method: 'POST',
+  headers: bearer(listener.accessToken),
+});
+assert(rejoinWhileMuted.response.status === 201, 'Forced-muted speaker could not rejoin', rejoinWhileMuted);
+const reopenWhileMuted = await request(`/groups/${groupPublicId}/live-session/v2/mic`, {
+  method: 'PATCH',
+  headers: bearer(listener.accessToken),
+  body: JSON.stringify({ enabled: true }),
+});
+assert(reopenWhileMuted.response.status === 403, 'Forced mute bypassed by self-mute or rejoin', reopenWhileMuted);
+
 const releaseMute = await request(
   `/groups/${groupPublicId}/live-session/v2/participants/${listener.publicId}/unmute`,
   {
@@ -508,6 +542,25 @@ assert(
   bannedRejoin.response.status === 403,
   'Session-banned participant rejoined the live session',
   bannedRejoin,
+);
+
+// The older endpoint shares the same participant table and must not bypass a V2 ban.
+const bannedLegacyRejoin = await request(`/groups/${groupPublicId}/live-session/join`, {
+  method: 'POST',
+  headers: bearer(listener.accessToken),
+});
+assert(
+  bannedLegacyRejoin.response.status === 403,
+  'Session-banned participant bypassed moderation via legacy join',
+  bannedLegacyRejoin,
+);
+const bannedLegacySignals = await request(`/groups/${groupPublicId}/live-session/signals`, {
+  headers: bearer(listener.accessToken),
+});
+assert(
+  bannedLegacySignals.response.status === 403,
+  'Session-banned participant accessed legacy signals',
+  bannedLegacySignals,
 );
 
 const archive = await request(`/groups/${groupPublicId}/live-session/v2/archive`, {

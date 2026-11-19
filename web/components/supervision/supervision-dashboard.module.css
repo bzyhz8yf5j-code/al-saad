@@ -123,7 +123,7 @@
 
 .statCard strong {
   align-self: end;
-  color: #173d36;
+  color: #14263f;
   font-size: 1.9rem;
   line-height: 1;
 }
@@ -163,7 +163,7 @@
 
 .panelHeading h2 {
   margin: 4px 0 0;
-  color: #173d36;
+  color: #14263f;
   font-size: 1.3rem;
 }
 
@@ -196,12 +196,12 @@
   height: 44px;
   place-items: center;
   border-radius: 14px;
-  background: #eaf2ee;
-  color: #1d4c43;
+  background: #e8eef6;
+  color: #0a2342;
 }
 
 .roleCatalogCard strong {
-  color: #173d36;
+  color: #14263f;
   font-size: 0.95rem;
 }
 
@@ -235,7 +235,7 @@
 
 .roleCatalogCard dd {
   margin: 0;
-  color: #234e45;
+  color: #14263f;
   font-size: 0.95rem;
   font-weight: 850;
 }
@@ -262,7 +262,7 @@
   border: 1px solid rgba(35, 76, 67, 0.16);
   border-radius: 14px;
   background: #fff;
-  color: #1e443d;
+  color: #14263f;
   font: inherit;
   outline: none;
 }
@@ -303,7 +303,7 @@
   min-height: 44px;
   padding: 0 20px;
   border: 0;
-  background: #1d4c43;
+  background: #0a2342;
   color: #fff;
 }
 
@@ -485,7 +485,7 @@
 
 .primaryButton {
   border: 0;
-  background: #1d4c43;
+  background: #0a2342;
   color: #fff;
 }
 
@@ -613,21 +613,21 @@
 }
 
 :global(html[data-theme='dark']) .filters {
-  background: rgba(8, 23, 21, 0.52);
+  background: rgba(6, 23, 45, 0.52);
 }
 
 :global(html[data-theme='dark']) .filters input,
 :global(html[data-theme='dark']) .filters select,
 :global(html[data-theme='dark']) .reasonRow input {
   border-color: rgba(212, 166, 70, 0.15);
-  background: rgba(7, 20, 19, 0.78);
+  background: rgba(6, 23, 45, 0.78);
   color: #edf3ef;
 }
 
 :global(html[data-theme='dark']) .primaryAdminCard {
   background:
     radial-gradient(circle at 100% 0, rgba(212, 166, 70, 0.13), transparent 38%),
-    rgba(18, 38, 34, 0.52);
+    rgba(13, 44, 80, 0.52);
 }
 
 :global(html[data-theme='dark']) .primaryAdminBadge,
@@ -756,3 +756,18 @@
     height: 40px;
   }
 }
+
+.hero h1 { font-size: clamp(1.55rem, 4vw, 2.25rem); }
+.hero p { font-size: 1rem; line-height: 1.7; }
+.statCard { min-height: 94px; }
+.statCard span, .roleCatalogCard p, .controlLabel { font-size: .875rem; }
+.heroActions button, .reasonRow input, .roleButton, .roleButtonActive, .pagination button, .primaryButton, .dangerButton { min-height: 44px; }
+.filters input, .filters select, .reasonRow input { font-size: 1rem; }
+.shell :is(button,input,select):focus-visible { outline: 3px solid #8b6729; outline-offset: 2px; }
+:global(html[data-theme='dark']) .shell :is(button,input,select):focus-visible { outline-color: #e7c46a; }
+@media(max-width:480px) {
+  .stats { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .statCard { padding: 12px; min-width: 0; }
+  .statCard strong { font-size: 1.5rem; }
+}
+@media(max-width:340px) { .stats { grid-template-columns: 1fr; } }

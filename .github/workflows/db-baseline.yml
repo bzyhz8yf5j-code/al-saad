@@ -37,6 +37,7 @@ concurrency:
 
 jobs:
   baseline:
+    if: ${{ github.event_name != 'workflow_dispatch' || github.ref != 'refs/heads/circleci-project-setup' }}
     name: Apply and smoke-test committed database migrations
     runs-on: ubuntu-latest
 
@@ -195,3 +196,50 @@ jobs:
           path: |
             .tmp/al_saad_db1.dump
             .tmp/db1-seed-recovery/**
+
+  # Existing manual workflow is on default branch; run its candidate-branch revision
+  # without merging to main or triggering Render production autodeploy.
+  mobile-production-backup:
+    name: Encrypted production public-schema backup (manual, isolated restore)
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/circleci-project-setup' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_only
+          POSTGRES_DB: al_saad_restore
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d al_saad_restore"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout candidate
+        uses: actions/checkout@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Test source-scope validation without credentials
+        run: node deploy/github-backup-source-guard-test.mjs
+      - name: Take verified backup and encrypt before upload
+        env:
+          AL_SAAD_BACKUP_DB_URL: ${{ secrets.AL_SAAD_BACKUP_DB_URL }}
+          AL_SAAD_BACKUP_PASSPHRASE: ${{ secrets.AL_SAAD_BACKUP_PASSPHRASE }}
+        run: bash deploy/github-actions-encrypted-backup.sh
+      - name: Upload ciphertext and public evidence only (7 days)
+        uses: actions/upload-artifact@v4
+        with:
+          name: al-saad-public-encrypted-production-backup
+          path: |
+            ${{ runner.temp }}/al-saad-encrypted-backup/*.gpg
+            ${{ runner.temp }}/al-saad-encrypted-backup/evidence.json
+          if-no-files-found: error
+          retention-days: 7

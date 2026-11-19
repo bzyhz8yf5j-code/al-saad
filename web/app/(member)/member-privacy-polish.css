@@ -49,14 +49,14 @@
 }
 
 .privacy-group__head strong {
-  color: #073e34;
+  color: #14263f;
   font-size: 0.95rem;
 }
 
 .privacy-group__head p {
   max-width: 420px;
   margin: 2px 0 0;
-  color: #708079;
+  color: #5b6675;
   font-size: 0.78rem;
   line-height: 1.65;
   text-align: end;
@@ -68,7 +68,7 @@
 }
 
 .privacy-group__visibility small {
-  color: #708079;
+  color: #5b6675;
   font-size: 0.76rem;
   line-height: 1.6;
 }
@@ -94,13 +94,13 @@
 }
 
 .toggle-row__copy strong {
-  color: #173f35;
+  color: #14263f;
   font-size: 0.84rem;
   font-weight: 850;
 }
 
 .toggle-row__copy small {
-  color: #74847d;
+  color: #5b6675;
   font-size: 0.72rem;
   line-height: 1.5;
 }
@@ -112,7 +112,7 @@
   padding: 12px 14px;
   border: 1px dashed rgba(190, 145, 53, 0.28);
   border-radius: 14px;
-  color: #667a73;
+  color: #5b6675;
   background: rgba(249, 242, 224, 0.46);
   font-size: 0.78rem;
   line-height: 1.65;
@@ -125,12 +125,12 @@
 
 :root[data-saad-theme='dark'] .privacy-group {
   border-color: rgba(212, 175, 55, 0.16);
-  background: rgba(16, 38, 34, 0.86);
+  background: rgba(13, 44, 80, 0.86);
 }
 
 :root[data-saad-theme='dark'] .privacy-group--visibility,
 :root[data-saad-theme='dark'] .privacy-group--communication {
-  background: linear-gradient(145deg, rgba(24, 48, 43, 0.92), rgba(13, 31, 28, 0.9));
+  background: linear-gradient(145deg, rgba(13, 44, 80, 0.92), rgba(6, 23, 45, 0.9));
 }
 
 :root[data-saad-theme='dark'] .privacy-group__head strong,
@@ -181,3 +181,6 @@
     flex-direction: column;
   }
 }
+
+.privacy-group__head p, .privacy-group__visibility small, .toggle-row__copy small { font-size: .875rem; line-height: 1.65; }
+.toggle-row__copy strong { font-size: .95rem; }

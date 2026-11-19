@@ -19,20 +19,30 @@ export function saveSaadAccessibilityPreferences(
   fontSize: SaadFontSize,
   reduceMotion: boolean,
 ) {
-  window.localStorage.setItem(FONT_KEY, fontSize);
-  window.localStorage.setItem(MOTION_KEY, reduceMotion ? '1' : '0');
+  try {
+    window.localStorage.setItem(FONT_KEY, fontSize);
+    window.localStorage.setItem(MOTION_KEY, reduceMotion ? '1' : '0');
+  } catch {
+    // Storage restrictions must not prevent immediate accessibility changes.
+    applySaadAccessibilityPreferences(fontSize, reduceMotion);
+    return;
+  }
   applySaadAccessibilityPreferences(fontSize, reduceMotion);
   window.dispatchEvent(new Event('saad-accessibility-change'));
 }
 
 function storedPreferences(): { fontSize: SaadFontSize; reduceMotion: boolean } {
-  const storedFont = window.localStorage.getItem(FONT_KEY);
-  const fontSize: SaadFontSize =
-    storedFont === 'small' || storedFont === 'large' ? storedFont : 'standard';
-  return {
-    fontSize,
-    reduceMotion: window.localStorage.getItem(MOTION_KEY) === '1',
-  };
+  try {
+    const storedFont = window.localStorage.getItem(FONT_KEY);
+    const fontSize: SaadFontSize =
+      storedFont === 'small' || storedFont === 'large' ? storedFont : 'standard';
+    return {
+      fontSize,
+      reduceMotion: window.localStorage.getItem(MOTION_KEY) === '1',
+    };
+  } catch {
+    return { fontSize: 'standard', reduceMotion: false };
+  }
 }
 
 export function MemberAccessibilityPreferences() {

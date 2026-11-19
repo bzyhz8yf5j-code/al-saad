@@ -134,24 +134,44 @@ export class PasswordRecoveryService {
     const stored = Buffer.from(token.tokenHash);
     const valid = supplied.length === stored.length && timingSafeEqual(supplied, stored);
     if (!valid) {
-      const attempts = token.attemptCount + 1;
-      await this.prisma.securityToken.update({
-        where: { id: token.id },
-        data: {
-          attemptCount: attempts,
-          ...(attempts >= token.maxAttempts
-            ? { status: 'REVOKED', revokedAt: new Date() }
-            : {}),
+      await this.prisma.securityToken.updateMany({
+        where: {
+          id: token.id,
+          status: 'ACTIVE',
+          expiresAt: { gt: new Date() },
+          attemptCount: { lt: token.maxAttempts },
         },
+        data: { attemptCount: { increment: 1 } },
       });
       throw new BadRequestException('Invalid or expired OTP');
     }
 
-    const changedAt = new Date();
     const passwordHash = await hash(dto.newPassword, 12);
     await this.prisma.$transaction(async (tx) => {
-      await tx.user.update({
-        where: { id: recovery.userId },
+      const changedAt = new Date();
+      // A reset code is single-use, including simultaneous submissions.
+      const consumed = await tx.securityToken.updateMany({
+        where: {
+          id: token.id,
+          userId: recovery.userId,
+          status: 'ACTIVE',
+          expiresAt: { gt: changedAt },
+          attemptCount: { lt: token.maxAttempts },
+        },
+        data: { status: 'USED', usedAt: changedAt },
+      });
+      if (consumed.count !== 1) {
+        throw new BadRequestException('Invalid or expired OTP');
+      }
+      const updated = await tx.user.updateMany({
+        where: {
+          id: recovery.userId,
+          status: 'ACTIVE',
+          deletedAt: null,
+          ...(recovery.channel === 'email'
+            ? { normalizedEmail: recovery.target }
+            : { normalizedPhone: recovery.target }),
+        },
         data: {
           passwordHash,
           passwordChangedAt: changedAt,
@@ -162,6 +182,9 @@ export class PasswordRecoveryService {
             : { phoneVerifiedAt: changedAt }),
         },
       });
+      if (updated.count !== 1) {
+        throw new BadRequestException('Invalid or expired OTP');
+      }
       await tx.userSession.updateMany({
         where: { userId: recovery.userId, status: 'ACTIVE' },
         data: {
@@ -169,10 +192,6 @@ export class PasswordRecoveryService {
           revokedAt: changedAt,
           revokeReason: 'PASSWORD_RESET',
         },
-      });
-      await tx.securityToken.update({
-        where: { id: token.id },
-        data: { status: 'USED', usedAt: changedAt },
       });
     });
 

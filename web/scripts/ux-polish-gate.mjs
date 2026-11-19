@@ -50,17 +50,17 @@ for (const marker of ['grid-template-columns: repeat(5, minmax(0, 1fr)) !importa
 }
 
 const dashboard = await readFile('app/(member)/dashboard/page.tsx', 'utf8');
-const heroIndex = dashboard.indexOf('<section className="dashboard-hero');
-const servicesIndex = dashboard.indexOf('mainDestinations.map');
+const heroIndex = dashboard.indexOf('<header className="saad-home__intro');
+const servicesIndex = dashboard.indexOf('shortcuts.map');
 if (heroIndex < 0 || servicesIndex < 0 || heroIndex > servicesIndex) {
   throw new Error('Simplified dashboard must introduce the page before the main services.');
 }
-for (const marker of ['المجالس', 'القرآن الكريم', 'رحمات السعد', 'سعد الأسرة', 'الرسائل', 'حسابي']) {
+for (const marker of ['بيت السعد', 'أكمل القرآن', 'الصلاة القادمة', 'خطوة اليوم', 'المجالس', 'رحمات', 'الأسرة', 'قريب منك']) {
   if (!dashboard.includes(marker)) throw new Error(`Simplified dashboard destination missing: ${marker}`);
 }
 const statusIndex = dashboard.indexOf('<MemberStatusRail');
 if (statusIndex < servicesIndex) {
-  throw new Error('Member stories must stay below the six primary destinations.');
+  throw new Error('Member stories must stay below the daily actions and four shortcuts.');
 }
 for (const crowded of ['dashboard-first-visit', 'dashboard-sections-cta']) {
   if (dashboard.includes(crowded)) throw new Error(`Simplified dashboard contains a removed crowded surface: ${crowded}`);

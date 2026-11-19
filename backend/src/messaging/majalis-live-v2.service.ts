@@ -173,22 +173,22 @@ export class MajalisLiveV2Service {
           session.hostId === actorId,
         );
 
-    await this.prisma.memberGroupLiveParticipant.upsert({
-      where: {
-        sessionId_userId: { sessionId: session.id, userId: actorId },
-      },
-      create: {
-        sessionId: session.id,
-        userId: actorId,
-        role,
-        micState: 'MUTED',
-      },
-      update: {
-        leftAt: null,
-        kickedAt: null,
-        lastSeenAt: new Date(),
-        ...(session.hostId === actorId ? { role: 'HOST' as const } : {}),
-      },
+    await this.prisma.$transaction(async (tx) => {
+      await tx.memberGroupLiveParticipant.upsert({
+        where: { sessionId_userId: { sessionId: session.id, userId: actorId } },
+        create: { sessionId: session.id, userId: actorId, role, micState: 'MUTED' },
+        update: {},
+      });
+      const joined = await tx.memberGroupLiveParticipant.updateMany({
+        where: { sessionId: session.id, userId: actorId, bannedAt: null },
+        data: {
+          leftAt: null,
+          kickedAt: null,
+          lastSeenAt: new Date(),
+          ...(session.hostId === actorId ? { role: 'HOST' as const } : {}),
+        },
+      });
+      if (joined.count !== 1) throw new ForbiddenException('You are blocked from this live session');
     });
     return this.view(actorId, context.isAdmin, session);
   }
@@ -203,15 +203,16 @@ export class MajalisLiveV2Service {
         'Transfer hosting or archive the session before leaving',
       );
     }
-    await this.prisma.memberGroupLiveParticipant.update({
-      where: {
-        sessionId_userId: { sessionId: session.id, userId: actorId },
-      },
-      data: {
-        leftAt: new Date(),
-        handRaisedAt: null,
-        micState: 'MUTED',
-      },
+    await this.prisma.$transaction(async (tx) => {
+      const left = await tx.memberGroupLiveParticipant.updateMany({
+        where: { sessionId: session.id, userId: actorId, leftAt: null, bannedAt: null, role: { not: 'HOST' } },
+        data: { leftAt: new Date(), handRaisedAt: null },
+      });
+      if (left.count !== 1) throw new ForbiddenException('Live participation changed');
+      await tx.memberGroupLiveParticipant.updateMany({
+        where: { sessionId: session.id, userId: actorId, micState: { not: 'FORCED_MUTED' } },
+        data: { micState: 'MUTED' },
+      });
     });
     return { left: true };
   }
@@ -293,15 +294,27 @@ export class MajalisLiveV2Service {
     if (dto.enabled && participant.micState === 'FORCED_MUTED') {
       throw new ForbiddenException('A supervisor muted your microphone');
     }
-    await this.prisma.memberGroupLiveParticipant.update({
+    // Self-mute must never release a supervisor's forced mute. Guard the
+    // write itself against a concurrent demotion, ban or forced mute.
+    const result = await this.prisma.memberGroupLiveParticipant.updateMany({
       where: {
-        sessionId_userId: { sessionId: session.id, userId: actorId },
+        sessionId: session.id,
+        userId: actorId,
+        leftAt: null,
+        bannedAt: null,
+        micState: { not: 'FORCED_MUTED' },
+        ...(dto.enabled && actorRole !== 'SAAD_ADMIN'
+          ? { role: { in: ['SPEAKER', 'MODERATOR', 'HOST', 'SAAD_ADMIN'] as MajalisLiveRole[] } }
+          : {}),
       },
       data: {
         micState: dto.enabled ? 'UNMUTED' : 'MUTED',
         lastSeenAt: new Date(),
       },
     });
+    if (dto.enabled && result.count !== 1) {
+      throw new ForbiddenException('Microphone permission changed; ask your supervisor');
+    }
     return { enabled: dto.enabled };
   }
 

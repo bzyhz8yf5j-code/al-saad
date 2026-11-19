@@ -9,6 +9,7 @@ struct LoginView: View {
     }
 
     @EnvironmentObject private var session: SessionStore
+    @Environment(\.colorScheme) private var colorScheme
     @State private var mode: LoginMode = .identity
     @State private var identifier = ""
     @State private var phoneLocal = ""
@@ -39,7 +40,7 @@ struct LoginView: View {
 
                         Text("منصة إسلامية متكاملة")
                             .font(.subheadline.weight(.medium))
-                            .foregroundStyle(AlSaadBrand.emeraldDeep.opacity(0.78))
+                            .foregroundStyle(colorScheme == .dark ? AlSaadBrand.ivory : AlSaadBrand.ink)
                     }
                     .padding(.top, 46)
 
@@ -70,7 +71,7 @@ struct LoginView: View {
                         } label: {
                             Text("نسيت كلمة المرور؟ استعد حسابك")
                                 .font(.footnote.bold())
-                                .foregroundStyle(AlSaadBrand.emerald)
+                                .foregroundStyle(colorScheme == .dark ? AlSaadBrand.goldLight : AlSaadBrand.navy)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
 
@@ -100,7 +101,7 @@ struct LoginView: View {
                         } label: {
                             Text("إنشاء حساب جديد")
                                 .font(.subheadline.bold())
-                                .foregroundStyle(AlSaadBrand.emerald)
+                                .foregroundStyle(colorScheme == .dark ? AlSaadBrand.goldLight : AlSaadBrand.navy)
                                 .frame(maxWidth: .infinity)
                         }
                     }
@@ -108,7 +109,7 @@ struct LoginView: View {
                 }
                 .padding(20)
             }
-            .background(AlSaadBrand.ivory.opacity(0.42))
+            .background(colorScheme == .dark ? AlSaadBrand.night : AlSaadBrand.ivory.opacity(0.42))
             .navigationBarHidden(true)
         }
     }

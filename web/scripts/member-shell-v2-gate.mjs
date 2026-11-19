@@ -15,7 +15,7 @@ requireAll(layout, [
 
 const navigation = await readFile('components/member/member-navigation.tsx', 'utf8');
 requireAll(navigation, [
-  "{ href: '/dashboard', label: 'الرئيسية'",
+  "{ href: '/dashboard', label: 'بيت السعد'",
   "{ href: '/majalis', label: 'المجالس'",
   "{ href: '/quran', label: 'القرآن الكريم'",
   "{ href: '/rahmat', label: 'رحمات السعد'",
@@ -42,23 +42,26 @@ for (const href of ['/dashboard', '/majalis', '/quran', '/messages', '/settings'
 
 const dashboard = await readFile('app/(member)/dashboard/page.tsx', 'utf8');
 requireAll(dashboard, [
-  'dashboard-hero--focused',
-  'mainDestinations',
-  'اختر وجهتك',
-  'رحمات السعد',
-  'سعد الأسرة',
-  'حسابي',
+  'saad-home__resume',
+  'بيت السعد',
+  'أكمل القرآن',
+  'الصلاة القادمة',
+  'خطوة اليوم',
+  'shortcuts.map',
+  '/rahmat',
+  '/family',
+  '/nearby',
   '<MemberStatusRail',
-  'dashboard-mobile-secondary',
   'href="/mihrab"',
+  'href="/today"',
   'href="/community"',
 ], 'Focused dashboard');
-const servicesIndex = dashboard.indexOf('mainDestinations.map');
+const servicesIndex = dashboard.indexOf('shortcuts.map');
 const statusIndex = dashboard.indexOf('<MemberStatusRail');
 if (servicesIndex < 0 || statusIndex < servicesIndex) {
   throw new Error('Member stories must remain below the simplified primary destinations.');
 }
-for (const crowdedMarker of ['saadSectionGroups.map', 'dashboard-sections">', 'dashboard-first-visit', 'dashboard-sections-cta']) {
+for (const crowdedMarker of ['saadSectionGroups.map', 'dashboard-sections">', 'dashboard-first-visit', 'dashboard-sections-cta', "href: '/messages'", "href: '/settings'"]) {
   if (dashboard.includes(crowdedMarker)) {
     throw new Error(`Dashboard became crowded again: ${crowdedMarker}`);
   }
